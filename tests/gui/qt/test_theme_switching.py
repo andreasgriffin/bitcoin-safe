@@ -35,6 +35,8 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
+from PyQt6 import sip
+from PyQt6.QtCore import QCoreApplication, QEvent
 from PyQt6.QtGui import QColor, QImage, QPalette
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication
@@ -115,6 +117,13 @@ def test_wallet_details_screen_rethemes_keystore_card_on_palette_change(
         qt_wallet.settings_node.select()
         qtbot.wait(50)
 
+        views = (
+            qt_wallet.address_list,
+            qt_wallet.address_list_with_toolbar,
+            qt_wallet.history_list,
+            qt_wallet.history_list_with_toolbar,
+        )
+
         key_store_ui = next(iter(qt_wallet.wallet_descriptor_ui.keystore_uis.getAllTabData().values()))
 
         light_path = shutter.save_screenshot(main_window, qtbot, shutter.name)
@@ -136,6 +145,11 @@ def test_wallet_details_screen_rethemes_keystore_card_on_palette_change(
 
         assert _images_differ(light_image, dark_image)
         assert dark_background != light_background
+
+    # Keep the Python wrappers alive deliberately. The C++ QObjects must still
+    # be destroyed and must not receive the next test's palette-change events.
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    assert all(sip.isdeleted(view) for view in views)
 
 
 def test_wallet_tabs_retheme_on_palette_change(
