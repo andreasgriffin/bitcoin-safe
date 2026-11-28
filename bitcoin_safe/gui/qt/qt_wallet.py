@@ -2487,4 +2487,12 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         self.setParent(None)  #  THIS made it that the qt wallet is destroyed
         close_result = super().close()
         self.wallet_functions.remove_wallet_signals(self.wallet.id, wallet_signals)
+
+        # These views were detached during close(), so closing their former parent
+        # does not destroy them. Schedule actual Qt destruction even if Python
+        # references survive. Do this after all synchronous teardown is complete.
+        self.address_list.deleteLater()
+        self.address_list_with_toolbar.deleteLater()
+        self.history_list.deleteLater()
+        self.history_list_with_toolbar.deleteLater()
         return close_result
