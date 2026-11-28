@@ -64,9 +64,8 @@
           <li>🪙 Use UTXOs from different sources</li>
           <li>Add UTXOs from open wallets or enter transaction outpoints manually.</li>
           <li>Merge a PSBT to import all of its inputs and outputs.</li>
-          <li>📄 PDF exports</li>
-          <li>Export transactions and PSBTs with recipient details, fees, locktime, QR codes, and a transaction-flow diagram.</li>
-          <li>Export a PDF overview of open wallets and their shared signers. PDFs use the app's language.</li>
+          <li>📄 Inheritance export</li>
+          <li>Export a PDF overview of open wallets and their shared signers. The PDF uses the app's language.</li>
           <li>⚡ Sync and performance</li>
           <li>Compact-filter sync saves progress and can resume; transaction history updates while syncing.</li>
           <li>Wallets open, close, and display transactions faster.</li>
