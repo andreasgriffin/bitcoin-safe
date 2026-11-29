@@ -949,8 +949,9 @@ class HistList(MyTreeView[str]):
 
     def close(self) -> bool:
         """Close."""
-        self.setParent(None)
         self._signal_tracker_wallet_signals.disconnect_all()
+        self.wallets = []
+        self.setParent(None)
         return super().close()
 
 
