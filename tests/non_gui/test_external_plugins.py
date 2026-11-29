@@ -2641,12 +2641,25 @@ def test_external_plugin_widget_orders_action_buttons_left_to_right(qapp: QAppli
         assert widget.management_layout.itemAt(2).widget() is widget.destructive_buttons_container
         assert not widget.update_button.isHidden()
         assert widget.delete_button.parentWidget() is widget.action_buttons_container
+        assert widget.update_button.parentWidget() is widget.action_buttons_container
         assert isinstance(widget.action_buttons_layout, QVBoxLayout)
         assert widget.action_buttons_layout.itemAt(0).widget() is widget.open_button
         assert widget.action_buttons_layout.itemAt(1).widget() is widget.delete_button
+        assert widget.action_buttons_layout.itemAt(2).widget() is widget.update_button
         assert widget.open_button.isHidden()
         assert not widget.delete_button.isHidden()
         assert widget.sizePolicy().verticalPolicy() == QSizePolicy.Policy.Fixed
+
+        client.set_external_state(update_available=False, installed_version="9.9.9")
+        widget.updateUi()
+        assert widget.update_button.isHidden()
+        assert not widget.delete_button.isHidden()
+        assert widget.action_buttons_layout.indexOf(widget.delete_button) == 1
+
+        client.set_enabled(True)
+        assert not widget.open_button.isHidden()
+        assert widget.delete_button.isHidden()
+        assert widget.action_buttons_layout.indexOf(widget.open_button) == 0
     finally:
         widget.close()
         client.close()
