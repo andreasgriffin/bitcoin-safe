@@ -100,6 +100,7 @@ hatchling="1.26.3"          # dependency of pyinstaller
 
 
 [tool.pytest.ini_options]
+faulthandler_timeout = 60
 addopts = "-m 'not integration'"
 markers = [
     "marker_qt_1: marks tests as marker_qt_1 (deselect by default)",
