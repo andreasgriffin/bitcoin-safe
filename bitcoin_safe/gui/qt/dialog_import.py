@@ -50,7 +50,7 @@ from PyQt6.QtWidgets import QApplication, QDialogButtonBox, QLabel, QVBoxLayout,
 
 from bitcoin_safe.gui.qt.buttonedit import ButtonEdit
 from bitcoin_safe.gui.qt.custom_edits import AnalyzerTextEdit
-from bitcoin_safe.gui.qt.util import center_on_screen
+from bitcoin_safe.gui.qt.util import center_on_screen, svg_tools
 from bitcoin_safe.i18n import translate
 
 logger = logging.getLogger(__name__)
@@ -226,10 +226,12 @@ class ImportDialog(QWidget):
         self.buttonBox = QDialogButtonBox(self)
         self.cancel_button = self.buttonBox.addButton(QDialogButtonBox.StandardButton.Cancel)
         if self.cancel_button:
+            self.cancel_button.setIcon(svg_tools.get_QIcon("close.svg"))
             self.cancel_button.clicked.connect(self.close)
         # self.button_file = self.buttonBox.addButton(QDialogButtonBox.Open)
         self.button_ok = self.buttonBox.addButton(QDialogButtonBox.StandardButton.Ok)
         if self.button_ok:
+            self.button_ok.setIcon(svg_tools.get_QIcon("checkmark.svg"))
             self.button_ok.setDefault(True)
             self.button_ok.setText(text_button_ok)
             self.button_ok.clicked.connect(self.on_button_ok_clicked)
