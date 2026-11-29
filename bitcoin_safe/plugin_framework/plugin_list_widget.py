@@ -471,7 +471,7 @@ class PluginWidget(BasePluginWidget):
             button=self.open_button,
             text=self.tr("Open"),
             callback=self._select_plugin_node,
-            visible=can_select_node,
+            visible=can_select_node or self.plugin.is_suspended,
             enable=can_select_node,
         )
 
