@@ -1024,9 +1024,8 @@ class AddressList(MyTreeView[str]):
 
     def close(self) -> bool:
         """Close."""
-        # Release the wallet subscriptions and references before Qt can deliver more events.
-        self._set_wallets(wallets=None)
         self.setParent(None)
+        self._signal_tracker_wallet_signals.disconnect_all()
         return super().close()
 
 
