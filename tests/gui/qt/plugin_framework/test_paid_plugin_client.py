@@ -745,11 +745,11 @@ def test_external_paid_plugin_places_update_button_with_action_controls(
         assert widget.update_button.parentWidget() is widget.action_buttons_container
         assert widget.delete_button.parentWidget() is widget.action_buttons_container
         assert widget.action_buttons_layout.itemAt(0).widget() is widget.open_button
-        assert widget.action_buttons_layout.itemAt(1).widget() is widget.delete_button
-        assert widget.action_buttons_layout.itemAt(2).widget() is widget.update_button
+        assert widget.action_buttons_layout.itemAt(1).widget() is widget.update_button
+        assert widget.action_buttons_layout.itemAt(2).widget() is widget.delete_button
         assert widget.manage_subscription_button.parentWidget() is widget.management_buttons_container
         assert widget.refresh_subscription_button.parentWidget() is widget.management_buttons_container
-        assert not widget.delete_button.isHidden()
+        assert widget.delete_button.isHidden()
         assert not widget.update_button.isHidden()
         assert not widget.open_button.isHidden()
 
@@ -760,14 +760,14 @@ def test_external_paid_plugin_places_update_button_with_action_controls(
         assert not widget.delete_button.isHidden()
         assert not widget.update_button.isHidden()
         assert widget.action_buttons_layout.indexOf(widget.open_button) == 0
-        assert widget.action_buttons_layout.indexOf(widget.delete_button) == 1
-        assert widget.action_buttons_layout.indexOf(widget.update_button) == 2
+        assert widget.action_buttons_layout.indexOf(widget.update_button) == 1
+        assert widget.action_buttons_layout.indexOf(widget.delete_button) == 2
 
         plugin.set_external_state(update_available=False, installed_version="9.9.9")
         widget.updateUi()
         assert widget.update_button.isHidden()
         assert not widget.delete_button.isHidden()
-        assert widget.action_buttons_layout.indexOf(widget.delete_button) == 1
+        assert widget.action_buttons_layout.indexOf(widget.delete_button) == 2
     finally:
         if widget is not None:
             widget.close()
