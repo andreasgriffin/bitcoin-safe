@@ -49,7 +49,6 @@ from PyQt6.QtWidgets import (
     QLineEdit,
     QPushButton,
     QSizePolicy,
-    QStyle,
     QTextEdit,
     QToolButton,
     QVBoxLayout,
@@ -480,7 +479,7 @@ class ButtonEdit(QWidget):
             else translate("open_file", "All Files (*);;PSBT (*.psbt);;Transaction (*.tx)")
         )
         button = self.add_button(
-            None,
+            "file.svg",
             partial(
                 self._on_click_add_open_file_button,
                 callback_open_filepath=callback_open_filepath,
@@ -488,9 +487,6 @@ class ButtonEdit(QWidget):
             ),
             translate("d", "Open file"),
         )
-        icon = (self.style() or QStyle()).standardIcon(QStyle.StandardPixmap.SP_DirOpenIcon)
-        button.setIcon(icon)
-
         self.open_file_button = button
         return self.open_file_button
 

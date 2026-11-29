@@ -324,6 +324,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
 
         self.button_clear = self.button_box.addButton(QDialogButtonBox.StandardButton.Reset)
         if self.button_clear:
+            self.button_clear.setIcon(svg_tools.get_QIcon("bi--arrow-clockwise.svg"))
             self.button_clear.clicked.connect(self.clear_ui)
         self._show_reset_button = True
 
