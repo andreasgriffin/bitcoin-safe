@@ -34,7 +34,9 @@ import shutil
 import tempfile
 from datetime import datetime
 from pathlib import Path
+from unittest.mock import Mock
 
+from PyQt6.QtCore import QEvent
 from PyQt6.QtGui import QColor, QImage, QPalette
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication
@@ -115,6 +117,13 @@ def test_wallet_details_screen_rethemes_keystore_card_on_palette_change(
         qt_wallet.settings_node.select()
         qtbot.wait(50)
 
+        views = (
+            qt_wallet.address_list,
+            qt_wallet.address_list_with_toolbar,
+            qt_wallet.history_list,
+            qt_wallet.history_list_with_toolbar,
+        )
+
         key_store_ui = next(iter(qt_wallet.wallet_descriptor_ui.keystore_uis.getAllTabData().values()))
 
         light_path = shutter.save_screenshot(main_window, qtbot, shutter.name)
@@ -136,6 +145,21 @@ def test_wallet_details_screen_rethemes_keystore_card_on_palette_change(
 
         assert _images_differ(light_image, dark_image)
         assert dark_background != light_background
+
+    # The retained views must no longer depend on a retired wallet, even if
+    # Qt delivers another palette-change event before they are collected.
+    assert not qt_wallet.address_list.wallets
+    assert not qt_wallet.history_list.wallets
+
+    balance_query = Mock(return_value=Balance())
+    monkeypatch.setattr(qt_wallet.wallet, "get_balance", balance_query)
+    for view in views:
+        view.setPalette(_build_dark_palette(original_palette))
+        QApplication.sendEvent(view, QEvent(QEvent.Type.PaletteChange))
+    # Exercise the exact refresh that previously called BDK, regardless of
+    # whether Qt coalesced or suppressed a palette event on a hidden widget.
+    qt_wallet.address_list_with_toolbar.updateUi()
+    balance_query.assert_not_called()
 
 
 def test_wallet_tabs_retheme_on_palette_change(
