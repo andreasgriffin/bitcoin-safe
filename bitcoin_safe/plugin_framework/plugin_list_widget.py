@@ -471,7 +471,7 @@ class PluginWidget(BasePluginWidget):
             button=self.open_button,
             text=self.tr("Open"),
             callback=self._select_plugin_node,
-            visible=can_select_node,
+            visible=can_select_node or self.plugin.is_suspended,
             enable=can_select_node,
         )
 
@@ -500,9 +500,8 @@ class PluginWidget(BasePluginWidget):
 class ExternalPluginWidget(PluginWidget):
     def _create_action_buttons(self) -> None:
         super()._create_action_buttons()
-        self.delete_button = self.add_spinning_management_button()
-        # Keep Update last so hiding it never moves Open or Delete.
         self.update_button = self.add_spinning_management_button()
+        self.delete_button = self.add_spinning_management_button()
 
     def _update_action_buttons(self) -> None:
         super()._update_action_buttons()
@@ -781,9 +780,8 @@ class PaidPluginWidget(PluginWidget):
 class ExternalPaidPluginWidget(PaidPluginWidget):
     def _create_action_buttons(self) -> None:
         super()._create_action_buttons()
-        self.delete_button = self.add_spinning_management_button()
-        # Match ExternalPluginWidget: Open/Delete before Update.
         self.update_button = self.add_spinning_management_button()
+        self.delete_button = self.add_spinning_management_button()
 
     def _update_action_buttons(self) -> None:
         super()._update_action_buttons()

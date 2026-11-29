@@ -2644,8 +2644,8 @@ def test_external_plugin_widget_orders_action_buttons_left_to_right(qapp: QAppli
         assert widget.update_button.parentWidget() is widget.action_buttons_container
         assert isinstance(widget.action_buttons_layout, QVBoxLayout)
         assert widget.action_buttons_layout.itemAt(0).widget() is widget.open_button
-        assert widget.action_buttons_layout.itemAt(1).widget() is widget.delete_button
-        assert widget.action_buttons_layout.itemAt(2).widget() is widget.update_button
+        assert widget.action_buttons_layout.itemAt(1).widget() is widget.update_button
+        assert widget.action_buttons_layout.itemAt(2).widget() is widget.delete_button
         assert widget.open_button.isHidden()
         assert not widget.delete_button.isHidden()
         assert widget.sizePolicy().verticalPolicy() == QSizePolicy.Policy.Fixed
@@ -2654,7 +2654,7 @@ def test_external_plugin_widget_orders_action_buttons_left_to_right(qapp: QAppli
         widget.updateUi()
         assert widget.update_button.isHidden()
         assert not widget.delete_button.isHidden()
-        assert widget.action_buttons_layout.indexOf(widget.delete_button) == 1
+        assert widget.action_buttons_layout.indexOf(widget.delete_button) == 2
 
         client.set_enabled(True)
         assert not widget.open_button.isHidden()

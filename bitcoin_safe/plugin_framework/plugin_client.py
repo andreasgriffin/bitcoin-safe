@@ -207,6 +207,10 @@ class PluginClient(QWidget, BaseSaveableClass):
         self.signal_enabled_changed.emit(value)
         self.signal_needs_persist.emit()
 
+    @property
+    def is_suspended(self) -> bool:
+        return self._suspended
+
     def suspend(self) -> None:
         """Stop the client and prevent lifecycle callbacks from enabling it."""
         self._suspended = True
