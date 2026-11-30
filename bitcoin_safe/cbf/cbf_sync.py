@@ -44,6 +44,11 @@ from bitcoin_safe.network_utils import ProxyInfo
 logger = logging.getLogger(__name__)
 
 CBF_UPDATE_INTERVAL = 10_000
+# Mainnet only; refreshed locally by .update_version.py.
+CBF_NEW_WALLET_CHECKPOINT: tuple[int, str] | None = (
+    978027,
+    "00000000000000000000f95547b30b18c6e1455f47c591fc7bc4865fef0e1a2e",
+)
 
 PERSISTENCE_FILES = [
     Path("./data/bdk_persistence.sqlite"),
@@ -221,9 +226,19 @@ class CbfSync:
         if self._height != 0:
             scan_type = bdk.ScanType.SYNC()
         # NEW_WALLET can miss payments confirmed during initial header sync.
-        # Uncomment once https://github.com/2140-dev/kyoto/issues/681 is resolved.
-        # elif self.is_new_wallet:
-        #     scan_type = bdk.ScanType.NEW_WALLET()
+        # Recover from a fixed pre-creation checkpoint instead (Kyoto #681).
+        elif (
+            self.is_new_wallet and self.wallet.network() == bdk.Network.BITCOIN and CBF_NEW_WALLET_CHECKPOINT
+        ):
+            height, block_hash = CBF_NEW_WALLET_CHECKPOINT
+            scan_type = bdk.ScanType.RECOVERY(
+                checkpoint=cast(
+                    bdk.RecoveryPoint,
+                    bdk.RecoveryPoint.OTHER(
+                        birthday=bdk.BlockId(height=height, hash=bdk.BlockHash.from_string(block_hash))
+                    ),
+                )
+            )
         else:
             recovery_point = get_recovery_point(
                 DescriptorInfo.from_str(
