@@ -2630,7 +2630,7 @@ class MainWindow(UnlockableMainWindow):
     def _ask_if_full_scan(self) -> bool | None:
         return not question_dialog(
             text=self.tr("Is this a new wallet?"),
-            true_button=self.tr("Yes"),
+            true_button=self.tr("Yes, never used before"),
             false_button=self.tr("No, do a full scan"),
             default_is_true_button=False,
         )

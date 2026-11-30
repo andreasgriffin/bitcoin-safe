@@ -35,7 +35,7 @@ from unittest.mock import Mock
 import bdkpython as bdk
 import pytest
 
-from bitcoin_safe.cbf.cbf_sync import CBF_UPDATE_INTERVAL, CbfSync
+from bitcoin_safe.cbf.cbf_sync import CBF_NEW_WALLET_CHECKPOINT, CBF_UPDATE_INTERVAL, CbfSync
 from bitcoin_safe.client import Client
 from bitcoin_safe.client_helpers import SyncStatus
 
@@ -51,33 +51,57 @@ def test_cbf_sync_close_shuts_down_node() -> None:
 
 
 @pytest.mark.parametrize(
-    ("checkpoint", "is_new_wallet", "expected"),
+    ("checkpoint", "is_new_wallet", "network", "checkpoint_enabled", "expected_recovery_point"),
     [
-        # Restore NEW_WALLET once https://github.com/2140-dev/kyoto/issues/681 is resolved.
-        (0, True, bdk.ScanType.RECOVERY),
-        (0, False, bdk.ScanType.RECOVERY),
-        (100, True, bdk.ScanType.SYNC),
-        (100, False, bdk.ScanType.SYNC),
+        pytest.param(0, True, bdk.Network.BITCOIN, True, bdk.RecoveryPoint.OTHER, id="new-mainnet"),
+        pytest.param(
+            0, False, bdk.Network.BITCOIN, True, bdk.RecoveryPoint.GENESIS_BLOCK, id="existing-mainnet"
+        ),
+        pytest.param(0, True, bdk.Network.TESTNET, True, bdk.RecoveryPoint.GENESIS_BLOCK, id="new-testnet"),
+        pytest.param(0, True, bdk.Network.SIGNET, True, bdk.RecoveryPoint.GENESIS_BLOCK, id="new-signet"),
+        pytest.param(
+            0, True, bdk.Network.BITCOIN, False, bdk.RecoveryPoint.GENESIS_BLOCK, id="checkpoint-disabled"
+        ),
+        pytest.param(100, True, bdk.Network.BITCOIN, True, None, id="new-with-persisted-checkpoint"),
+        pytest.param(100, False, bdk.Network.BITCOIN, True, None, id="existing-with-persisted-checkpoint"),
     ],
 )
-def test_cbf_builder_selects_scan_type(monkeypatch, tmp_path, checkpoint, is_new_wallet, expected):
+def test_cbf_builder_selects_scan_type(
+    monkeypatch, tmp_path, checkpoint, is_new_wallet, network, checkpoint_enabled, expected_recovery_point
+):
     wallet = Mock()
     wallet.latest_checkpoint.return_value.height = checkpoint
+    wallet.network.return_value = network
     builder = Mock()
     builder.scan_type.return_value = builder
     builder.emit_update_every_n_blocks.return_value = builder
     builder.connections.return_value = builder
+    if not checkpoint_enabled:
+        monkeypatch.setattr("bitcoin_safe.cbf.cbf_sync.CBF_NEW_WALLET_CHECKPOINT", None)
     monkeypatch.setattr("bitcoin_safe.cbf.cbf_sync.bdk.CbfBuilder", lambda: builder)
     monkeypatch.setattr("bitcoin_safe.cbf.cbf_sync.DescriptorInfo.from_str", lambda _descriptor: Mock())
-    monkeypatch.setattr(
-        "bitcoin_safe.cbf.cbf_sync.get_recovery_point",
-        lambda *args, **kwargs: bdk.RecoveryPoint.GENESIS_BLOCK(),
-    )
+    get_recovery_point = Mock(return_value=bdk.RecoveryPoint.GENESIS_BLOCK())
+    monkeypatch.setattr("bitcoin_safe.cbf.cbf_sync.get_recovery_point", get_recovery_point)
     cbf = CbfSync("test", wallet, [], tmp_path, None, 1, is_new_wallet=is_new_wallet)
 
     cbf.build_node()
 
-    assert isinstance(builder.scan_type.call_args.kwargs["scan_type"], expected)
+    scan_type = builder.scan_type.call_args.kwargs["scan_type"]
+    if expected_recovery_point is None:
+        assert isinstance(scan_type, bdk.ScanType.SYNC)
+        get_recovery_point.assert_not_called()
+    else:
+        assert isinstance(scan_type, bdk.ScanType.RECOVERY)
+        assert isinstance(scan_type.checkpoint, expected_recovery_point)
+        if expected_recovery_point is bdk.RecoveryPoint.OTHER:
+            assert CBF_NEW_WALLET_CHECKPOINT is not None
+            height, block_hash = CBF_NEW_WALLET_CHECKPOINT
+            assert scan_type.checkpoint.birthday.height == height
+            assert str(scan_type.checkpoint.birthday.hash) == block_hash
+            get_recovery_point.assert_not_called()
+        else:
+            get_recovery_point.assert_called_once()
+            assert get_recovery_point.call_args.kwargs["network"] == network
     builder.emit_update_every_n_blocks.assert_called_once_with(CBF_UPDATE_INTERVAL)
     builder.build.assert_called_once_with(wallet)
 
