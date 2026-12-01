@@ -2193,16 +2193,6 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         self.signal_refresh_sync_status.emit()
         self._start_bridges()
 
-    def is_in_cbf_ibd(self) -> bool:
-        """Is in cbf ibd."""
-        if not self.wallet.client:
-            return False
-        return (
-            (self.wallet.bdkwallet.latest_checkpoint().height == 0)
-            and (self.config.network_config.server_type == BlockchainType.CompactBlockFilter)
-            and self.wallet.client.sync_status in [SyncStatus.syncing, SyncStatus.unknown]
-        )
-
     def on_update(self, update_info: UpdateInfo):
         """On update."""
         logger.info(self.tr("start updating lists"))

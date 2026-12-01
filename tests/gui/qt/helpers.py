@@ -505,11 +505,7 @@ def close_wallet(
 
     tab_data = node.data
     if isinstance(tab_data, QTWallet):
-        if tab_data.is_in_cbf_ibd():
-            # the dialog is mocked
-            main_window.close_tab(node)
-        else:
-            do_modal_click(partial(main_window.close_tab, node), dialog, qtbot, cls=QMessageBox)
+        do_modal_click(partial(main_window.close_tab, node), dialog, qtbot, cls=QMessageBox)
 
     gc.collect()
 
