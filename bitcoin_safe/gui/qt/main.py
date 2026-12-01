@@ -1705,7 +1705,7 @@ class MainWindow(UnlockableMainWindow):
     def _init_tray(self) -> None:
         """Init tray."""
         self.tray_controller = TrayController(parent=self)
-        self.tray_controller.signal_on_close.connect(self.on_tray_close)
+        self.tray_controller.signal_on_close.connect(self.close)
         self.signals.notification.connect(self.tray_controller.show_message)
 
     def _show_settings_window(self):
@@ -3068,16 +3068,6 @@ class MainWindow(UnlockableMainWindow):
         for qt_wallet in self.qt_wallets.copy().values():
             self._remove_qt_wallet(qt_wallet)
 
-    def _ask_if_wallet_should_remain_open(self) -> bool | None:
-        return question_dialog(
-            text=self.tr(
-                "This wallet is still syncing and syncing would need to start from scratch if you close it.\nDo you want to keep the wallet open?",
-            ),
-            title=self.tr("Wallet syncing"),
-            true_button=self.tr("Keep open"),
-            false_button=self.tr("Close anyway"),
-        )
-
     def hide_tab(self, node: SidebarNode[TT]) -> None:
         if not (node.hidable or node.widget == self.welcome_screen):
             return
@@ -3107,21 +3097,12 @@ class MainWindow(UnlockableMainWindow):
 
         tab_data = node.data
         if isinstance(tab_data, QTWallet):
-            if tab_data.is_in_cbf_ibd():
-                res = self._ask_if_wallet_should_remain_open()
-                if res is None:
-                    return
-                elif res is True:
-                    return
-                elif res is False:
-                    pass
-            else:
-                if not question_dialog(
-                    self.tr("Close wallet {id}?").format(id=tab_data.wallet.id),
-                    self.tr("Close wallet"),
-                    true_button=self.tr("Close"),
-                ):
-                    return
+            if not question_dialog(
+                self.tr("Close wallet {id}?").format(id=tab_data.wallet.id),
+                self.tr("Close wallet"),
+                true_button=self.tr("Close"),
+            ):
+                return
 
             logger.info(f"Closing wallet {tab_data.wallet.id}")
             self.save_qt_wallet(tab_data)
@@ -3166,38 +3147,6 @@ class MainWindow(UnlockableMainWindow):
         qt_wallet = self.get_qt_wallet()
         if qt_wallet:
             qt_wallet.sync()
-
-    def get_qt_wallets_in_cbf_ibd(self) -> list[QTWallet]:
-        """Get qt wallets in cbf ibd."""
-        qt_wallets: list[QTWallet] = []
-        for qt_wallet in self.qt_wallets.values():
-            if qt_wallet.is_in_cbf_ibd():
-                qt_wallets.append(qt_wallet)
-        return qt_wallets
-
-    def on_tray_close(self):
-        """On tray close."""
-        if not self.isHidden() and self.get_qt_wallets_in_cbf_ibd():
-            # if i close it via the tray (hidden), then it shouldnt ask this question
-            if res := self.ask_to_minimize_only_because_cbf_sync():
-                self.tray_controller.minimize_to_tray()
-                return
-            elif res is None:
-                return
-
-        self.close()
-
-    def ask_to_minimize_only_because_cbf_sync(self) -> bool | None:
-        """Ask to minimize only because cbf sync."""
-        res = question_dialog(
-            text=self.tr(
-                "Wallets are still syncing and syncing would need to start from scratch if you close the app.\nDo you want to hide to tray instead?",
-            ),
-            title=self.tr("Wallets still syncing"),
-            true_button=self.tr("Hide to tray"),
-            false_button=self.tr("Close anyway"),
-        )
-        return res
 
     def _before_close(self):
         if self._before_close_was_run:
@@ -3245,16 +3194,6 @@ class MainWindow(UnlockableMainWindow):
         if self.wallet_import_in_progress():
             a0.ignore()
             return
-        if a0.spontaneous() and not self.isHidden() and self.get_qt_wallets_in_cbf_ibd():
-            # event.spontaneous() == True → originated from the window system (user click, Alt+F4, OS session end).
-            # if i close it via the tray (hidden), then it shouldnt ask this question
-            if res := self.ask_to_minimize_only_because_cbf_sync():
-                a0.ignore()
-                self.tray_controller.minimize_to_tray()
-                return
-            elif res is None:
-                a0.ignore()
-                return
 
         self._before_close()
 
@@ -3283,13 +3222,6 @@ class MainWindow(UnlockableMainWindow):
             return
         args: list[str] = []  #  sys.argv[1:]
         self.new_startup_network = new_startup_network
-
-        if not self.isHidden() and self.get_qt_wallets_in_cbf_ibd():
-            if res := self.ask_to_minimize_only_because_cbf_sync():
-                self.tray_controller.minimize_to_tray()
-                return
-            elif res is None:
-                return
 
         self._before_close()
         restart_application(args, restart_command=restart_command)

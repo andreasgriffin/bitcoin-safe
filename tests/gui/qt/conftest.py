@@ -156,20 +156,6 @@ def mock__ask_if_full_scan(monkeypatch):
     yield
 
 
-@pytest.fixture(autouse=True)
-def mock__ask_if_wallet_should_remain_open(monkeypatch):
-    """
-    GUI tests that create new wallets ask whether the wallet was used before.
-    Force the dialog to return False so tests consistently choose the "quick scan"/new wallet path.
-    """
-
-    # Patch the bound method on MainWindow so calls bypass the UI prompt
-    monkeypatch.setattr(
-        "bitcoin_safe.gui.qt.main.MainWindow._ask_if_wallet_should_remain_open", lambda self: False
-    )
-    yield
-
-
 _GLOBAL_PALETTE_GUI_TEST_MODULES = {
     "test_button_edit.py",
     "test_card_base.py",
