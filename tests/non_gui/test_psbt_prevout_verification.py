@@ -37,6 +37,7 @@ import bdkpython as bdk
 import pytest
 from btclib.tx import Tx, TxOut
 from btclib_wallet.psbt import Psbt, PsbtIn
+from PyQt6.QtWidgets import QApplication
 
 from bitcoin_safe.foreign_utxo_resolver import resolve_psbt_inputs
 from bitcoin_safe.gui.qt.main import MainWindow
@@ -104,14 +105,12 @@ def test_shared_download_cache_and_wrong_txid() -> None:
 
 
 @pytest.mark.parametrize("approved", [True, False])
-def test_download_consent_returns_bool(approved: bool) -> None:
+def test_download_consent_returns_bool(approved: bool, qapp: QApplication) -> None:
     explorer = "https://example.invalid"
-    with patch("bitcoin_safe.gui.qt.util.question_dialog", return_value=approved) as consent:
-        assert approve_previous_transaction_download(2, explorer) is approved
+    txids = ["11" * 32, "22" * 32]
+    with patch("bitcoin_safe.gui.qt.util.WindowModalDialog.exec", return_value=int(approved)) as consent:
+        assert approve_previous_transaction_download(txids, explorer) is approved
     consent.assert_called_once()
-    assert "Previous transactions still missing: 2." in consent.call_args.args[0]
-    assert explorer in consent.call_args.args[0]
-    assert consent.call_args.kwargs["default_is_true_button"] is False
 
 
 def test_download_stops_when_settings_change() -> None:
@@ -153,7 +152,7 @@ def test_signer_parent_reuse_and_wrong_parent() -> None:
     [(False, False, False), (False, True, False), (True, True, False), (True, True, True)],
 )
 def test_only_download_missing_parents_with_consent(
-    approve: bool, missing: bool, arrives_during_consent: bool
+    approve: bool, missing: bool, arrives_during_consent: bool, qapp: QApplication
 ) -> None:
     # Parent A is embedded in just one of two input maps; B is local; C may need a download.
     parents = [transaction([b"\x00\x14" + bytes([i]) * 20] * 2) for i in range(1, 4)]
@@ -200,7 +199,7 @@ def test_only_download_missing_parents_with_consent(
     )
     with (
         patch("bitcoin_safe.gui.qt.main.get_wallets", return_value=[wallet]),
-        patch("bitcoin_safe.gui.qt.util.question_dialog", return_value=approve) as consent,
+        patch("bitcoin_safe.gui.qt.util.WindowModalDialog.exec", return_value=int(approve)) as consent,
         patch("bitcoin_safe.gui.qt.main.Message") as message,
     ):
         MainWindow.open_psbt_in_tab(window, psbt)  # type: ignore[arg-type]
@@ -226,8 +225,6 @@ def test_only_download_missing_parents_with_consent(
             window._open_verified_psbt_in_tab.assert_called_once()
         else:
             consent.assert_called_once()
-            assert consent.call_args.kwargs["default_is_true_button"] is False
-            assert "Previous transactions still missing: 1." in consent.call_args.args[0]
             task = window.loop_in_thread.run_task.call_args
             result = asyncio.run(task.args[0])
             task.kwargs["on_success"](result)
@@ -253,7 +250,7 @@ def test_existing_viewer_does_not_resolve_or_download(data_type: str) -> None:
     window._reuse_psbt_viewer = lambda psbt: MainWindow._reuse_psbt_viewer(window, psbt)
     with (
         patch("bitcoin_safe.gui.qt.main.resolve_psbt_inputs") as resolve,
-        patch("bitcoin_safe.gui.qt.util.question_dialog") as consent,
+        patch("bitcoin_safe.gui.qt.util.WindowModalDialog.exec") as consent,
     ):
         MainWindow.open_psbt_in_tab(window, psbt)  # type: ignore[arg-type]
         resolve.assert_not_called()

@@ -2154,7 +2154,7 @@ class MainWindow(UnlockableMainWindow):
             raise ValueError(
                 self.tr("Previous transactions are missing and no block explorer is configured.")
             )
-        if not approve_previous_transaction_download(len(approved_txids), explorer):
+        if not approve_previous_transaction_download(sorted(approved_txids), explorer):
             return
 
         def current() -> bool:

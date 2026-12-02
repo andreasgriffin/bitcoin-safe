@@ -68,7 +68,10 @@ from tests.non_gui.test_signers import test_seeds
 def approve_previous_transaction_downloads(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     """Existing import tests explicitly approve the new shared download dialog."""
     consent = MagicMock(return_value=True)
-    monkeypatch.setattr("bitcoin_safe.gui.qt.util.question_dialog", consent)
+    monkeypatch.setattr(
+        "bitcoin_safe.gui.qt.ui_tx.ui_tx_creator.approve_previous_transaction_download", consent
+    )
+    monkeypatch.setattr("bitcoin_safe.gui.qt.main.approve_previous_transaction_download", consent)
     return consent
 
 

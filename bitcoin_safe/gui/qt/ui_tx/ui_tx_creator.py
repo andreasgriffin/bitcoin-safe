@@ -1128,7 +1128,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
                 {txid for txid, parent in parents.items() if parent is None} if explorer else set()
             )
             if download_txids and (
-                not approve_previous_transaction_download(len(download_txids), explorer)
+                not approve_previous_transaction_download(sorted(download_txids), explorer)
                 or not current()
                 or self.config.network != network
             ):
