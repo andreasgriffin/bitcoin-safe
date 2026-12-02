@@ -170,7 +170,7 @@ def test_transaction_widget_disconnects_updates_on_close(
     else:
         data = Data(p2wsh_psbt_0_1of1, DataType.PSBT, bdk.Network.REGTEST)
         widget = create_tx_viewer(
-            config, wallet_functions, fx, mempool, bdk.Network.REGTEST, data, [], None, None
+            config, wallet_functions, fx, mempool, bdk.Network.REGTEST, data, None, None
         )
     qtbot.addWidget(widget)
     calls.clear()

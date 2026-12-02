@@ -90,6 +90,7 @@ from ....config import UserConfig
 from ....mempool_manager import MempoolManager
 from ....psbt_util import (
     FeeInfo,
+    PsbtInputVerification,
     PubKeyInfo,
     SigningInput,
     analyze_signing_inputs,
@@ -512,9 +513,6 @@ class UITx_Viewer(UITx_Base):
         if fee_info and not fee_info.fee_amount_is_estimated:
             fee_amount = fee_info.fee_amount
 
-        if isinstance(self.data.data, bdk.Psbt):
-            fee_amount = self.data.data.fee()
-
         if fee_amount is not None:
             outputs = sum(txout.value.to_sat() for txout in self.extract_tx().output())
             return outputs + fee_amount
@@ -885,7 +883,8 @@ class UITx_Viewer(UITx_Base):
         logger.debug(f"{self.__class__.__name__} update_with_filter")
 
         if self.data.data_type == DataType.PSBT:
-            self.set_psbt(self.data.data)
+            if not self.set_psbt(self.data.data):
+                return
             if isinstance(self.data.data, bdk.Psbt):
                 result = self.data.data.finalize()
                 finalized_tx = result.psbt.extract_tx() if result.could_finalize else None
@@ -1319,6 +1318,11 @@ class UITx_Viewer(UITx_Base):
     def import_trusted_psbt(self, import_psbt: bdk.Psbt) -> None:
         """Import trusted psbt."""
         try:
+            previous_psbt = self.data.data
+            import_psbt = PsbtInputVerification(
+                import_psbt,
+                prev_tx_supplier=previous_psbt if isinstance(previous_psbt, bdk.Psbt) else None,
+            ).finish()
             parsed = read_psbt(import_psbt)
             if psbt_is_finalized(parsed):
                 tx = import_psbt.extract_tx()
@@ -1327,7 +1331,7 @@ class UITx_Viewer(UITx_Base):
                 tx = None
                 fee_info = None
         except Exception as exc:
-            Message(self.tr("Could not open PSBT") + f"\n{exc}", type=MessageType.Error, parent=self)
+            Message(self.tr("Could not verify PSBT inputs") + f"\n{exc}", type=MessageType.Error, parent=self)
             return
 
         if tx is not None:
@@ -1480,7 +1484,10 @@ class UITx_Viewer(UITx_Base):
         """Set tx."""
         fee_info = fee_info if fee_info else self._fetch_cached_feeinfo(str(tx.compute_txid()))
         self.data = Data.from_tx(tx, network=self.network)
-        fee_info = self.calc_finalized_tx_fee_info(tx, tx_has_final_size=True) or fee_info
+        # Keep an exact fee through finalization and refreshes. Wallet estimates
+        # should not replace an amount already authenticated by the PSBT.
+        if fee_info is None or fee_info.fee_amount_is_estimated:
+            fee_info = self.calc_finalized_tx_fee_info(tx, tx_has_final_size=True) or fee_info
         if fee_info is not None:
             fee_info = FeeInfo(fee_info.fee_amount, tx.vsize(), fee_info.fee_amount_is_estimated, False)
         self.fee_info = fee_info
@@ -1675,17 +1682,22 @@ class UITx_Viewer(UITx_Base):
             return self.fee_info
         return None
 
-    def set_psbt(self, psbt: bdk.Psbt) -> None:
+    def set_psbt(self, psbt: bdk.Psbt) -> bool:
         """Show a PSBT and calculate its current fee and size."""
         try:
+            previous_psbt = self.data.data
+            psbt = PsbtInputVerification(
+                psbt,
+                prev_tx_supplier=previous_psbt if isinstance(previous_psbt, bdk.Psbt) else None,
+            ).finish()
             parsed = read_psbt(psbt)
-            # The viewer still relies on checked extraction for txid and other controls.
-            # Reject a PSBT that cannot be extracted before replacing its current state.
             tx = psbt.extract_tx()
+            fee_info = FeeInfo.estimate_segwit_fee_rate_from_psbt(psbt)
+            if fee_info is None:
+                raise ValueError(self.tr("Could not calculate the verified PSBT fee"))
         except Exception as exc:
-            Message(self.tr("Could not open PSBT") + f"\n{exc}", type=MessageType.Error, parent=self)
-            return
-        fee_info = FeeInfo.estimate_segwit_fee_rate_from_psbt(psbt)
+            Message(self.tr("Could not verify PSBT inputs") + f"\n{exc}", type=MessageType.Error, parent=self)
+            return False
         self.data = Data.from_psbt(psbt, network=self.network)
         tx_status = self.get_tx_status(chain_position=None)
         self.fee_info = fee_info
@@ -1713,9 +1725,11 @@ class UITx_Viewer(UITx_Base):
         self.set_psbt_already_broadcasted_bar()
         self.set_tab_properties(chain_position=None)
         self.update_all_totals()
+        self.export_data_simple.set_data(
+            data=self.data, sync_client=get_clients(wallet_functions=self.wallet_functions, cls=SyncClient)
+        )
         self.export_data_simple.add_meta_data(self.recipients.get_address_labels_dict())
-        if fee_info is not None:
-            self.handle_cpfp(tx=tx, this_fee_info=fee_info, chain_position=None)
+        self.handle_cpfp(tx=tx, this_fee_info=fee_info, chain_position=None)
         self._update_txid_controls()
         self._set_warning_bars(
             outpoints=[OutPoint.from_bdk(inp.previous_output) for inp in tx.input()],
@@ -1723,13 +1737,14 @@ class UITx_Viewer(UITx_Base):
             tx_status=tx_status,
             nlocktime=tx.lock_time(),
         )
-        txo_dict = psbt_input_utxos(parsed, self.network)
-        txo_dict.update(self._get_python_txos())
+        txo_dict = self._get_python_txos()
+        txo_dict.update(psbt_input_utxos(parsed, self.network))
         self.set_sankey(tx, fee_info=fee_info, txo_dict=txo_dict)
         self._set_signed_by_column(tx)
         self.label_line_edit.autofill_label_and_category()
         self.container_label.setHidden(True)
         self.signal_updated_content.emit(self.data)
+        return True
 
     def set_psbt_already_broadcasted_bar(self):
         """Set psbt already broadcasted bar."""

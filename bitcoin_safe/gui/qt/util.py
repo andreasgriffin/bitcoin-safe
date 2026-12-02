@@ -88,6 +88,7 @@ from PyQt6.QtWidgets import (
     QMessageBox,
     QProxyStyle,
     QPushButton,
+    QScrollArea,
     QSizePolicy,
     QStyle,
     QStyleHintReturn,
@@ -103,6 +104,7 @@ from bitcoin_safe.execute_config import ENABLE_TIMERS
 from bitcoin_safe.gui.qt.wrappers import Menu
 from bitcoin_safe.i18n import translate
 from bitcoin_safe.pythonbdk_types import TransactionDetails
+from bitcoin_safe.tx import short_tx_id
 from bitcoin_safe.util import resource_path
 
 logger = logging.getLogger(__name__)
@@ -940,6 +942,54 @@ class WindowModalDialog(QDialog):
         self.setWindowModality(Qt.WindowModality.WindowModal)
         if title:
             self.setWindowTitle(title)
+
+
+def approve_previous_transaction_download(txids: list[str], explorer: str) -> bool:
+    dialog = WindowModalDialog(None, translate("util", "Download previous transactions"))
+    dialog.setMinimumWidth(360)
+    layout = QVBoxLayout(dialog)
+
+    # Ignored horizontal size policy lets the labels wrap to the dialog width instead of their full text width.
+    explanation = QLabel(
+        translate(
+            "util",
+            "{count} previous transactions need to be downloaded from the "
+            "block explorer ({explorer})? The explorer can see the requested transaction IDs. "
+            "If you decline, this operation will be cancelled.",
+        ).format(count=len(txids), explorer=explorer)
+    )
+    explanation.setWordWrap(True)
+    explanation.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+    layout.addWidget(explanation)
+
+    # Each short txid is a rich-text link (default link color and underline) to its block explorer page.
+    txid_links = QLabel(
+        "  ".join(
+            f'<a href="{block_explorer_URL(explorer, "tx", txid)}">{short_tx_id(txid)}</a>' for txid in txids
+        )
+    )
+    txid_links.setTextFormat(Qt.TextFormat.RichText)
+    txid_links.setWordWrap(True)
+    txid_links.setTextInteractionFlags(Qt.TextInteractionFlag.LinksAccessibleByMouse)
+    txid_links.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+    txid_links.linkActivated.connect(open_website)
+    scroll = QScrollArea()
+    scroll.setWidgetResizable(True)
+    scroll.setWidget(txid_links)
+    scroll.setFrameShape(QFrame.Shape.NoFrame)
+    scroll.setMaximumHeight(160)
+    layout.addWidget(scroll)
+
+    button_box, buttons = create_button_box(
+        callback_ok=dialog.accept,
+        callback_cancel=dialog.reject,
+        ok_text=translate("util", "Download"),
+        cancel_text=translate("util", "Cancel"),
+        parent=dialog,
+    )
+    buttons[1].setDefault(True)
+    layout.addWidget(button_box)
+    return dialog.exec() == QDialog.DialogCode.Accepted
 
 
 class BlockingWaitingDialog(WindowModalDialog):

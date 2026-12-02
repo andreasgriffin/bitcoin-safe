@@ -39,8 +39,12 @@ import pytest
 from bitcoin_safe_lib.util import network_kind
 
 from bitcoin_safe.foreign_utxo import ForeignUtxo
-from bitcoin_safe.foreign_utxo_resolver import resolve_foreign_outpoints
-from bitcoin_safe.mempool_manager import MempoolManager
+from bitcoin_safe.foreign_utxo_resolver import collect_foreign_parents, resolve_foreign_outpoints
+from bitcoin_safe.mempool_manager import (
+    MempoolManager,
+    explorer_settings,
+    fetch_missing_previous_transactions,
+)
 from bitcoin_safe.outpoint_parser import parse_outpoints
 from bitcoin_safe.pythonbdk_types import OutPoint, PythonUtxo, Recipient, TxOut, UtxosForInputs
 from bitcoin_safe.tx import TxInputInfo, TxUiInfos
@@ -55,9 +59,24 @@ def foreign_utxo(outpoint, txout, transaction, wallets):
     return ForeignUtxo.from_outpoint(outpoint, txout, transaction, wallet_descriptors, NETWORK)
 
 
-async def resolve_outpoints(outpoints, wallets, active_wallet, mempool_manager):
-    fetch_transaction = mempool_manager.fetch_transaction if mempool_manager is not None else None
-    return await resolve_foreign_outpoints(active_wallet, outpoints, wallets, fetch_transaction)
+async def resolve_outpoints(
+    outpoints, wallets, active_wallet, mempool_manager, psbt_inputs=None, skip_spent=False
+):
+    known, parents = collect_foreign_parents(outpoints, wallets, psbt_inputs)
+    if mempool_manager is not None:
+        mempool_manager.network_config = SimpleNamespace(
+            network=NETWORK, mempool_url="https://example.invalid", proxy_url=None
+        )
+        parents.update(
+            await fetch_missing_previous_transactions(
+                (txid for txid, parent in parents.items() if parent is None),
+                mempool_manager,
+                explorer_settings(mempool_manager.network_config),
+            )
+        )
+    return resolve_foreign_outpoints(
+        active_wallet, wallets, known, parents, psbt_inputs, skip_spent=skip_spent
+    )
 
 
 def make_wallet(seed: str, wallet_id: str) -> MagicMock:
@@ -135,8 +154,9 @@ def test_resolver_rejects_active_wallet_output_before_construction() -> None:
     address = active.bdkwallet.reveal_next_address(bdk.KeychainKind.EXTERNAL).address
     tx = transaction([bytes(address.script_pubkey().to_bytes())])
     point = OutPoint(txid=tx.compute_txid(), vout=0)
-    fetch = AsyncMock(return_value=tx)
-    resolved, errors = asyncio.run(resolve_foreign_outpoints(active, [point], [active], fetch))
+    manager = MagicMock(spec=MempoolManager)
+    manager.fetch_transaction = AsyncMock(return_value=tx)
+    resolved, errors = asyncio.run(resolve_outpoints([point], [active], active, manager))
     assert not resolved
     assert len(errors) == 1 and "belongs to the active wallet" in errors[0]
 
@@ -221,9 +241,7 @@ def test_known_spent_foreign_input_is_rejected(wallets: tuple[MagicMock, MagicMo
     assert "already spent" in errors[0]
     manager.fetch_transaction.assert_not_awaited()
     resolved, errors = asyncio.run(
-        resolve_foreign_outpoints(
-            active, [point], [active, other], manager.fetch_transaction, skip_spent=True
-        )
+        resolve_outpoints([point], [active, other], active, manager, skip_spent=True)
     )
     assert not resolved
     assert not errors
@@ -346,7 +364,7 @@ def test_resolve_rejects_conflicting_psbt_previous_output(wallets: tuple[MagicMo
     manager = MagicMock(spec=MempoolManager)
     manager.fetch_transaction = AsyncMock(return_value=tx)
     resolved, errors = asyncio.run(
-        resolve_foreign_outpoints(active, [op], [active, other], manager.fetch_transaction, {op: psbt_input})
+        resolve_outpoints([op], [active, other], active, manager, {op: psbt_input})
     )
     assert not resolved
     assert "conflicts with transaction" in errors[0]
@@ -355,7 +373,7 @@ def test_resolve_rejects_conflicting_psbt_previous_output(wallets: tuple[MagicMo
     psbt_input.non_witness_utxo = tx
     manager.fetch_transaction.reset_mock()
     resolved, errors = asyncio.run(
-        resolve_foreign_outpoints(active, [op], [active, other], manager.fetch_transaction, {op: psbt_input})
+        resolve_outpoints([op], [active, other], active, manager, {op: psbt_input})
     )
     assert not resolved
     assert "conflicting previous outputs" in errors[0]
@@ -765,9 +783,7 @@ def test_imported_signatures_are_discarded(wallets: tuple[MagicMock, MagicMock])
     cast(Any, supplied).sighash_type = 2
     manager = MagicMock(spec=MempoolManager)
     manager.fetch_transaction = AsyncMock()
-    imported, errors = asyncio.run(
-        resolve_foreign_outpoints(active, [point], [active], manager.fetch_transaction, {point: supplied})
-    )
+    imported, errors = asyncio.run(resolve_outpoints([point], [active], active, manager, {point: supplied}))
     assert not errors
     result = imported[point].psbt_input
     assert not result.partial_sigs

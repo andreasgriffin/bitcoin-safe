@@ -53,6 +53,30 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="2.4.1" date="2026-12-01">
+      <description>
+        <p>2.4.0</p>
+        <ul>
+          <li>📅 Key health plugin</li>
+          <li>📊 Keep track of when you last signed with a hardware signer</li>
+          <li>💾 Sign messages with the hardware signer</li>
+          <li>Import wallets from other apps</li>
+          <li>Import public wallet data and supported labels from Sparrow, Electrum, Wasabi, Specter Desktop, and Ledger Live.</li>
+          <li>🪙 Use UTXOs from different sources</li>
+          <li>Add UTXOs from open wallets or enter transaction outpoints manually.</li>
+          <li>Merge a PSBT to import all of its inputs and outputs.</li>
+          <li>📄 Inheritance export</li>
+          <li>Export a PDF overview of open wallets and their shared signers. The PDF uses the app's language.</li>
+          <li>⚡ Sync and performance</li>
+          <li>Compact-filter sync saves progress and can resume; transaction history updates while syncing.</li>
+          <li>Wallets open, close, and display transactions faster.</li>
+        </ul>
+        <p>2.4.1</p>
+        <ul>
+          <li>Verify PSBT inputs against their full previous transactions before calculating fees</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.4.0" date="2026-11-29">
       <description>
         <ul>

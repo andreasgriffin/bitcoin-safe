@@ -31,60 +31,75 @@
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Iterable
 
 import bdkpython as bdk
 
 from .foreign_utxo import ForeignUtxo
+from .psbt_util import PsbtInputVerification
 from .pythonbdk_types import OutPoint
 from .wallet import SpentWalletOutputError, Wallet
 from .wallet_aggregation import collect_known_outputs_and_transactions
 
 
-async def resolve_foreign_outpoints(
-    active_wallet: Wallet,
+def resolve_psbt_inputs(
+    verification: PsbtInputVerification, wallets: Iterable[Wallet]
+) -> PsbtInputVerification:
+    """Reuse wallet evidence without requiring that the inputs are spendable."""
+    if missing := verification.missing_outpoints:
+        _, parents = collect_known_outputs_and_transactions(missing, wallets)
+        verification.add_transactions(parents.values())
+    return verification
+
+
+def collect_foreign_parents(
     outpoints: list[OutPoint],
     wallets: list[Wallet],
-    fetch_transaction: Callable[[bdk.Txid], Awaitable[bdk.Transaction]] | None = None,
+    psbt_inputs: dict[OutPoint, bdk.Input] | None = None,
+    existing_inputs: dict[OutPoint, ForeignUtxo] | None = None,
+) -> tuple[dict[OutPoint, bdk.TxOut | Exception | None], dict[str, bdk.Transaction | Exception | None]]:
+    """Collect local evidence; None marks a parent that still needs downloading."""
+    known_outputs, local_transactions = collect_known_outputs_and_transactions(set(outpoints), wallets)
+    transactions: dict[str, bdk.Transaction | Exception | None] = dict(local_transactions)
+    # Saved inputs override wallet parents; supplied PSBT parents override both.
+    for point, item in (existing_inputs or {}).items():
+        if item.psbt_input.non_witness_utxo is not None:
+            transactions[point.txid_str] = item.psbt_input.non_witness_utxo
+    for point, psbt_input in (psbt_inputs or {}).items():
+        if psbt_input.non_witness_utxo is not None:
+            transactions[point.txid_str] = psbt_input.non_witness_utxo
+    # Two inputs spending txid:0 and txid:1 need only one parent.
+    for point, known in known_outputs.items():
+        if not isinstance(known, Exception):
+            transactions.setdefault(point.txid_str, None)
+    return {point: known_outputs[point] for point in outpoints}, transactions
+
+
+def resolve_foreign_outpoints(
+    active_wallet: Wallet,
+    wallets: list[Wallet],
+    known_outputs: dict[OutPoint, bdk.TxOut | Exception | None],
+    transactions: dict[str, bdk.Transaction | Exception | None],
     psbt_inputs: dict[OutPoint, bdk.Input] | None = None,
     existing_inputs: dict[OutPoint, ForeignUtxo] | None = None,
     skip_spent: bool = False,
 ) -> tuple[dict[OutPoint, ForeignUtxo], list[str]]:
-    """Resolve foreign inputs; omit the fetcher for local-only resolution.
-
-    Keep input-specific failures separate and fetch each missing funding transaction
-    at most once, even if several requested outputs share the same TXID.
-    """
+    """Resolve inputs from available evidence, without any network access."""
     resolved: dict[OutPoint, ForeignUtxo] = {}
     errors: list[str] = []
     supplied_inputs = psbt_inputs or {}
     saved_inputs = existing_inputs or {}
     descriptors = [(wallet.id, wallet.bdkwallet) for wallet in wallets]
-    known_outputs, local_transactions = collect_known_outputs_and_transactions(set(outpoints), wallets)
-    transactions: dict[str, bdk.Transaction | Exception] = dict(local_transactions)
-    # Saved inputs override wallet parents; supplied PSBT parents override both.
-    for point, item in saved_inputs.items():
-        if item.psbt_input.non_witness_utxo is not None:
-            transactions[point.txid_str] = item.psbt_input.non_witness_utxo
-    for point, psbt_input in supplied_inputs.items():
-        if psbt_input.non_witness_utxo is not None:
-            transactions[point.txid_str] = psbt_input.non_witness_utxo
 
-    for outpoint in dict.fromkeys(outpoints):
+    for outpoint, known in known_outputs.items():
         try:
-            known = known_outputs[outpoint]
             if skip_spent and isinstance(known, SpentWalletOutputError):
                 continue
             if isinstance(known, Exception):
                 raise known
-            if outpoint.txid_str not in transactions:
-                if fetch_transaction is None:
-                    raise ValueError("full previous transaction is not available locally")
-                try:
-                    transactions[outpoint.txid_str] = await fetch_transaction(outpoint.txid)
-                except Exception as exc:
-                    transactions[outpoint.txid_str] = exc
-            transaction = transactions[outpoint.txid_str]
+            transaction = transactions.get(outpoint.txid_str)
+            if transaction is None:
+                raise ValueError("full previous transaction is not available locally")
             if isinstance(transaction, Exception):
                 raise ValueError(f"Could not obtain full previous transaction: {transaction}")
             txout = ForeignUtxo.transaction_output(outpoint, transaction)

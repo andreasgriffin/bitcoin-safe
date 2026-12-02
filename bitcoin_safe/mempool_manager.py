@@ -32,6 +32,7 @@ from __future__ import annotations
 import datetime
 import enum
 import logging
+from collections.abc import Iterable
 from concurrent.futures import Future
 from dataclasses import dataclass
 from math import ceil, isfinite
@@ -287,6 +288,31 @@ class BlockInfo:
     min_fee: float = MIN_RELAY_FEE
     max_fee: float = MIN_RELAY_FEE
     median_fee: float = MIN_RELAY_FEE
+
+
+ExplorerSettings = tuple[bdk.Network, str, str | None]
+
+
+def explorer_settings(config: NetworkConfig) -> ExplorerSettings:
+    return config.network, config.mempool_url, config.proxy_url
+
+
+async def fetch_missing_previous_transactions(
+    txids: Iterable[str], manager: MempoolManager, settings: ExplorerSettings
+) -> dict[str, bdk.Transaction | Exception]:
+    """Fetch each approved parent once; retain individual failures."""
+    parents: dict[str, bdk.Transaction | Exception] = {}
+    for txid in dict.fromkeys(txids):
+        try:
+            if explorer_settings(manager.network_config) != settings:
+                raise ValueError("Network settings changed; retry the download")
+            parent = await manager.fetch_transaction(bdk.Txid.from_string(txid))
+            if str(parent.compute_txid()) != txid:
+                raise ValueError("invalid previous transaction ID")
+            parents[txid] = parent
+        except Exception as exc:
+            parents[txid] = exc
+    return parents
 
 
 class MempoolManager(QObject):

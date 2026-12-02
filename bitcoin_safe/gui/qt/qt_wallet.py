@@ -70,6 +70,7 @@ from PyQt6.QtWidgets import (
 from bitcoin_safe.category_info import CategoryInfo
 from bitcoin_safe.client import Client, ProgressInfo, UpdateInfo
 from bitcoin_safe.constants import LOCAL_TX_LAST_SEEN
+from bitcoin_safe.foreign_utxo_resolver import resolve_psbt_inputs
 from bitcoin_safe.fx import FX
 from bitcoin_safe.gui.qt.category_manager.category_core import CategoryCore
 from bitcoin_safe.gui.qt.category_manager.category_list import CategoryList
@@ -95,11 +96,10 @@ from bitcoin_safe.plugin_framework.external_plugin_registry import ExternalPlugi
 from bitcoin_safe.plugin_framework.plugin_client import PluginClient
 from bitcoin_safe.plugin_framework.plugin_manager import PluginManager, PluginManagerWidget
 from bitcoin_safe.plugin_framework.plugins.chat_sync.client import SyncClient
-from bitcoin_safe.psbt_util import FeeInfo, psbt_prev_txouts, read_psbt
+from bitcoin_safe.psbt_util import FeeInfo, PsbtInputVerification, psbt_prev_txouts, read_psbt
 from bitcoin_safe.pythonbdk_types import (
     Balance,
     BlockchainType,
-    OutPoint,
     TransactionDetails,
     TxOut,
     get_prev_outpoints,
@@ -161,7 +161,6 @@ def create_tx_viewer(
     mempool_manager: MempoolManager,
     network: bdk.Network,
     data: Data,
-    outpoints: list[OutPoint],
     client: Client | None,
     parent: QWidget | None,
     fee_info: FeeInfo | None = None,
@@ -171,10 +170,22 @@ def create_tx_viewer(
     focus_ui_element: UiElements = UiElements.none,
 ) -> UITx_Viewer:
     """Build a transaction viewer widget for both tabs and embedded tutorial cards."""
+    if isinstance(data.data, bdk.Psbt):
+        psbt = resolve_psbt_inputs(PsbtInputVerification(data.data), get_wallets(wallet_functions)).finish()
+        data = Data.from_psbt(psbt, network=network)
+        tx = psbt.extract_tx()
+        txout_dict = psbt_prev_txouts(read_psbt(psbt))
+        fee_info = FeeInfo.estimate_segwit_fee_rate_from_psbt(psbt)
+        if fee_info is None:
+            raise ValueError("Could not calculate the verified PSBT fee")
+    elif isinstance(data.data, bdk.Transaction):
+        tx = data.data
+    else:
+        raise ValueError("Unsupported transaction type")
     utxo_list = UTXOList(
         config=config,
         wallet_functions=wallet_functions,
-        outpoints=outpoints,
+        outpoints=get_prev_outpoints(tx),
         fx=fx,
         txout_dict=txout_dict,
         sort_column=UTXOList.Columns.ADDRESS,
@@ -1666,11 +1677,8 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
             mempool_manager=self.mempool_manager,
             network=self.config.network,
             data=Data.from_psbt(builder_infos.psbt, network=self.config.network),
-            outpoints=get_prev_outpoints(builder_infos.psbt.extract_tx()),
             client=self.wallet.client,
             parent=parent if parent is not None else self.tabs,
-            fee_info=FeeInfo.estimate_segwit_fee_rate_from_psbt(builder_infos.psbt),
-            txout_dict=psbt_prev_txouts(read_psbt(builder_infos.psbt)),
             hidden_tx_infos=builder_infos.hidden_tx_infos,
         )
 

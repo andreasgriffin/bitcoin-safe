@@ -306,7 +306,7 @@ def test_psbt_estimation_and_final_signed_weight(wrapper: str) -> None:
         from bitcoin_safe.psbt_util import psbt_is_finalized, read_psbt
 
         # A fully finalized nested spend must still be imported as a transaction.
-        viewer = SimpleNamespace(set_tx=MagicMock(), set_psbt=MagicMock())
+        viewer = SimpleNamespace(data=SimpleNamespace(data=psbt), set_tx=MagicMock(), set_psbt=MagicMock())
         assert psbt_is_finalized(read_psbt(psbt))
         UITx_Viewer.import_trusted_psbt(viewer, psbt)  # type: ignore[arg-type]
         viewer.set_tx.assert_called_once()
@@ -554,7 +554,7 @@ def test_viewer_handles_native_psbt_decode_failure(monkeypatch: pytest.MonkeyPat
     message = MagicMock()
     monkeypatch.setattr(ui_tx_viewer, "Message", message)
     monkeypatch.setattr(ui_tx_viewer, "read_psbt", MagicMock(side_effect=ValueError("Cannot decode PSBT")))
-    original = object()
+    original = SimpleNamespace(data=None)
     viewer = SimpleNamespace(data=original, tr=lambda text: text, set_tx=MagicMock(), set_psbt=MagicMock())
     ui_tx_viewer.UITx_Viewer.set_psbt(viewer, p2wsh_psbt_0_2of3)  # type: ignore[arg-type]
     ui_tx_viewer.UITx_Viewer.import_trusted_psbt(viewer, p2wsh_psbt_0_2of3)  # type: ignore[arg-type]
@@ -632,7 +632,7 @@ def test_viewer_refreshes_fee_info_when_psbt_changes(monkeypatch: pytest.MonkeyP
     assert viewer.fee_info.vsize == psbt.extract_tx().vsize()
 
     # A finalized imported PSBT can provide the fee even for an unrelated viewer.
-    imported_viewer = SimpleNamespace(set_tx=MagicMock())
+    imported_viewer = SimpleNamespace(data=SimpleNamespace(data=None), set_tx=MagicMock())
     UITx_Viewer.import_trusted_psbt(imported_viewer, psbt)  # type: ignore[arg-type]
     imported_fee = imported_viewer.set_tx.call_args.kwargs["fee_info"]
     assert imported_fee.fee_amount == psbt.fee()
@@ -742,7 +742,7 @@ def test_tx_received_preserves_fee_when_signing_changes_txid(
 @pytest.mark.parametrize("wallet_fee", [None, 0, 200])
 @pytest.mark.parametrize("explicit_fee", [False, True])
 @pytest.mark.parametrize("fee_estimated", [False, True])
-def test_finalized_viewer_prefers_wallet_fee_and_uses_actual_size(
+def test_finalized_viewer_preserves_exact_fee_and_uses_actual_size(
     wallet_fee: int | None, explicit_fee: bool, fee_estimated: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from types import SimpleNamespace
@@ -779,8 +779,10 @@ def test_finalized_viewer_prefers_wallet_fee_and_uses_actual_size(
     with pytest.raises(RuntimeError, match="stop after fee update"):
         UITx_Viewer.set_tx(viewer, tx, fallback if explicit_fee else None)  # type: ignore[arg-type]
 
-    assert viewer.fee_info.fee_amount == (wallet_fee if wallet_fee is not None else fallback.fee_amount)
-    assert viewer.fee_info.fee_amount_is_estimated is (fee_estimated if wallet_fee is None else False)
+    # An exact fee survives refreshes; wallet data can replace an estimate.
+    use_wallet_fee = fee_estimated and wallet_fee is not None
+    assert viewer.fee_info.fee_amount == (wallet_fee if use_wallet_fee else fallback.fee_amount)
+    assert viewer.fee_info.fee_amount_is_estimated is (fee_estimated and not use_wallet_fee)
     assert viewer.fee_info.vsize == tx.vsize()
     assert not viewer.fee_info.vsize_is_estimated
 
@@ -791,21 +793,26 @@ def test_psbt_viewer_uses_size_estimate_instead_of_builder_target(
 ) -> None:
     from types import SimpleNamespace
 
+    from bitcoin_qr_tools.data import Data
+
     from bitcoin_safe.gui.qt.main import MainWindow
-    from bitcoin_safe.gui.qt.qt_wallet import QTWallet
+    from bitcoin_safe.gui.qt.qt_wallet import QTWallet, create_tx_viewer
+    from bitcoin_safe.pythonbdk_types import get_prev_outpoints
     from bitcoin_safe.tx import TxBuilderInfos
 
     psbt = p2wsh_psbt_0_2of3
     builder = TxBuilderInfos(recipients=[], utxos_for_input=[], psbt=psbt, fee_rate=100_000)
-    create_viewer = MagicMock()
+    viewer = MagicMock()
+    utxo_list = MagicMock()
+    monkeypatch.setattr("bitcoin_safe.gui.qt.qt_wallet.UTXOList", utxo_list)
+    monkeypatch.setattr("bitcoin_safe.gui.qt.qt_wallet.UtxoListWithToolbar", MagicMock())
+    monkeypatch.setattr("bitcoin_safe.gui.qt.qt_wallet.UITx_Viewer", viewer)
     config = SimpleNamespace(network=bdk.Network.REGTEST)
     common = dict(config=config, wallet_functions=MagicMock(), fx=MagicMock(), mempool_manager=MagicMock())
     if embedded:
-        monkeypatch.setattr("bitcoin_safe.gui.qt.qt_wallet.create_tx_viewer", create_viewer)
         qt_wallet = SimpleNamespace(**common, wallet=SimpleNamespace(client=None), tabs=MagicMock())
         QTWallet.create_viewer_from_builder_infos(qt_wallet, builder)  # type: ignore[arg-type]
     else:
-        monkeypatch.setattr("bitcoin_safe.gui.qt.main.create_tx_viewer", create_viewer)
         monkeypatch.setattr("bitcoin_safe.gui.qt.main.SidebarNode", MagicMock())
         main = SimpleNamespace(
             **common,
@@ -813,12 +820,31 @@ def test_psbt_viewer_uses_size_estimate_instead_of_builder_target(
             get_tx_viewer=MagicMock(return_value=None),
             get_client_of_any_wallet=MagicMock(return_value=None),
         )
+        main._reuse_psbt_viewer = lambda psbt: MainWindow._reuse_psbt_viewer(main, psbt)
+        main._open_verified_psbt_in_tab = lambda psbt, hidden: MainWindow._open_verified_psbt_in_tab(
+            main,
+            psbt,
+            hidden,  # type: ignore[arg-type]
+        )
         MainWindow.open_psbt_in_tab(main, builder)  # type: ignore[arg-type]
 
-    fee_info = create_viewer.call_args.kwargs["fee_info"]
+    fee_info = viewer.call_args.kwargs["fee_info"]
     assert fee_info.fee_amount == psbt.fee()
     assert fee_info.vsize == FeeInfo.estimate_segwit_fee_rate_from_psbt(psbt).vsize
     assert fee_info.vsize_is_estimated
+
+    tx = psbt.extract_tx()
+    assert utxo_list.call_args.kwargs["outpoints"] == get_prev_outpoints(tx)
+    create_tx_viewer(
+        **common,
+        network=config.network,
+        data=Data.from_tx(tx, network=config.network),
+        client=None,
+        parent=None,
+        fee_info=fee_info,
+    )
+    assert utxo_list.call_args.kwargs["outpoints"] == get_prev_outpoints(tx)
+    assert viewer.call_args.kwargs["fee_info"] is fee_info
 
 
 def _taproot_psbt(script_path: bool, input_count: int = 1) -> tuple[bdk.Wallet, bdk.Psbt]:
