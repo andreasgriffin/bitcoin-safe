@@ -945,7 +945,6 @@ class WindowModalDialog(QDialog):
 
 
 def approve_previous_transaction_download(txids: list[str], explorer: str) -> bool:
-    """Ask for consent and list the requested txids; clicking one copies the full txid."""
     dialog = WindowModalDialog(None, translate("util", "Download previous transactions"))
     dialog.setMinimumWidth(360)
     layout = QVBoxLayout(dialog)
