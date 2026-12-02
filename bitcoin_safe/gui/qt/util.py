@@ -46,7 +46,7 @@ import PIL.Image as PilImage
 from bitcoin_qr_tools.data import ConverterAddress
 from bitcoin_safe_lib.gui.qt.icons import SvgTools
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
-from bitcoin_safe_lib.gui.qt.util import adjust_brightness, is_dark_mode
+from bitcoin_safe_lib.gui.qt.util import adjust_brightness, is_dark_mode, question_dialog
 from bitcoin_safe_lib.util import hash_string
 from PyQt6.QtCore import (
     QByteArray,
@@ -109,6 +109,22 @@ logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from bitcoin_safe.gui.qt.custom_edits import AnalyzerState
+
+
+def approve_previous_transaction_download(count: int, explorer: str) -> bool:
+    """Ask for consent without reading or changing any network settings."""
+    return bool(
+        question_dialog(
+            translate(
+                "util",
+                "Previous transactions still missing: {count}. Download them from the configured "
+                "block explorer ({explorer})? The explorer can see the requested transaction IDs. "
+                "If you decline, this operation will be cancelled.",
+            ).format(count=count, explorer=explorer),
+            title=translate("util", "Download previous transactions"),
+            default_is_true_button=False,
+        )
+    )
 
 
 class ComboBoxPopupStyle(QProxyStyle):

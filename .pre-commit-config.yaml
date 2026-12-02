@@ -78,10 +78,10 @@ repos:
     hooks:
       - id: pyright
         name: Pyright Type Check (npm install -g pyright)
-        entry: bash -c 'if command -v pyright >/dev/null; then pyright; else echo "pyright not installed, skipping..."; exit 0; fi'
+        entry: bash -c 'if command -v pyright >/dev/null; then pyright "$@"; else echo "pyright not installed, skipping..."; exit 0; fi' --
         language: system
         types: [python]
-        pass_filenames: false
+        files: ^bitcoin_safe/
 
   - repo: local
     hooks:

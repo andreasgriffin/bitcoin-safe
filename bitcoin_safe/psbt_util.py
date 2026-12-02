@@ -166,6 +166,82 @@ def input_outpoint(inp: PsbtIn) -> OutPoint:
     return OutPoint(txid=bdk.Txid.from_string(point.tx_id.hex()), vout=point.vout)
 
 
+class PsbtInputVerification:
+    """Authenticate all inputs against complete, TXID-verified parent transactions."""
+
+    def __init__(self, psbt: bdk.Psbt, prev_tx_supplier: bdk.Psbt | None = None) -> None:
+        self.psbt = psbt
+        self.parsed = read_psbt(psbt)
+        self.changed = False
+        points = [input_outpoint(inp) for inp in self.parsed.inputs]
+        if not points or len(set(points)) != len(points):
+            raise ValueError("PSBT has no inputs or contains duplicate inputs")
+        if points != [
+            OutPoint.from_bdk(inp.previous_output) for inp in psbt.extract_tx_unchecked_fee_rate().input()
+        ]:
+            raise ValueError("PSBT input outpoints do not match the unsigned transaction")
+
+        # The optional supplier contributes only previous transactions, not signatures.
+        # One complete parent authenticates every input spending its outputs, even
+        # if only one input map includes it (e.g. a PSBT spending parent:0 and parent:1).
+        parents: dict[str, Tx] = {}
+        sources = [self.parsed]
+        if prev_tx_supplier is not None:
+            sources.append(read_psbt(prev_tx_supplier))
+        for source in sources:
+            for inp in source.inputs:
+                if inp.non_witness_utxo is not None:
+                    point = input_outpoint(inp)
+                    previous_output(inp, point.vout)
+                    parents[point.txid_str] = inp.non_witness_utxo
+        self._fill_parents(parents)
+
+    @property
+    def missing_outpoints(self) -> set[OutPoint]:
+        return {input_outpoint(inp) for inp in self.parsed.inputs if inp.non_witness_utxo is None}
+
+    @property
+    def missing_txids(self) -> set[str]:
+        return {point.txid_str for point in self.missing_outpoints}
+
+    def add_transactions(self, transactions: Iterable[bdk.Transaction]) -> None:
+        missing = self.missing_txids
+        self._fill_parents(
+            {
+                str(tx.compute_txid()): Tx.parse(bytes(tx.serialize()), check_validity=False)
+                for tx in transactions
+                if str(tx.compute_txid()) in missing
+            }
+        )
+
+    def _fill_parents(self, parents: dict[str, Tx]) -> None:
+        for inp in self.parsed.inputs:
+            point = input_outpoint(inp)
+            if inp.non_witness_utxo is None and point.txid_str in parents:
+                inp.non_witness_utxo = parents[point.txid_str]
+                self.changed = True
+            previous_output(inp, point.vout)
+
+    def finish(self) -> bdk.Psbt:
+        if self.missing_txids:
+            raise ValueError("Full previous transactions are required to verify the PSBT fee")
+        result = bdk.Psbt(self.parsed.b64encode(check_validity=False)) if self.changed else self.psbt
+        if unsigned_tx_bytes(result.extract_tx_unchecked_fee_rate()) != unsigned_tx_bytes(
+            self.psbt.extract_tx_unchecked_fee_rate()
+        ):
+            raise ValueError("Transaction changed during PSBT verification")
+        total = 0
+        for inp in read_psbt(result).inputs:
+            spent = previous_output(inp, input_outpoint(inp).vout)
+            if inp.non_witness_utxo is None or spent is None or spent.value < 0:
+                raise ValueError("Invalid previous output")
+            total += spent.value
+        fee = total - sum(out.value.to_sat() for out in result.extract_tx_unchecked_fee_rate().output())
+        if fee < 0 or result.fee() != fee:
+            raise ValueError("Invalid verified PSBT fee")
+        return result
+
+
 def previous_txout(inp: PsbtIn) -> TxOut | None:
     try:
         out = previous_output(inp, inp.output_index if inp.output_index is not None else -1)

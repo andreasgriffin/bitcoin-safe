@@ -61,7 +61,7 @@ from PyQt6.QtWidgets import (
 from bitcoin_safe.constants import APP_NAME, MIN_RELAY_FEE
 from bitcoin_safe.execute_config import GENERAL_RBF_AVAILABLE
 from bitcoin_safe.foreign_utxo import ForeignUtxo
-from bitcoin_safe.foreign_utxo_resolver import resolve_foreign_outpoints
+from bitcoin_safe.foreign_utxo_resolver import collect_foreign_parents, resolve_foreign_outpoints
 from bitcoin_safe.fx import FX
 from bitcoin_safe.gui.qt.block_change_signals import BlockChangesSignals
 from bitcoin_safe.gui.qt.category_manager.category_core import CategoryCore
@@ -69,12 +69,12 @@ from bitcoin_safe.gui.qt.category_manager.category_list import CategoryList
 from bitcoin_safe.gui.qt.tx_tools import TxTools
 from bitcoin_safe.gui.qt.ui_tx.columns import ColumnFee, ColumnInputs, ColumnRecipients
 from bitcoin_safe.gui.qt.ui_tx.ui_tx_base import UITx_Base
-from bitcoin_safe.gui.qt.util import svg_tools
+from bitcoin_safe.gui.qt.util import approve_previous_transaction_download, svg_tools
 from bitcoin_safe.gui.qt.warning_bars import LinkingWarningBar
 from bitcoin_safe.outpoint_parser import parse_outpoints
 
 from ....config import UserConfig
-from ....mempool_manager import MempoolManager, TxPrio
+from ....mempool_manager import MempoolManager, TxPrio, explorer_settings, fetch_missing_previous_transactions
 from ....psbt_util import FeeInfo, FeeRate, TxWeight, weight_to_vsize
 from ....pythonbdk_types import (
     OutPoint,
@@ -997,22 +997,6 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         outpoints = list(
             dict.fromkeys(utxo.outpoint for wallet in source_wallets for utxo in wallet.get_all_utxos())
         )
-        if not outpoints:
-            return
-        wallets = get_wallets(self.wallet_functions)
-        missing = any(
-            op not in self.foreign_inputs and not any(w.get_graph_transaction(op.txid) for w in wallets)
-            for op in outpoints
-        )
-        if missing and not question_dialog(
-            self.tr(
-                "Some previous transactions must be downloaded from the configured block explorer. "
-                "The explorer can see the requested transaction IDs. Download them?"
-            ),
-            title=self.tr("Download previous transactions"),
-            default_is_true_button=False,
-        ):
-            return
         self.import_outpoints(outpoints, select=False, skip_spent=True)
 
     def _add_foreign_inputs(self, imported: dict[OutPoint, ForeignUtxo]) -> None:
@@ -1060,17 +1044,13 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
             if current():
                 self._set_import_busy(False)
 
-        self.loop_in_thread.run_task(
-            resolve_foreign_outpoints(
-                wallet,
-                foreign_points,
-                wallets,
-                psbt_inputs=supplied,
-                existing_inputs=dict(self.foreign_inputs),
-            ),
-            on_success=on_success,
-            on_done=on_done,
-        )
+        existing_inputs = dict(self.foreign_inputs)
+
+        async def restore() -> tuple[dict[OutPoint, ForeignUtxo], list[str]]:
+            known, parents = collect_foreign_parents(foreign_points, wallets, supplied, existing_inputs)
+            return resolve_foreign_outpoints(wallet, wallets, known, parents, supplied, existing_inputs)
+
+        self.loop_in_thread.run_task(restore(), on_success=on_success, on_done=on_done)
 
     def import_outpoints(
         self,
@@ -1116,12 +1096,17 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         foreign_points = list(set(outpoints) - local.keys())
         self._set_import_busy(True)
         generation = self._import_generation
+        network = self.config.network
+        settings = explorer_settings(self.mempool_manager.network_config)
+        _, explorer, _ = settings
 
         def current() -> bool:
             return generation == self._import_generation and self.wallet is wallet
 
         def on_success(result: tuple[dict[OutPoint, ForeignUtxo], list[str]]) -> None:
-            if not current():
+            if not current() or self.config.network != network:
+                return
+            if download_txids and explorer_settings(self.mempool_manager.network_config) != settings:
                 return
             imported, errors = result
             try:
@@ -1172,20 +1157,46 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
             if current():
                 self._set_import_busy(False)
 
-        self.loop_in_thread.run_task(
-            resolve_foreign_outpoints(
-                wallet,
-                foreign_points,
-                wallets,
-                fetch_transaction=self.mempool_manager.fetch_transaction,
-                psbt_inputs=psbt_inputs,
-                existing_inputs=dict(self.foreign_inputs),
-                skip_spent=skip_spent,
-            ),
-            on_success=on_success,
-            on_error=on_error,
-            on_done=on_done,
-        )
+        try:
+            existing_inputs = dict(self.foreign_inputs)
+            known, parents = collect_foreign_parents(foreign_points, wallets, psbt_inputs, existing_inputs)
+            download_txids = (
+                {txid for txid, parent in parents.items() if parent is None} if explorer else set()
+            )
+            if download_txids and (
+                not approve_previous_transaction_download(len(download_txids), explorer)
+                or not current()
+                or self.config.network != network
+            ):
+                on_done(None)
+                return
+
+            async def resolve() -> tuple[dict[OutPoint, ForeignUtxo], list[str]]:
+                outputs, transactions = known, parents
+                if download_txids and current() and self.config.network == network:
+                    # Recheck local evidence after the modal dialog; never fetch newly missing TXIDs.
+                    outputs, transactions = collect_foreign_parents(
+                        foreign_points, wallets, psbt_inputs, existing_inputs
+                    )
+                    txids = download_txids & {txid for txid, parent in transactions.items() if parent is None}
+                    transactions.update(
+                        await fetch_missing_previous_transactions(
+                            sorted(txids), self.mempool_manager, settings
+                        )
+                    )
+                return resolve_foreign_outpoints(
+                    wallet, wallets, outputs, transactions, psbt_inputs, existing_inputs, skip_spent
+                )
+
+            self.loop_in_thread.run_task(resolve(), on_success=on_success, on_error=on_error, on_done=on_done)
+        except Exception as exc:
+            on_done(None)
+            if current():
+                Message(
+                    self.tr("Could not import inputs: {error}").format(error=exc),
+                    parent=self,
+                    type=MessageType.Warning,
+                )
 
     def merge_psbt(self, psbt: bdk.Psbt) -> None:
         outpoints = [

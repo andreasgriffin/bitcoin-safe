@@ -64,6 +64,14 @@ from tests.non_gui.test_psbt_util import p2wsh_psbt_0_2of3
 from tests.non_gui.test_signers import test_seeds
 
 
+@pytest.fixture(autouse=True)
+def approve_previous_transaction_downloads(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
+    """Existing import tests explicitly approve the new shared download dialog."""
+    consent = MagicMock(return_value=True)
+    monkeypatch.setattr("bitcoin_safe.gui.qt.util.question_dialog", consent)
+    return consent
+
+
 def creator_class_kwargs(creator: UITx_Creator) -> dict:
     return {
         UITx_Creator.__name__: UITx_Creator.cls_kwargs(
@@ -383,7 +391,14 @@ def test_open_incomplete_psbt_reports_error_without_creating_tab(
 ) -> None:
     window = MagicMock()
     window.config.network = bdk.Network.REGTEST
+    window.mempool_manager.network_config.mempool_url = None
+    window.get_tx_viewer.return_value = None
+    window.wallet_functions.get_wallets.return_value = {}
     window.tr.side_effect = lambda text: text
+    window._reuse_psbt_viewer.side_effect = lambda psbt: MainWindow._reuse_psbt_viewer(window, psbt)
+    window._download_psbt_parents.side_effect = lambda verification, hidden: (
+        MainWindow._download_psbt_parents(window, verification, hidden)
+    )
     message = MagicMock()
     monkeypatch.setattr("bitcoin_safe.gui.qt.main.Message", message)
     create_viewer = MagicMock()
@@ -391,8 +406,9 @@ def test_open_incomplete_psbt_reports_error_without_creating_tab(
 
     assert MainWindow.open_psbt_in_tab(window, psbt_without_input_utxos) is None
     message.assert_called_once()
-    assert "lacks the input UTXOs" in message.call_args.args[0]
-    window.get_tx_viewer.assert_not_called()
+    assert "no block explorer is configured" in message.call_args.args[0]
+    window.loop_in_thread.run_task.assert_not_called()
+    window.mempool_manager.fetch_transaction.assert_not_called()
     create_viewer.assert_not_called()
 
 
@@ -461,7 +477,11 @@ def test_edit_psbt_with_only_foreign_inputs_uses_open_wallet(
 
 @pytest.mark.marker_qt_2
 def test_import_outpoints_selects_local_and_resolved_foreign_inputs(
-    qtbot: QtBot, mytest_start_time: datetime, test_config: ConfigForTest, monkeypatch: pytest.MonkeyPatch
+    qtbot: QtBot,
+    mytest_start_time: datetime,
+    test_config: ConfigForTest,
+    monkeypatch: pytest.MonkeyPatch,
+    approve_previous_transaction_downloads: MagicMock,
 ) -> None:
     shutter = Shutter(qtbot, name=f"{mytest_start_time.timestamp()}_import_outpoints")
     shutter.create_symlink(test_config=test_config)
@@ -498,18 +518,33 @@ def test_import_outpoints_selects_local_and_resolved_foreign_inputs(
                 return foreign_tx
             raise ValueError("offline")
 
-        monkeypatch.setattr(creator.mempool_manager, "fetch_transaction", fetch)
+        fetch_mock = AsyncMock(side_effect=fetch)
+        monkeypatch.setattr(creator.mempool_manager, "fetch_transaction", fetch_mock)
         errors: list[str] = []
         monkeypatch.setattr(
             "bitcoin_safe.gui.qt.ui_tx.ui_tx_creator.Message", lambda text, **kwargs: errors.append(text)
         )
+        consent = approve_previous_transaction_downloads
+        consent.reset_mock()
         creator.import_outpoints([local_points[0]], select=True)
         qtbot.waitUntil(lambda: not creator._import_busy, timeout=10_000)
         assert creator.selected_outpoints == {local_points[0]}
         assert creator.column_inputs.checkBox_manual_coin_select.isChecked()
         assert set(creator.utxo_list.get_selected_outpoints()) == {local_points[0]}
+        consent.assert_not_called()
 
+        consent.return_value = False
         creator.import_outpoints([local_points[1], foreign_op, missing], select=True)
+        assert not creator._import_busy
+        assert creator.selected_outpoints == {local_points[0]}
+        consent.assert_called_once()
+        fetch_mock.assert_not_awaited()
+        assert not errors
+
+        consent.reset_mock()
+        consent.return_value = True
+        creator.import_outpoints([local_points[1], foreign_op, missing], select=True)
+        consent.assert_called_once()
         qtbot.waitUntil(lambda: not creator._import_busy, timeout=10_000)
         expected = set(local_points) | {foreign_op}
         assert errors and "offline" in errors[0]
@@ -1330,7 +1365,11 @@ def test_reset_discards_late_foreign_import(
 
 @pytest.mark.marker_qt_2
 def test_psbt_merge_is_atomic_when_an_input_cannot_be_resolved(
-    qtbot: QtBot, mytest_start_time: datetime, test_config: ConfigForTest, monkeypatch: pytest.MonkeyPatch
+    qtbot: QtBot,
+    mytest_start_time: datetime,
+    test_config: ConfigForTest,
+    monkeypatch: pytest.MonkeyPatch,
+    approve_previous_transaction_downloads: MagicMock,
 ) -> None:
     shutter = Shutter(qtbot, name=f"{mytest_start_time.timestamp()}_atomic_psbt")
     shutter.create_symlink(test_config=test_config)
@@ -1368,12 +1407,25 @@ def test_psbt_merge_is_atomic_when_an_input_cannot_be_resolved(
                 return transactions[0]
             raise ValueError("offline")
 
-        monkeypatch.setattr(creator.mempool_manager, "fetch_transaction", fetch)
+        fetch_mock = AsyncMock(side_effect=fetch)
+        monkeypatch.setattr(creator.mempool_manager, "fetch_transaction", fetch_mock)
         errors: list[str] = []
         monkeypatch.setattr(
             "bitcoin_safe.gui.qt.ui_tx.ui_tx_creator.Message", lambda text, **kwargs: errors.append(text)
         )
+        consent = approve_previous_transaction_downloads
+        consent.return_value = False
         creator.merge_psbt(psbt)
+        assert not creator._import_busy
+        fetch_mock.assert_not_awaited()
+        consent.assert_called_once()
+        assert not creator.foreign_inputs
+        assert not creator.selected_outpoints
+        assert creator.recipients.recipients == [existing]
+        consent.reset_mock()
+        consent.return_value = True
+        creator.merge_psbt(psbt)
+        consent.assert_called_once()
         qtbot.waitUntil(lambda: not creator._import_busy, timeout=10_000)
         assert errors and "offline" in errors[0]
         assert not creator.foreign_inputs
@@ -1536,11 +1588,10 @@ def test_psbt_merge_rechecks_selection_after_resolution(
         )
         started, release = Event(), Event()
 
-        async def delayed_resolve(*args, **kwargs):
+        def delayed_resolve(*args, **kwargs):
             started.set()
-            while not release.is_set():
-                await asyncio.sleep(0.01)
-            return await resolve_foreign_outpoints(*args, **kwargs)
+            assert release.wait(10)
+            return resolve_foreign_outpoints(*args, **kwargs)
 
         monkeypatch.setattr(
             "bitcoin_safe.gui.qt.ui_tx.ui_tx_creator.resolve_foreign_outpoints", delayed_resolve

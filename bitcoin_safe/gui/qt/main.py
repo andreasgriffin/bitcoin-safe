@@ -48,7 +48,7 @@ import bdkpython as bdk
 from bitcoin_qr_tools.data import Data, DataType
 from bitcoin_qr_tools.gui.bitcoin_video_widget import BitcoinVideoWidget, DecodingException
 from bitcoin_qr_tools.multipath_descriptor import convert_to_multipath_descriptor
-from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
+from bitcoin_safe_lib.async_tools.loop_in_thread import ExcInfo, LoopInThread
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTools, SignalTracker
 from bitcoin_safe_lib.gui.qt.util import question_dialog
 from bitcoin_safe_lib.storage import Storage
@@ -93,6 +93,7 @@ from bitcoin_safe.client import Client, ProgressInfo
 from bitcoin_safe.client_helpers import SyncStatus
 from bitcoin_safe.constants import APP_NAME, LOGO_NAME
 from bitcoin_safe.execute_config import DEMO_MODE, IS_PRODUCTION
+from bitcoin_safe.foreign_utxo_resolver import resolve_psbt_inputs
 from bitcoin_safe.gui.qt.about_tab import UpdateStatus
 from bitcoin_safe.gui.qt.broadcast import BroadcastCoordinator, unique_wallet_routes
 from bitcoin_safe.gui.qt.btcpay_web_button import DonateDialog
@@ -141,13 +142,9 @@ from bitcoin_safe.wallet_util import get_default_categories
 
 from ...config import UserConfig
 from ...fx import FX
-from ...mempool_manager import MempoolManager
-from ...psbt_util import FeeInfo, psbt_prev_txouts, read_psbt
-from ...pythonbdk_types import (
-    BlockchainType,
-    TransactionDetails,
-    get_prev_outpoints,
-)
+from ...mempool_manager import MempoolManager, explorer_settings, fetch_missing_previous_transactions
+from ...psbt_util import FeeInfo, PsbtInputVerification
+from ...pythonbdk_types import BlockchainType, TransactionDetails
 from ...signals import Signals, UpdateFilter, UpdateFilterReason, WalletFunctions
 from . import address_dialog
 from .attached_widgets import AttachedWidgets
@@ -166,6 +163,7 @@ from .util import (
     ELECTRUM_SERVER_DELAY_MEMPOOL_TX,
     Message,
     MessageType,
+    approve_previous_transaction_download,
     caught_exception_message,
     center_on_screen,
     delayed_execution,
@@ -2097,7 +2095,6 @@ class MainWindow(UnlockableMainWindow):
             mempool_manager=self.mempool_manager,
             network=self.config.network,
             data=data,
-            outpoints=get_prev_outpoints(tx),
             client=self.get_client_of_any_wallet(),
             parent=self.tab_wallets,
             fee_info=(
@@ -2114,90 +2111,110 @@ class MainWindow(UnlockableMainWindow):
         )
         viewer.set_tab_properties(chain_position=chain_position)
 
-    def open_psbt_in_tab(
-        self,
-        tx: bdk.Psbt | TxBuilderInfos | str | TransactionDetails,
-    ):
-        """Open psbt in tab."""
-        psbt: bdk.Psbt | None = None
+    def open_psbt_in_tab(self, tx: bdk.Psbt | TxBuilderInfos | str) -> None:
+        """Open a new PSBT or import signatures into its existing viewer."""
         hidden_tx_infos: HiddenTxUiInfos | None = None
-
-        logger.debug(f"tx is of type {type(tx)}")
-
         try:
-            # converting to TxBuilderResult
             if isinstance(tx, TxBuilderInfos):
                 hidden_tx_infos = tx.hidden_tx_infos
                 tx = tx.psbt
-                logger.debug(f"Converted TxBuilderInfos --> {type(tx)}")
+            psbt = bdk.Psbt(tx) if isinstance(tx, str) else tx
+            if self._reuse_psbt_viewer(psbt):
+                return
 
-            if isinstance(tx, bdk.Psbt):
-                logger.debug("Got a PartiallySignedTransaction")
-                psbt = tx
-
-            if isinstance(tx, str):
-                psbt = bdk.Psbt(tx)
-                logger.debug(f"Converted str to {type(tx)}")
-
-            if isinstance(tx, TransactionDetails):
-                logger.debug("is bdk.TransactionDetails")
-                raise Exception("cannot handle TransactionDetails")
-
-            if not psbt:
-                logger.error("tx could not be converted to a psbt")
-                return None
-
-            extracted_tx = psbt.extract_tx()
-            data = Data.from_psbt(psbt, network=self.config.network)
-            txout_dict = psbt_prev_txouts(read_psbt(psbt))
-            fee_info = FeeInfo.estimate_segwit_fee_rate_from_psbt(psbt)
-        except bdk.ExtractTxError.MissingInputValue as e:
-            Message(
-                self.tr("Could not open PSBT, because it lacks the input UTXOs.")
-                + f"\n{type(e).__name__}\n{e}",
-                type=MessageType.Error,
-                parent=self,
+            verification = resolve_psbt_inputs(
+                PsbtInputVerification(psbt), get_wallets(self.wallet_functions)
             )
-            return None
-        except Exception as e:
-            Message(
-                self.tr("Could not open PSBT") + f"\n{type(e).__name__}\n{e}",
-                type=MessageType.Error,
-                parent=self,
+            if verification.missing_txids:
+                self._download_psbt_parents(verification, hidden_tx_infos)
+            else:
+                self._open_verified_psbt_in_tab(verification.finish(), hidden_tx_infos)
+        except Exception as exc:
+            Message(self.tr("Could not verify PSBT inputs") + f"\n{exc}", type=MessageType.Error, parent=self)
+
+    def _reuse_psbt_viewer(self, psbt: bdk.Psbt) -> bool:
+        """The existing viewer's signature importer verifies the incoming PSBT."""
+        existing = self.get_tx_viewer(txid=str(psbt.extract_tx_unchecked_fee_rate().compute_txid()))
+        if not existing or existing.data.data_type not in (DataType.Tx, DataType.PSBT):
+            return False
+        if existing.data.data_type == DataType.PSBT:
+            existing.import_untrusted_psbt(psbt)
+        self.tab_wallets.setCurrentWidget(existing)
+        return True
+
+    def _download_psbt_parents(
+        self, verification: PsbtInputVerification, hidden_tx_infos: HiddenTxUiInfos | None
+    ) -> None:
+        """Ask before fetching missing parents; never download for an existing viewer."""
+        approved_txids = verification.missing_txids
+        network = self.config.network
+        settings = explorer_settings(self.mempool_manager.network_config)
+        _, explorer, _ = settings
+        if not explorer:
+            raise ValueError(
+                self.tr("Previous transactions are missing and no block explorer is configured.")
             )
-            return None
+        if not approve_previous_transaction_download(len(approved_txids), explorer):
+            return
 
-        if not isinstance(data.data, bdk.Psbt):
-            logger.warning(f"wrong datatype {type(data.data)=}")
-            return None
+        def current() -> bool:
+            return (
+                not self._before_close_was_run
+                and self.config.network == network
+                and explorer_settings(self.mempool_manager.network_config) == settings
+            )
 
-        existing_tx_viewer = self.get_tx_viewer(txid=str(extracted_tx.compute_txid()))
-        if existing_tx_viewer:
-            # if the tab_data is a tx, then just dismiss the psbt (a tx is better than a psbt)
-            if existing_tx_viewer.data.data_type == DataType.Tx:
-                self.tab_wallets.setCurrentWidget(existing_tx_viewer)
-                return None
-            # if tab_data is a psbt, then add the signature from data
-            if existing_tx_viewer.data.data_type == DataType.PSBT:
-                existing_tx_viewer.import_untrusted_psbt(psbt)
-                self.tab_wallets.setCurrentWidget(existing_tx_viewer)
-                return None
+        # A wallet may have synced while the consent dialog was open.
+        if not current() or self._reuse_psbt_viewer(verification.psbt):
+            return
+        resolve_psbt_inputs(verification, get_wallets(self.wallet_functions))
+        if not verification.missing_txids:
+            self._open_verified_psbt_in_tab(verification.finish(), hidden_tx_infos)
+            return
 
-        viewer = create_tx_viewer(
-            config=self.config,
-            wallet_functions=self.wallet_functions,
-            fx=self.fx,
-            mempool_manager=self.mempool_manager,
-            network=self.config.network,
-            data=data,
-            outpoints=get_prev_outpoints(extracted_tx),
-            client=self.get_client_of_any_wallet(),
-            parent=self.tab_wallets,
-            fee_info=fee_info,
-            txout_dict=txout_dict,
-            hidden_tx_infos=hidden_tx_infos,
-        )
+        async def download_psbt_inputs() -> bdk.Psbt:
+            parents = await fetch_missing_previous_transactions(
+                sorted(approved_txids & verification.missing_txids), self.mempool_manager, settings
+            )
+            for parent in parents.values():
+                if isinstance(parent, Exception):
+                    raise parent
+                verification.add_transactions([parent])
+            return verification.finish()
 
+        def downloaded(psbt: bdk.Psbt) -> None:
+            if current():
+                self._open_verified_psbt_in_tab(psbt, hidden_tx_infos)
+
+        def on_error(error: ExcInfo) -> None:
+            if not self._before_close_was_run and self.config.network == network:
+                Message(
+                    self.tr("Could not verify PSBT inputs") + f"\n{error[1]}",
+                    type=MessageType.Error,
+                    parent=self,
+                )
+
+        self.loop_in_thread.run_task(download_psbt_inputs(), on_success=downloaded, on_error=on_error)
+
+    def _open_verified_psbt_in_tab(self, psbt: bdk.Psbt, hidden_tx_infos: HiddenTxUiInfos | None) -> None:
+        try:
+            # A viewer may have been opened while the download was in progress.
+            if self._reuse_psbt_viewer(psbt):
+                return
+            viewer = create_tx_viewer(
+                config=self.config,
+                wallet_functions=self.wallet_functions,
+                fx=self.fx,
+                mempool_manager=self.mempool_manager,
+                network=self.config.network,
+                data=Data.from_psbt(psbt, network=self.config.network),
+                client=self.get_client_of_any_wallet(),
+                parent=self.tab_wallets,
+                hidden_tx_infos=hidden_tx_infos,
+            )
+        except Exception as exc:
+            Message(self.tr("Could not verify PSBT inputs") + f"\n{exc}", type=MessageType.Error, parent=self)
+            return
         self.tab_wallets.root.addChildNode(
             SidebarNode(icon=None, title="", data=viewer, widget=viewer, closable=True)
         )

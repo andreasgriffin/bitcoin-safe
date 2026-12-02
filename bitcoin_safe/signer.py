@@ -54,7 +54,7 @@ from bitcoin_safe.constants import LOGO_NAME
 from bitcoin_safe.descriptors import get_simple_pubkey_providers
 from bitcoin_safe.gui.qt.util import Message, MessageType, caught_exception_message, svg_tools
 from bitcoin_safe.i18n import translate
-from bitcoin_safe.psbt_util import PartialSig, unsigned_tx_bytes
+from bitcoin_safe.psbt_util import PartialSig, PsbtInputVerification, unsigned_tx_bytes
 
 from .gui.qt.dialog_import import ImportDialog
 from .keystore import KeyStoreImporterTypes
@@ -195,7 +195,8 @@ class AbstractSignatureImporter(QObject):
                 # 'combine' will throw an error if the new PSBT doesnt match original_psbt
                 # (different inputs or outputs) will not be allowed
                 # https://docs.rs/bitcoin/0.32.6/src/bitcoin/psbt/mod.rs.html#222
-                psbt2 = original_psbt.combine(scanned_psbt)
+                scanned_psbt = PsbtInputVerification(scanned_psbt, prev_tx_supplier=original_psbt).finish()
+                psbt2 = PsbtInputVerification(original_psbt.combine(scanned_psbt)).finish()
 
                 if psbt2.serialize() == original_psbt.serialize():
                     Message(
@@ -244,6 +245,13 @@ class AbstractSignatureImporter(QObject):
             Message(
                 self.tr("The input is incompatible with the PSBT to be signed.")
                 + f"\n{type(e).__name__}\n{e}",
+                type=MessageType.Error,
+                parent=self._message_parent(),
+            )
+            return
+        except Exception as e:
+            Message(
+                self.tr("Could not verify PSBT inputs") + f"\n{e}",
                 type=MessageType.Error,
                 parent=self._message_parent(),
             )
