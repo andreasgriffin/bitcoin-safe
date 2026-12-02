@@ -476,6 +476,52 @@ def test_edit_psbt_with_only_foreign_inputs_uses_open_wallet(
 
 
 @pytest.mark.marker_qt_2
+def test_edit_transaction_downloads_missing_foreign_input(
+    qtbot: QtBot,
+    mytest_start_time: datetime,
+    test_config: ConfigForTest,
+    monkeypatch: pytest.MonkeyPatch,
+    approve_previous_transaction_downloads: MagicMock,
+) -> None:
+    shutter = Shutter(qtbot, name=f"{mytest_start_time.timestamp()}_edit_missing_foreign")
+    shutter.create_symlink(test_config=test_config)
+    with main_window_context(test_config=test_config) as main_window:
+        qt_wallet = setup_single_sig_wallet(
+            main_window=main_window,
+            qtbot=qtbot,
+            shutter=shutter,
+            test_config=test_config,
+            wallet_name="edit_missing_foreign",
+            seed=test_seeds[0],
+        )
+        creator = qt_wallet.uitx_creator
+        foreign_tx = transaction([b"\x00\x14" + b"\x42" * 20])
+        foreign_op = OutPoint(txid=foreign_tx.compute_txid(), vout=0)
+        fetch = AsyncMock(return_value=foreign_tx)
+        monkeypatch.setattr(creator.mempool_manager, "fetch_transaction", fetch)
+        info = TxUiInfos(hide_UTXO_selection=False)
+        info.source_tx_inputs[foreign_op] = None
+
+        consent = approve_previous_transaction_downloads
+        consent.return_value = False
+        creator.set_ui(info)
+        consent.assert_called_once()
+        fetch.assert_not_awaited()
+        assert foreign_op in creator.selected_outpoints
+        assert foreign_op not in creator.foreign_inputs
+
+        consent.reset_mock()
+        consent.return_value = True
+        creator.set_ui(info)
+        consent.assert_called_once()
+        qtbot.waitUntil(lambda: not creator._import_busy, timeout=10_000)
+        fetch.assert_awaited_once_with(foreign_tx.compute_txid())
+        assert foreign_op in creator.selected_outpoints
+        assert creator.foreign_inputs[foreign_op].psbt_input.non_witness_utxo is not None
+        assert foreign_op in creator.get_outpoints()
+
+
+@pytest.mark.marker_qt_2
 def test_import_outpoints_selects_local_and_resolved_foreign_inputs(
     qtbot: QtBot,
     mytest_start_time: datetime,
@@ -605,6 +651,10 @@ def test_import_mixed_psbt_resolves_and_rebuilds_outputs(
         imported = bdk.Psbt.from_unsigned_tx(original_tx)
         fetch = AsyncMock(return_value=foreign_tx)
         monkeypatch.setattr(creator.mempool_manager, "fetch_transaction", fetch)
+        errors: list[str] = []
+        monkeypatch.setattr(
+            "bitcoin_safe.gui.qt.ui_tx.ui_tx_creator.Message", lambda text, **kwargs: errors.append(text)
+        )
         missing = OutPoint.from_str("ab" * 32 + ":0")
         edit_infos = TxUiInfos(hide_UTXO_selection=False)
         edit_infos.source_tx_inputs = {
@@ -631,7 +681,8 @@ def test_import_mixed_psbt_resolves_and_rebuilds_outputs(
             assert edited.column_inputs.upper_widget_category_selection.isHidden()
             assert edited.foreign_inputs[foreign_op].psbt_input.non_witness_utxo is not None
             assert [(r.address, r.amount) for r in edited.recipients.recipients] == [(str(address), 12_000)]
-            fetch.assert_not_awaited()
+            fetch.assert_awaited_once()
+            assert errors and str(missing) in errors[0]
 
             edited.set_selected_outpoints({foreign_op})
             row = edited.utxo_list.find_row_by_key(foreign_op)
@@ -670,10 +721,8 @@ def test_import_mixed_psbt_resolves_and_rebuilds_outputs(
             assert not readonly.utxo_list.allow_edit
         finally:
             readonly.close()
-        errors: list[str] = []
-        monkeypatch.setattr(
-            "bitcoin_safe.gui.qt.ui_tx.ui_tx_creator.Message", lambda text, **kwargs: errors.append(text)
-        )
+        errors.clear()
+        fetch.reset_mock()
         confirm_change = MagicMock(return_value=True)
         monkeypatch.setattr("bitcoin_safe.gui.qt.ui_tx.ui_tx_creator.question_dialog", confirm_change)
         creator.column_fee.fee_group.spin_fee_rate.setValue(2)
@@ -1358,9 +1407,9 @@ def test_reset_discards_late_foreign_import(
         creator.set_ui(edited)
         assert creator.selected_outpoints == {op}
         assert op in creator.utxo_list.outpoints
-        assert op not in creator.get_outpoints()
-        qtbot.wait(100)
-        assert len(requested) == 1
+        qtbot.waitUntil(lambda: not creator._import_busy, timeout=10_000)
+        assert op in creator.get_outpoints()
+        assert len(requested) == 2
 
 
 @pytest.mark.marker_qt_2

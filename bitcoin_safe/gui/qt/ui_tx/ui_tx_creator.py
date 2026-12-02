@@ -1015,43 +1015,6 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
             not busy and not (self.initial_tx_ui_infos and self.initial_tx_ui_infos.utxos_read_only)
         )
 
-    def _restore_source_tx_inputs(self, source_tx_inputs: dict[OutPoint, bdk.Input | None]) -> None:
-        if not self.wallet:
-            return
-        wallet = self.wallet
-        foreign_points = list(
-            source_tx_inputs.keys() - self._local_input_outpoints() - self.foreign_inputs.keys()
-        )
-        if not foreign_points:
-            return
-        supplied = {op: item for op, item in source_tx_inputs.items() if item is not None}
-        wallets = [wallet] + [other for other in get_wallets(self.wallet_functions) if other != wallet]
-        generation = self._import_generation
-        self._set_import_busy(True)
-
-        def current() -> bool:
-            return generation == self._import_generation and self.wallet is wallet
-
-        def on_success(result: tuple[dict[OutPoint, ForeignUtxo], list[str]]) -> None:
-            if current():
-                self._add_foreign_inputs(result[0])
-                if result[0]:
-                    self.show_all_inputs()
-                self.refresh_inputs()
-                self.on_input_changed(RefreshCounterKey.UTXO_SELECTION)
-
-        def on_done(_: Any) -> None:
-            if current():
-                self._set_import_busy(False)
-
-        existing_inputs = dict(self.foreign_inputs)
-
-        async def restore() -> tuple[dict[OutPoint, ForeignUtxo], list[str]]:
-            known, parents = collect_foreign_parents(foreign_points, wallets, supplied, existing_inputs)
-            return resolve_foreign_outpoints(wallet, wallets, known, parents, supplied, existing_inputs)
-
-        self.loop_in_thread.run_task(restore(), on_success=on_success, on_done=on_done)
-
     def import_outpoints(
         self,
         outpoints: list[OutPoint],
@@ -1059,6 +1022,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         parse_errors: list[str] | None = None,
         psbt: bdk.Psbt | None = None,
         skip_spent: bool = False,
+        source_inputs: dict[OutPoint, bdk.Input] | None = None,
     ) -> None:
         if not self.wallet or not outpoints or self._import_busy:
             return
@@ -1075,7 +1039,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         wallet = self.wallet
         wallets = [wallet] + [other for other in get_wallets(self.wallet_functions) if other != wallet]
         local = {utxo.outpoint: utxo for utxo in wallet.get_all_utxos()}
-        psbt_inputs = {}
+        psbt_inputs = source_inputs or {}
         tx = psbt.extract_tx_unchecked_fee_rate() if psbt else None
         if psbt:
             psbt_inputs = dict(zip(outpoints, psbt.input(), strict=True))
@@ -1718,8 +1682,12 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         source_tx_inputs = {
             op: item for op, item in tx_ui_infos.source_tx_inputs.items() if op in self.selected_outpoints
         }
-        if source_tx_inputs:
-            self._restore_source_tx_inputs(source_tx_inputs)
+        foreign_points = list(
+            source_tx_inputs.keys() - self._local_input_outpoints() - self.foreign_inputs.keys()
+        )
+        if foreign_points:
+            supplied = {op: item for op, item in source_tx_inputs.items() if item is not None}
+            self.import_outpoints(foreign_points, select=False, source_inputs=supplied)
 
     def close(self):
         """Close."""
