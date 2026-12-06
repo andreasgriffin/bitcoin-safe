@@ -1,0 +1,86 @@
+name: Submit package releases
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Draft release version (for example 2.4.1)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# Serialize submissions so concurrent manual runs cannot create duplicate PRs.
+concurrency:
+  group: package-release-submissions
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    outputs:
+      commit: ${{ steps.release.outputs.commit }}
+      flathub: ${{ steps.release.outputs.flathub }}
+      winget: ${{ steps.release.outputs.winget }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Check release and existing pull requests
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.PACKAGE_SUBMISSION_TOKEN }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: python -m tools.package_release check "$RELEASE_VERSION"
+
+  flathub-files:
+    needs: check
+    if: ${{ needs.check.outputs.flathub == 'true' }}
+    uses: ./.github/workflows/generate-flathub-files.yml
+    with:
+      commit: ${{ needs.check.outputs.commit }}
+
+  flathub:
+    needs: [check, flathub-files]
+    if: ${{ needs.check.outputs.flathub == 'true' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v8
+        with:
+          name: flathub-files-${{ github.sha }}
+          path: flathub-output
+      - name: Create Flathub pull request
+        env:
+          GH_TOKEN: ${{ secrets.PACKAGE_SUBMISSION_TOKEN }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_COMMIT: ${{ needs.check.outputs.commit }}
+        run: python -m tools.package_release submit flathub "$RELEASE_VERSION" "$RELEASE_COMMIT"
+
+  winget:
+    needs: check
+    if: ${{ needs.check.outputs.winget == 'true' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Create WinGet pull request
+        env:
+          GH_TOKEN: ${{ secrets.PACKAGE_SUBMISSION_TOKEN }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_COMMIT: ${{ needs.check.outputs.commit }}
+        run: python -m tools.package_release submit winget "$RELEASE_VERSION" "$RELEASE_COMMIT"
