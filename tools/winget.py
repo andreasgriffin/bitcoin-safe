@@ -47,6 +47,8 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
+from bitcoin_safe.constants import APP_NAME
+
 PACKAGE_ID = "org.bitcoin_safe.BitcoinSafe"
 RELEASES = "https://api.github.com/repos/andreasgriffin/bitcoin-safe/releases"
 SCHEMA = "1.28.0"
@@ -62,7 +64,7 @@ def latest_release() -> tuple[str, str, str]:
     version = release["tag_name"]
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise ValueError(f"Unexpected release version: {version}")
-    name = f"Bitcoin-Safe-{version}-setup.exe"
+    name = f"{APP_NAME}-{version}-setup.exe"
     assets = [asset for asset in release["assets"] if asset["name"] == name]
     if len(assets) != 1:
         raise ValueError(f"Expected one release asset named {name}")
@@ -102,7 +104,7 @@ def prepare(version: str, url: str, digest: str, output: Path) -> None:
         f"{PACKAGE_ID}.locale.en-US.yaml": (
             f"# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.{SCHEMA}.schema.json\n"
             + common
-            + "PackageLocale: en-US\nPublisher: Andreas Griffin\nPackageName: Bitcoin-Safe\n"
+            + f"PackageLocale: en-US\nPublisher: Andreas Griffin\nPackageName: {APP_NAME}\n"
             + "PackageUrl: https://bitcoin-safe.org/\nLicense: GPL-3.0-only\n"
             + "LicenseUrl: https://github.com/andreasgriffin/bitcoin-safe/blob/main/LICENSE.md\n"
             + f"ShortDescription: {short_description}\n"
