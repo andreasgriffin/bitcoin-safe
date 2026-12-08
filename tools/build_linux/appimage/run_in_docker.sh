@@ -133,12 +133,6 @@ appdir_python -m pip uninstall -y poetry pip
 mv "$PROJECT_ROOT/.original.venv" "$PROJECT_ROOT/.venv" # moving the .venv back
 
 
-info "copying zbar"
-mkdir -p "$APPDIR/usr/lib/"
-cp /usr/lib/x86_64-linux-gnu/libzbar* "$APPDIR/usr/lib/"
-cp /usr/lib/x86_64-linux-gnu/libzbar.so.0 "$APPDIR/usr/lib/libzbar.so"  # otherwise it is not detected
-
-
 info "desktop integration."
 cp "$CONTRIB_APPIMAGE/bitcoin-safe.desktop" "$APPDIR/bitcoin-safe.desktop"
 cp "$CONTRIB/resources/icon.svg" "$APPDIR/bitcoin-safe.svg"

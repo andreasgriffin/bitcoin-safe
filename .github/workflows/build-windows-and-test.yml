@@ -309,7 +309,7 @@ jobs:
             for ($i = 0; $i -lt 30; $i++) {
               if (Test-Path $expectedLogPath) {
                 $content = Get-Content -Path $expectedLogPath -Raw -ErrorAction SilentlyContinue
-                if ($content -match 'pyzbar could be loaded successfully' -and
+                if ($content -match 'zxingcpp could be loaded successfully' -and
                     $content -match 'mainwindow showevent') {
                   $resolvedLogPath = $expectedLogPath
                   $logEntryFound = $true
@@ -322,10 +322,10 @@ jobs:
             if (-not $logEntryFound) {
               throw "Did not find required startup log entries in $expectedLogPath"
             }
-            if ($content -notmatch 'pyzbar could be loaded successfully') {
-              throw "Did not find 'pyzbar could be loaded successfully' in $expectedLogPath"
+            if ($content -notmatch 'zxingcpp could be loaded successfully') {
+              throw "Did not find 'zxingcpp could be loaded successfully' in $expectedLogPath"
             }
-            Write-Log "Verified 'pyzbar could be loaded successfully' in application log."
+            Write-Log "Verified 'zxingcpp could be loaded successfully' in application log."
             if ($content -notmatch 'mainwindow showevent') {
               throw "Did not find 'mainwindow showevent' in $expectedLogPath"
             }

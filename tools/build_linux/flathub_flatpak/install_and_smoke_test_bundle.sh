@@ -64,10 +64,10 @@ smoke_test_bundle() {
 
     test -f "${log_file}" || fail "Expected Flatpak log file ${log_file} was not created."
     grep -q 'Starting Bitcoin-Safe' "${log_file}" || fail "Startup banner missing from Flatpak log."
-    grep -q 'pyzbar could be loaded successfully' "${log_file}" \
-        || fail "pyzbar did not load successfully inside Flatpak."
+    grep -q 'zxingcpp could be loaded successfully' "${log_file}" \
+        || fail "zxingcpp did not load successfully inside Flatpak."
 
-    if grep -Eq 'ModuleNotFoundError|ImportError|failed to load pyzbar|error while loading shared libraries|KDE platform plugin is loaded but SNI unavailable' \
+    if grep -Eq 'ModuleNotFoundError|ImportError|failed to load zxingcpp|error while loading shared libraries|KDE platform plugin is loaded but SNI unavailable' \
         "${log_file}" "${RUN_LOG}"; then
         cat "${RUN_LOG}" >&2 || true
         cat "${log_file}" >&2 || true

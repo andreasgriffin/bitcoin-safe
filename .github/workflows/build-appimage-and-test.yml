@@ -327,16 +327,16 @@ jobs:
             exit 1
           fi
           for i in $(seq 1 30); do
-            if grep -q "pyzbar could be loaded successfully" "$LOG_PATH" \
+            if grep -q "zxingcpp could be loaded successfully" "$LOG_PATH" \
               && grep -q "mainwindow showevent" "$LOG_PATH"; then
-              echo "Found expected pyzbar log entry"
+              echo "Found expected zxingcpp log entry"
               echo "Found expected mainwindow showevent log entry"
               break
             fi
             sleep 2
           done
-          if ! grep -q "pyzbar could be loaded successfully" "$LOG_PATH"; then
-            echo "Expected 'pyzbar could be loaded successfully' log entry not found"
+          if ! grep -q "zxingcpp could be loaded successfully" "$LOG_PATH"; then
+            echo "Expected 'zxingcpp could be loaded successfully' log entry not found"
             tail -n 100 "$LOG_PATH" || true
             exit 1
           fi

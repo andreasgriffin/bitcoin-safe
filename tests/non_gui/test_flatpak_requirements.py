@@ -187,3 +187,12 @@ def test_offline_lock_hash_matches_poetry(tmp_path: Path, content: str) -> None:
     lock_hash = Locker(lock, tomllib.loads(content))._get_content_hash()
     lock.write_text(f'[metadata]\ncontent-hash = "{lock_hash}"\n')
     tracked_repo_files.verify_poetry_lock_is_fresh(tmp_path)
+
+
+def test_zxing_wheel_and_native_modules_are_packaged() -> None:
+    locked = repo_builder.load_toml(repo_builder.REPO_ROOT / "poetry.lock")
+    package = next(item for item in locked["package"] if item["name"] == "zxing-cpp")
+    artifact = repo_builder.choose_artifact(package["name"], package["version"], package["files"])
+    assert "cp312-abi3-manylinux" in artifact["file"]
+    native_modules = repo_builder.build_native_modules(repo_builder.load_native_git_dependencies())
+    assert [module["name"] for module in native_modules] == ["hidapi"]

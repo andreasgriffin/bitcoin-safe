@@ -70,7 +70,7 @@ hiddenimports += collect_submodules('reportlab.graphics.barcode')
 hiddenimports += list(EXTERNAL_PLUGIN_HIDDENIMPORTS)
 
 
-packages_with_dlls = [ 'bdkpython', 'nostr_sdk', 'pyzbar', 'pygame', "numpy.libs", "cv2"]
+packages_with_dlls = [ 'bdkpython', 'nostr_sdk', 'zxingcpp', 'pygame', "numpy.libs", "cv2"]
 
 binaries = []
 # Workaround for "Retro Look":

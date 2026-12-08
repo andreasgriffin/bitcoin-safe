@@ -232,8 +232,8 @@ jobs:
         run: |
           LOG_PATH="$HOME/Library/Application Support/bitcoin_safe/bitcoin_safe.log"
           echo "Checking startup log at $LOG_PATH..." | tee -a test_dmg.log
-          if ! grep -q "pyzbar could be loaded successfully" "$LOG_PATH"; then
-            echo "Error: 'pyzbar could be loaded successfully' not found in bitcoin_safe.log" | tee -a test_dmg.log
+          if ! grep -q "zxingcpp could be loaded successfully" "$LOG_PATH"; then
+            echo "Error: 'zxingcpp could be loaded successfully' not found in bitcoin_safe.log" | tee -a test_dmg.log
             exit 1
           fi
           if ! grep -q "mainwindow showevent" "$LOG_PATH"; then

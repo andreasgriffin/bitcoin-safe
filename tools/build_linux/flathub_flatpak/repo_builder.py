@@ -390,7 +390,7 @@ def parse_shell_assignments(path: Path) -> dict[str, str]:
 def load_native_git_dependencies(path: Path = NATIVE_GIT_DEPENDENCIES_FILE) -> dict[str, NativeGitDependency]:
     assignments = parse_shell_assignments(path)
     dependencies: dict[str, NativeGitDependency] = {}
-    for name in ("hidapi", "zbar"):
+    for name in ("hidapi",):
         prefix = name.upper()
         dependencies[name] = NativeGitDependency(
             name=name,
@@ -859,39 +859,6 @@ def build_native_modules(
             ],
             "sources": [
                 native_git_source_entry(dependencies["hidapi"]),
-            ],
-        },
-        {
-            "name": "zbar",
-            "buildsystem": "autotools",
-            "config-opts": [
-                "--enable-pthread=no",
-                "--enable-doc=no",
-                "--with-python=no",
-                "--with-gtk=no",
-                "--with-qt=no",
-                "--with-java=no",
-                "--with-imagemagick=no",
-                "--with-dbus=no",
-                "--with-x=no",
-                "--enable-video=no",
-                "--with-jpeg=no",
-                "--enable-codes=qrcode",
-                "--disable-static",
-                "--enable-shared",
-            ],
-            "cleanup": [
-                "/bin",
-            ],
-            "sources": [
-                native_git_source_entry(dependencies["zbar"]),
-                {
-                    "type": "script",
-                    "dest-filename": "autogen.sh",
-                    "commands": [
-                        "exec autoreconf -vfi",
-                    ],
-                },
             ],
         },
     ]

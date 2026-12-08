@@ -58,7 +58,7 @@ hiddenimports += collect_submodules('reportlab.graphics.barcode')
 # imports of plugin-host and packaged-app modules must be bundled explicitly.
 hiddenimports += list(EXTERNAL_PLUGIN_HIDDENIMPORTS)
 
-packages_with_dlls = [ 'bdkpython', 'nostr_sdk', 'pyzbar', 'pygame', "numpy.libs", "cv2"]
+packages_with_dlls = [ 'bdkpython', 'nostr_sdk', 'zxingcpp', 'pygame', "numpy.libs", "cv2"]
 
 binaries = []
 # Workaround for "Retro Look":
