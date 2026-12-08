@@ -598,7 +598,7 @@ requests = "^2.31.0"
 type = "git"
 url = "https://github.com/andreasgriffin/bitcoin-nostr-chat.git"
 reference = "extract-bitcoin-data"
-resolved_reference = "76462c575f55a16f8b65e6800cc7d1bce1c055ca"
+resolved_reference = "071358f2a74cd6ea65462e885c28fd47f1923a78"
 
 [[package]]
 name = "bitcoin-qr-tools"
@@ -628,7 +628,7 @@ segno = "1.6.1"
 type = "git"
 url = "https://github.com/andreasgriffin/bitcoin-qr-tools.git"
 reference = "extract-bitcoin-data"
-resolved_reference = "dd0f5459951f8a095692a89ab464f4b9e9f23606"
+resolved_reference = "bc2cbfa7338e926a7d61fce56ba87c9d069106f7"
 
 [[package]]
 name = "bitcoin-safe-lib"
@@ -653,7 +653,7 @@ pyqt6 = "^6.9.0"
 type = "git"
 url = "https://github.com/andreasgriffin/bitcoin-safe-lib.git"
 reference = "extract-bitcoin-data"
-resolved_reference = "d2a7cf181e807b02f044c6d189287222d0b350e7"
+resolved_reference = "8c6001f44e696798322bb187ca1d4666a88a2cfc"
 
 [[package]]
 name = "bitcoin-usb"
@@ -681,7 +681,7 @@ trezor = "^0.20.0"
 type = "git"
 url = "https://github.com/andreasgriffin/bitcoin-usb.git"
 reference = "extract-bitcoin-data"
-resolved_reference = "ba79a4e747c0ee5302fab7a367cf4aa1c1b4c681"
+resolved_reference = "dada611ffe3af386cb428145e07a071c2023fe38"
 
 [[package]]
 name = "bleak"
