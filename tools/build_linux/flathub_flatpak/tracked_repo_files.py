@@ -63,6 +63,7 @@ from tools.build_linux.flathub_flatpak.repo_builder import (
     resolve_dependency_modules,
     run_command,
 )
+from tools.build_linux.flathub_flatpak.dependency_audit import audit_tracked_requirements
 from tools.release_notes import iter_release_notes, required_release_notes
 
 APP_ID = APP_METADATA.flatpak_app_id
@@ -425,32 +426,6 @@ def refresh_tracked_generated_assets(context: SourceContext) -> None:
     log_step(f"Refreshed tracked Flathub metainfo asset at {tracked_metainfo}")
 
 
-def validate_tracked_dependency_requirements(
-    backend_packages: list[dict[str, Any]],
-    runtime_packages: list[dict[str, Any]],
-    requirements_header_comment: str | None = None,
-) -> None:
-    tracked_paths = [
-        (
-            tracked_build_backend_requirements_path(),
-            backend_packages,
-            "Flathub build backend requirements",
-        ),
-        (
-            tracked_runtime_requirements_path(),
-            runtime_packages,
-            "Flathub runtime requirements",
-        ),
-    ]
-    with tempfile.TemporaryDirectory(prefix="bitcoin-safe-flathub-requirements-") as tempdir_name:
-        tempdir = Path(tempdir_name)
-        for tracked_path, packages, description in tracked_paths:
-            tracked_path.parent.mkdir(parents=True, exist_ok=True)
-            generated_path = tempdir / tracked_path.name
-            render_requirements(generated_path, packages, header_comment=requirements_header_comment)
-            _validate_generated_file(generated_path, tracked_path, description)
-
-
 def refresh_tracked_dependency_requirements(
     backend_packages: list[dict[str, Any]],
     runtime_packages: list[dict[str, Any]],
@@ -475,14 +450,11 @@ def refresh_tracked_dependency_requirements(
 
 
 def validate_tracked_dependency_requirements_for_context(context: SourceContext) -> None:
-    lock_payload = load_toml(context.tree_root / "poetry.lock")
-    main_packages, all_packages = evaluate_packages(lock_payload)
-    dependencies = resolve_dependency_modules(context, main_packages, all_packages)
-    header_comment = requirements_input_hash_comment(context.tree_root)
-    validate_tracked_dependency_requirements(
-        dependencies.backend_packages,
-        dependencies.runtime_packages,
-        requirements_header_comment=header_comment,
+    audit_tracked_requirements(
+        context.tree_root,
+        requirements_input_hash_comment(context.tree_root),
+        tracked_build_backend_requirements_path(),
+        tracked_runtime_requirements_path(),
     )
 
 

@@ -97,6 +97,7 @@ BUILD_BACKEND_VENDOR_DIR = f"{VENDOR_ROOT}/build-backends"
 BUILD_BACKEND_SOURCE_SUBDIR = "_vendor/build-backends"
 RUNTIME_SOURCE_SUBDIR = "_vendor/runtime"
 GIT_SOURCE_SUBDIR = "_vendor/git-packages"
+BOOTSTRAP_BUILD_REQUIREMENTS = ("poetry-core", "poetry", "setuptools", "wheel")
 FORCE_SDIST_PACKAGES: set[str] = set()
 GIT_RUNTIME_DEPENDENCY_OVERRIDES: dict[str, list[str]] = {
     # bitcoin-safe-lib imports packaging.version.Version at runtime but does not
@@ -775,6 +776,9 @@ def build_dependency_audit_report(
     backend_packages: list[dict[str, Any]],
     lock_packages: dict[str, dict[str, Any]],
     provenance: dict[str, list[BuildRequirement]],
+    *,
+    report_title: str = "FLATHUB BUILD-BACKEND DEPENDENCY AUDIT",
+    summary_label: str = "Resolved build-backend packages",
 ) -> tuple[str, list[str]]:
     packages_by_name = {normalize_project_name(package["name"]): package for package in backend_packages}
     violations: list[str] = []
@@ -783,8 +787,8 @@ def build_dependency_audit_report(
     constraint_failure_count = 0
     hash_failure_count = 0
     lines = [
-        "FLATHUB BUILD-BACKEND DEPENDENCY AUDIT",
-        "======================================",
+        report_title,
+        "=" * len(report_title),
         "",
         "DEPENDENCY PROVENANCE",
         "---------------------",
@@ -820,6 +824,14 @@ def build_dependency_audit_report(
         if not re.fullmatch(r"[0-9a-fA-F]{64}", artifact_hash):
             hash_failure_count += 1
             violations.append(f"{name}=={version_text} has no valid SHA256 artifact hash")
+        elif locked_package is not None and str(locked_package.get("version")) == version_text:
+            locked_hashes = {
+                str(file_entry.get("hash", "")).lower().removeprefix("sha256:")
+                for file_entry in locked_package.get("files", [])
+            }
+            if artifact_hash.lower() not in locked_hashes:
+                hash_failure_count += 1
+                violations.append(f"{name}=={version_text} SHA256 is not present in poetry.lock")
 
         lines.append(f"{name}=={version_text} [{status}]")
         records = provenance.get(normalized, [])
@@ -874,7 +886,7 @@ def build_dependency_audit_report(
         [
             "SUMMARY",
             "-------",
-            f"Resolved build-backend packages: {len(backend_packages)}",
+            f"{summary_label}: {len(backend_packages)}",
             f"Present in poetry.lock: {locked_count}",
             f"Missing from poetry.lock: {unlocked_count}",
             f"Version/direct-URL requirement failures: {constraint_failure_count}",
@@ -1169,7 +1181,7 @@ def collect_backend_specs(
     pypi: PypiIndex,
 ) -> list[BuildRequirement]:
     records = build_requirement_records(
-        ["poetry-core", "poetry", "setuptools", "wheel"],
+        list(BOOTSTRAP_BUILD_REQUIREMENTS),
         "Bitcoin Safe Flatpak build recipe",
         "explicit bootstrap build tools",
     )
