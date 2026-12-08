@@ -35,8 +35,9 @@ from functools import partial
 from typing import cast
 
 import bdkpython as bdk
-from bitcoin_qr_tools.data import Data, DecodingException, WrongNetwork
 from bitcoin_qr_tools.gui.bitcoin_video_widget import BitcoinVideoWidget
+from bitcoin_safe_lib.bitcoin_data.data import Data
+from bitcoin_safe_lib.bitcoin_data.utils import DecodingException, WrongNetwork
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTools, SignalTracker
 from bitcoin_safe_lib.gui.qt.util import question_dialog
 from PyQt6.QtCore import QEvent, QObject, QSize, Qt, pyqtSignal

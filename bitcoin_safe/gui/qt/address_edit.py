@@ -33,7 +33,7 @@ import logging
 from typing import cast
 
 import bdkpython as bdk
-from bitcoin_qr_tools.data import Data, DataType
+from bitcoin_safe_lib.bitcoin_data.data import Data, DataType
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
 from bitcoin_safe_lib.gui.qt.util import question_dialog
 from bitcoin_safe_lib.util_os import webopen

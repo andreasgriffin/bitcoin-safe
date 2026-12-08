@@ -33,8 +33,8 @@ import logging
 from collections.abc import Callable
 
 import bdkpython as bdk
-from bitcoin_qr_tools.data import ConverterXpub
-from bitcoin_qr_tools.multipath_descriptor import is_valid_descriptor
+from bitcoin_safe_lib.bitcoin_data.converter_xpub import ConverterXpub
+from bitcoin_safe_lib.bitcoin_data.multipath_descriptor import is_valid_descriptor
 from bitcoin_usb.address_types import AddressType, SimplePubKeyProvider, get_all_address_types
 from PyQt6.QtCore import QObject
 from PyQt6.QtWidgets import QWidget

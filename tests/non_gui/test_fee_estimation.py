@@ -567,7 +567,7 @@ def test_viewer_handles_native_psbt_decode_failure(monkeypatch: pytest.MonkeyPat
 def test_viewer_refreshes_fee_info_when_psbt_changes(monkeypatch: pytest.MonkeyPatch) -> None:
     from types import SimpleNamespace
 
-    from bitcoin_qr_tools.data import Data
+    from bitcoin_safe_lib.bitcoin_data.data import Data
 
     from bitcoin_safe.gui.qt.ui_tx.ui_tx_viewer import UITx_Viewer
     from tests.non_gui.test_foreign_utxo import transaction
@@ -673,7 +673,7 @@ def test_tx_received_preserves_fee_when_signing_changes_txid(
 ) -> None:
     from types import SimpleNamespace
 
-    from bitcoin_qr_tools.data import Data
+    from bitcoin_safe_lib.bitcoin_data.data import Data
 
     from bitcoin_safe.gui.qt.ui_tx.ui_tx_viewer import UITx_Viewer
     from tests.non_gui.test_foreign_utxo import transaction
@@ -793,7 +793,7 @@ def test_psbt_viewer_uses_size_estimate_instead_of_builder_target(
 ) -> None:
     from types import SimpleNamespace
 
-    from bitcoin_qr_tools.data import Data
+    from bitcoin_safe_lib.bitcoin_data.data import Data
 
     from bitcoin_safe.gui.qt.main import MainWindow
     from bitcoin_safe.gui.qt.qt_wallet import QTWallet, create_tx_viewer

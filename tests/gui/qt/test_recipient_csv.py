@@ -37,7 +37,7 @@ from unittest.mock import patch
 
 import bdkpython as bdk
 import pytest
-from bitcoin_qr_tools.data import Data, DataType
+from bitcoin_safe_lib.bitcoin_data.data import Data, DataType
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot

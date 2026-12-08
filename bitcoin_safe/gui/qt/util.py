@@ -43,7 +43,7 @@ from urllib.parse import urlparse
 
 import bdkpython as bdk
 import PIL.Image as PilImage
-from bitcoin_qr_tools.data import ConverterAddress
+from bitcoin_safe_lib.bitcoin_data.data import ConverterAddress
 from bitcoin_safe_lib.gui.qt.icons import SvgTools
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
 from bitcoin_safe_lib.gui.qt.util import adjust_brightness, is_dark_mode

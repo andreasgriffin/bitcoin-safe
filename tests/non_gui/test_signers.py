@@ -37,9 +37,9 @@ from typing import Literal, cast
 import bdkpython as bdk
 import pytest
 from _pytest.logging import LogCaptureFixture
-from bitcoin_qr_tools.data import Data
-from bitcoin_qr_tools.multipath_descriptor import convert_to_multipath_descriptor
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
+from bitcoin_safe_lib.bitcoin_data.data import Data
+from bitcoin_safe_lib.bitcoin_data.multipath_descriptor import convert_to_multipath_descriptor
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
 from bitcoin_safe_lib.tx_util import hex_to_serialized, serialized_to_hex
 from bitcoin_safe_lib.util import network_kind

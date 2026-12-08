@@ -37,8 +37,8 @@ from time import time
 from typing import Any, cast
 
 import bdkpython as bdk
-from bitcoin_qr_tools.data import Data, DataType
 from bitcoin_safe_lib.async_tools.loop_in_thread import ExcInfo, MultipleStrategy
+from bitcoin_safe_lib.bitcoin_data.data import Data, DataType
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTools
 from bitcoin_safe_lib.gui.qt.spinning_button import SpinningButton
 from bitcoin_safe_lib.gui.qt.util import question_dialog

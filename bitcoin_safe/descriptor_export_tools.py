@@ -33,8 +33,8 @@ import logging
 import os
 
 import bdkpython as bdk
-from bitcoin_qr_tools.data import ConverterMultisigWalletExport
-from bitcoin_qr_tools.signer_info import SignerInfo
+from bitcoin_safe_lib.bitcoin_data.data import ConverterMultisigWalletExport
+from bitcoin_safe_lib.bitcoin_data.signer_info import SignerInfo
 from bitcoin_usb.address_types import DescriptorInfo
 
 from bitcoin_safe.gui.qt.util import save_file_dialog

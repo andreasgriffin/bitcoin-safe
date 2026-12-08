@@ -35,7 +35,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 import bdkpython as bdk
-from bitcoin_qr_tools.data import Data, DataType
+from bitcoin_safe_lib.bitcoin_data.data import Data, DataType
 from bitcoin_safe_lib.gui.qt.satoshis import unit_sat_str
 from PyQt6.QtWidgets import QFileDialog, QWidget
 

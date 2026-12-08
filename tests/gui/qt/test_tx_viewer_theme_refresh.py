@@ -32,7 +32,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import bdkpython as bdk
-from bitcoin_qr_tools.data import Data, DataType
+from bitcoin_safe_lib.bitcoin_data.data import Data, DataType
 from PyQt6.QtCore import QEvent
 from PyQt6.QtGui import QColor, QIcon, QPalette, QPixmap
 from PyQt6.QtWidgets import QApplication, QPushButton

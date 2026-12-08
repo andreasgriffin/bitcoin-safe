@@ -240,7 +240,7 @@ def test_only_download_missing_parents_with_consent(
 
 @pytest.mark.parametrize("data_type", ["PSBT", "Tx"])
 def test_existing_viewer_does_not_resolve_or_download(data_type: str) -> None:
-    from bitcoin_qr_tools.data import DataType
+    from bitcoin_safe_lib.bitcoin_data.data import DataType
 
     parsed, _ = missing_parent()
     psbt = bdk.Psbt(parsed.b64encode(check_validity=False))

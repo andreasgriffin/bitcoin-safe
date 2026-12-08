@@ -33,7 +33,7 @@ import logging
 
 import bdkpython as bdk
 import pytest
-from bitcoin_qr_tools.signer_info import SignerInfo
+from bitcoin_safe_lib.bitcoin_data.signer_info import SignerInfo
 from bitcoin_usb.address_types import SimplePubKeyProvider
 
 from bitcoin_safe.hardware_signers import HardwareSigners

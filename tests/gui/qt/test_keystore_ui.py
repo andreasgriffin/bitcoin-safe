@@ -31,8 +31,9 @@ from __future__ import annotations
 
 import bdkpython as bdk
 import pytest
-from bitcoin_qr_tools.data import Data, DataType, SignerInfo
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
+from bitcoin_safe_lib.bitcoin_data.data import Data, DataType
+from bitcoin_safe_lib.bitcoin_data.signer_info import SignerInfo
 from bitcoin_usb.address_types import AddressType, AddressTypes
 from bitcoin_usb.dialogs import AutoScanMode
 from PyQt6.QtCore import Qt

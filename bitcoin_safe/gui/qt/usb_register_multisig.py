@@ -33,10 +33,10 @@ import logging
 from typing import cast
 
 import bdkpython as bdk
-from bitcoin_qr_tools.multipath_descriptor import (
+from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
+from bitcoin_safe_lib.bitcoin_data.multipath_descriptor import (
     address_descriptor_from_multipath_descriptor,
 )
-from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
 from bitcoin_safe_lib.gui.qt.spinning_button import SpinningButton
 from bitcoin_usb.usb_gui import USBGui

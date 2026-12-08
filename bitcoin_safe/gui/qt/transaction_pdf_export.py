@@ -37,9 +37,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import bdkpython as bdk
-from bitcoin_qr_tools.data import Data, DataType
 from bitcoin_qr_tools.qr_generator import QRGenerator
 from bitcoin_qr_tools.unified_encoder import QrExportTypes, UnifiedEncoder
+from bitcoin_safe_lib.bitcoin_data.data import Data, DataType
 from PIL import Image
 from PyQt6.QtCore import QBuffer, QIODevice, QLocale
 from PyQt6.QtWidgets import QWidget

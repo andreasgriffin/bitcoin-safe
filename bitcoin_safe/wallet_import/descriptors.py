@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import re
 
-from bitcoin_qr_tools.converter_xpub import ConverterXpub
+from bitcoin_safe_lib.bitcoin_data.converter_xpub import ConverterXpub
 from hwilib.descriptor import AddChecksum, DescriptorChecksum
 
 from bitcoin_safe.xpub_utils import b58decode_check as _b58decode_check

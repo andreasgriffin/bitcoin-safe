@@ -64,7 +64,7 @@ from enum import IntEnum
 from functools import partial
 from typing import Any, cast
 
-from bitcoin_qr_tools.data import Data
+from bitcoin_safe_lib.bitcoin_data.data import Data
 from bitcoin_safe_lib.gui.qt.satoshis import Satoshis
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTracker
 from bitcoin_safe_lib.gui.qt.spinning_button import SpinningButton

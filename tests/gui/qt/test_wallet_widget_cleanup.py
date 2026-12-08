@@ -142,7 +142,7 @@ def test_category_manager_can_reopen_after_shortcut(
 def test_transaction_widget_disconnects_updates_on_close(
     qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, tx_type: str
 ) -> None:
-    from bitcoin_qr_tools.data import Data, DataType
+    from bitcoin_safe_lib.bitcoin_data.data import Data, DataType
 
     from bitcoin_safe.gui.qt.qt_wallet import create_tx_viewer
     from bitcoin_safe.gui.qt.ui_tx.ui_tx_creator import UITx_Creator

@@ -35,9 +35,9 @@ from dataclasses import dataclass, field
 from typing import TypeVar
 
 import bdkpython as bdk
-from bitcoin_qr_tools.data import Data
 from bitcoin_qr_tools.unified_encoder import QrExportType, QrExportTypes
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
+from bitcoin_safe_lib.bitcoin_data.data import Data
 from bitcoin_usb.dialogs import AutoScanMode
 from PyQt6.QtCore import QSize, Qt, pyqtSignal
 from PyQt6.QtWidgets import (
