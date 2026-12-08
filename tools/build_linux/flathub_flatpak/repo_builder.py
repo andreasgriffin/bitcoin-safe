@@ -57,8 +57,8 @@ from urllib.error import HTTPError, URLError
 import tomllib
 from packaging.markers import Marker
 from packaging.requirements import Requirement
-from packaging.specifiers import SpecifierSet
 from packaging.version import InvalidVersion, Version
+from poetry.core.constraints.version import Version as PoetryVersion, parse_constraint
 
 from bitcoin_safe.app_metadata import APP_METADATA
 
@@ -401,12 +401,12 @@ def load_native_git_dependencies(path: Path = NATIVE_GIT_DEPENDENCIES_FILE) -> d
     return dependencies
 
 
-def marker_matches(marker_text: str | dict[str, str] | None) -> bool:
+def marker_matches(marker_text: str | dict[str, str] | None, extras: frozenset[str] = frozenset()) -> bool:
     if isinstance(marker_text, dict):
         marker_text = marker_text.get("main")
     if not marker_text:
         return True
-    return Marker(marker_text).evaluate(RUNTIME_ENV)
+    return any(Marker(marker_text).evaluate({**RUNTIME_ENV, "extra": extra}) for extra in extras | {""})
 
 
 def normalize_project_name(name: str) -> str:
@@ -484,26 +484,6 @@ class PypiIndex:
                 return entry["url"]
         raise RuntimeError(f"Unable to find {filename} in PyPI release {name}=={version}")
 
-    def resolve_version(self, name: str, specifier: str) -> str:
-        payload = json.loads(text_request(f"https://pypi.org/pypi/{urllib.parse.quote(name)}/json"))
-        spec = SpecifierSet(specifier)
-        candidates = sorted((Version(item) for item in payload["releases"].keys()), reverse=True)
-        for candidate in candidates:
-            if spec.contains(candidate, prereleases=True):
-                return str(candidate)
-        raise RuntimeError(f"No PyPI release of {name} satisfies {specifier}")
-
-    def dependency_specs(self, name: str, version: str) -> set[str]:
-        payload = self.release_json(name, version)
-        requires_dist = payload.get("info", {}).get("requires_dist") or []
-        specs: set[str] = set()
-        for raw_requirement in requires_dist:
-            requirement = Requirement(raw_requirement)
-            if requirement.marker and not requirement.marker.evaluate(RUNTIME_ENV):
-                continue
-            specs.add(f"{requirement.name}{requirement.specifier}")
-        return specs
-
 
 def artifact_source_entry(
     name: str, version: str, file_entry: dict[str, str], pypi: PypiIndex
@@ -524,26 +504,77 @@ def dependency_names(package: dict[str, Any]) -> list[str]:
 
 def closure_from_lock(
     lock_packages: dict[str, dict[str, Any]],
-    seed_names: set[str],
+    requirements: set[str],
 ) -> list[dict[str, Any]]:
     ordered: list[dict[str, Any]] = []
-    seen: set[str] = set()
+    visited: set[tuple[str, frozenset[str]]] = set()
+    added: set[str] = set()
 
-    def visit(name: str) -> None:
+    # For example, poetry requests pbs-installer[download], which enables httpx2.
+    def visit(name: str, constraint: str = "*", extras: frozenset[str] = frozenset()) -> None:
         normalized = normalize_project_name(name)
-        if normalized in seen or normalized not in lock_packages:
-            return
-        seen.add(normalized)
+        if normalized not in lock_packages:
+            raise RuntimeError(f"Dependency {name!r} is missing from poetry.lock")
         package = lock_packages[normalized]
-        if not marker_matches(package.get("markers")):
+        if not parse_constraint(constraint).allows(PoetryVersion.parse(package["version"])):
+            raise RuntimeError(f"Locked {name}=={package['version']} does not satisfy {constraint}")
+        key = (normalized, extras)
+        if key in visited:
             return
-        for dependency in dependency_names(package):
-            visit(dependency)
-        ordered.append(package)
+        visited.add(key)
+        enabled = set()
+        for extra in extras:
+            for spec in package.get("extras", {}).get(extra, []):
+                requirement = Requirement(spec)
+                if not requirement.marker or requirement.marker.evaluate(RUNTIME_ENV):
+                    enabled.add(normalize_project_name(requirement.name))
+        for dependency, choices in package.get("dependencies", {}).items():
+            for choice in choices if isinstance(choices, list) else [choices]:
+                details = {"version": choice} if isinstance(choice, str) else choice
+                if details.get("optional") and normalize_project_name(dependency) not in enabled:
+                    continue
+                if not marker_matches(details.get("markers"), extras):
+                    continue
+                python = details.get("python", "*")
+                if not parse_constraint(python).allows(PoetryVersion.parse(FLATPAK_PYTHON_FULL_VERSION)):
+                    continue
+                visit(dependency, details.get("version", "*"), frozenset(details.get("extras", [])))
+        if normalized not in added:
+            added.add(normalized)
+            ordered.append(package)
 
-    for name in sorted(seed_names):
-        visit(name)
+    for spec in sorted(requirements):
+        requirement = Requirement(spec)
+        if requirement.marker and not requirement.marker.evaluate(RUNTIME_ENV):
+            continue
+        visit(requirement.name, str(requirement.specifier) or "*", frozenset(requirement.extras))
     return ordered
+
+
+def verify_runtime_lock(tree_root: Path, lock_packages: dict[str, dict[str, Any]]) -> None:
+    dependencies = load_toml(tree_root / "pyproject.toml")["tool"]["poetry"]["dependencies"]
+    roots: set[str] = set()
+    for name, choices in dependencies.items():
+        if name == "python":
+            continue
+        for choice in choices if isinstance(choices, list) else [choices]:
+            details = {"version": choice} if isinstance(choice, str) else choice
+            if details.get("optional") or not marker_matches(details.get("markers")):
+                continue
+            if not parse_constraint(details.get("python", "*")).allows(
+                PoetryVersion.parse(FLATPAK_PYTHON_FULL_VERSION)
+            ):
+                continue
+            normalized = normalize_project_name(name)
+            if normalized not in lock_packages:
+                raise RuntimeError(f"Dependency {name!r} is missing from poetry.lock")
+            version = lock_packages[normalized]["version"]
+            constraint = details.get("version", "*")
+            if not parse_constraint(constraint).allows(PoetryVersion.parse(version)):
+                raise RuntimeError(f"Locked {name}=={version} does not satisfy {constraint}")
+            extras = details.get("extras", [])
+            roots.add(f"{name}[{','.join(extras)}]" if extras else name)
+    closure_from_lock(lock_packages, roots)
 
 
 def download_sha256(url: str) -> str:
@@ -606,21 +637,13 @@ def build_requirements_for_tree(tree_root: Path) -> list[str]:
     return []
 
 
-def backend_name(spec: str) -> str:
-    match = re.match(r"([A-Za-z0-9_.-]+)", spec)
-    if not match:
-        raise RuntimeError(f"Unable to parse backend requirement {spec}")
-    return match.group(1)
-
-
 def resolve_backend_packages(
     lock_packages: dict[str, dict[str, Any]],
     requirement_specs: set[str],
     pypi: PypiIndex,
 ) -> list[dict[str, Any]]:
     resolved: list[dict[str, Any]] = []
-    seed_names = {backend_name(spec) for spec in requirement_specs}
-    for package in closure_from_lock(lock_packages, seed_names):
+    for package in closure_from_lock(lock_packages, requirement_specs):
         file_entry = choose_artifact(package["name"], package["version"], package["files"])
         resolved.append(
             {
@@ -630,57 +653,6 @@ def resolve_backend_packages(
                 "source": artifact_source_entry(package["name"], package["version"], file_entry, pypi),
             }
         )
-
-    seen: set[str] = {normalize_project_name(item["name"]) for item in resolved}
-    pending_specs = sorted(requirement_specs)
-    while pending_specs:
-        spec = pending_specs.pop(0)
-        name = backend_name(spec)
-        normalized = normalize_project_name(name)
-        if normalized in seen:
-            continue
-        seen.add(normalized)
-        if normalized in lock_packages:
-            package = lock_packages[normalized]
-            version = package["version"]
-            file_entry = choose_artifact(package["name"], version, package["files"])
-            resolved.append(
-                {
-                    "name": package["name"],
-                    "version": version,
-                    "file_entry": file_entry,
-                    "source": artifact_source_entry(package["name"], version, file_entry, pypi),
-                }
-            )
-            continue
-
-        specifier = spec[len(name) :]
-        version = pypi.resolve_version(name, specifier or "")
-        payload = pypi.release_json(name, version)
-        files = [
-            {"file": entry["filename"], "hash": f"sha256:{entry['digests']['sha256']}"}
-            for entry in payload["urls"]
-        ]
-        file_entry = choose_artifact(name, version, files)
-        resolved.append(
-            {
-                "name": name,
-                "version": version,
-                "file_entry": file_entry,
-                "source": {
-                    "type": "file",
-                    "url": pypi.file_url(name, version, file_entry["file"]),
-                    "sha256": file_entry["hash"].split(":", 1)[1],
-                },
-            }
-        )
-        for dependency_spec in sorted(pypi.dependency_specs(name, version)):
-            dependency_name = normalize_project_name(backend_name(dependency_spec))
-            if dependency_name in seen:
-                continue
-            if dependency_spec not in pending_specs:
-                pending_specs.append(dependency_spec)
-        pending_specs.sort()
     return resolved
 
 
@@ -720,7 +692,8 @@ def evaluate_packages(lock_payload: dict[str, Any]) -> tuple[list[dict[str, Any]
     all_packages: dict[str, dict[str, Any]] = {}
     for package in lock_payload["package"]:
         normalized = normalize_project_name(package["name"])
-        all_packages[normalized] = package
+        if normalized not in all_packages or marker_matches(package.get("markers")):
+            all_packages[normalized] = package
         if "main" not in package.get("groups", []):
             continue
         if not marker_matches(package.get("markers")):
@@ -1067,6 +1040,7 @@ def resolve_dependency_modules(
     all_packages: dict[str, dict[str, Any]],
 ) -> ResolvedDependencyModules:
     log_step("Resolving Python dependencies from poetry.lock")
+    verify_runtime_lock(context.tree_root, all_packages)
     pypi = PypiIndex()
     runtime_packages, git_packages = prepare_runtime_packages(main_packages, all_packages, pypi)
     git_packages = topological_git_packages(git_packages)
@@ -1080,14 +1054,14 @@ def resolve_dependency_modules(
     while True:
         known_backend_names = {normalize_project_name(package["name"]) for package in backend_packages}
         discovered_specs = collect_backend_specs_from_sdists(backend_packages)
-        discovered_specs = {
-            spec
-            for spec in discovered_specs
-            if normalize_project_name(backend_name(spec)) not in known_backend_names
-        }
         if not discovered_specs:
             break
         new_bootstrap_packages = resolve_unique_backend_packages(all_packages, discovered_specs, pypi)
+        if all(
+            normalize_project_name(package["name"]) in known_backend_names
+            for package in new_bootstrap_packages
+        ):
+            break
         for package in new_bootstrap_packages:
             if normalize_project_name(package["name"]) not in known_backend_names:
                 backend_packages.append(package)

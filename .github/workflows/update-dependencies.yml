@@ -41,9 +41,6 @@ jobs:
       - name: Recompile deterministic build requirements
         run: bash tools/deterministic-build/compile.sh
 
-      - name: Refresh tracked Flatpak dependency files
-        run: poetry run python -m tools.build_linux.flathub_flatpak.populate_cli --local-source-checkout . --refresh-tracked-only
-
       - name: Run pre-commit hooks
         # Hooks like ruff-format modify files and exit non-zero; the second run verifies the fixed state.
         run: |
