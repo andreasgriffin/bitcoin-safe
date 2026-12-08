@@ -34,8 +34,8 @@ from unittest.mock import Mock, patch
 import bdkpython as bdk
 import pytest
 from bip32_descriptors.bip32.key_origin import BIP32KeyOrigin
-from bitcoin_qr_tools.data import Data
 from bitcoin_qr_tools.unified_encoder import QrExportTypes
+from bitcoin_safe_lib.bitcoin_data.data import Data
 from btclib.tx import TxOut as BtclibTxOut
 from btclib_wallet.psbt import PsbtIn
 from PyQt6.QtWidgets import QPushButton

@@ -34,8 +34,8 @@ from unittest.mock import Mock
 
 import bdkpython as bdk
 import pytest
-from bitcoin_qr_tools.data import Data
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
+from bitcoin_safe_lib.bitcoin_data.data import Data
 from btclib.script.witness import Witness
 from btclib.tx import OutPoint, Tx, TxIn, TxOut
 from pytestqt.qtbot import QtBot

@@ -35,8 +35,8 @@ from collections.abc import Sequence
 from typing import cast
 
 import bdkpython as bdk
-from bitcoin_qr_tools.data import ConverterMultisigWalletExport
-from bitcoin_qr_tools.multipath_descriptor import (
+from bitcoin_safe_lib.bitcoin_data.data import ConverterMultisigWalletExport
+from bitcoin_safe_lib.bitcoin_data.multipath_descriptor import (
     convert_to_multipath_descriptor,
     get_all_pubkey_providers,
 )

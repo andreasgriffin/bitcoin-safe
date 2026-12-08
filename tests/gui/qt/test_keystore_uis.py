@@ -30,8 +30,8 @@
 from __future__ import annotations
 
 import bdkpython as bdk
-from bitcoin_qr_tools.data import SignerInfo
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
+from bitcoin_safe_lib.bitcoin_data.signer_info import SignerInfo
 from bitcoin_usb.address_types import AddressTypes
 from PyQt6.QtCore import Qt
 from PyQt6.QtTest import QSignalSpy

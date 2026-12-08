@@ -49,11 +49,11 @@ import bdkpython as bdk
 import numpy as np
 from bdkpython import Network
 from bdkpython.bdk import Descriptor, Persister
-from bitcoin_qr_tools.multipath_descriptor import (
+from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
+from bitcoin_safe_lib.bitcoin_data.multipath_descriptor import (
     address_descriptor_from_multipath_descriptor,
     convert_to_multipath_descriptor,
 )
-from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
 from bitcoin_safe_lib.gui.qt.satoshis import Satoshis
 from bitcoin_safe_lib.storage import BaseSaveableClass, filtered_for_init
 from bitcoin_safe_lib.tx_util import hex_to_serialized, serialized_to_hex

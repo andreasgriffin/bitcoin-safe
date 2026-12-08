@@ -155,7 +155,7 @@ def test_collapsed_diagram_renders_for_pdf(qapp: object) -> None:
 def test_export_includes_collapsed_diagram(
     qapp: object, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from bitcoin_qr_tools.data import Data, DataType
+    from bitcoin_safe_lib.bitcoin_data.data import Data, DataType
 
     from bitcoin_safe.gui.qt.export_data import FileToolButton
     from bitcoin_safe.gui.qt.sankey_widget import SankeyWidget
@@ -231,7 +231,7 @@ def test_transaction_label_is_escaped_in_pdf() -> None:
 
 @pytest.mark.parametrize("data_type", ["tx", "psbt"])
 def test_viewer_pdf_uses_current_labels(qapp: object, tmp_path: Path, data_type: str) -> None:
-    from bitcoin_qr_tools.data import Data, DataType
+    from bitcoin_safe_lib.bitcoin_data.data import Data, DataType
 
     from bitcoin_safe.gui.qt.export_data import FileToolButton
     from bitcoin_safe.gui.qt.recipient_csv import get_recipients_from_data
@@ -309,7 +309,7 @@ def test_label_editor_refreshes_external_changes_without_losing_edits(qapp: obje
 
 
 def test_transaction_pdf_translates_title_with_file_button_context(qapp: object, tmp_path: Path) -> None:
-    from bitcoin_qr_tools.data import Data, DataType
+    from bitcoin_safe_lib.bitcoin_data.data import Data, DataType
     from PyQt6.QtCore import QTranslator
     from PyQt6.QtWidgets import QApplication
 

@@ -33,9 +33,9 @@ import logging
 from functools import partial
 
 import bdkpython as bdk
-from bitcoin_qr_tools.data import Data, DataType
 from bitcoin_qr_tools.unified_encoder import QrExportType
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
+from bitcoin_safe_lib.bitcoin_data.data import Data, DataType
 from PyQt6.QtCore import QObject, Qt
 from PyQt6.QtGui import QCloseEvent
 from PyQt6.QtWidgets import QLabel, QPushButton, QSizePolicy, QWidget

@@ -32,9 +32,9 @@ from __future__ import annotations
 import logging
 from typing import cast
 
-from bitcoin_qr_tools.data import Data
-from bitcoin_qr_tools.multipath_descriptor import is_valid_descriptor
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
+from bitcoin_safe_lib.bitcoin_data.data import Data
+from bitcoin_safe_lib.bitcoin_data.multipath_descriptor import is_valid_descriptor
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTools, SignalTracker
 from bitcoin_safe_lib.gui.qt.util import question_dialog
 from bitcoin_usb.address_types import get_address_types

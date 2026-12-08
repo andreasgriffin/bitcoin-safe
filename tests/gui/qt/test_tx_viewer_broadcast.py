@@ -33,7 +33,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
-from bitcoin_qr_tools.data import DataType
+from bitcoin_safe_lib.bitcoin_data.data import DataType
 from PyQt6.QtWidgets import QMessageBox
 
 from bitcoin_safe.broadcast_types import BroadcastCompletion, BroadcastOutcome, BroadcastRequest

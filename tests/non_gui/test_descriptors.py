@@ -33,7 +33,7 @@ import logging
 
 import bdkpython as bdk
 import pytest
-from bitcoin_qr_tools.data import ConverterMultisigWalletExport, Data, DataType
+from bitcoin_safe_lib.bitcoin_data.data import ConverterMultisigWalletExport, Data, DataType
 
 from bitcoin_safe.descriptors import from_multisig_wallet_export
 from bitcoin_safe.keystore import KeyStore

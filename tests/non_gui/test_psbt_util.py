@@ -36,8 +36,8 @@ from typing import cast
 import bdkpython as bdk
 import pytest
 from bip32_descriptors.bip32.key_origin import BIP32KeyOrigin
-from bitcoin_qr_tools.data import Data
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
+from bitcoin_safe_lib.bitcoin_data.data import Data
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
 from bitcoin_safe_lib.tx_util import serialized_to_hex
 from btclib.script.script_pub_key import p2ms_m_and_keys_var

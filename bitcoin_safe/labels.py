@@ -40,7 +40,7 @@ from datetime import datetime
 from typing import Any, Literal
 
 import bdkpython as bdk
-from bitcoin_qr_tools.data import Data, DataType
+from bitcoin_safe_lib.bitcoin_data.data import Data, DataType
 from bitcoin_safe_lib.storage import BaseSaveableClass, SaveAllClass, filtered_for_init
 from bitcoin_safe_lib.util import fast_version
 

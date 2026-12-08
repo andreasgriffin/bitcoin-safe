@@ -33,8 +33,8 @@ import logging
 from collections.abc import Mapping
 
 import bdkpython as bdk
-from bitcoin_qr_tools.data import Data
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
+from bitcoin_safe_lib.bitcoin_data.data import Data
 from PyQt6.QtWidgets import QWidget
 
 from bitcoin_safe.gui.qt.export_data import (
