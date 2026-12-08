@@ -127,3 +127,13 @@ repos:
   #   hooks:
   #     - id: docformatter
   #       args: [--in-place]
+
+  - repo: local
+    hooks:
+      - id: audit-flatpak-build-dependencies
+        name: Audit Flatpak build dependencies
+        entry: poetry run python -m tools.build_linux.flathub_flatpak.populate_cli --local-source-checkout . --audit-build-dependencies
+        language: system
+        pass_filenames: false
+        files: ^(\.pre-commit-config\.yaml|pyproject\.toml|poetry\.lock|tools/build_linux/flathub_flatpak/.*|tools/native_git_dependencies\.sh)$
+        verbose: true

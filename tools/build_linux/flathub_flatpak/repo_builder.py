@@ -201,6 +201,13 @@ class NativeGitDependency:
     tag: str
 
 
+@dataclass(frozen=True)
+class BuildRequirement:
+    requirement: str
+    requested_by: str
+    source: str
+
+
 @dataclass
 class ResolvedDependencyModules:
     runtime_packages: list[dict[str, Any]]
@@ -501,7 +508,7 @@ class PypiIndex:
             requirement = Requirement(raw_requirement)
             if requirement.marker and not requirement.marker.evaluate(RUNTIME_ENV):
                 continue
-            specs.add(f"{requirement.name}{requirement.specifier}")
+            specs.add(str(requirement))
         return specs
 
 
@@ -607,16 +614,43 @@ def build_requirements_for_tree(tree_root: Path) -> list[str]:
 
 
 def backend_name(spec: str) -> str:
-    match = re.match(r"([A-Za-z0-9_.-]+)", spec)
-    if not match:
-        raise RuntimeError(f"Unable to parse backend requirement {spec}")
-    return match.group(1)
+    try:
+        return Requirement(spec).name
+    except ValueError as error:
+        raise RuntimeError(f"Unable to parse backend requirement {spec}") from error
+
+
+def build_requirement_records(
+    specs: list[str],
+    requested_by: str,
+    source: str,
+) -> list[BuildRequirement]:
+    records: list[BuildRequirement] = []
+    for spec in specs:
+        requirement = Requirement(spec)
+        if requirement.marker and not requirement.marker.evaluate(RUNTIME_ENV):
+            continue
+        records.append(BuildRequirement(str(requirement), requested_by, source))
+    return records
+
+
+def add_build_requirement_provenance(
+    provenance: dict[str, list[BuildRequirement]],
+    records: list[BuildRequirement],
+) -> None:
+    for record in records:
+        requirement = Requirement(record.requirement)
+        normalized = normalize_project_name(requirement.name)
+        package_records = provenance.setdefault(normalized, [])
+        if record not in package_records:
+            package_records.append(record)
 
 
 def resolve_backend_packages(
     lock_packages: dict[str, dict[str, Any]],
     requirement_specs: set[str],
     pypi: PypiIndex,
+    provenance: dict[str, list[BuildRequirement]] | None = None,
 ) -> list[dict[str, Any]]:
     resolved: list[dict[str, Any]] = []
     seed_names = {backend_name(spec) for spec in requirement_specs}
@@ -654,8 +688,12 @@ def resolve_backend_packages(
             )
             continue
 
-        specifier = spec[len(name) :]
-        version = pypi.resolve_version(name, specifier or "")
+        requirement = Requirement(spec)
+        if requirement.url:
+            raise RuntimeError(
+                f"Direct URL build requirement is not supported; pin {name} in poetry.lock: {spec}"
+            )
+        version = pypi.resolve_version(name, str(requirement.specifier))
         payload = pypi.release_json(name, version)
         files = [
             {"file": entry["filename"], "hash": f"sha256:{entry['digests']['sha256']}"}
@@ -675,6 +713,17 @@ def resolve_backend_packages(
             }
         )
         for dependency_spec in sorted(pypi.dependency_specs(name, version)):
+            if provenance is not None:
+                add_build_requirement_provenance(
+                    provenance,
+                    [
+                        BuildRequirement(
+                            dependency_spec,
+                            f"{name}=={version}",
+                            "PyPI metadata Requires-Dist",
+                        )
+                    ],
+                )
             dependency_name = normalize_project_name(backend_name(dependency_spec))
             if dependency_name in seen:
                 continue
@@ -688,8 +737,9 @@ def resolve_unique_backend_packages(
     lock_packages: dict[str, dict[str, Any]],
     requirement_specs: set[str],
     pypi: PypiIndex,
+    provenance: dict[str, list[BuildRequirement]] | None = None,
 ) -> list[dict[str, Any]]:
-    resolved = resolve_backend_packages(lock_packages, requirement_specs, pypi)
+    resolved = resolve_backend_packages(lock_packages, requirement_specs, pypi, provenance=provenance)
     unique: list[dict[str, Any]] = []
     seen: set[str] = set()
     for package in resolved:
@@ -703,16 +753,140 @@ def resolve_unique_backend_packages(
 
 def collect_backend_specs_from_sdists(
     packages: list[dict[str, Any]],
-) -> set[str]:
-    specs: set[str] = set()
+) -> list[BuildRequirement]:
+    records: list[BuildRequirement] = []
     for package in packages:
         file_entry = package["file_entry"]
         filename = file_entry["file"].lower()
         if filename.endswith(".whl"):
             continue
         tree_root = extract_archive_to_temp(package["source"]["url"])
-        specs.update(build_requirements_for_tree(tree_root))
-    return {spec for spec in specs if spec}
+        records.extend(
+            build_requirement_records(
+                build_requirements_for_tree(tree_root),
+                f"{package['name']}=={package['version']}",
+                "source distribution pyproject.toml [build-system].requires",
+            )
+        )
+    return records
+
+
+def build_dependency_audit_report(
+    backend_packages: list[dict[str, Any]],
+    lock_packages: dict[str, dict[str, Any]],
+    provenance: dict[str, list[BuildRequirement]],
+) -> tuple[str, list[str]]:
+    packages_by_name = {normalize_project_name(package["name"]): package for package in backend_packages}
+    violations: list[str] = []
+    locked_count = 0
+    unlocked_count = 0
+    constraint_failure_count = 0
+    hash_failure_count = 0
+    lines = [
+        "FLATHUB BUILD-BACKEND DEPENDENCY AUDIT",
+        "======================================",
+        "",
+        "DEPENDENCY PROVENANCE",
+        "---------------------",
+    ]
+
+    for package in sorted(backend_packages, key=lambda item: normalize_project_name(item["name"])):
+        name = package["name"]
+        version_text = str(package["version"])
+        normalized = normalize_project_name(name)
+        locked_package = lock_packages.get(normalized)
+        if locked_package is None:
+            unlocked_count += 1
+            status = "UNLOCKED"
+            violations.append(f"{name}=={version_text} is not present in poetry.lock")
+        else:
+            locked_count += 1
+            status = "LOCKED"
+            if str(locked_package["version"]) != version_text:
+                violations.append(
+                    f"{name}: resolved version {version_text} differs from poetry.lock "
+                    f"({locked_package['version']})"
+                )
+
+        try:
+            actual_version = Version(version_text)
+        except InvalidVersion:
+            actual_version = None
+            violations.append(f"{name} has an invalid resolved version: {version_text}")
+
+        artifact_hash = (
+            package.get("source", {}).get("sha256") or package.get("file_entry", {}).get("hash") or ""
+        ).removeprefix("sha256:")
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", artifact_hash):
+            hash_failure_count += 1
+            violations.append(f"{name}=={version_text} has no valid SHA256 artifact hash")
+
+        lines.append(f"{name}=={version_text} [{status}]")
+        records = provenance.get(normalized, [])
+        if not records:
+            lines.append("  provenance: transitive dependency from poetry.lock")
+        for record in records:
+            requirement = Requirement(record.requirement)
+            if requirement.url:
+                constraint_status = "UNSUPPORTED DIRECT URL"
+                constraint_failure_count += 1
+                violations.append(
+                    f"{name}: direct URL requirement {record.requirement!r} must be replaced "
+                    "with a Poetry-locked package"
+                )
+            elif not requirement.specifier:
+                constraint_status = "no version constraint"
+            elif actual_version is None:
+                constraint_status = "NOT CHECKED (invalid version)"
+                constraint_failure_count += 1
+            elif requirement.specifier.contains(actual_version, prereleases=True):
+                constraint_status = "satisfied"
+            else:
+                constraint_status = "NOT SATISFIED"
+                constraint_failure_count += 1
+                violations.append(
+                    f"{name}=={version_text} does not satisfy "
+                    f"{record.requirement!r} (requested by {record.requested_by})"
+                )
+            lines.extend(
+                [
+                    f"  requirement: {record.requirement} [{constraint_status}]",
+                    f"  requested by: {record.requested_by}",
+                    f"  source: {record.source}",
+                ]
+            )
+        lines.append("")
+
+    unresolved_records = [
+        record
+        for normalized, records in provenance.items()
+        if normalized not in packages_by_name
+        for record in records
+    ]
+    for record in unresolved_records:
+        requirement = Requirement(record.requirement)
+        violations.append(
+            f"Required dependency {requirement.name!r} was not resolved (requested by {record.requested_by})"
+        )
+
+    unique_violations = sorted(set(violations))
+    lines.extend(
+        [
+            "SUMMARY",
+            "-------",
+            f"Resolved build-backend packages: {len(backend_packages)}",
+            f"Present in poetry.lock: {locked_count}",
+            f"Missing from poetry.lock: {unlocked_count}",
+            f"Version/direct-URL requirement failures: {constraint_failure_count}",
+            f"Missing/invalid SHA256 hashes: {hash_failure_count}",
+            f"Unresolved requirements: {len(unresolved_records)}",
+            f"Result: {'PASS' if not unique_violations else 'FAIL'}",
+        ]
+    )
+    if unique_violations:
+        lines.extend(["", "VIOLATIONS", "----------"])
+        lines.extend(f"- {violation}" for violation in unique_violations)
+    return "\n".join(lines), unique_violations
 
 
 def evaluate_packages(lock_payload: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
@@ -993,9 +1167,12 @@ def collect_backend_specs(
     runtime_packages: list[dict[str, Any]],
     git_packages: list[dict[str, Any]],
     pypi: PypiIndex,
-) -> set[str]:
-    specs: set[str] = set()
-    specs.update(["poetry-core", "poetry", "setuptools", "wheel"])
+) -> list[BuildRequirement]:
+    records = build_requirement_records(
+        ["poetry-core", "poetry", "setuptools", "wheel"],
+        "Bitcoin Safe Flatpak build recipe",
+        "explicit bootstrap build tools",
+    )
 
     chosen_runtime_sdists: list[tuple[str, str, str]] = []
     for package in runtime_packages:
@@ -1004,18 +1181,36 @@ def collect_backend_specs(
             continue
         chosen_runtime_sdists.append((package["name"], package["version"], package["artifact_url"]))
 
-    for _, _, url in chosen_runtime_sdists:
+    for name, version, url in chosen_runtime_sdists:
         tree_root = extract_archive_to_temp(url)
-        specs.update(build_requirements_for_tree(tree_root))
+        records.extend(
+            build_requirement_records(
+                build_requirements_for_tree(tree_root),
+                f"{name}=={version}",
+                "source distribution pyproject.toml [build-system].requires",
+            )
+        )
 
     for package in git_packages:
         source = package["source"]
         archive_url = github_archive_url(source["url"], source["resolved_reference"])
         tree_root = extract_archive_to_temp(archive_url)
-        specs.update(build_requirements_for_tree(tree_root))
+        records.extend(
+            build_requirement_records(
+                build_requirements_for_tree(tree_root),
+                f"{package['name']}=={package['version']}",
+                "Git dependency pyproject.toml [build-system].requires",
+            )
+        )
 
-    specs.update(build_requirements_for_tree(context.tree_root))
-    return {spec for spec in specs if spec}
+    records.extend(
+        build_requirement_records(
+            build_requirements_for_tree(context.tree_root),
+            f"bitcoin-safe=={context.app_version}",
+            "Bitcoin Safe pyproject.toml [build-system].requires",
+        )
+    )
+    return records
 
 
 def prepare_runtime_packages(
@@ -1075,24 +1270,39 @@ def resolve_dependency_modules(
         f"{len(git_packages)} git packages"
     )
 
-    backend_specs = collect_backend_specs(context, runtime_packages, git_packages, pypi)
-    backend_packages = resolve_unique_backend_packages(all_packages, backend_specs, pypi)
+    backend_provenance: dict[str, list[BuildRequirement]] = {}
+    backend_requirement_records = collect_backend_specs(context, runtime_packages, git_packages, pypi)
+    add_build_requirement_provenance(backend_provenance, backend_requirement_records)
+    backend_specs = {record.requirement for record in backend_requirement_records}
+    backend_packages = resolve_unique_backend_packages(
+        all_packages, backend_specs, pypi, provenance=backend_provenance
+    )
     while True:
         known_backend_names = {normalize_project_name(package["name"]) for package in backend_packages}
-        discovered_specs = collect_backend_specs_from_sdists(backend_packages)
+        discovered_records = collect_backend_specs_from_sdists(backend_packages)
+        add_build_requirement_provenance(backend_provenance, discovered_records)
         discovered_specs = {
-            spec
-            for spec in discovered_specs
-            if normalize_project_name(backend_name(spec)) not in known_backend_names
+            record.requirement
+            for record in discovered_records
+            if normalize_project_name(backend_name(record.requirement)) not in known_backend_names
         }
         if not discovered_specs:
             break
-        new_bootstrap_packages = resolve_unique_backend_packages(all_packages, discovered_specs, pypi)
+        new_bootstrap_packages = resolve_unique_backend_packages(
+            all_packages, discovered_specs, pypi, provenance=backend_provenance
+        )
         for package in new_bootstrap_packages:
             if normalize_project_name(package["name"]) not in known_backend_names:
                 backend_packages.append(package)
                 known_backend_names.add(normalize_project_name(package["name"]))
     log_step(f"Resolved {len(backend_packages)} build backend packages")
+    report, violations = build_dependency_audit_report(backend_packages, all_packages, backend_provenance)
+    print(report, file=sys.stderr)
+    if violations:
+        raise RuntimeError(
+            "Flatpak build dependency audit failed. Every build-backend dependency must be "
+            "present in poetry.lock, satisfy its declared version requirement, and have a SHA256 hash."
+        )
     return ResolvedDependencyModules(
         runtime_packages=runtime_packages,
         git_packages=git_packages,

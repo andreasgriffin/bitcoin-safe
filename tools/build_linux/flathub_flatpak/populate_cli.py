@@ -68,6 +68,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--run-flatpak", action="store_true")
     parser.add_argument("--only-write-dependency-modules", action="store_true")
     parser.add_argument(
+        "--audit-build-dependencies",
+        action="store_true",
+        help="Audit Flathub build-backend dependencies and validate their tracked requirements.",
+    )
+    parser.add_argument(
         "--app-source-mode",
         choices=["archive", "local-dir"],
         default="archive",
@@ -95,6 +100,13 @@ def main() -> None:
         repo_builder.log_step("Requested source ref: local checkout")
     else:
         repo_builder.log_step("Requested source ref: latest published release")
+
+    if args.audit_build_dependencies:
+        if not local_source_checkout:
+            raise RuntimeError("--audit-build-dependencies requires --local-source-checkout")
+        tracked_repo_files.validate_tracked_dependency_requirements_for_tree(local_source_checkout, repo_url)
+        repo_builder.log_step("Build dependency audit completed successfully")
+        return
 
     if args.only_write_dependency_modules:
         if not local_source_checkout:

@@ -98,6 +98,12 @@ pyinstaller-hooks-contrib=">=2024.11" # necessary to discover all submodules lik
 hatchling="1.26.3"          # dependency of pyinstaller
 
 
+[tool.poetry.group.build_flatpak]
+optional = true
+
+[tool.poetry.group.build_flatpak.dependencies]
+uv-build = "0.13.13"
+
 
 [tool.pytest.ini_options]
 faulthandler_timeout = 60
