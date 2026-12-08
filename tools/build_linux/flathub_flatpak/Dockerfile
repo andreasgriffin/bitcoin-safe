@@ -30,6 +30,7 @@ RUN apt-get update -q && \
         git \
         librsvg2-common \
         python3-packaging \
+        python3-poetry-core \
         python3-yaml \
         python3 \
         sudo \

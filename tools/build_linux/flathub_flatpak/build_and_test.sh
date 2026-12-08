@@ -502,8 +502,8 @@ get_flathub_generator_python() {
         generator_python="$(poetry -C "${PROJECT_ROOT}" env info --executable 2>/dev/null || printf '%s\n' python3)"
     fi
 
-    "${generator_python}" -c 'import yaml, packaging' >/dev/null 2>&1 \
-        || fail "Python build dependencies for the Flathub generator are missing. Install PyYAML and packaging, or run from the project Poetry environment."
+    "${generator_python}" -c 'import yaml, packaging, poetry.core' >/dev/null 2>&1 \
+        || fail "Python build dependencies for the Flathub generator are missing. Install PyYAML, packaging, and poetry-core, or run from the project Poetry environment."
 
     printf '%s\n' "${generator_python}"
 }

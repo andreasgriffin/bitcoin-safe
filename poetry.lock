@@ -5093,6 +5093,35 @@ socks = ["pysocks (>=1.5.6,!=1.5.7,<2.0)"]
 zstd = ["backports-zstd (>=1.0.0) ; python_version < \"3.14\""]
 
 [[package]]
+name = "uv-build"
+version = "0.13.13"
+description = "The uv build backend"
+optional = false
+python-versions = ">=3.8"
+groups = ["dev"]
+files = [
+    {file = "uv_build-0.13.13-py3-none-linux_armv6l.whl", hash = "sha256:159fe2dc007b81a6fd6752fd123aec098eacde02eb0861b8944806de1b354a92"},
+    {file = "uv_build-0.13.13-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:9eca0f18c7bafb22e309afc97f3bfb5e9495fbc7e670292d6de79bf893aac462"},
+    {file = "uv_build-0.13.13-py3-none-macosx_11_0_arm64.whl", hash = "sha256:55c2a7d9e305f071463b74540f9699d25151ea8d70f3ce8f3d2c5e2ea8148c3d"},
+    {file = "uv_build-0.13.13-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.musllinux_1_1_aarch64.whl", hash = "sha256:97812ca5f03a2e36cc9a4ba78014a2a7b711294b951b646aa1c6248e57ca9dba"},
+    {file = "uv_build-0.13.13-py3-none-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:f04f759e100d50d96f2bc532ab41744c100932e56d4f41890e7988d33f34eb8c"},
+    {file = "uv_build-0.13.13-py3-none-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:48465c64b8b0824c22ec5c2c33bded8d4a178525f76180db3dbfc7960ecc78f0"},
+    {file = "uv_build-0.13.13-py3-none-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:1ab24254c83ada3643c18ab9cbf39d8136d85d8983c45095f1df45939cabe62d"},
+    {file = "uv_build-0.13.13-py3-none-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:5056f2dbc17ce76231765ce2bbf8dbf84e70f80c5e4584ed3aae8f0bbf0d1bab"},
+    {file = "uv_build-0.13.13-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:215416892214be38dc1f12ccf9165b6fa76fe4b986111a5793c62cfca2a2594f"},
+    {file = "uv_build-0.13.13-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:53d0fb51900163f2989a3f5b2715f7592a9a104d21b8aabeee63cb3d91fcaf83"},
+    {file = "uv_build-0.13.13-py3-none-manylinux_2_31_riscv64.whl", hash = "sha256:d8c0b9397ebb45bb22ab914204c76989c65b26b582c9cf6e4ad80f63fa90e3a2"},
+    {file = "uv_build-0.13.13-py3-none-musllinux_1_1_armv7l.whl", hash = "sha256:44e52aeb23d34e6413255f84b4d7f5c079ba86d2b20103edb4ad6c6f3bc1d088"},
+    {file = "uv_build-0.13.13-py3-none-musllinux_1_1_i686.whl", hash = "sha256:0768ab1aef417ccd6a28f9b37e891cb8a8e489a2f10c31eff6850b7ee9d60543"},
+    {file = "uv_build-0.13.13-py3-none-musllinux_1_1_riscv64.whl", hash = "sha256:20ff9a236ec6de2da2a8d404d1b32e462cfbd3a7b3a72902511a34479d96491f"},
+    {file = "uv_build-0.13.13-py3-none-musllinux_1_1_x86_64.whl", hash = "sha256:581e4078e236f8df9c4c66b91305b4386502f47325d2ff4a0559d1d94dde3df2"},
+    {file = "uv_build-0.13.13-py3-none-win32.whl", hash = "sha256:deeac4b296fe856a7d42774e3c09cc53aad43893096641ce0b4b2adb3396c5f2"},
+    {file = "uv_build-0.13.13-py3-none-win_amd64.whl", hash = "sha256:e7b8c3645d871f99168ccbc484b871fa7bfd2cdc01a5485a599cf0d9fc441c41"},
+    {file = "uv_build-0.13.13-py3-none-win_arm64.whl", hash = "sha256:7bd5d335073ad31ef15e506ff1d72edc16c28cf7a1278dc76a28ffa4f2f71284"},
+    {file = "uv_build-0.13.13.tar.gz", hash = "sha256:4336d47a34f6162f907af241091bbb3b38db7d612436b861de5c931ad9727838"},
+]
+
+[[package]]
 name = "virtualenv"
 version = "21.16.0"
 description = "Virtual Python Environment builder"
@@ -5660,4 +5689,4 @@ propcache = ">=0.2.1"
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.14"
-content-hash = "ca51a09f23be0555ebd5c24403ad1e7286d49ab966a864211be9e22fc0e2fbba"
+content-hash = "a330127211aaa7d67c5e63879f01fa7b496529a9803466826a761adfe8a5ab8d"

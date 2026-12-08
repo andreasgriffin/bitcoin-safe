@@ -94,6 +94,7 @@ repos:
         additional_dependencies:
           - tomlkit
           - packaging
+          - poetry-core
           
       - id: optional-precommit-checks
         name: Optional Precommit Checks

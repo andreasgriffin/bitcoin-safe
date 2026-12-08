@@ -54,6 +54,11 @@ from tools.build_linux.flathub_flatpak.repo_builder import (
     ReleaseInfo,
     SourceContext,
     build_requirements_for_tree,
+    closure_from_lock,
+    normalize_project_name,
+    verify_runtime_lock,
+    BASEAPP_OWNED_RUNTIME_PACKAGES,
+    GIT_RUNTIME_DEPENDENCY_OVERRIDES,
     evaluate_packages,
     is_prerelease_version,
     load_toml,
@@ -233,7 +238,10 @@ def requirements_input_hash(tree_root: Path) -> str:
         digest.update(b"\0")
     digest.update(
         json.dumps(
-            {"build-system-requires": build_requirements_for_tree(tree_root)},
+            {
+                "dependencies": load_toml(tree_root / "pyproject.toml")["tool"]["poetry"]["dependencies"],
+                "build-system-requires": build_requirements_for_tree(tree_root),
+            },
             sort_keys=True,
         ).encode("utf-8")
     )
@@ -253,6 +261,102 @@ def tracked_requirements_match_current_inputs(tree_root: Path) -> bool:
         if not first_line or first_line[0] != expected_comment:
             return False
     return True
+
+
+def audit_tracked_requirements(tree_root: Path) -> None:
+    lock_payload = load_toml(tree_root / "poetry.lock")
+    main_packages, all_packages = evaluate_packages(lock_payload)
+    locked = {(normalize_project_name(p["name"]), p["version"]): p for p in lock_payload["package"]}
+    paths = (tracked_build_backend_requirements_path(), tracked_runtime_requirements_path())
+    names_by_file: list[set[str]] = []
+    for path in paths:
+        names: set[str] = set()
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line or line.startswith("#"):
+                continue
+            match = re.fullmatch(r"([^\s=]+)==([^\s]+) --hash=sha256:([0-9a-f]{64})", line)
+            if not match:
+                raise RuntimeError(f"Invalid requirement or missing SHA256 hash in {path}: {line}")
+            name, version, digest = match.groups()
+            name = normalize_project_name(name)
+            package = locked.get((name, version))
+            if package is None:
+                raise RuntimeError(f"{name}=={version} is missing from poetry.lock")
+            if all_packages[name]["version"] != version:
+                raise RuntimeError(f"{name}=={version} is not the version locked for Flatpak")
+            if f"sha256:{digest}" not in {entry["hash"] for entry in package.get("files", [])}:
+                raise RuntimeError(f"Hash for {name}=={version} is missing from poetry.lock")
+            if name in names:
+                raise RuntimeError(f"Duplicate requirement {name} in {path}")
+            names.add(name)
+        names_by_file.append(names)
+
+    backend_names, runtime_names = names_by_file
+    backend_closure = {
+        normalize_project_name(p["name"]) for p in closure_from_lock(all_packages, backend_names)
+    }
+    if missing := backend_closure - backend_names:
+        raise RuntimeError(f"Missing build backend requirements: {', '.join(sorted(missing))}")
+    verify_runtime_lock(tree_root, all_packages)
+    expected_runtime = {
+        normalize_project_name(p["name"])
+        for p in main_packages
+        if p.get("source", {}).get("type") != "git"
+        and normalize_project_name(p["name"]) not in BASEAPP_OWNED_RUNTIME_PACKAGES
+    }
+    for package in main_packages:
+        if package.get("source", {}).get("type") == "git":
+            expected_runtime.update(
+                normalize_project_name(name)
+                for name in GIT_RUNTIME_DEPENDENCY_OVERRIDES.get(package["name"], [])
+            )
+    if missing := expected_runtime - runtime_names:
+        raise RuntimeError(f"Missing runtime requirements: {', '.join(sorted(missing))}")
+
+
+def verify_poetry_lock_is_fresh(tree_root: Path) -> None:
+    pyproject = load_toml(tree_root / "pyproject.toml")
+    project = pyproject.get("project", {})
+    groups = pyproject.get("dependency-groups", {})
+    poetry = pyproject.get("tool", {}).get("poetry", {})
+    relevant_project = {
+        key: project[key]
+        for key in ("requires-python", "dependencies", "optional-dependencies")
+        if key in project
+    }
+    legacy_keys = ("dependencies", "source", "extras", "dev-dependencies")
+    relevant_poetry = {
+        key: poetry.get(key) for key in legacy_keys if key in poetry or not (relevant_project or groups)
+    }
+    if "group" in poetry:
+        relevant_poetry["group"] = poetry["group"]
+    content: dict[str, Any] = {}
+    if relevant_project:
+        content["project"] = relevant_project
+    if groups:
+        content["dependency-groups"] = groups
+    if content:
+        content["tool"] = {"poetry": relevant_poetry}
+    else:
+        content = relevant_poetry
+    # Poetry hashes dependency inputs, not unrelated fields such as the application version.
+    content_hash = hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
+    if load_toml(tree_root / "poetry.lock")["metadata"]["content-hash"] != content_hash:
+        raise RuntimeError("poetry.lock is out of date with pyproject.toml; run poetry lock")
+
+
+def refresh_dependency_requirements(tree_root: Path) -> None:
+    verify_poetry_lock_is_fresh(tree_root)
+    if not tracked_requirements_match_current_inputs(tree_root):
+        context = build_local_refresh_context(DEFAULT_SOURCE_REPO_URL, tree_root.resolve())
+        main_packages, all_packages = evaluate_packages(load_toml(tree_root / "poetry.lock"))
+        dependencies = resolve_dependency_modules(context, main_packages, all_packages)
+        refresh_tracked_dependency_requirements(
+            dependencies.backend_packages,
+            dependencies.runtime_packages,
+            requirements_header_comment=requirements_input_hash_comment(tree_root),
+        )
+    audit_tracked_requirements(tree_root)
 
 
 def tracked_release_date_for_version(version: str) -> str | None:
@@ -508,14 +612,4 @@ def refresh_tracked_files_for_context(context: SourceContext) -> None:
     resolved_tree_root = context.tree_root.resolve()
     log_step(f"Refreshing tracked Flathub files for {context.app_version}")
     refresh_tracked_generated_assets(context)
-    if tracked_requirements_match_current_inputs(resolved_tree_root):
-        log_step("Skipping tracked dependency requirement refresh because dependency inputs are unchanged")
-        return
-    lock_payload = load_toml(resolved_tree_root / "poetry.lock")
-    main_packages, all_packages = evaluate_packages(lock_payload)
-    dependencies = resolve_dependency_modules(context, main_packages, all_packages)
-    refresh_tracked_dependency_requirements(
-        dependencies.backend_packages,
-        dependencies.runtime_packages,
-        requirements_header_comment=requirements_input_hash_comment(resolved_tree_root),
-    )
+    refresh_dependency_requirements(resolved_tree_root)
