@@ -626,8 +626,8 @@ zxing-cpp = "^3.2.1"
 [package.source]
 type = "git"
 url = "https://github.com/andreasgriffin/bitcoin-qr-tools.git"
-reference = "ba9a907"
-resolved_reference = "ba9a907534e4a2c21ff1235d6c442aa4ca78b598"
+reference = "ec0366b"
+resolved_reference = "ec0366bbd831cadb5531cae6378fa81acb98fa8a"
 
 [[package]]
 name = "bitcoin-safe-lib"
@@ -5705,4 +5705,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.14"
-content-hash = "ad619111ca143a1821560e14f2643ea97815416bd455d29d1422798602da4b50"
+content-hash = "9a0bf3254f1694839326713b96fbe842eaee47a7cff484bfc4837c14af0e16b0"
