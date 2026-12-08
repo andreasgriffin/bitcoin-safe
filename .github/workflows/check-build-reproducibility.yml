@@ -20,8 +20,12 @@ on:
       - labeled
 
 jobs:
+  lockfile-changes:
+    uses: ./.github/workflows/check-lockfile-changes.yml
+
   linux-run-1:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant')) }}
+    needs: lockfile-changes
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant') || needs.lockfile-changes.outputs.changed == 'true') && (github.event.action != 'labeled' || (github.event.label.name == 'Reproducibility-Relevant' && needs.lockfile-changes.outputs.changed != 'true'))) }}
     uses: ./.github/workflows/build-appimage-and-test.yml
     with:
       commitHash: ${{ github.event_name == 'workflow_dispatch' && inputs.commitHash || github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event_name == 'push' && github.sha || '' }}
@@ -30,7 +34,8 @@ jobs:
     secrets: inherit
 
   linux-run-2:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant')) }}
+    needs: lockfile-changes
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant') || needs.lockfile-changes.outputs.changed == 'true') && (github.event.action != 'labeled' || (github.event.label.name == 'Reproducibility-Relevant' && needs.lockfile-changes.outputs.changed != 'true'))) }}
     uses: ./.github/workflows/build-appimage-and-test.yml
     with:
       commitHash: ${{ github.event_name == 'workflow_dispatch' && inputs.commitHash || github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event_name == 'push' && github.sha || '' }}
@@ -39,7 +44,6 @@ jobs:
     secrets: inherit
 
   compare-linux:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant')) }}
     needs:
       - linux-run-1
       - linux-run-2
@@ -131,7 +135,8 @@ jobs:
           exit 1
 
   flatpak-run-1:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant')) }}
+    needs: lockfile-changes
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant') || needs.lockfile-changes.outputs.changed == 'true') && (github.event.action != 'labeled' || (github.event.label.name == 'Reproducibility-Relevant' && needs.lockfile-changes.outputs.changed != 'true'))) }}
     uses: ./.github/workflows/build-flatpak-and-test.yml
     with:
       commitHash: ${{ github.event_name == 'workflow_dispatch' && inputs.commitHash || github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event_name == 'push' && github.sha || '' }}
@@ -140,7 +145,8 @@ jobs:
     secrets: inherit
 
   flatpak-run-2:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant')) }}
+    needs: lockfile-changes
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant') || needs.lockfile-changes.outputs.changed == 'true') && (github.event.action != 'labeled' || (github.event.label.name == 'Reproducibility-Relevant' && needs.lockfile-changes.outputs.changed != 'true'))) }}
     uses: ./.github/workflows/build-flatpak-and-test.yml
     with:
       commitHash: ${{ github.event_name == 'workflow_dispatch' && inputs.commitHash || github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event_name == 'push' && github.sha || '' }}
@@ -149,7 +155,6 @@ jobs:
     secrets: inherit
 
   compare-flatpak:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant')) }}
     needs:
       - flatpak-run-1
       - flatpak-run-2
@@ -179,7 +184,8 @@ jobs:
             --label Flatpak
 
   windows-run-1:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant')) }}
+    needs: lockfile-changes
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant') || needs.lockfile-changes.outputs.changed == 'true') && (github.event.action != 'labeled' || (github.event.label.name == 'Reproducibility-Relevant' && needs.lockfile-changes.outputs.changed != 'true'))) }}
     uses: ./.github/workflows/build-windows-and-test.yml
     with:
       commitHash: ${{ github.event_name == 'workflow_dispatch' && inputs.commitHash || github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event_name == 'push' && github.sha || '' }}
@@ -188,7 +194,8 @@ jobs:
     secrets: inherit
 
   windows-run-2:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant')) }}
+    needs: lockfile-changes
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant') || needs.lockfile-changes.outputs.changed == 'true') && (github.event.action != 'labeled' || (github.event.label.name == 'Reproducibility-Relevant' && needs.lockfile-changes.outputs.changed != 'true'))) }}
     uses: ./.github/workflows/build-windows-and-test.yml
     with:
       commitHash: ${{ github.event_name == 'workflow_dispatch' && inputs.commitHash || github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event_name == 'push' && github.sha || '' }}
@@ -197,7 +204,6 @@ jobs:
     secrets: inherit
 
   compare-windows:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant')) }}
     needs:
       - windows-run-1
       - windows-run-2
