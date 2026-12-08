@@ -114,7 +114,7 @@ def test_offline_audit_rejects_inconsistent_requirements(tmp_path: Path, broken:
 
 def test_unchanged_inputs_only_run_offline_audit(tmp_path: Path) -> None:
     with (
-        patch.object(tracked_repo_files.subprocess, "run"),
+        patch.object(tracked_repo_files, "verify_poetry_lock_is_fresh"),
         patch.object(tracked_repo_files, "tracked_requirements_match_current_inputs", return_value=True),
         patch.object(tracked_repo_files, "audit_tracked_requirements") as audit,
         patch.object(tracked_repo_files, "resolve_dependency_modules") as resolve,
@@ -151,3 +151,39 @@ def test_platform_specific_lock_version_is_selected_independent_of_order() -> No
     for packages in ([linux, other], [other, linux]):
         _, locked = repo_builder.evaluate_packages({"package": packages})
         assert locked["example"]["version"] == "1.0"
+
+
+def test_offline_audit_does_not_require_poetry_cli(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PATH", "")
+    with patch.object(tracked_repo_files, "tracked_requirements_match_current_inputs", return_value=True):
+        tracked_repo_files.refresh_dependency_requirements(repo_builder.REPO_ROOT)
+
+
+def test_stale_poetry_lock_fails_without_cli(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PATH", "")
+    pyproject = (repo_builder.REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    (tmp_path / "pyproject.toml").write_text(pyproject.replace('pytest = ">=9.0.0"', 'pytest = ">=9.1.0"'))
+    (tmp_path / "poetry.lock").write_bytes((repo_builder.REPO_ROOT / "poetry.lock").read_bytes())
+    with pytest.raises(RuntimeError, match="poetry.lock is out of date"):
+        tracked_repo_files.verify_poetry_lock_is_fresh(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        '[tool.poetry.dependencies]\npython = ">=3.12"\nexample = "^1"\n',
+        '[project]\nrequires-python = ">=3.12"\ndependencies = ["example>=1"]\n',
+        '[dependency-groups]\ndev = ["pytest>=9"]\n[tool.poetry.dependencies]\nexample = "^1"\n',
+    ],
+)
+def test_offline_lock_hash_matches_poetry(tmp_path: Path, content: str) -> None:
+    import tomllib
+
+    from poetry.packages.locker import Locker
+
+    pyproject = tmp_path / "pyproject.toml"
+    pyproject.write_text(content)
+    lock = tmp_path / "poetry.lock"
+    lock_hash = Locker(lock, tomllib.loads(content))._get_content_hash()
+    lock.write_text(f'[metadata]\ncontent-hash = "{lock_hash}"\n')
+    tracked_repo_files.verify_poetry_lock_is_fresh(tmp_path)

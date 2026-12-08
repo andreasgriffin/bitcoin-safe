@@ -32,7 +32,6 @@ from __future__ import annotations
 import hashlib
 import re
 import sys
-import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 import datetime
@@ -315,8 +314,39 @@ def audit_tracked_requirements(tree_root: Path) -> None:
         raise RuntimeError(f"Missing runtime requirements: {', '.join(sorted(missing))}")
 
 
+def verify_poetry_lock_is_fresh(tree_root: Path) -> None:
+    pyproject = load_toml(tree_root / "pyproject.toml")
+    project = pyproject.get("project", {})
+    groups = pyproject.get("dependency-groups", {})
+    poetry = pyproject.get("tool", {}).get("poetry", {})
+    relevant_project = {
+        key: project[key]
+        for key in ("requires-python", "dependencies", "optional-dependencies")
+        if key in project
+    }
+    legacy_keys = ("dependencies", "source", "extras", "dev-dependencies")
+    relevant_poetry = {
+        key: poetry.get(key) for key in legacy_keys if key in poetry or not (relevant_project or groups)
+    }
+    if "group" in poetry:
+        relevant_poetry["group"] = poetry["group"]
+    content: dict[str, Any] = {}
+    if relevant_project:
+        content["project"] = relevant_project
+    if groups:
+        content["dependency-groups"] = groups
+    if content:
+        content["tool"] = {"poetry": relevant_poetry}
+    else:
+        content = relevant_poetry
+    # Poetry hashes dependency inputs, not unrelated fields such as the application version.
+    content_hash = hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
+    if load_toml(tree_root / "poetry.lock")["metadata"]["content-hash"] != content_hash:
+        raise RuntimeError("poetry.lock is out of date with pyproject.toml; run poetry lock")
+
+
 def refresh_dependency_requirements(tree_root: Path) -> None:
-    subprocess.run(["poetry", "check", "--lock"], cwd=tree_root, check=True, stdout=subprocess.DEVNULL)
+    verify_poetry_lock_is_fresh(tree_root)
     if not tracked_requirements_match_current_inputs(tree_root):
         context = build_local_refresh_context(DEFAULT_SOURCE_REPO_URL, tree_root.resolve())
         main_packages, all_packages = evaluate_packages(load_toml(tree_root / "poetry.lock"))
