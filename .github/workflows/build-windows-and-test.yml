@@ -289,6 +289,7 @@ jobs:
 
           try {
             Write-Log "Starting portable executable..."
+            $env:BITCOIN_SAFE_QR_PACKAGING_CHECK = '1'
             $process = Start-Process -FilePath $portableExe.FullName -WorkingDirectory $portableExe.DirectoryName -PassThru
             Write-Log "Started process with Id $($process.Id)"
 

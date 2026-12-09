@@ -28,15 +28,16 @@
 #
 
 import logging
+import os
 from unittest.mock import patch
 
 import pytest
 
-from bitcoin_safe.dynamic_lib_load import ensure_zxing_works
+from bitcoin_safe.dynamic_lib_load import check_qr_packaging, ensure_zxing_works
 
 
 def test_packaged_qr_decoder(caplog: pytest.LogCaptureFixture) -> None:
-    with caplog.at_level(logging.INFO):
+    with patch.dict(os.environ, {"BITCOIN_SAFE_QR_PACKAGING_CHECK": "1"}), caplog.at_level(logging.INFO):
         ensure_zxing_works()
     assert "decoded a QR code" in caplog.text
 
@@ -46,4 +47,13 @@ def test_packaged_qr_decoder_rejects_empty_results() -> None:
         patch("zxingcpp.read_barcodes", return_value=[]),
         pytest.raises(RuntimeError, match="failed to decode"),
     ):
+        check_qr_packaging()
+
+
+def test_normal_startup_does_not_decode_qr() -> None:
+    with (
+        patch.dict(os.environ, {"BITCOIN_SAFE_QR_PACKAGING_CHECK": "0"}),
+        patch("bitcoin_safe.dynamic_lib_load.check_qr_packaging") as check,
+    ):
         ensure_zxing_works()
+    check.assert_not_called()

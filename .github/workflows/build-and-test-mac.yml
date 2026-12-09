@@ -206,7 +206,7 @@ jobs:
           fi
 
           echo "Launching app via open" | tee -a test_dmg.log
-          open "$APP_PATH"
+          open --env BITCOIN_SAFE_QR_PACKAGING_CHECK=1 "$APP_PATH"
 
           # Take screenshots.
           echo "Starting screenshot capture..." | tee -a test_dmg.log

@@ -48,7 +48,7 @@ smoke_test_bundle() {
     info "Launching Flatpak app for startup smoke test on DISPLAY=${smoke_test_display}."
     set +e
     run_with_dbus_session bash -lc \
-        "DISPLAY='${smoke_test_display}' timeout ${SMOKE_TEST_TIMEOUT_SECONDS}s flatpak run ${APP_ID}" \
+        "DISPLAY='${smoke_test_display}' timeout ${SMOKE_TEST_TIMEOUT_SECONDS}s flatpak run --env=BITCOIN_SAFE_QR_PACKAGING_CHECK=1 ${APP_ID}" \
         >"${RUN_LOG}" 2>&1
     run_status=$?
     set -e

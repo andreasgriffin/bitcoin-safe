@@ -43,23 +43,33 @@ def set_os_env_ssl_certs():
 
 
 def ensure_zxing_works() -> None:
-    """Verify that the packaged scanner can decode a QR image at startup."""
+    """Verify that the packaged QR decoder can be imported at startup."""
     try:
-        import cv2
-        import numpy as np
-        import pyqrcode
         import zxingcpp
-        from bitcoin_qr_tools.gui import camera_manager  # noqa: F401
 
-        content = "bitcoin-safe packaging check"
-        modules = np.array(pyqrcode.create(content).code, dtype=np.uint8)
-        gray = np.pad((1 - modules) * 255, 4, constant_values=255).repeat(4, axis=0).repeat(4, axis=1)
-        rgb = cv2.cvtColor(gray, cv2.COLOR_GRAY2RGB)
-        height, width = rgb.shape[:2]
-        image = zxingcpp.ImageView(rgb, width, height, zxingcpp.ImageFormat.RGB)
-        if not any(result.text == content for result in zxingcpp.read_barcodes(image)):
-            raise RuntimeError("ZXing failed to decode the test QR code")
-        logger.info("zxingcpp could be loaded successfully and decoded a QR code")
+        if os.environ.get("BITCOIN_SAFE_QR_PACKAGING_CHECK") == "1":
+            check_qr_packaging()
+            logger.info("zxingcpp could be loaded successfully and decoded a QR code")
+        else:
+            logger.info("%s could be loaded successfully", zxingcpp.__name__)
     except Exception:
         logger.exception("failed to load zxingcpp or decode a QR code")
         raise
+
+
+def check_qr_packaging() -> None:
+    """Exercise the native QR and camera dependencies in package smoke tests."""
+    import cv2
+    import numpy as np
+    import pyqrcode
+    import zxingcpp
+    from bitcoin_qr_tools.gui import camera_manager  # noqa: F401
+
+    content = "bitcoin-safe packaging check"
+    modules = np.array(pyqrcode.create(content).code, dtype=np.uint8)
+    gray = np.pad((1 - modules) * 255, 4, constant_values=255).repeat(4, axis=0).repeat(4, axis=1)
+    rgb = cv2.cvtColor(gray, cv2.COLOR_GRAY2RGB)
+    height, width = rgb.shape[:2]
+    image = zxingcpp.ImageView(rgb, width, height, zxingcpp.ImageFormat.RGB)
+    if not any(result.text == content for result in zxingcpp.read_barcodes(image)):
+        raise RuntimeError("ZXing failed to decode the test QR code")

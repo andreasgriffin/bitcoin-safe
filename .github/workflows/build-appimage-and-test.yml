@@ -291,7 +291,7 @@ jobs:
             rm -f "$LOG_DIR"/bitcoin_safe.log* || true
           fi
           touch "$LOG_FILE"
-          "$APP_CMD" >>"$LOG_FILE" 2>&1 &
+          BITCOIN_SAFE_QR_PACKAGING_CHECK=1 "$APP_CMD" >>"$LOG_FILE" 2>&1 &
           echo $! > app_launch.pid
           # Give the application some time to start and create its UI
           sleep 20
