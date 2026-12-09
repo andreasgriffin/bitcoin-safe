@@ -6,7 +6,7 @@
             "type": "shell",
             "command": "poetry install",
             "osx": {
-                "command": "if [ -x \"${workspaceFolder}/.venv/bin/poetry\" ]; then \"${workspaceFolder}/.venv/bin/poetry\" install; elif [ -x \"$HOME/Library/Application Support/pypoetry/venv/bin/poetry\" ]; then \"$HOME/Library/Application Support/pypoetry/venv/bin/poetry\" install; else export PATH=\"$HOME/.local/bin:$HOME/.poetry/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH\"; poetry install; fi"
+                "command": "export PATH=\"$HOME/.local/bin:$HOME/.poetry/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH\" POETRY_VIRTUALENVS_IN_PROJECT=true; if [ -x .venv/bin/python ] && .venv/bin/python -c 'import poetry.console' 2>/dev/null; then .venv/bin/python -m poetry install; elif [ -x \"$HOME/Library/Application Support/pypoetry/venv/bin/poetry\" ]; then \"$HOME/Library/Application Support/pypoetry/venv/bin/poetry\" install; elif command -v poetry >/dev/null 2>&1; then poetry install; else if [ ! -x .venv/bin/python ]; then python3 -m venv .venv || exit; fi; .venv/bin/python -m pip install poetry && .venv/bin/python -m poetry install; fi"
             },
             "options": {
                 "cwd": "${workspaceFolder}"
