@@ -64,8 +64,8 @@ smoke_test_bundle() {
 
     test -f "${log_file}" || fail "Expected Flatpak log file ${log_file} was not created."
     grep -q 'Starting Bitcoin-Safe' "${log_file}" || fail "Startup banner missing from Flatpak log."
-    grep -q 'zxingcpp could be loaded successfully' "${log_file}" \
-        || fail "zxingcpp did not load successfully inside Flatpak."
+    grep -q 'zxingcpp could be loaded successfully and decoded a QR code' "${log_file}" \
+        || fail "QR decoding failed inside Flatpak."
 
     if grep -Eq 'ModuleNotFoundError|ImportError|failed to load zxingcpp|error while loading shared libraries|KDE platform plugin is loaded but SNI unavailable' \
         "${log_file}" "${RUN_LOG}"; then

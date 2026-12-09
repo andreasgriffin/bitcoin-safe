@@ -61,6 +61,7 @@ debug_version_info_path = create_version_info_file(
 
 # see https://github.com/pyinstaller/pyinstaller/issues/2005
 hiddenimports = []
+hiddenimports += ['zxingcpp.zxingcpp']  # Native extension behind the zxingcpp package.
 hiddenimports += collect_submodules('pkg_resources')  # workaround for https://github.com/pypa/setuptools/issues/1963
 hiddenimports += collect_submodules('hwilib') # otherwise hwilib doesnt get packaged
 # ReportLab barcode widgets import their implementations dynamically.
