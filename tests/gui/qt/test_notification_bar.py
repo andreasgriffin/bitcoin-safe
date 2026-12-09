@@ -28,16 +28,62 @@
 #
 
 import bdkpython as bdk
-from PyQt6.QtCore import QEvent
+import pytest
+from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QApplication, QLabel
 from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.gui.qt.notification_bar import NotificationBar
 from bitcoin_safe.gui.qt.notification_bar_regtest import NotificationBarRegtest
+from bitcoin_safe.gui.qt.sync_tab import BackupNsecNotificationBar
 from bitcoin_safe.gui.qt.util import adjust_brightness
 from bitcoin_safe.gui.qt.warning_bars import ColdcardSeedWarningBar
 from bitcoin_safe.signals import SignalsMin
+
+
+@pytest.mark.parametrize("os_platform", ["darwin", "linux", "win32"])
+def test_background_button_style(qtbot: QtBot, monkeypatch, os_platform: str) -> None:
+    monkeypatch.setattr("bitcoin_safe.gui.qt.notification_bar.os_platform", os_platform)
+    clicked: list[bool] = []
+    bar = NotificationBar("Status", "Action", lambda: clicked.append(True))
+    qtbot.addWidget(bar)
+    bar.set_background_color(QColor("lightblue"))
+    bar.show()
+    qtbot.waitExposed(bar)
+
+    assert "background-color: #add8e6;" in bar.styleSheet()
+    if os_platform == "darwin":
+        assert not bar.optionalButton.styleSheet()
+        assert not bar.optionalButton.testAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+    else:
+        assert "background-color: #add8e6;" in bar.optionalButton.styleSheet()
+        assert bar.optionalButton.testAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+    qtbot.mouseClick(bar.optionalButton, Qt.MouseButton.LeftButton)
+    assert clicked == [True]
+
+
+@pytest.mark.parametrize("os_platform", ["darwin", "linux", "win32"])
+def test_additional_notification_button_styles(qtbot: QtBot, monkeypatch, os_platform: str) -> None:
+    monkeypatch.setattr("bitcoin_safe.gui.qt.notification_bar.os_platform", os_platform)
+    network_bar = NotificationBarRegtest(lambda: None, bdk.Network.SIGNET, SignalsMin())
+    sync_bar = BackupNsecNotificationBar()
+    qtbot.addWidget(network_bar)
+    qtbot.addWidget(sync_bar)
+
+    for bar, button in ((network_bar, network_bar.faucet_button), (sync_bar, sync_bar.import_button)):
+        bar.set_background_base_color(QColor("lightblue"))
+        QApplication.sendEvent(bar, QEvent(QEvent.Type.ApplicationPaletteChange))
+        if os_platform == "darwin":
+            assert not button.styleSheet()
+            assert not button.testAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        else:
+            assert bar.color is not None
+            assert f"background-color: {bar.color.name()};" in button.styleSheet()
+            assert button.testAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+
+    assert network_bar.faucet_button.text() == "Get signet coins"
+    assert not network_bar.faucet_button.isHidden()
 
 
 def test_notification_bar_reapplies_base_background_on_palette_change(qtbot: QtBot) -> None:

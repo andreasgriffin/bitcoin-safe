@@ -33,6 +33,7 @@ import logging
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from sys import platform as os_platform
 
 from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtGui import QColor
@@ -92,6 +93,7 @@ class NotificationBar(QWidget):
 
         # Optional Button
         self.optionalButton = QPushButton(self)
+        self._styled_widgets.append(self.optionalButton)
         self.optionalButton.setVisible(bool(optional_button_text))  # Hidden by default
         self.optionalButton.setText(optional_button_text if optional_button_text else "")
         if callback_optional_button:
@@ -108,10 +110,8 @@ class NotificationBar(QWidget):
         self.closeButton.setFixedSize(self.sizeHint().height(), self.sizeHint().height())
         logger.debug(f"initialized {self.__class__.__name__}")
 
-    def add_styled_widget(self, widget: QWidget):
-        """Add styled widget."""
-        if widget.parent() is not self:
-            widget.setParent(self)
+    def add_styled_widget(self, widget: QWidget) -> None:
+        """Add a widget with the notification background."""
         if widget not in self._styled_widgets:
             self._styled_widgets.append(widget)
         if self.color:
@@ -122,15 +122,18 @@ class NotificationBar(QWidget):
         """Set has close button."""
         self.closeButton.setHidden(not has_close_button)
 
-    def style_widget(self, button: QWidget, color: QColor):
+    def style_widget(self, widget: QWidget, color: QColor) -> None:
         """Style widget."""
-        button.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
-        object_name = button.__class__.__name__
-        if button.objectName() != object_name:
-            button.setObjectName(object_name)
-        stylesheet = f"#{button.objectName()} {{ background-color: {color.name()};}}"
-        if button.styleSheet() != stylesheet:
-            button.setStyleSheet(stylesheet)
+        # Background styles replace native macOS button rendering.
+        if os_platform == "darwin" and isinstance(widget, QPushButton):
+            return
+        widget.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
+        object_name = widget.__class__.__name__
+        if widget.objectName() != object_name:
+            widget.setObjectName(object_name)
+        stylesheet = f"#{widget.objectName()} {{ background-color: {color.name()};}}"
+        if widget.styleSheet() != stylesheet:
+            widget.setStyleSheet(stylesheet)
 
     def _apply_background_color(self, color: QColor, clear_base_background: bool) -> None:
         """Apply the current background color to all notification bar widgets."""
@@ -138,7 +141,6 @@ class NotificationBar(QWidget):
             self._base_background_color = None
         self.color = color
         self.style_widget(self, color=color)
-        self.style_widget(self.optionalButton, color=color)
         for widget in self._styled_widgets:
             self.style_widget(widget, color=color)
 
