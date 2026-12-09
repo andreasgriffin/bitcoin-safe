@@ -104,7 +104,7 @@
 - Install dependencies: 
 
   ```sh
-  sudo apt-get install qt6-tools-dev-tools libzbar-dev libxcb-cursor0 '^libqt6.*$' 
+  sudo apt-get install qt6-tools-dev-tools libxcb-cursor0 '^libqt6.*$'
   ```
 
 - Install `poetry` and run `bitcoin_safe`
@@ -128,11 +128,6 @@
 
 
 
-- *Optional*: dependency `zbar`
-  ```sh 
-  brew install zbar  
-  ```
-  
 - Run `bitcoin_safe`
   
   ```sh 

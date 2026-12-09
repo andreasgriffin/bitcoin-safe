@@ -193,6 +193,9 @@ jobs:
             "$EXPECTED_DISPLAY_NAME"
           test "$(plutil -extract CFBundleIdentifier raw "$APP_PATH/Contents/Info.plist")" = \
             "$EXPECTED_BUNDLE_ID"
+          if [ -z "${{ inputs.skip_build_and_test_release_tag }}" ]; then
+            test -f "$APP_PATH/Contents/Resources/bitcoin_qr_tools/gui/data/macos_camera_permission.swift"
+          fi
 
           # Launch the app.
           LOG_DIR="$HOME/Library/Application Support/bitcoin_safe"
@@ -203,7 +206,7 @@ jobs:
           fi
 
           echo "Launching app via open" | tee -a test_dmg.log
-          open "$APP_PATH"
+          open --env BITCOIN_SAFE_QR_PACKAGING_CHECK=1 "$APP_PATH"
 
           # Take screenshots.
           echo "Starting screenshot capture..." | tee -a test_dmg.log
@@ -232,8 +235,13 @@ jobs:
         run: |
           LOG_PATH="$HOME/Library/Application Support/bitcoin_safe/bitcoin_safe.log"
           echo "Checking startup log at $LOG_PATH..." | tee -a test_dmg.log
-          if ! grep -q "pyzbar could be loaded successfully" "$LOG_PATH"; then
-            echo "Error: 'pyzbar could be loaded successfully' not found in bitcoin_safe.log" | tee -a test_dmg.log
+          if ! grep -q "zxingcpp could be loaded successfully" "$LOG_PATH"; then
+            echo "Error: 'zxingcpp could be loaded successfully' not found in bitcoin_safe.log" | tee -a test_dmg.log
+            exit 1
+          fi
+          if [ -z "${{ inputs.skip_build_and_test_release_tag }}" ] && \
+            ! grep -q "zxingcpp could be loaded successfully and decoded a QR code" "$LOG_PATH"; then
+            echo "Error: packaged QR decoding check failed" | tee -a test_dmg.log
             exit 1
           fi
           if ! grep -q "mainwindow showevent" "$LOG_PATH"; then

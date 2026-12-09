@@ -61,6 +61,7 @@ debug_version_info_path = create_version_info_file(
 
 # see https://github.com/pyinstaller/pyinstaller/issues/2005
 hiddenimports = []
+hiddenimports += ['zxingcpp.zxingcpp']  # Native extension behind the zxingcpp package.
 hiddenimports += collect_submodules('pkg_resources')  # workaround for https://github.com/pypa/setuptools/issues/1963
 hiddenimports += collect_submodules('hwilib') # otherwise hwilib doesnt get packaged
 # ReportLab barcode widgets import their implementations dynamically.
@@ -70,7 +71,7 @@ hiddenimports += collect_submodules('reportlab.graphics.barcode')
 hiddenimports += list(EXTERNAL_PLUGIN_HIDDENIMPORTS)
 
 
-packages_with_dlls = [ 'bdkpython', 'nostr_sdk', 'pyzbar', 'pygame', "numpy.libs", "cv2"]
+packages_with_dlls = [ 'bdkpython', 'nostr_sdk', 'zxingcpp', 'pygame', "numpy.libs", "cv2"]
 
 binaries = []
 # Workaround for "Retro Look":

@@ -38,10 +38,10 @@ from bitcoin_safe.logging_setup import setup_logging
 
 setup_logging()
 
-from bitcoin_safe.dynamic_lib_load import ensure_pyzbar_works, set_os_env_ssl_certs  # noqa: E402
+from bitcoin_safe.dynamic_lib_load import ensure_zxing_works, set_os_env_ssl_certs  # noqa: E402
 
 set_os_env_ssl_certs()
-ensure_pyzbar_works()
+ensure_zxing_works()
 
 import bdkpython as bdk  # noqa: E402
 from PyQt6.QtWidgets import QApplication  # noqa: E402

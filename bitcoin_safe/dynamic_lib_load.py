@@ -31,8 +31,6 @@ from __future__ import annotations
 
 import logging
 import os
-import platform
-import sys
 
 import certifi
 
@@ -44,59 +42,34 @@ def set_os_env_ssl_certs():
     os.environ["SSL_CERT_FILE"] = certifi.where()
 
 
-def ensure_pyzbar_works() -> None:
-    # Get the platform-specific path to the binary library
-    """Ensure pyzbar works."""
-    logger.info(f"Platform: {platform.system()}")
-    if platform.system() == "Windows":
-        # Determine the base path:
-        if hasattr(sys, "_MEIPASS"):
-            # Running as a PyInstaller bundle; _MEIPASS is the temporary folder
-            base_path = sys._MEIPASS  # type: ignore
-        else:
-            # Otherwise, use the directory of this script
-            base_path = os.path.dirname(os.path.abspath(__file__))
-
-        # Construct the path to the libzbar-0.dll in the base_path=_internal subfolder
-        libzbar_dll_path = os.path.join(base_path, "libzbar-64.dll")
-
-        # Set the PYZBAR_LIBRARY environment variable for pyzbar to load the DLL
-        os.environ["PYZBAR_LIBRARY"] = os.path.abspath(libzbar_dll_path)
-        logger.debug(f"set PYZBAR_LIBRARY={os.environ['PYZBAR_LIBRARY']}")
-
-        try:
-            from pyzbar import pyzbar
-
-            pyzbar.__name__  # noqa: B018
-            logger.info("pyzbar successfully loaded ")
-        except (
-            Exception
-        ) as e:  #  Do not restrict it to FileNotFoundError, because it can cause other exceptions
-            logger.debug(str(e))
-            logger.warning("pyzbar could not be loaded ")
-    elif platform.system() == "Darwin":
-        # Compute the absolute path of the current file
-        current_dir = os.path.dirname(os.path.abspath(__file__))
-
-        # Construct the path to libzbar.dylib relative to the current file.
-        # This goes one directory up (to Contents) and then into Frameworks.
-        libzbar_path = os.path.join(current_dir, "..", "Frameworks", "libzbar.dylib")
-
-        # Set the environment variable
-        os.environ["PYZBAR_LIBRARY"] = os.path.abspath(libzbar_path)
-
-        logger.debug(f"set PYZBAR_LIBRARY={os.environ['PYZBAR_LIBRARY']}")
-
-    elif platform.system() == "Linux":
-        # On Linux it seems to find the lib
-        pass
-    else:
-        logger.warning("Unknown OS")
-
-    # check pyzbar no matter what
+def ensure_zxing_works() -> None:
+    """Verify that the packaged QR decoder can be imported at startup."""
     try:
-        from pyzbar import pyzbar
+        import zxingcpp
 
-        logger.info("pyzbar could be loaded successfully")
+        if os.environ.get("BITCOIN_SAFE_QR_PACKAGING_CHECK") == "1":
+            check_qr_packaging()
+            logger.info("zxingcpp could be loaded successfully and decoded a QR code")
+        else:
+            logger.info("%s could be loaded successfully", zxingcpp.__name__)
     except Exception:
-        logger.warning("failed to load pyzbar")
+        logger.exception("failed to load zxingcpp or decode a QR code")
+        raise
+
+
+def check_qr_packaging() -> None:
+    """Exercise the native QR and camera dependencies in package smoke tests."""
+    import cv2
+    import numpy as np
+    import pyqrcode
+    import zxingcpp
+    from bitcoin_qr_tools.gui import camera_manager  # noqa: F401
+
+    content = "bitcoin-safe packaging check"
+    modules = np.array(pyqrcode.create(content).code, dtype=np.uint8)
+    gray = np.pad((1 - modules) * 255, 4, constant_values=255).repeat(4, axis=0).repeat(4, axis=1)
+    rgb = cv2.cvtColor(gray, cv2.COLOR_GRAY2RGB)
+    height, width = rgb.shape[:2]
+    image = zxingcpp.ImageView(rgb, width, height, zxingcpp.ImageFormat.RGB)
+    if not any(result.text == content for result in zxingcpp.read_barcodes(image)):
+        raise RuntimeError("ZXing failed to decode the test QR code")

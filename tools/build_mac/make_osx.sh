@@ -182,19 +182,9 @@ pyinstaller --version
 
 
 # ======================
-# Build .dylibs (zbar, libusb)
+# Build libusb dylib
 # ======================
 git submodule update --init
-
-if [ ! -f "$DLL_TARGET_DIR/libzbar.0.dylib" ]; then
-    info "Building ZBar dylib..."
-    "$CONTRIB"/make_zbar.sh || fail "Could not build ZBar dylib"
-else
-    info "Skipping ZBar build: reusing already built dylib."
-fi
-# on Mac libzbar.0.dylib is not found. However libzbar.dylib works.
-cp -f "$DLL_TARGET_DIR/libzbar.0.dylib" "$PROJECT_ROOT/bitcoin_safe/" || fail "copying zbar failed"
-cp -f "$DLL_TARGET_DIR/libzbar.0.dylib" "$PROJECT_ROOT/bitcoin_safe/libzbar.dylib" || fail "copying zbar failed"
 
 if [ ! -f "$DLL_TARGET_DIR/libusb-1.0.dylib" ]; then
     info "Building libusb dylib..."

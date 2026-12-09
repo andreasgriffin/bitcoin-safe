@@ -620,14 +620,14 @@ opencv-python-headless = "^4.10.0.84"
 pillow = ">=10.4.0"
 pyqrcode = "^1.2.1"
 pyqt6 = "^6.7.0"
-pyzbar = {git = "https://github.com/andreasgriffin/pyzbar.git", rev = "bad840c31dd0f92b616ca29642a408804d5cfa37"}
 segno = "1.6.1"
+zxing-cpp = "^3.2.1"
 
 [package.source]
 type = "git"
 url = "https://github.com/andreasgriffin/bitcoin-qr-tools.git"
 reference = "main"
-resolved_reference = "137d4a8e22ffb5fb8ee503e833f23f861303a557"
+resolved_reference = "b6ad676788170b9e8ad0057090491715e3d759a5"
 
 [[package]]
 name = "bitcoin-safe-lib"
@@ -4494,25 +4494,6 @@ files = [
 ]
 
 [[package]]
-name = "pyzbar"
-version = "0.1.9"
-description = "Read one-dimensional barcodes and QR codes from Python 2 and 3."
-optional = false
-python-versions = "*"
-groups = ["main"]
-files = []
-develop = false
-
-[package.extras]
-scripts = ["Pillow (>=3.2.0)"]
-
-[package.source]
-type = "git"
-url = "https://github.com/andreasgriffin/pyzbar.git"
-reference = "bad840c31dd0f92b616ca29642a408804d5cfa37"
-resolved_reference = "bad840c31dd0f92b616ca29642a408804d5cfa37"
-
-[[package]]
 name = "rapidfuzz"
 version = "3.14.7"
 description = "rapid fuzzy string matching"
@@ -5685,6 +5666,41 @@ files = [
 idna = ">=2.0"
 multidict = ">=4.0"
 propcache = ">=0.2.1"
+
+[[package]]
+name = "zxing-cpp"
+version = "3.2.1"
+description = "Python bindings for the zxing-cpp barcode library"
+optional = false
+python-versions = ">=3.10"
+groups = ["main"]
+files = [
+    {file = "zxing_cpp-3.2.1-cp311-cp311-macosx_10_15_x86_64.whl", hash = "sha256:fd53db4cacae34be1f414823d45d38a08720a19c065b647e12416c430cf6580f"},
+    {file = "zxing_cpp-3.2.1-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:cc3ee08a0f234b1e360680221cf29aec82c048d385af27ee0c4842697dd36b76"},
+    {file = "zxing_cpp-3.2.1-cp311-cp311-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:9d01f5444a0a8174ec578f7304426cc3db0468909de68e2e6f16f333b8dc1b25"},
+    {file = "zxing_cpp-3.2.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:4b8421ed14da9207cff41e64ff10b8e9921341d993207c19cc3b4e36c0023bcf"},
+    {file = "zxing_cpp-3.2.1-cp311-cp311-win_amd64.whl", hash = "sha256:0bc9e6a2da67b28fa577feb711f15f29012e9be22db6608fb315b25990e1333a"},
+    {file = "zxing_cpp-3.2.1-cp311-cp311-win_arm64.whl", hash = "sha256:2ce237114837f362ac49e982cbd5e2b490b4f42e40f0d191d70a16ee68ac95f5"},
+    {file = "zxing_cpp-3.2.1-cp312-abi3-macosx_10_13_x86_64.whl", hash = "sha256:e07e427922677757f08390043a15389c70c7dd8157d40641fa8191dda43bf39e"},
+    {file = "zxing_cpp-3.2.1-cp312-abi3-macosx_11_0_arm64.whl", hash = "sha256:463e9c33d516ddb9e4593b87f93419a6e9ebf566b97ca4be0df324f614a57e28"},
+    {file = "zxing_cpp-3.2.1-cp312-abi3-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:551fe99ee7ee02b9be68335d0071b506733773fc63a53170faecd8be5ade4cc9"},
+    {file = "zxing_cpp-3.2.1-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:5ce08166ac0ef921e2815ebe0b72bb6ecfb29c7ee1d8f8d31add9e05ec347027"},
+    {file = "zxing_cpp-3.2.1-cp312-abi3-win_amd64.whl", hash = "sha256:fd7612b5839978ce631f22db44e51c083819a57399a6ed17d26a2d7ed661f3b7"},
+    {file = "zxing_cpp-3.2.1-cp312-abi3-win_arm64.whl", hash = "sha256:03193fb7ed579fd6cc5a748804960159c789342a6a96c423f5e0ef60b267a249"},
+    {file = "zxing_cpp-3.2.1-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:8deb9a7e4dd0f48a7969b820bf7b6e419c1b17868992487794f6cf290487ad5d"},
+    {file = "zxing_cpp-3.2.1-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:db783a59420228dacb6b79afca29acae0735b078b895d1e2727b422bb29e82e7"},
+    {file = "zxing_cpp-3.2.1-cp314-cp314t-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:077b20a3e91f29afefad0f8096e2860c079945c01c6c0fd0c3b632956cab3872"},
+    {file = "zxing_cpp-3.2.1-cp314-cp314t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:edf245829a25ffebeaf1ee4dbdeaf1ffd12403b53c303cc83d781d4cbf698f9b"},
+    {file = "zxing_cpp-3.2.1-cp314-cp314t-win_amd64.whl", hash = "sha256:78b71d45d82b77a9c8197a10372afe277c91d666a868b88b7e5cdd7943124a05"},
+    {file = "zxing_cpp-3.2.1-cp314-cp314t-win_arm64.whl", hash = "sha256:61cd2b9a37c43e938bbd352fc14584795252aad2da4c48109d831be57826fe52"},
+    {file = "zxing_cpp-3.2.1-cp315-cp315t-macosx_10_15_x86_64.whl", hash = "sha256:63f0477ab9818aeff82ef297c49ddd296a6e76716ed5bea0c87ea27574b60543"},
+    {file = "zxing_cpp-3.2.1-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:465aa54ab5de3a44bd5574d36858a31327eab3e195010c76f7ca588a3cbc6f4d"},
+    {file = "zxing_cpp-3.2.1-cp315-cp315t-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:0fc021c59131f2412cc4bd661b3b375d49e4566cbd090f554fae695f5ea072c1"},
+    {file = "zxing_cpp-3.2.1-cp315-cp315t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:8fb1e28868c3e936b6b5f289e070d41d25661f3b36e40f5107f97204cde9a98d"},
+    {file = "zxing_cpp-3.2.1-cp315-cp315t-win_amd64.whl", hash = "sha256:1af45d2dc0688ed3961ac619ee03335044ae48097de459680d99f34e4e1edc85"},
+    {file = "zxing_cpp-3.2.1-cp315-cp315t-win_arm64.whl", hash = "sha256:014fe8a3230907c734a8854855e690de17de3d38063dbbd46a5777635e75b717"},
+    {file = "zxing_cpp-3.2.1.tar.gz", hash = "sha256:3ca281c3755087bfdc0ce0b234cea0e00a8b85835036e6bbda344a4d7c658a02"},
+]
 
 [metadata]
 lock-version = "2.1"
