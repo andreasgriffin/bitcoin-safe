@@ -2002,7 +2002,9 @@ class MainWindow(UnlockableMainWindow):
     def _load_tx_like_from_qr_exception_callback(self, e: Exception) -> None:
         """Load tx like from qr exception callback."""
         if isinstance(e, DecodingException):
-            if question_dialog(self.tr("Could not recognize the input. Do you want to scan again?")):
+            if question_dialog(
+                f"{self.tr('Could not recognize the input. Do you want to scan again?')}\n\n{e}"
+            ):
                 self.load_tx_like_from_qr()
             else:
                 return
