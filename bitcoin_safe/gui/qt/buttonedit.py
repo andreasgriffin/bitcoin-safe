@@ -363,7 +363,7 @@ class ButtonEdit(QWidget):
 
         def _exception_callback(e: Exception) -> None:
             """Exception callback."""
-            if isinstance(e, (DecodingException, WrongNetwork)):
+            if isinstance(e, DecodingException):
                 if question_dialog(
                     self.tr(
                         "Could not recognize the input. Do you want to scan again?\n\nThe error was: {error}"
@@ -378,6 +378,8 @@ class ButtonEdit(QWidget):
                 else:
                     return
             else:
+                if isinstance(e, WrongNetwork) and not close_camera_on_result:
+                    self.close_video_widget()
                 Message(f"{type(e).__name__}\n{e}", type=MessageType.Error, parent=self)
 
         self.close_all_video_widgets.emit()

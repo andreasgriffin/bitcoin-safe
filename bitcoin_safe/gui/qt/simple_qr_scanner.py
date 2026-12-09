@@ -33,10 +33,11 @@ import logging
 
 import bdkpython as bdk
 from bitcoin_qr_tools.gui.bitcoin_video_widget import BitcoinVideoWidget
+from bitcoin_safe_lib.bitcoin_data.utils import DecodingException
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
 
 from bitcoin_safe.gui.qt.dialogs import show_textedit_message
-from bitcoin_safe.gui.qt.util import center_on_screen
+from bitcoin_safe.gui.qt.util import Message, MessageType, center_on_screen
 
 from .util import do_copy
 
@@ -62,6 +63,7 @@ class SimpleQrScanner(BitcoinVideoWidget):
 
         self.close_all_video_widgets.emit()
         self.signal_raw_content.connect(self.on_raw_decoded)
+        self.signal_recognize_exception.connect(self.on_recognize_exception)
         self.setWindowTitle(self.title)
         self.show()
         center_on_screen(self, min_height=400, min_width=300)
@@ -77,6 +79,10 @@ class SimpleQrScanner(BitcoinVideoWidget):
             return
         try:
             data = self.meta_data_handler.get_complete_data()
-            self._show_result(data)
         except Exception:
-            self._show_result(o)
+            data = o
+        self._show_result(data)
+
+    def on_recognize_exception(self, error: Exception) -> None:
+        if self.display_result and not isinstance(error, DecodingException):
+            Message(str(error), type=MessageType.Error)
