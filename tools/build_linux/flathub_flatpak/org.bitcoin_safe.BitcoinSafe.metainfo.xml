@@ -53,6 +53,13 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="2.5.0" date="2026-12-09">
+      <description>
+        <ul>
+          <li>Improve QR detection rate from 25% to 46% while reducing cpu usage by 44%</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.4.1" date="2026-12-02">
       <description>
         <p>2.4.0</p>
