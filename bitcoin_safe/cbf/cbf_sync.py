@@ -46,8 +46,8 @@ logger = logging.getLogger(__name__)
 CBF_UPDATE_INTERVAL = 10_000
 # Mainnet only; refreshed locally by .update_version.py.
 CBF_NEW_WALLET_CHECKPOINT: tuple[int, str] | None = (
-    978027,
-    "00000000000000000000f95547b30b18c6e1455f47c591fc7bc4865fef0e1a2e",
+    979232,
+    "000000000000000000009c2100143872cb7a98e39346c7caf0440baf168065ec",
 )
 
 PERSISTENCE_FILES = [
