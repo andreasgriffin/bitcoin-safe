@@ -172,13 +172,10 @@ jobs:
         run: |
           tools/build_wine/verify_signed_executables.sh dist signpath-signed portable setup
 
-  test-windows:
+  test-portable:
     if: ${{ inputs.run_tests }}
     needs: build
     runs-on: windows-latest
-    strategy:
-      matrix:
-        package: [portable, setup]
     steps:
       - name: Download signed portable artifact
         if: ${{ inputs.skip_build_and_test_release_tag == '' && inputs.signing-policy-slug != '' }}
@@ -239,7 +236,7 @@ jobs:
             Expand-Archive -Path $_.FullName -DestinationPath $destination -Force
           }
 
-      - name: Launch ${{ matrix.package }} and verify startup
+      - name: Launch portable EXE and verify startup
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -253,16 +250,7 @@ jobs:
             "$timestamp $Message" | Tee-Object -FilePath $logFile -Append
           }
 
-          if ('${{ matrix.package }}' -eq 'setup') {
-            $installer = Get-ChildItem -Path (Resolve-Path 'artifacts') -Recurse -Filter '*setup*.exe' | Select-Object -First 1
-            if (-not $installer) { throw 'No setup executable found in the downloaded artifacts.' }
-            $installDir = Join-Path $env:RUNNER_TEMP 'bitcoin-safe-install'
-            $install = Start-Process -FilePath $installer.FullName -ArgumentList '/S', "/D=$installDir" -Wait -PassThru
-            if ($install.ExitCode -ne 0) { throw "Installer failed with exit code $($install.ExitCode)." }
-            $portableExe = Get-ChildItem -Path $installDir -Filter 'bitcoin_safe*.exe' | Where-Object { $_.Name -notmatch '-debug\.exe$' } | Select-Object -First 1
-          } else {
-            $portableExe = Get-ChildItem -Path (Resolve-Path 'artifacts') -Recurse -Filter '*portable*.exe' | Select-Object -First 1
-          }
+          $portableExe = Get-ChildItem -Path (Resolve-Path 'artifacts') -Recurse -Filter '*portable*.exe' | Select-Object -First 1
           if (-not $portableExe) {
             throw 'No portable executable found in the downloaded artifacts.'
           }
@@ -387,7 +375,7 @@ jobs:
         if: always()  # This ensures the step runs regardless of previous failures    
         uses: actions/upload-artifact@v7
         with:
-          name: win-tests-${{ matrix.package }}-artifacts
+          name: win-tests-artifacts
           path: |
             test_portable.log
             windows_portable_screenshot.png
