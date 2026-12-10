@@ -15,6 +15,7 @@
   Var InstalledExePath
   Var InstallMethod
 
+  !define INSTALL_METHOD_MARKER "bitcoin-safe-install-method"
   !define RUNNING_PROCESS_POLL_ATTEMPTS 20
   !define RUNNING_PROCESS_POLL_DELAY_MS 500
 
@@ -175,7 +176,7 @@ Section
   ;Files to pack into the installer
   File /r "dist\bitcoin_safe\*.*"
   File "..\..\tools\resources\icon.ico"
-  FileOpen $0 "$INSTDIR\bitcoin-safe-install-method" w
+  FileOpen $0 "$INSTDIR\${INSTALL_METHOD_MARKER}" w
   FileWrite $0 "$InstallMethod$\r$\n"
   FileClose $0
 
@@ -225,6 +226,7 @@ SectionEnd
 ;Uninstaller Section
 
 Section "Uninstall"
+  Delete "$INSTDIR\${INSTALL_METHOD_MARKER}"
   RMDir /r "$INSTDIR\*.*"
 
   RMDir "$INSTDIR"
