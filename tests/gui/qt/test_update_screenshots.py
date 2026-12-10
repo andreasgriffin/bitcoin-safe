@@ -273,3 +273,60 @@ def test_update_success_screenshots(
         monkeypatch.setattr(applier, "apply", lambda path: UpdateApplierResult(True, action, "Applied"))
         bar._apply_binary_replacement(artifact)
     save_update_screenshot(bar, qtbot, update_theme, f"success-{result}")
+
+
+@pytest.mark.parametrize(
+    ("method", "newer"),
+    [
+        (InstallMethod.homebrew, True),
+        (InstallMethod.flatpak, True),
+        (InstallMethod.homebrew, False),
+        (InstallMethod.unknown, True),
+        (InstallMethod.appimage, True),
+    ],
+    ids=["homebrew-release", "flatpak-release", "manage-updates", "unknown-release", "appimage-release"],
+)
+def test_full_window_update_screenshots(
+    qtbot: QtBot,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    update_theme: str,
+    method: InstallMethod,
+    newer: bool,
+) -> None:
+    import bdkpython as bdk
+
+    from bitcoin_safe.config import UserConfig
+    from bitcoin_safe.fx import FX
+    from bitcoin_safe.mempool_manager import MempoolManager
+    from bitcoin_safe.theme import ThemeMode
+    from tests.gui.qt.helpers import main_window_context
+
+    # Prevent background checks and isolate all configuration from the real app.
+    monkeypatch.setattr(UserConfig, "config_dir", tmp_path)
+    monkeypatch.setattr(UserConfig, "config_file", tmp_path / "config.conf")
+    monkeypatch.setattr(UserConfig, "window_properties_config_file", tmp_path / "window.conf")
+    monkeypatch.setattr(UpdateNotificationBar, "check", lambda self: None)
+    monkeypatch.setattr(FX, "update", lambda self: None)
+    monkeypatch.setattr(MempoolManager, "set_data_from_mempoolspace", lambda self, force=False: None)
+    config = UserConfig()
+    config.network = bdk.Network.BITCOIN
+    config.theme_mode = ThemeMode.DARK if update_theme == "dark" else ThemeMode.LIGHT
+
+    with main_window_context(config) as window:
+        window.resize(1200, 800)
+        bar = window.update_notification_bar
+        bar.installation = Installation(method, "test")
+        bar.upstream_version = "99.0.0" if newer else None
+        if method == InstallMethod.appimage:
+            bar.assets = [
+                Asset(tag="99.0.0", name="update.AppImage", url="https://example.invalid/update.AppImage")
+            ]
+        bar.check_state = CheckState.checked
+        bar.refresh()
+        bar.show()
+        qtbot.waitUntil(lambda: bar.isVisible(), timeout=5000)
+        shutter = Shutter(
+            qtbot, name=f"update_{update_theme}_full-window-{method.value}-{'release' if newer else 'manage'}"
+        )
+        shutter.save(window, delay=0)
