@@ -35,7 +35,7 @@ from types import SimpleNamespace
 
 import pytest
 from bitcoin_safe_lib.gui.qt.util import question_dialog
-from PyQt6.QtCore import QTimer
+from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QApplication, QDialog, QPushButton, QWidget
 from pytestqt.qtbot import QtBot
@@ -357,3 +357,24 @@ def test_full_window_update_screenshots(
             qtbot, name=f"update_{update_theme}_full-window-{method.value}-{'release' if newer else 'manage'}"
         )
         shutter.save(window, delay=0)
+
+        if bar.installation.managed or method in {InstallMethod.unknown, InstallMethod.source}:
+            captured: list[bool] = []
+
+            def capture_instructions() -> None:
+                dialog = QApplication.activeModalWidget()
+                if isinstance(dialog, QDialog):
+                    try:
+                        if isinstance(dialog, PackageUpdateDialog):
+                            Shutter(
+                                qtbot,
+                                name=f"update_{update_theme}_full-window-{method.value}-{'release' if newer else 'manage'}-instructions",
+                            ).save(dialog, delay=0)
+                            captured.append(True)
+                    finally:
+                        dialog.reject()
+
+            QTimer.singleShot(0, capture_instructions)
+            button = bar.other_button if not bar.other_button.isHidden() else bar.optionalButton
+            qtbot.mouseClick(button, Qt.MouseButton.LeftButton)
+            assert captured
