@@ -33,6 +33,7 @@ import logging
 
 import pytest
 
+from bitcoin_safe.constants import APP_NAME
 from bitcoin_safe.gui.qt.update_notification_bar import UpdateNotificationBar
 from bitcoin_safe.signature_manager import Asset, GitHubAssetDownloader, GitHubRelease
 
@@ -225,7 +226,10 @@ def test_software_center_buttons(
     monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.PackageUpdateDialog", FakeDialog)
     bar = UpdateNotificationBar(SignalsMin(), None, proxies=None)
     qtbot.addWidget(bar)
+    bar.upstream_version = "99.0.0"
+    bar.refresh()
     bar.show()
+    assert bar.icon_label.textLabel.text() == f"A new {APP_NAME} release is available (99.0.0)."
     assert bar.optionalButton.text() == "Update via package manager"
     assert bar.other_button.text() == "Other method"
     assert not bar.other_button.isHidden()

@@ -240,7 +240,7 @@ class UpdateNotificationBar(NotificationBar):
             has_software_center = self.installation.method in SOFTWARE_CENTER_METHODS
             if has_software_center:
                 button_text = self.tr("Update via package manager")
-                guidance = self.tr("Choose your installed package source.")
+                guidance = ""
             elif self.installation.managed:
                 button_text = self.tr("Update instructions")
                 guidance = self.tr("Update using your original package manager.")
@@ -255,13 +255,12 @@ class UpdateNotificationBar(NotificationBar):
             self.other_button.setText(self.tr("Other method"))
             self.other_button.setVisible(has_software_center)
             if self.is_new_version_available():
-                self.icon_label.setText(
-                    self.tr("A new {app_name} release is available ({version}).").format(
-                        app_name=APP_NAME, version=self.upstream_version
-                    )
-                    + " "
-                    + guidance
+                message = self.tr("A new {app_name} release is available ({version}).").format(
+                    app_name=APP_NAME, version=self.upstream_version
                 )
+                if guidance:
+                    message += " " + guidance
+                self.icon_label.setText(message)
                 self.setVisible(True)
             else:
                 self.icon_label.setText(
