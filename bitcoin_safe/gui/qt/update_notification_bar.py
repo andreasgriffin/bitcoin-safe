@@ -135,6 +135,7 @@ class UpdateNotificationBar(NotificationBar):
         self.signals_min = signals_min
         self.update_applier = UpdateApplier()
         self.installation = self.update_applier.installation
+        logger.debug("Installation method: %s", self.installation.method.value)
         self.check_state = CheckState.not_checked
         self.upstream_version: str | None = None
         refresh_icon = svg_tools.get_QIcon("bi--arrow-clockwise.svg")

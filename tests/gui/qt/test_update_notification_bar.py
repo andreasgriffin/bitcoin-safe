@@ -29,6 +29,8 @@
 
 from __future__ import annotations
 
+import logging
+
 import pytest
 
 from bitcoin_safe.gui.qt.update_notification_bar import UpdateNotificationBar
@@ -145,7 +147,9 @@ def test_get_releases_ignores_drafts(monkeypatch: pytest.MonkeyPatch) -> None:
     assert [release.tag for release in releases] == ["1.0.1"]
 
 
-def test_managed_check_uses_release_even_without_assets(qtbot, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_managed_check_uses_release_even_without_assets(
+    qtbot, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
     from bitcoin_safe.gui.qt.update_notification_bar import CheckState
     from bitcoin_safe.install_method import Installation, InstallMethod
     from bitcoin_safe.signals import SignalsMin
@@ -158,9 +162,11 @@ def test_managed_check_uses_release_even_without_assets(qtbot, monkeypatch: pyte
 
     applier = UpdateApplier(system="Darwin", env={"BITCOIN_SAFE_INSTALL_METHOD": "homebrew"})
     monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.UpdateApplier", lambda: applier)
-    bar = UpdateNotificationBar(SignalsMin(), FakeLoop(), proxies=None)
+    with caplog.at_level(logging.DEBUG):
+        bar = UpdateNotificationBar(SignalsMin(), FakeLoop(), proxies=None)
     qtbot.addWidget(bar)
     bar.check()
+    assert "Installation method: homebrew" in caplog.text
     assert bar.installation == Installation(InstallMethod.homebrew, "launcher marker")
     assert bar.check_state == CheckState.checked
     assert bar.upstream_version == "99.0.0"
