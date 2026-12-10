@@ -34,6 +34,7 @@ from PyQt6.QtGui import QDesktopServices
 from PyQt6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from bitcoin_safe.app_metadata import APP_METADATA
+from bitcoin_safe.constants import APP_NAME
 from bitcoin_safe.install_method import InstallMethod
 
 
@@ -45,49 +46,47 @@ class PackageUpdateDialog(QDialog):
         instructions = {
             InstallMethod.homebrew: (
                 self.tr(
-                    "Update Bitcoin-Safe via Homebrew. If you use a graphical Homebrew manager, update the bitcoin-safe formula there. Otherwise use the command below."
+                    "In your Homebrew manager, update the bitcoin-safe formula, or use the command below."
                 ),
                 "brew update\nbrew upgrade andreasgriffin/bitcoin-safe/bitcoin-safe",
             ),
             InstallMethod.flatpak: (
                 self.tr(
-                    "Open your Software Center and update Bitcoin-Safe. Choose the installed Flatpak source. If installed from a bundle without an update source, use the original source."
+                    "In Software Center, update the installed Flatpak. For a local bundle, use its original source."
                 ),
                 f"flatpak update {APP_METADATA.flatpak_app_id}",
             ),
             InstallMethod.deb: (
                 self.tr(
-                    "Open your Software Center or Software Updater and update Bitcoin-Safe. Choose the installed Debian package. If it is not listed, your APT source may be unavailable or you may have installed a standalone .deb; obtain a newer verified .deb from the original source."
+                    "In Software Center, update the installed Debian package. If missing, get a verified .deb from its original source."
                 ),
                 "sudo apt update\nsudo apt install --only-upgrade bitcoin-safe",
             ),
             InstallMethod.winget: (
-                self.tr(
-                    "Update Bitcoin-Safe via Windows Package Manager (WinGet). If you use a graphical WinGet manager, update Bitcoin-Safe there. Otherwise use the command below."
-                ),
+                self.tr("Update in your WinGet app, or use the command below."),
                 "winget upgrade --id org.bitcoin_safe.BitcoinSafe --exact --source winget",
             ),
             InstallMethod.scoop: (
-                self.tr(
-                    "Update Bitcoin-Safe via Scoop. If you use a graphical Scoop manager, update Bitcoin-Safe there. Otherwise use the command below."
-                ),
+                self.tr("Update in your Scoop app, or use the command below."),
                 "scoop update bitcoin-safe",
             ),
             InstallMethod.chocolatey: (
-                self.tr(
-                    "Update Bitcoin-Safe via Chocolatey. Open Chocolatey GUI if installed and choose Upgrade. Otherwise use the command below in an administrator terminal if required."
-                ),
+                self.tr("Use Chocolatey GUI, or the command below in an administrator terminal if required."),
                 "choco upgrade bitcoin-safe",
             ),
         }
         description, command = instructions.get(
-            method, (self.tr("Update Bitcoin-Safe using the same method you used to install it."), "")
+            method,
+            (
+                self.tr("Update {app_name} using its original installation method.").format(
+                    app_name=APP_NAME
+                ),
+                "",
+            ),
         )
         if method == InstallMethod.deb:
-            description += "\n\n" + self.tr(
-                "The command requires a configured repository offering a newer version."
-            )
-        description += "\n\n" + self.tr("Close Bitcoin-Safe before applying updates.")
+            description += "\n\n" + self.tr("The command requires a configured repository with an update.")
+        description += "\n\n" + self.tr("Close {app_name} before updating.").format(app_name=APP_NAME)
         if newer and method in instructions:
             description += "\n\n" + self.tr("If the update is not listed yet, check again later.")
         label = QLabel(description, self)
@@ -95,7 +94,7 @@ class PackageUpdateDialog(QDialog):
         label.setWordWrap(True)
         layout.addWidget(label)
         if command:
-            disclosure = QPushButton(self.tr("Update using the command line"), self)
+            disclosure = QPushButton(self.tr("Command line"), self)
             disclosure.setCheckable(True)
             layout.addWidget(disclosure)
             details = QWidget(self)

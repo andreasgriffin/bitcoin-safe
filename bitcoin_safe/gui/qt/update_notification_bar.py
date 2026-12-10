@@ -231,21 +231,23 @@ class UpdateNotificationBar(NotificationBar):
         }:
             self.download_container.setVisible(False)
             self.optionalButton.setText(
-                self.tr("Update Bitcoin-Safe via the Package Manager")
+                self.tr("Update via package manager")
                 if self.installation.managed
                 else self.tr("Manage updates")
             )
             self.optionalButton.setVisible(True)
             if self.is_new_version_available():
                 self.icon_label.setText(
-                    self.tr("A new Bitcoin-Safe release is available ({version}).").format(
-                        version=self.upstream_version
+                    self.tr("A new {app_name} release is available ({version}).").format(
+                        app_name=APP_NAME, version=self.upstream_version
                     )
                     + " "
                     + (
-                        self.tr("Update Bitcoin-Safe using the same package manager you used to install it.")
+                        self.tr("Update using your original package manager.")
                         if self.installation.managed
-                        else self.tr("Update Bitcoin-Safe using the same method you used to install it.")
+                        else self.tr("Update {app_name} using its original installation method.").format(
+                            app_name=APP_NAME
+                        )
                     )
                 )
                 self.setVisible(True)
@@ -253,7 +255,9 @@ class UpdateNotificationBar(NotificationBar):
                 self.icon_label.setText(
                     self.tr("Check your package manager for updates")
                     if self.installation.managed
-                    else self.tr("Update Bitcoin-Safe using the same method you used to install it.")
+                    else self.tr("Update {app_name} using its original installation method.").format(
+                        app_name=APP_NAME
+                    )
                 )
             return
 
@@ -274,7 +278,7 @@ class UpdateNotificationBar(NotificationBar):
                     downloader.finished.connect(self._verify_and_apply_update)
                     self.download_container_layout.addWidget(downloader)
             else:
-                self.icon_label.setText(self.tr("You have already the newest version."))
+                self.icon_label.setText(self.tr("No new release found."))
                 self.optionalButton.setVisible(True)
         else:
             self.icon_label.setText(self.tr("No update found"))
@@ -293,7 +297,7 @@ class UpdateNotificationBar(NotificationBar):
 
         signature_file = self.verifyer.get_signature_from_web(artifact_path)
         if not signature_file:
-            Message(self.tr("Could not verify the download. Please try again later."), parent=self)
+            Message(self.tr("Could not verify the download. Try again later."), parent=self)
             self.refresh()
             self.setVisible(False)
             return
@@ -301,7 +305,7 @@ class UpdateNotificationBar(NotificationBar):
         was_signature_verified = self.verifyer.verify_signature(artifact_path, expected_public_key=self.key)
         if not was_signature_verified:
             Message(
-                self.tr("Signature doesn't match!!! Please try again."),
+                self.tr("Signature does not match."),
                 type=MessageType.Error,
                 parent=self,
             )
@@ -353,7 +357,7 @@ class UpdateNotificationBar(NotificationBar):
 
         if not replace_result.was_applied:
             Message(
-                self.tr("Update file was verified but no automatic install was performed:\n{reason}").format(
+                self.tr("Update verified. Could not install:\n{reason}").format(
                     reason=replace_result.message
                 ),
                 type=MessageType.Warning,

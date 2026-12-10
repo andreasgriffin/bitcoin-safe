@@ -52,7 +52,7 @@ def test_copy_command_only_on_request(qtbot: QtBot, method: InstallMethod, comma
     qtbot.addWidget(dialog)
     dialog.show()
     buttons = dialog.findChildren(QPushButton)
-    disclosure = next(button for button in buttons if button.text() == "Update using the command line")
+    disclosure = next(button for button in buttons if button.text() == "Command line")
     copy = next(button for button in buttons if button.text() == "Copy command")
     assert not copy.isVisible()
     qtbot.mouseClick(disclosure, Qt.MouseButton.LeftButton)

@@ -42,6 +42,7 @@ from dataclasses import dataclass
 from pathlib import Path, PureWindowsPath
 from typing import Any
 
+from bitcoin_safe.constants import APP_NAME
 from bitcoin_safe.i18n import translate
 from bitcoin_safe.install_method import InstallMethod, detect_installation
 from bitcoin_safe.runtime_paths import resolve_windows_runtime_executable
@@ -166,7 +167,9 @@ class UpdateApplier:
             return UpdateApplierResult(
                 False,
                 UpdateApplierAction.none,
-                "Use the original installation method to update Bitcoin-Safe.",
+                translate("updater", "Update {app_name} using its original installation method.").format(
+                    app_name=APP_NAME
+                ),
             )
         artifact = artifact_path.resolve(strict=False)
         if not artifact.exists():
@@ -267,27 +270,27 @@ class UpdateApplier:
     def _dialog_texts_for_apply_update() -> UpdateApplyDialogTexts:
         return UpdateApplyDialogTexts(
             title=translate("updater", "Apply update"),
-            text=translate("updater", "Update verified. Do you want to apply the update now?"),
+            text=translate("updater", "Update verified. Apply it now?"),
             true_button=translate("updater", "Apply update"),
-            false_button=translate("updater", "Open download folder"),
+            false_button=translate("updater", "Open folder"),
         )
 
     @staticmethod
     def _dialog_texts_for_start_installer() -> UpdateApplyDialogTexts:
         return UpdateApplyDialogTexts(
             title=translate("updater", "Start installer"),
-            text=translate("updater", "Update verified. Do you want to start the installer now?"),
+            text=translate("updater", "Update verified. Start the installer?"),
             true_button=translate("updater", "Start installer"),
-            false_button=translate("updater", "Open download folder"),
+            false_button=translate("updater", "Open folder"),
         )
 
     @staticmethod
     def _dialog_texts_for_open_update() -> UpdateApplyDialogTexts:
         return UpdateApplyDialogTexts(
             title=translate("updater", "Open update"),
-            text=translate("updater", "Update verified. Do you want to open the update file now?"),
+            text=translate("updater", "Update verified. Open the installer?"),
             true_button=translate("updater", "Open update"),
-            false_button=translate("updater", "Open download folder"),
+            false_button=translate("updater", "Open folder"),
         )
 
     @staticmethod

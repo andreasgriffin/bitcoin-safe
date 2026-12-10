@@ -167,7 +167,7 @@ def test_managed_check_uses_release_even_without_assets(qtbot, monkeypatch: pyte
     assert not bar.assets
     assert bar.download_container_layout.count() == 0
     assert "release is available" in bar.icon_label.textLabel.text()
-    assert "Package Manager" in bar.optionalButton.text()
+    assert bar.optionalButton.text() == "Update via package manager"
 
 
 def test_managed_failed_check_still_offers_instructions(qtbot, monkeypatch: pytest.MonkeyPatch) -> None:
