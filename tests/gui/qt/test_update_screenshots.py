@@ -280,11 +280,33 @@ def test_update_success_screenshots(
     [
         (InstallMethod.homebrew, True),
         (InstallMethod.flatpak, True),
+        (InstallMethod.deb, True),
+        (InstallMethod.winget, True),
+        (InstallMethod.scoop, True),
+        (InstallMethod.chocolatey, True),
         (InstallMethod.homebrew, False),
         (InstallMethod.unknown, True),
+        (InstallMethod.source, True),
         (InstallMethod.appimage, True),
+        (InstallMethod.windows_setup, True),
+        (InstallMethod.windows_portable, True),
+        (InstallMethod.mac_dmg, True),
     ],
-    ids=["homebrew-release", "flatpak-release", "manage-updates", "unknown-release", "appimage-release"],
+    ids=[
+        "homebrew-release",
+        "flatpak-release",
+        "deb-release",
+        "winget-release",
+        "scoop-release",
+        "chocolatey-release",
+        "manage-updates",
+        "unknown-release",
+        "source-release",
+        "appimage-release",
+        "windows-setup-release",
+        "windows-portable-release",
+        "mac-dmg-release",
+    ],
 )
 def test_full_window_update_screenshots(
     qtbot: QtBot,
@@ -318,10 +340,15 @@ def test_full_window_update_screenshots(
         bar = window.update_notification_bar
         bar.installation = Installation(method, "test")
         bar.upstream_version = "99.0.0" if newer else None
-        if method == InstallMethod.appimage:
-            bar.assets = [
-                Asset(tag="99.0.0", name="update.AppImage", url="https://example.invalid/update.AppImage")
-            ]
+        standalone_assets = {
+            InstallMethod.appimage: "update.AppImage",
+            InstallMethod.windows_setup: "update-setup.exe",
+            InstallMethod.windows_portable: "update-portable.exe",
+            InstallMethod.mac_dmg: "update.dmg",
+        }
+        if method in standalone_assets:
+            name = standalone_assets[method]
+            bar.assets = [Asset(tag="99.0.0", name=name, url=f"https://example.invalid/{name}")]
         bar.check_state = CheckState.checked
         bar.refresh()
         bar.show()
