@@ -45,7 +45,8 @@ from bitcoin_safe_lib.gui.qt.util import question_dialog
 from bitcoin_safe_lib.util import fast_version
 from packaging.version import InvalidVersion
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import QHBoxLayout, QWidget
+from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
 from bitcoin_safe.constants import APP_NAME
 from bitcoin_safe.gui.qt.downloader import Downloader, DownloadWorker
@@ -74,6 +75,7 @@ from .util import Message, MessageType, set_margins
 logger = logging.getLogger(__name__)
 
 SHOW_PRERELEASE_UPDATES = False
+SOFTWARE_CENTER_METHODS = {InstallMethod.flatpak, InstallMethod.deb}
 
 
 class CheckState(enum.Enum):
@@ -138,8 +140,8 @@ class UpdateNotificationBar(NotificationBar):
         logger.debug("Installation method: %s", self.installation.method.value)
         self.check_state = CheckState.not_checked
         self.upstream_version: str | None = None
-        refresh_icon = svg_tools.get_QIcon("bi--arrow-clockwise.svg")
-        self.optionalButton.setIcon(refresh_icon)
+        self.refresh_icon = svg_tools.get_QIcon("bi--arrow-clockwise.svg")
+        self.optionalButton.setIcon(self.refresh_icon)
 
         self.verifyer = SignatureVerifyer(list_of_known_keys=[self.key], proxies=self.proxies)
         self.assets: list[Asset] = []
@@ -157,6 +159,10 @@ class UpdateNotificationBar(NotificationBar):
         )
         self.download_container_layout.setSpacing(self.download_container_layout.spacing() // 2)
         self.add_styled_widget(self.download_container)
+
+        self.other_button = QPushButton(self)
+        self.other_button.clicked.connect(self.show_update_instructions)
+        self.add_styled_widget(self.other_button)
 
         self.refresh()
         self.signals_min.language_switch.connect(self.refresh)
@@ -231,25 +237,30 @@ class UpdateNotificationBar(NotificationBar):
             InstallMethod.source,
         }:
             self.download_container.setVisible(False)
-            self.optionalButton.setText(
-                self.tr("Update via package manager")
-                if self.installation.managed
-                else self.tr("Manage updates")
-            )
+            has_software_center = self.installation.method in SOFTWARE_CENTER_METHODS
+            if has_software_center:
+                button_text = self.tr("Update via package manager")
+                guidance = self.tr("Choose your installed package source.")
+            elif self.installation.managed:
+                button_text = self.tr("Update instructions")
+                guidance = self.tr("Update using your original package manager.")
+            else:
+                button_text = self.tr("Manage updates")
+                guidance = self.tr("Update {app_name} using its original installation method.").format(
+                    app_name=APP_NAME
+                )
+            self.optionalButton.setText(button_text)
+            self.optionalButton.setIcon(QIcon())
             self.optionalButton.setVisible(True)
+            self.other_button.setText(self.tr("Other method"))
+            self.other_button.setVisible(has_software_center)
             if self.is_new_version_available():
                 self.icon_label.setText(
                     self.tr("A new {app_name} release is available ({version}).").format(
                         app_name=APP_NAME, version=self.upstream_version
                     )
                     + " "
-                    + (
-                        self.tr("Update using your original package manager.")
-                        if self.installation.managed
-                        else self.tr("Update {app_name} using its original installation method.").format(
-                            app_name=APP_NAME
-                        )
-                    )
+                    + guidance
                 )
                 self.setVisible(True)
             else:
@@ -263,6 +274,8 @@ class UpdateNotificationBar(NotificationBar):
             return
 
         self.optionalButton.setText(self.tr("Check for Update"))
+        self.optionalButton.setIcon(self.refresh_icon)
+        self.other_button.setVisible(False)
         self.download_container.setVisible(bool(self.assets))
         if self.assets:
             if self.is_new_version_available():
@@ -491,7 +504,10 @@ class UpdateNotificationBar(NotificationBar):
         return filtered_assets
 
     def _update_action(self) -> None:
-        if self.installation.managed or self.installation.method in {
+        if self.installation.method in SOFTWARE_CENTER_METHODS:
+            if not open_software_center():
+                self.show_update_instructions()
+        elif self.installation.managed or self.installation.method in {
             InstallMethod.unknown,
             InstallMethod.source,
         }:
@@ -500,9 +516,6 @@ class UpdateNotificationBar(NotificationBar):
             self.check()
 
     def show_update_instructions(self) -> None:
-        if self.installation.method in {InstallMethod.flatpak, InstallMethod.deb}:
-            open_software_center()
-        # Always show the instructions: an accepted URI may still show no package.
         PackageUpdateDialog(self.installation.method, self.is_new_version_available(), self).exec()
 
     def check(self) -> None:
