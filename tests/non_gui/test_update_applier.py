@@ -34,6 +34,7 @@ from pathlib import Path
 
 from _pytest.monkeypatch import MonkeyPatch
 
+from bitcoin_safe.install_method import Installation, InstallMethod
 from bitcoin_safe.update_applier import (
     UpdateApplier,
     UpdateApplierAction,
@@ -145,6 +146,7 @@ def test_windows_setup_exe_starts_installer(tmp_path: Path) -> None:
     setup_exe = tmp_path / "Bitcoin-Safe-1.8.0-setup.exe"
     setup_exe.write_text("setup")
     replacer = ApplierDouble(system="Windows", launch_result=True, uac_result=False)
+    replacer.installation = Installation(InstallMethod.windows_setup, "test")
     result = replacer.apply(setup_exe)
 
     assert result.was_applied
@@ -164,10 +166,10 @@ def test_windows_setup_exe_can_apply_from_portable_runtime(tmp_path: Path) -> No
         uac_result=False,
     )
 
-    assert replacer.can_apply(setup_exe)
+    assert not replacer.can_apply(setup_exe)
     result = replacer.apply(setup_exe)
-    assert result.was_applied
-    assert result.action == UpdateApplierAction.close
+    assert not result.was_applied
+    assert result.action == UpdateApplierAction.none
 
 
 def test_windows_setup_exe_prefers_uac_launcher(tmp_path: Path) -> None:
@@ -178,6 +180,7 @@ def test_windows_setup_exe_prefers_uac_launcher(tmp_path: Path) -> None:
         launch_result=True,
         uac_result=True,
     )
+    replacer.installation = Installation(InstallMethod.windows_setup, "test")
     result = replacer.apply(setup_exe)
 
     assert result.was_applied
@@ -290,7 +293,7 @@ def test_can_apply_depends_on_platform_and_format(tmp_path: Path) -> None:
 
     assert linux_applier.can_apply(appimage)
     assert not linux_applier.can_apply(setup_exe)
-    assert windows_applier.can_apply(setup_exe)
+    assert not windows_applier.can_apply(setup_exe)
     assert not windows_applier.can_apply(appimage)
 
 
@@ -321,10 +324,10 @@ def test_can_apply_windows_portable_is_false_when_current_binary_is_non_portable
     portable_exe.write_text("portable")
     applier = UpdateApplier(system="Windows", current_binary=current_exe)
 
-    assert applier.can_apply(portable_exe)
+    assert not applier.can_apply(portable_exe)
     result = applier.apply(portable_exe)
-    assert result.was_applied
-    assert result.action == UpdateApplierAction.restart
+    assert not result.was_applied
+    assert result.action == UpdateApplierAction.none
 
 
 def test_can_apply_windows_portable_is_false_for_protected_windows_directory(
@@ -371,7 +374,7 @@ def test_can_apply_linux_deb_depends_on_admin_and_dpkg_not_current_binary_path(t
         enabled=True,
     )
 
-    assert applier.can_apply(deb_file)
+    assert not applier.can_apply(deb_file)
 
 
 def test_can_apply_linux_deb_is_false_when_handler_disabled(tmp_path: Path) -> None:

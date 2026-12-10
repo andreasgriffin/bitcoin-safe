@@ -1,5 +1,6 @@
 ;--------------------------------
 ;Include Modern UI
+  !include "FileFunc.nsh"
   !include "TextFunc.nsh" ;Needed for the $GetSize function. I know, doesn't sound logical, it isn't.
   !include "MUI2.nsh"
   !include "bitcoin_safe_metadata.nsh"
@@ -12,6 +13,7 @@
   Var InstalledExeSearchHandle
   Var InstalledExeName
   Var InstalledExePath
+  Var InstallMethod
 
   !define RUNNING_PROCESS_POLL_ATTEMPTS 20
   !define RUNNING_PROCESS_POLL_DELAY_MS 500
@@ -146,6 +148,16 @@ Function .onInit
 		SetErrorLevel 740 ;ERROR_ELEVATION_REQUIRED
 		Quit
 	${EndIf}
+  StrCpy $InstallMethod "windows_setup"
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/INSTALLMETHOD=" $1
+  ${IfNot} ${Errors}
+    ${If} $1 == "winget"
+    ${OrIf} $1 == "chocolatey"
+      StrCpy $InstallMethod $1
+    ${EndIf}
+  ${EndIf}
   Call EnsureInstalledAppNotRunning
 FunctionEnd
 
@@ -163,6 +175,9 @@ Section
   ;Files to pack into the installer
   File /r "dist\bitcoin_safe\*.*"
   File "..\..\tools\resources\icon.ico"
+  FileOpen $0 "$INSTDIR\bitcoin-safe-install-method" w
+  FileWrite $0 "$InstallMethod$\r$\n"
+  FileClose $0
 
   ;Store installation folder
   WriteRegStr HKCU "Software\${PRODUCT_INSTALL_IDENTITY}" "" $INSTDIR

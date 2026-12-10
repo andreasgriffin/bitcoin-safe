@@ -183,6 +183,7 @@ class UpdateStatus:
     is_checked: bool
     has_update: bool
     latest_version: str | None
+    managed: bool = False
 
 
 class RandomQuoteLabel(QLabel):
@@ -358,10 +359,14 @@ class AboutTab(QWidget):
     def set_update_status(self, status: UpdateStatus) -> None:
         """Set the update status for the version row."""
         has_update = status.has_update and bool(status.latest_version)
-        show_newest = status.is_checked and not has_update
+        show_newest = status.is_checked and not has_update and not status.managed
         self._version_status_label.setVisible(show_newest)
-        self._update_button.setVisible(has_update)
-        if has_update and status.latest_version:
+        self._update_button.setVisible(has_update or status.managed)
+        if status.managed:
+            self._update_button.setText(
+                self.tr("New release available") if has_update else self.tr("Manage updates")
+            )
+        elif has_update and status.latest_version:
             self._update_button.setText(
                 self.tr("Update to {version} available").format(version=status.latest_version)
             )

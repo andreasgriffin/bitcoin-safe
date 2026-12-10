@@ -521,3 +521,15 @@ def test_flatpak_container_trusts_only_canonical_checkout(tmp_path: Path) -> Non
         ["git", "config", "--global", "--get-all", "safe.directory"], env=env, text=True
     )
     assert trusted.splitlines() == [str(repository.resolve())]
+
+
+def test_debian_conversion_adds_package_marker(tmp_path: Path) -> None:
+    extracted = tmp_path / "extracted"
+    extracted.mkdir()
+    (extracted / "AppRun").touch()
+    root = tmp_path / "package"
+    appimage = tmp_path / "app.AppImage"
+    appimage.touch()
+    converter = Appimage2debConverter(appimage=appimage, package_name="bitcoin-safe")
+    converter._create_deb_structure(root, extracted)
+    assert (root / "opt" / "bitcoin-safe" / "bitcoin-safe-install-method").read_text() == "deb\n"

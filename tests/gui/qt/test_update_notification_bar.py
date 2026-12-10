@@ -143,3 +143,78 @@ def test_get_releases_ignores_drafts(monkeypatch: pytest.MonkeyPatch) -> None:
     releases = GitHubAssetDownloader("andreasgriffin/bitcoin-safe", proxies=None).get_releases()
 
     assert [release.tag for release in releases] == ["1.0.1"]
+
+
+def test_managed_check_uses_release_even_without_assets(qtbot, monkeypatch: pytest.MonkeyPatch) -> None:
+    from bitcoin_safe.gui.qt.update_notification_bar import CheckState
+    from bitcoin_safe.install_method import Installation, InstallMethod
+    from bitcoin_safe.signals import SignalsMin
+    from bitcoin_safe.update_applier import UpdateApplier
+
+    class FakeLoop:
+        def run_task(self, coroutine, on_success, on_error, **kwargs):
+            coroutine.close()
+            on_success([GitHubRelease(tag="99.0.0", prerelease=False, assets=[])])
+
+    applier = UpdateApplier(system="Darwin", env={"BITCOIN_SAFE_INSTALL_METHOD": "homebrew"})
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.UpdateApplier", lambda: applier)
+    bar = UpdateNotificationBar(SignalsMin(), FakeLoop(), proxies=None)
+    qtbot.addWidget(bar)
+    bar.check()
+    assert bar.installation == Installation(InstallMethod.homebrew, "launcher marker")
+    assert bar.check_state == CheckState.checked
+    assert bar.upstream_version == "99.0.0"
+    assert not bar.assets
+    assert bar.download_container_layout.count() == 0
+    assert "release is available" in bar.icon_label.textLabel.text()
+    assert "Package Manager" in bar.optionalButton.text()
+
+
+def test_managed_failed_check_still_offers_instructions(qtbot, monkeypatch: pytest.MonkeyPatch) -> None:
+    from bitcoin_safe.gui.qt.update_notification_bar import CheckState
+    from bitcoin_safe.signals import SignalsMin
+    from bitcoin_safe.update_applier import UpdateApplier
+
+    class FakeLoop:
+        def run_task(self, coroutine, on_success, on_error, **kwargs):
+            coroutine.close()
+            on_error(None)
+
+    applier = UpdateApplier(system="Darwin", env={"BITCOIN_SAFE_INSTALL_METHOD": "homebrew"})
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.UpdateApplier", lambda: applier)
+    bar = UpdateNotificationBar(SignalsMin(), FakeLoop(), proxies=None)
+    qtbot.addWidget(bar)
+    bar.check_and_make_visible()
+    assert bar.check_state == CheckState.error
+    assert not bar.optionalButton.isHidden()
+    assert "package manager" in bar.icon_label.textLabel.text().lower()
+
+
+@pytest.mark.parametrize("dispatched", [True, False])
+def test_software_center_always_leaves_instructions_available(
+    qtbot, monkeypatch: pytest.MonkeyPatch, dispatched: bool
+) -> None:
+    from bitcoin_safe.app_metadata import APP_METADATA
+    from bitcoin_safe.signals import SignalsMin
+    from bitcoin_safe.update_applier import UpdateApplier
+
+    called = []
+    applier = UpdateApplier(system="Linux", env={"FLATPAK_ID": APP_METADATA.flatpak_app_id})
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.UpdateApplier", lambda: applier)
+    monkeypatch.setattr(
+        "bitcoin_safe.gui.qt.update_notification_bar.open_software_center",
+        lambda: called.append("dispatch") or dispatched,
+    )
+
+    class FakeDialog:
+        def __init__(self, *args):
+            pass
+
+        def exec(self):
+            called.append("instructions")
+
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.PackageUpdateDialog", FakeDialog)
+    bar = UpdateNotificationBar(SignalsMin(), None, proxies=None)
+    qtbot.addWidget(bar)
+    bar.show_update_instructions()
+    assert called == ["dispatch", "instructions"]

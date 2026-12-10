@@ -1,0 +1,142 @@
+#
+# Bitcoin-Safe
+# Copyright (C) 2026 Andreas Griffin
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of version 3 of the GNU General Public License as
+# published by the Free Software Foundation.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see https://www.gnu.org/licenses/gpl-3.0.html
+#
+# The above copyright notice and this permission notice shall be
+# included in all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+# BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+# ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+# CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+#
+
+import plistlib
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from bitcoin_safe.app_metadata import APP_METADATA
+from bitcoin_safe.install_method import InstallMethod, detect_installation
+from bitcoin_safe.update_applier import UpdateApplier, UpdateApplierAction
+
+
+def test_homebrew_marker_requires_macos(tmp_path: Path) -> None:
+    env = {"BITCOIN_SAFE_INSTALL_METHOD": "homebrew"}
+    assert detect_installation("Darwin", tmp_path / "python", env).method == InstallMethod.homebrew
+    assert detect_installation("Linux", tmp_path / "python", env).method == InstallMethod.unknown
+    assert detect_installation("Darwin", tmp_path / "Cellar" / "python", {}).method == InstallMethod.unknown
+
+
+def test_flatpak_identity_and_conflict(tmp_path: Path) -> None:
+    info = tmp_path / "info"
+    info.write_text(f"[Application]\nname={APP_METADATA.flatpak_app_id}\n")
+    assert (
+        detect_installation("Linux", tmp_path / "python", {}, flatpak_info=info).method
+        == InstallMethod.flatpak
+    )
+    assert (
+        detect_installation(
+            "Linux", tmp_path / "python", {"FLATPAK_ID": "other.app"}, flatpak_info=info
+        ).method
+        == InstallMethod.unknown
+    )
+
+
+def test_deb_marker_overrides_appimage_and_requires_runtime_containment(tmp_path: Path) -> None:
+    root = tmp_path / "root"
+    binary = root / "usr" / "bin" / "python"
+    binary.parent.mkdir(parents=True)
+    binary.touch()
+    (root / "bitcoin-safe-install-method").write_text("deb\n")
+    appimage = tmp_path / "Bitcoin-Safe.AppImage"
+    appimage.touch()
+    env = {"APPDIR": str(root), "APPIMAGE": str(appimage)}
+    assert detect_installation("Linux", binary, env).method == InstallMethod.deb
+    assert detect_installation("Linux", tmp_path / "elsewhere", env).method == InstallMethod.unknown
+
+
+def test_dpkg_ownership_exact_and_timeout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    binary = tmp_path / "AppRun"
+    binary.touch()
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda *args, **kwargs: subprocess.CompletedProcess(
+            args[0], 0, f"bitcoin-safe:amd64: {binary}\n", ""
+        ),
+    )
+    assert detect_installation("Linux", binary, {}, binary).method == InstallMethod.deb
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda *args, **kwargs: subprocess.CompletedProcess(
+            args[0], 0, f"bitcoin-safe-extra: {binary}\n", ""
+        ),
+    )
+    assert detect_installation("Linux", binary, {}, binary).method == InstallMethod.unknown
+
+    def timeout(*args: object, **kwargs: object) -> None:
+        raise subprocess.TimeoutExpired("dpkg-query", 1)
+
+    monkeypatch.setattr(subprocess, "run", timeout)
+    assert detect_installation("Linux", binary, {}, binary).method == InstallMethod.unknown
+
+
+@pytest.mark.parametrize(
+    "channel", [InstallMethod.winget, InstallMethod.chocolatey, InstallMethod.windows_setup]
+)
+def test_windows_local_marker_and_guard(tmp_path: Path, channel: InstallMethod) -> None:
+    binary = tmp_path / "bitcoin_safe-2.0.exe"
+    binary.touch()
+    (tmp_path / "bitcoin-safe-install-method").write_text(channel.value)
+    artifact = tmp_path / "bitcoin_safe-3.0-setup.exe"
+    artifact.touch()
+    applier = UpdateApplier("Windows", binary, {})
+    assert applier.installation.method == channel
+    if channel != InstallMethod.windows_setup:
+        assert not applier.can_apply(artifact)
+        result = applier.apply(artifact)
+        assert not result.was_applied and result.action == UpdateApplierAction.none
+
+
+def test_scoop_custom_root_and_temp_runtime(tmp_path: Path) -> None:
+    package = tmp_path / "custom" / "apps" / "bitcoin-safe" / "1.0"
+    package.mkdir(parents=True)
+    binary = package / "bitcoin_safe-portable.exe"
+    binary.touch()
+    (package / "manifest.json").touch()
+    (package / "bitcoin-safe-install-method").write_text("windows_setup")
+    runtime = tmp_path / "_MEI1234" / "bitcoin_safe-portable.exe"
+    runtime.parent.mkdir()
+    runtime.touch()
+    env = {"SCOOP": str(tmp_path / "custom"), "_MEIPASS2": str(runtime.parent)}
+    assert detect_installation("Windows", runtime, env, binary).method == InstallMethod.scoop
+
+
+def test_mac_bundle_and_unknown_source(tmp_path: Path) -> None:
+    contents = tmp_path / "Bitcoin-Safe.app" / "Contents"
+    (contents / "MacOS").mkdir(parents=True)
+    binary = contents / "MacOS" / "run"
+    binary.touch()
+    with (contents / "Info.plist").open("wb") as file:
+        plistlib.dump({"CFBundleIdentifier": APP_METADATA.macos_bundle_identifier}, file)
+    assert detect_installation("Darwin", binary, {}).method == InstallMethod.mac_dmg
+    assert detect_installation("Darwin", tmp_path / "venv" / "python", {}).method == InstallMethod.unknown

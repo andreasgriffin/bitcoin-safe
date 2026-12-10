@@ -18,7 +18,7 @@ fi
 set -e
 
 # Determine the directory in which this script resides
-APPDIR="$(dirname "$(readlink -e "$0")")"
+export APPDIR="$(dirname "$(readlink -e "$0")")"
 
 # Build an array of library paths  
 # the order matters!!!
