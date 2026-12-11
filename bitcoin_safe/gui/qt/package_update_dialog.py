@@ -27,7 +27,20 @@
 # SOFTWARE.
 #
 
-"""User-directed package update instructions; never executes an update."""
+"""User-directed package update instructions; never executes an update.
+
+To preview update messages in VS Code:
+1. Temporarily lower `__version__` in `bitcoin_safe/__init__.py` (e.g. `0.0.1`).
+2. Break at `logger.debug` in `UpdateNotificationBar.__init__`. In the Debug Console:
+   `self.update_applier.installation = self.installation = type(self.installation)(InstallMethod.deb, "debug")`
+   Replace `deb` with another `InstallMethod` to preview its update flow. For the
+   Homebrew command, pass its formula as the third argument to the constructor.
+3. Continue, then use Tools > Check for update and click Other method or Update
+   instructions. The release check needs network access. Restore the version afterward.
+
+An `apt` file in the project directory will not change detection: the marker value
+is `deb`, and Linux only reads it from an APPDIR containing the running executable.
+"""
 
 from PyQt6.QtCore import Qt, QUrl
 from PyQt6.QtGui import QDesktopServices
