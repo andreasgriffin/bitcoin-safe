@@ -66,7 +66,6 @@ class InstallMethod(enum.Enum):
     windows_setup = "windows_setup"
     windows_portable = "windows_portable"
     mac_dmg = "mac_dmg"
-    source = "source"
     unknown = "unknown"
 
 

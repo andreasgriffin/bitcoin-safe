@@ -228,7 +228,7 @@ class UpdateNotificationBar(NotificationBar):
     def is_update_available(self) -> bool:
         if not self.is_new_version_available():
             return False
-        if self.installation.managed or self.installation.method == InstallMethod.source:
+        if self.installation.managed:
             return True
         return bool(self.assets)
 
@@ -238,31 +238,22 @@ class UpdateNotificationBar(NotificationBar):
             if (layout_item := self.download_container_layout.takeAt(0)) and (widget := layout_item.widget()):
                 widget.close()
 
-        if self.installation.managed or self.installation.method == InstallMethod.source:
+        if self.installation.managed:
             self.download_container.setVisible(False)
             has_software_center = self.installation.method in SOFTWARE_CENTER_METHODS
             if has_software_center:
                 button_text = self.tr("Update via package manager")
                 guidance = ""
-            elif self.installation.managed:
+            else:
                 button_text = self.tr("Update instructions")
                 guidance = self.tr("Update using your original package manager.")
-            else:
-                button_text = self.tr("Manage updates")
-                guidance = self.tr("Update {app_name} using its original installation method.").format(
-                    app_name=APP_NAME
-                )
             self.optionalButton.setText(button_text)
             self.optionalButton.setIcon(QIcon())
             self.optionalButton.setVisible(True)
             self.other_button.setText(self.tr("Other method"))
             self.other_button.setVisible(has_software_center)
             if self.check_state == CheckState.error:
-                self.icon_label.setText(
-                    self.tr("Update check failed. Check your package manager.")
-                    if self.installation.managed
-                    else self.tr("Update check failed. Use your original installation method.")
-                )
+                self.icon_label.setText(self.tr("Update check failed. Check your package manager."))
             elif self.is_new_version_available():
                 message = self.tr("A new {app_name} release is available ({version}).").format(
                     app_name=APP_NAME, version=self.upstream_version
@@ -272,13 +263,7 @@ class UpdateNotificationBar(NotificationBar):
                 self.icon_label.setText(message)
                 self.setVisible(True)
             else:
-                self.icon_label.setText(
-                    self.tr("Check your package manager for updates")
-                    if self.installation.managed
-                    else self.tr("Update {app_name} using its original installation method.").format(
-                        app_name=APP_NAME
-                    )
-                )
+                self.icon_label.setText(self.tr("Check your package manager for updates"))
             return
 
         self.optionalButton.setText(self.tr("Check for Update"))
@@ -314,7 +299,7 @@ class UpdateNotificationBar(NotificationBar):
             self.optionalButton.setVisible(True)
 
     def _verify_and_apply_update(self, download_thread: DownloadWorker) -> None:
-        if self.installation.managed or self.installation.method == InstallMethod.source:
+        if self.installation.managed:
             return
         artifact_path = download_thread.filename
         if not artifact_path.exists():
@@ -360,8 +345,6 @@ class UpdateNotificationBar(NotificationBar):
         self._ask_and_apply_verified_update(extracted_artifact_path)
 
     def _ask_and_apply_verified_update(self, prepared_path: Path) -> None:
-        if not self.update_applier.can_apply(prepared_path):
-            return
         dialog_texts = self.update_applier.get_apply_dialog_texts(prepared_path)
         selection = question_dialog(
             text=dialog_texts.text,
@@ -376,8 +359,6 @@ class UpdateNotificationBar(NotificationBar):
             xdg_open_file(prepared_path.parent)
 
     def _apply_binary_replacement(self, prepared_path: Path) -> None:
-        if not self.update_applier.can_apply(prepared_path):
-            return
         replace_result = self.update_applier.apply(prepared_path)
         logger.info("Update applier result: %s", replace_result.message)
 
@@ -528,7 +509,7 @@ class UpdateNotificationBar(NotificationBar):
         if self.installation.method in SOFTWARE_CENTER_METHODS:
             if not open_software_center():
                 self.show_update_instructions()
-        elif self.installation.managed or self.installation.method == InstallMethod.source:
+        elif self.installation.managed:
             self.show_update_instructions()
         else:
             self.check()
@@ -571,7 +552,7 @@ class UpdateNotificationBar(NotificationBar):
             self.upstream_version = release.tag if release else None
             self.assets = (
                 self.get_filtered_assets(release.assets if release else [])
-                if not self.installation.managed and self.installation.method != InstallMethod.source
+                if not self.installation.managed
                 else []
             )
             self.refresh()

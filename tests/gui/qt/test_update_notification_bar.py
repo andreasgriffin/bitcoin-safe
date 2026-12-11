@@ -30,6 +30,7 @@
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
 import pytest
 
@@ -510,3 +511,47 @@ def test_unknown_install_rejects_invalid_signature(qtbot, monkeypatch: pytest.Mo
 
     assert artifact.read_text() == "download"
     assert signature.exists()
+
+
+def test_apply_rechecks_installation_after_confirmation(
+    qtbot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from types import SimpleNamespace
+
+    from bitcoin_safe.install_method import Installation, InstallMethod
+    from bitcoin_safe.signals import SignalsMin
+    from bitcoin_safe.update_applier import UpdateApplier
+
+    current = tmp_path / "current.AppImage"
+    current.write_text("current")
+    current.chmod(0o755)
+    artifact = tmp_path / "update.AppImage"
+    artifact.write_text("update")
+    signature = tmp_path / "update.AppImage.asc"
+    signature.touch()
+    downloads = tmp_path / "downloads"
+    downloads.mkdir()
+    applier = UpdateApplier(system="Linux", current_binary=current, env={"APPIMAGE": str(current)})
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.UpdateApplier", lambda: applier)
+    warnings: list[str] = []
+    monkeypatch.setattr(
+        "bitcoin_safe.gui.qt.update_notification_bar.Message",
+        lambda message, **kwargs: warnings.append(message),
+    )
+    bar = UpdateNotificationBar(SignalsMin(), None, proxies=None)
+    qtbot.addWidget(bar)
+    monkeypatch.setattr(bar.verifyer, "get_signature_from_web", lambda path: signature)
+    monkeypatch.setattr(bar.verifyer, "verify_signature", lambda *args, **kwargs: True)
+    monkeypatch.setattr(bar, "get_download_folder", lambda: downloads)
+
+    def confirm(**kwargs: object) -> bool:
+        applier.installation = Installation(InstallMethod.deb, "changed during confirmation")
+        return True
+
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.question_dialog", confirm)
+    bar._verify_and_apply_update(SimpleNamespace(filename=artifact))
+
+    assert current.read_text() == "current"
+    assert (downloads / artifact.name).read_text() == "update"
+    assert len(warnings) == 1
+    assert "Could not install" in warnings[0]

@@ -80,7 +80,7 @@ def test_update_screenshots(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, tmp_p
             shutter = Shutter(qtbot, name=f"update_light_full-window-{method.value}")
             shutter.save(window, delay=0)
 
-            if bar.installation.managed or method == InstallMethod.source:
+            if bar.installation.managed:
                 captured: list[bool] = []
 
                 def capture_instructions(

@@ -120,7 +120,6 @@ from bitcoin_safe.gui.qt.util import svg_tools
 from bitcoin_safe.gui.qt.wizard.wizard import ImportXpubs, TutorialStep, WalletSetupOptions, Wizard
 from bitcoin_safe.gui.qt.wrappers import Menu, MenuBar
 from bitcoin_safe.inheritance_overview import InheritanceOverviewPDF
-from bitcoin_safe.install_method import InstallMethod
 from bitcoin_safe.keystore import KeyStore, KeyStoreImporterTypes
 from bitcoin_safe.logging_handlers import mail_feedback, mail_help_contact
 from bitcoin_safe.logging_setup import get_log_file
@@ -702,7 +701,7 @@ class MainWindow(UnlockableMainWindow):
             is_checked=bar.check_state == CheckState.checked,
             has_update=has_update,
             latest_version=bar.get_asset_tag(),
-            manage_updates=bar.installation.managed or bar.installation.method == InstallMethod.source,
+            manage_updates=bar.installation.managed,
             no_compatible_update=bar.is_new_version_available() and not has_update,
         )
 
