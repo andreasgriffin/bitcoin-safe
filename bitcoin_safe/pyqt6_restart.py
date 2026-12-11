@@ -35,7 +35,7 @@ import logging
 import os
 import subprocess
 import sys
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -46,52 +46,9 @@ from PyQt6.QtCore import (
     Qt,
 )
 
+from bitcoin_safe.runtime_paths import resolve_windows_runtime_executable
+
 logger = logging.getLogger(__name__)
-
-
-def _pyinstaller_temp_directory(env: Mapping[str, str]) -> Path | None:
-    for env_key in ("_MEIPASS", "_MEIPASS2", "_PYI_APPLICATION_HOME_DIR"):
-        meipass = env.get(env_key)
-        if meipass:
-            return Path(meipass).resolve(strict=False)
-    return None
-
-
-def _is_pyinstaller_temp_path(path: Path) -> bool:
-    return any(part.lower().startswith("_mei") for part in path.parts)
-
-
-def resolve_windows_runtime_executable(
-    current_binary: Path | None = None,
-    runtime_entrypoint: Path | None = None,
-    env: Mapping[str, str] | None = None,
-    os_name: str | None = None,
-) -> Path:
-    binary = (current_binary or Path(sys.executable)).resolve(strict=False)
-    resolved_os_name = os.name if os_name is None else os_name
-    if resolved_os_name != "nt":
-        return binary
-    if binary.suffix.lower() != ".exe":
-        return binary
-
-    entrypoint = (runtime_entrypoint or Path(sys.argv[0])).resolve(strict=False)
-    if entrypoint.suffix.lower() != ".exe" or not entrypoint.exists():
-        return binary
-
-    binary_directory = binary.parent.resolve(strict=False)
-    entrypoint_directory = entrypoint.parent.resolve(strict=False)
-    if entrypoint_directory == binary_directory:
-        return binary
-
-    environment = dict(os.environ) if env is None else dict(env)
-    meipass = _pyinstaller_temp_directory(environment)
-    if meipass and meipass == binary_directory:
-        return entrypoint
-
-    if _is_pyinstaller_temp_path(binary_directory):
-        return entrypoint
-
-    return binary
 
 
 def build_restart_command(params: Iterable[str] | None = None) -> list[str]:

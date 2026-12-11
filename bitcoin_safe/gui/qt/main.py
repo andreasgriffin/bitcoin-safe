@@ -115,7 +115,7 @@ from bitcoin_safe.gui.qt.sidebar.sidebar_tree import TT, SidebarNode, SidebarTre
 from bitcoin_safe.gui.qt.simple_qr_scanner import SimpleQrScanner
 from bitcoin_safe.gui.qt.tx_util import are_txs_identical
 from bitcoin_safe.gui.qt.ui_tx.ui_tx_viewer import UITx_Viewer
-from bitcoin_safe.gui.qt.update_notification_bar import UpdateNotificationBar
+from bitcoin_safe.gui.qt.update_notification_bar import CheckState, UpdateNotificationBar
 from bitcoin_safe.gui.qt.util import svg_tools
 from bitcoin_safe.gui.qt.wizard.wizard import ImportXpubs, TutorialStep, WalletSetupOptions, Wizard
 from bitcoin_safe.gui.qt.wrappers import Menu, MenuBar
@@ -695,12 +695,14 @@ class MainWindow(UnlockableMainWindow):
 
     def _get_update_status(self) -> UpdateStatus:
         """Get update status for the About tab."""
-        assets_present = bool(self.update_notification_bar.assets)
-        latest_version = self.update_notification_bar.get_asset_tag()
+        bar = self.update_notification_bar
+        has_update = bar.is_update_available()
         return UpdateStatus(
-            is_checked=assets_present,
-            has_update=self.update_notification_bar.is_new_version_available(),
-            latest_version=latest_version,
+            is_checked=bar.check_state == CheckState.checked,
+            has_update=has_update,
+            latest_version=bar.get_asset_tag(),
+            manage_updates=bar.installation.managed,
+            no_compatible_update=bar.is_new_version_available() and not has_update,
         )
 
     def any_has_no_txs(self) -> QWidget | None:

@@ -32,8 +32,10 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+import pytest
 from _pytest.monkeypatch import MonkeyPatch
 
+from bitcoin_safe.install_method import Installation, InstallMethod
 from bitcoin_safe.update_applier import (
     UpdateApplier,
     UpdateApplierAction,
@@ -145,6 +147,7 @@ def test_windows_setup_exe_starts_installer(tmp_path: Path) -> None:
     setup_exe = tmp_path / "Bitcoin-Safe-1.8.0-setup.exe"
     setup_exe.write_text("setup")
     replacer = ApplierDouble(system="Windows", launch_result=True, uac_result=False)
+    replacer.installation = Installation(InstallMethod.windows_setup, "test")
     result = replacer.apply(setup_exe)
 
     assert result.was_applied
@@ -164,10 +167,10 @@ def test_windows_setup_exe_can_apply_from_portable_runtime(tmp_path: Path) -> No
         uac_result=False,
     )
 
-    assert replacer.can_apply(setup_exe)
+    assert not replacer.can_apply(setup_exe)
     result = replacer.apply(setup_exe)
-    assert result.was_applied
-    assert result.action == UpdateApplierAction.close
+    assert not result.was_applied
+    assert result.action == UpdateApplierAction.none
 
 
 def test_windows_setup_exe_prefers_uac_launcher(tmp_path: Path) -> None:
@@ -178,6 +181,7 @@ def test_windows_setup_exe_prefers_uac_launcher(tmp_path: Path) -> None:
         launch_result=True,
         uac_result=True,
     )
+    replacer.installation = Installation(InstallMethod.windows_setup, "test")
     result = replacer.apply(setup_exe)
 
     assert result.was_applied
@@ -290,7 +294,7 @@ def test_can_apply_depends_on_platform_and_format(tmp_path: Path) -> None:
 
     assert linux_applier.can_apply(appimage)
     assert not linux_applier.can_apply(setup_exe)
-    assert windows_applier.can_apply(setup_exe)
+    assert not windows_applier.can_apply(setup_exe)
     assert not windows_applier.can_apply(appimage)
 
 
@@ -321,10 +325,10 @@ def test_can_apply_windows_portable_is_false_when_current_binary_is_non_portable
     portable_exe.write_text("portable")
     applier = UpdateApplier(system="Windows", current_binary=current_exe)
 
-    assert applier.can_apply(portable_exe)
+    assert not applier.can_apply(portable_exe)
     result = applier.apply(portable_exe)
-    assert result.was_applied
-    assert result.action == UpdateApplierAction.restart
+    assert not result.was_applied
+    assert result.action == UpdateApplierAction.none
 
 
 def test_can_apply_windows_portable_is_false_for_protected_windows_directory(
@@ -371,7 +375,7 @@ def test_can_apply_linux_deb_depends_on_admin_and_dpkg_not_current_binary_path(t
         enabled=True,
     )
 
-    assert applier.can_apply(deb_file)
+    assert not applier.can_apply(deb_file)
 
 
 def test_can_apply_linux_deb_is_false_when_handler_disabled(tmp_path: Path) -> None:
@@ -445,3 +449,78 @@ def test_dialog_texts_open_update_for_macos_dmg(tmp_path: Path) -> None:
 
     assert texts.title == "Open update"
     assert texts.true_button == "Open update"
+
+
+def test_unknown_renamed_frozen_portable_can_apply_update(tmp_path: Path, monkeypatch: MonkeyPatch) -> None:
+    import sys
+
+    monkeypatch.setitem(sys.__dict__, "frozen", True)
+    app_dir = tmp_path / "app"
+    app_dir.mkdir()
+    current = app_dir / "wallet.exe"
+    current.write_text("current")
+    artifact = tmp_path / "bitcoin-safe-2.5.1-portable.exe"
+    artifact.write_text("update")
+    applier = UpdateApplier(system="Windows", current_binary=current, env={}, runtime_entrypoint=current)
+
+    assert applier.installation.method == InstallMethod.unknown
+    assert applier.can_apply(artifact)
+    result = applier.apply(artifact)
+    assert result.was_applied
+    assert result.action == UpdateApplierAction.restart
+    assert (app_dir / artifact.name).read_text() == "update"
+    assert current.read_text() == "current"
+
+
+def test_unknown_windows_python_cannot_apply_portable_update(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    import sys
+
+    monkeypatch.delitem(sys.__dict__, "frozen", raising=False)
+    current = tmp_path / "python.exe"
+    current.write_text("interpreter")
+    artifact = tmp_path / "bitcoin-safe-2.5.1-portable.exe"
+    artifact.write_text("update")
+    applier = UpdateApplier(system="Windows", current_binary=current, env={}, runtime_entrypoint=current)
+
+    assert applier.installation.method == InstallMethod.unknown
+    assert not applier.can_apply(artifact)
+    assert not applier.apply(artifact).was_applied
+    assert current.read_text() == "interpreter"
+
+
+def test_unknown_frozen_portable_respects_protected_directory(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    import sys
+
+    monkeypatch.setitem(sys.__dict__, "frozen", True)
+    current = tmp_path / "wallet.exe"
+    current.touch()
+    artifact = tmp_path / "bitcoin-safe-2.5.1-portable.exe"
+    artifact.touch()
+    applier = UpdateApplier(system="Windows", current_binary=current, env={}, runtime_entrypoint=current)
+    monkeypatch.setattr(applier, "_is_windows_protected_target_directory", lambda path: True)
+
+    assert not applier.can_apply(artifact)
+    assert not applier.apply(artifact).was_applied
+
+
+@pytest.mark.parametrize("method", [InstallMethod.winget, InstallMethod.chocolatey, InstallMethod.scoop])
+def test_frozen_managed_install_still_blocks_direct_update(
+    tmp_path: Path, monkeypatch: MonkeyPatch, method: InstallMethod
+) -> None:
+    import sys
+
+    monkeypatch.setitem(sys.__dict__, "frozen", True)
+    current = tmp_path / "wallet.exe"
+    current.touch()
+    (tmp_path / "bitcoin-safe-install-method").write_text(method.value)
+    artifact = tmp_path / "bitcoin-safe-2.5.1-portable.exe"
+    artifact.touch()
+    applier = UpdateApplier(system="Windows", current_binary=current, env={}, runtime_entrypoint=current)
+
+    assert applier.installation.method == method
+    assert not applier.can_apply(artifact)
+    assert not applier.apply(artifact).was_applied

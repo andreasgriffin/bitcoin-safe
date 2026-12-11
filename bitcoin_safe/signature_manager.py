@@ -198,26 +198,34 @@ class GitHubAssetDownloader:
             assets=assets,
         )
 
-    def _get_release(self, api_url: str) -> GitHubRelease | None:
+    def _get_release(self, api_url: str, raise_errors: bool = False) -> GitHubRelease | None:
         """Get a single release."""
         try:
             logger.debug(f"Get assets from {api_url}")
             response = cached_get(api_url, {}, self.proxies, default_timeout(self.proxies))
+            response.raise_for_status()
             payload = response.json()
-            if not isinstance(payload, dict):
+            if not isinstance(payload, dict) or not isinstance(payload.get("tag_name"), str):
+                if raise_errors:
+                    raise ValueError("Invalid release response")
                 return None
             return self._release_from_payload(payload)
         except requests.RequestException:
+            if raise_errors:
+                raise
             logger.error(f"Failed to download: {api_url}")
             return None
 
-    def _get_releases(self, api_url: str) -> list[GitHubRelease]:
+    def _get_releases(self, api_url: str, raise_errors: bool = False) -> list[GitHubRelease]:
         """Get releases."""
         try:
             logger.debug(f"Get releases from {api_url}")
             response = cached_get(api_url, {}, self.proxies, default_timeout(self.proxies))
+            response.raise_for_status()
             payload = response.json()
             if not isinstance(payload, list):
+                if raise_errors:
+                    raise ValueError("Invalid releases response")
                 return []
             return [
                 self._release_from_payload(release_payload)
@@ -225,6 +233,8 @@ class GitHubAssetDownloader:
                 if isinstance(release_payload, dict) and not bool(release_payload.get("draft", False))
             ]
         except requests.RequestException:
+            if raise_errors:
+                raise
             logger.error(f"Failed to download: {api_url}")
             return []
 
@@ -238,13 +248,15 @@ class GitHubAssetDownloader:
         release = self.get_latest_release()
         return release.assets if release else []
 
-    def get_latest_release(self) -> GitHubRelease | None:
+    def get_latest_release(self, raise_errors: bool = False) -> GitHubRelease | None:
         """Get latest stable release."""
-        return self._get_release(f"https://api.github.com/repos/{self.repository}/releases/latest")
+        return self._get_release(
+            f"https://api.github.com/repos/{self.repository}/releases/latest", raise_errors
+        )
 
-    def get_releases(self) -> list[GitHubRelease]:
+    def get_releases(self, raise_errors: bool = False) -> list[GitHubRelease]:
         """Get releases."""
-        return self._get_releases(f"https://api.github.com/repos/{self.repository}/releases")
+        return self._get_releases(f"https://api.github.com/repos/{self.repository}/releases", raise_errors)
 
 
 class SignatureVerifyer:

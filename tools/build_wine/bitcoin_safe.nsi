@@ -1,5 +1,6 @@
 ;--------------------------------
 ;Include Modern UI
+  !include "FileFunc.nsh"
   !include "TextFunc.nsh" ;Needed for the $GetSize function. I know, doesn't sound logical, it isn't.
   !include "MUI2.nsh"
   !include "bitcoin_safe_metadata.nsh"
@@ -12,9 +13,12 @@
   Var InstalledExeSearchHandle
   Var InstalledExeName
   Var InstalledExePath
+  Var InstallMethod
 
+  !define INSTALL_METHOD_MARKER "bitcoin-safe-install-method"
   !define RUNNING_PROCESS_POLL_ATTEMPTS 20
   !define RUNNING_PROCESS_POLL_DELAY_MS 500
+  !include "install_method.nsh"
 
 ;--------------------------------
 ;General
@@ -152,6 +156,8 @@ FunctionEnd
 Section
   Call EnsureInstalledAppNotRunning
 
+  Call ResolveInstallMethod
+
   ;Uninstall previous version files
   SetOutPath $INSTDIR
   RMDir /r "$INSTDIR\*.*"
@@ -163,6 +169,9 @@ Section
   ;Files to pack into the installer
   File /r "dist\bitcoin_safe\*.*"
   File "..\..\tools\resources\icon.ico"
+  FileOpen $0 "$INSTDIR\${INSTALL_METHOD_MARKER}" w
+  FileWrite $0 "$InstallMethod$\r$\n"
+  FileClose $0
 
   ;Store installation folder
   WriteRegStr HKCU "Software\${PRODUCT_INSTALL_IDENTITY}" "" $INSTDIR
@@ -210,6 +219,7 @@ SectionEnd
 ;Uninstaller Section
 
 Section "Uninstall"
+  Delete "$INSTDIR\${INSTALL_METHOD_MARKER}"
   RMDir /r "$INSTDIR\*.*"
 
   RMDir "$INSTDIR"

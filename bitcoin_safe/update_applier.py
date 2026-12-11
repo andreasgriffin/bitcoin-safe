@@ -42,8 +42,10 @@ from dataclasses import dataclass
 from pathlib import Path, PureWindowsPath
 from typing import Any
 
+from bitcoin_safe.constants import APP_NAME
 from bitcoin_safe.i18n import translate
-from bitcoin_safe.pyqt6_restart import resolve_windows_runtime_executable
+from bitcoin_safe.install_method import InstallMethod, detect_installation
+from bitcoin_safe.runtime_paths import resolve_windows_runtime_executable
 
 logger = logging.getLogger(__name__)
 
@@ -104,6 +106,9 @@ class UpdateApplier:
         self.current_binary = (current_binary or Path(sys.executable)).resolve(strict=False)
         self.env = dict(env) if env is not None else dict(os.environ)
         self.runtime_entrypoint = (runtime_entrypoint or Path(sys.argv[0])).resolve(strict=False)
+        self.installation = detect_installation(
+            self.system, self.current_binary, self.env, self.runtime_entrypoint
+        )
         self._handlers: dict[str, dict[UpdateArtifactFormat, UpdateHandler]] = {
             "Linux": {
                 UpdateArtifactFormat.appimage: UpdateHandler(
@@ -158,6 +163,14 @@ class UpdateApplier:
         }
 
     def apply(self, artifact_path: Path) -> UpdateApplierResult:
+        if not self._allows_artifact(artifact_path):
+            return UpdateApplierResult(
+                False,
+                UpdateApplierAction.none,
+                translate("updater", "Update {app_name} using its original installation method.").format(
+                    app_name=APP_NAME
+                ),
+            )
         artifact = artifact_path.resolve(strict=False)
         if not artifact.exists():
             logger.debug("Apply denied: artifact does not exist: %s", artifact)
@@ -188,6 +201,11 @@ class UpdateApplier:
                 message=f"Update handling disabled for {self.system} / {binary_format.value}.",
             )
 
+        if not update_handler.can_apply(artifact):
+            return UpdateApplierResult(
+                False, UpdateApplierAction.none, "Update cannot be applied to this installation."
+            )
+
         try:
             return update_handler.apply(artifact)
         except OSError as exc:
@@ -199,6 +217,8 @@ class UpdateApplier:
             )
 
     def can_apply(self, artifact_path: Path) -> bool:
+        if not self._allows_artifact(artifact_path):
+            return False
         artifact = artifact_path.resolve(strict=False)
         if not artifact.exists():
             logger.debug("Can-apply denied: artifact does not exist: %s", artifact)
@@ -226,6 +246,34 @@ class UpdateApplier:
         )
         return can_apply
 
+    def _allows_artifact(self, artifact_path: Path) -> bool:
+        if self.installation.method == InstallMethod.unknown:
+            artifact_format = self.detect_format(artifact_path)
+            if self.system == "Linux":
+                return artifact_format == UpdateArtifactFormat.appimage
+            if self.system == "Darwin":
+                return artifact_format == UpdateArtifactFormat.dmg
+            if self.system == "Windows" and sys.__dict__.get("frozen") is True:
+                binary = self._current_runtime_binary_path()
+                return bool(
+                    binary
+                    and binary.is_file()
+                    and binary.suffix.lower() == ".exe"
+                    and artifact_format in {UpdateArtifactFormat.exe_setup, UpdateArtifactFormat.exe_portable}
+                )
+            return False
+
+        allowed = {
+            InstallMethod.appimage: UpdateArtifactFormat.appimage,
+            InstallMethod.windows_setup: UpdateArtifactFormat.exe_setup,
+            InstallMethod.windows_portable: UpdateArtifactFormat.exe_portable,
+            InstallMethod.mac_dmg: UpdateArtifactFormat.dmg,
+        }
+        return (
+            allowed.get(self.installation.method) == self.detect_format(artifact_path)
+            and not self.installation.managed
+        )
+
     def get_apply_dialog_texts(self, artifact_path: Path) -> UpdateApplyDialogTexts:
         artifact = artifact_path.resolve(strict=False)
         binary_format = self.detect_format(artifact)
@@ -238,27 +286,27 @@ class UpdateApplier:
     def _dialog_texts_for_apply_update() -> UpdateApplyDialogTexts:
         return UpdateApplyDialogTexts(
             title=translate("updater", "Apply update"),
-            text=translate("updater", "Update verified. Do you want to apply the update now?"),
+            text=translate("updater", "Update verified. Apply it now?"),
             true_button=translate("updater", "Apply update"),
-            false_button=translate("updater", "Open download folder"),
+            false_button=translate("updater", "Open folder"),
         )
 
     @staticmethod
     def _dialog_texts_for_start_installer() -> UpdateApplyDialogTexts:
         return UpdateApplyDialogTexts(
             title=translate("updater", "Start installer"),
-            text=translate("updater", "Update verified. Do you want to start the installer now?"),
+            text=translate("updater", "Update verified. Start the installer?"),
             true_button=translate("updater", "Start installer"),
-            false_button=translate("updater", "Open download folder"),
+            false_button=translate("updater", "Open folder"),
         )
 
     @staticmethod
     def _dialog_texts_for_open_update() -> UpdateApplyDialogTexts:
         return UpdateApplyDialogTexts(
             title=translate("updater", "Open update"),
-            text=translate("updater", "Update verified. Do you want to open the update file now?"),
+            text=translate("updater", "Update verified. Open the installer?"),
             true_button=translate("updater", "Open update"),
-            false_button=translate("updater", "Open download folder"),
+            false_button=translate("updater", "Open folder"),
         )
 
     @staticmethod

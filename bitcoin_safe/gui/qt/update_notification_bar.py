@@ -29,9 +29,9 @@
 
 from __future__ import annotations
 
+import enum
 import logging
 import platform
-import re
 import shutil
 import tarfile
 import tempfile
@@ -44,12 +44,15 @@ from bitcoin_safe_lib.gui.qt.util import question_dialog
 from bitcoin_safe_lib.util import fast_version
 from packaging.version import InvalidVersion
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtWidgets import QHBoxLayout, QWidget
+from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import QHBoxLayout, QPushButton, QWidget
 
 from bitcoin_safe.constants import APP_NAME
 from bitcoin_safe.gui.qt.downloader import Downloader, DownloadWorker
 from bitcoin_safe.gui.qt.notification_bar import NotificationBar
+from bitcoin_safe.gui.qt.package_update_dialog import PackageUpdateDialog, open_software_center
 from bitcoin_safe.gui.qt.util import svg_tools
+from bitcoin_safe.install_method import InstallMethod
 from bitcoin_safe.signals import SignalsMin
 from bitcoin_safe.update_applier import (
     UpdateApplier,
@@ -71,6 +74,14 @@ from .util import Message, MessageType, set_margins
 logger = logging.getLogger(__name__)
 
 SHOW_PRERELEASE_UPDATES = False
+SOFTWARE_CENTER_METHODS = {InstallMethod.flatpak, InstallMethod.deb}
+
+
+class CheckState(enum.Enum):
+    not_checked = "not_checked"
+    checking = "checking"
+    checked = "checked"
+    error = "error"
 
 
 class UpdateNotificationBar(NotificationBar):
@@ -99,7 +110,7 @@ class UpdateNotificationBar(NotificationBar):
         "zip",  # common for portable apps
     ]
 
-    signal_on_success = cast(SignalProtocol[[]], pyqtSignal())
+    signal_check_finished = cast(SignalProtocol[[]], pyqtSignal())
     signal_restart_requested = cast(SignalProtocol[[list[str]]], pyqtSignal(list))
     signal_close_requested = cast(SignalProtocol[[]], pyqtSignal())
 
@@ -117,15 +128,19 @@ class UpdateNotificationBar(NotificationBar):
         super().__init__(
             text="",
             optional_button_text="",
-            callback_optional_button=self.check,
+            callback_optional_button=self._update_action,
             has_close_button=True,
             parent=parent,
         )
         self.loop_in_thread = loop_in_thread
         self.signals_min = signals_min
         self.update_applier = UpdateApplier()
-        refresh_icon = svg_tools.get_QIcon("bi--arrow-clockwise.svg")
-        self.optionalButton.setIcon(refresh_icon)
+        self.installation = self.update_applier.installation
+        logger.debug("Installation method: %s", self.installation.method.value)
+        self.check_state = CheckState.not_checked
+        self.upstream_version: str | None = None
+        self.refresh_icon = svg_tools.get_QIcon("bi--arrow-clockwise.svg")
+        self.optionalButton.setIcon(self.refresh_icon)
 
         self.verifyer = SignatureVerifyer(list_of_known_keys=[self.key], proxies=self.proxies)
         self.assets: list[Asset] = []
@@ -144,11 +159,17 @@ class UpdateNotificationBar(NotificationBar):
         self.download_container_layout.setSpacing(self.download_container_layout.spacing() // 2)
         self.add_styled_widget(self.download_container)
 
+        self.other_button = QPushButton(self)
+        self.other_button.clicked.connect(self.show_update_instructions)
+        self.add_styled_widget(self.other_button)
+
         self.refresh()
         self.signals_min.language_switch.connect(self.refresh)
 
     def get_asset_tag(self) -> str | None:
         """Get asset tag."""
+        if self.upstream_version:
+            return self.upstream_version
         if self.assets:
             tag = self.assets[-1].tag
             return tag
@@ -204,15 +225,55 @@ class UpdateNotificationBar(NotificationBar):
             return False
         return fast_version(tag) > fast_version(__version__)
 
+    def is_update_available(self) -> bool:
+        if not self.is_new_version_available():
+            return False
+        if self.installation.managed:
+            return True
+        return bool(self.assets)
+
     def refresh(self) -> None:
         """Refresh."""
         while self.download_container_layout.count():
             if (layout_item := self.download_container_layout.takeAt(0)) and (widget := layout_item.widget()):
                 widget.close()
 
+        if self.installation.managed:
+            self.download_container.setVisible(False)
+            has_software_center = self.installation.method in SOFTWARE_CENTER_METHODS
+            if has_software_center:
+                button_text = self.tr("Open software center")
+                guidance = ""
+            else:
+                button_text = self.tr("Update instructions")
+                guidance = self.tr("Update using your original package manager.")
+            self.optionalButton.setText(button_text)
+            self.optionalButton.setIcon(QIcon())
+            self.optionalButton.setVisible(True)
+            self.other_button.setText(self.tr("Update instructions"))
+            self.other_button.setVisible(has_software_center)
+            if self.check_state == CheckState.error:
+                self.icon_label.setText(self.tr("Update check failed. Check your package manager."))
+            elif self.is_new_version_available():
+                message = self.tr("A new {app_name} release is available ({version}).").format(
+                    app_name=APP_NAME, version=self.upstream_version
+                )
+                if guidance:
+                    message += " " + guidance
+                self.icon_label.setText(message)
+                self.setVisible(True)
+            else:
+                self.icon_label.setText(self.tr("Check your package manager for updates"))
+            return
+
         self.optionalButton.setText(self.tr("Check for Update"))
+        self.optionalButton.setIcon(self.refresh_icon)
+        self.other_button.setVisible(False)
         self.download_container.setVisible(bool(self.assets))
-        if self.assets:
+        if self.check_state == CheckState.error:
+            self.icon_label.setText(self.tr("Update check failed. Try again."))
+            self.optionalButton.setVisible(True)
+        elif self.assets:
             if self.is_new_version_available():
                 self.icon_label.setText(
                     self.tr("New version available {tag}").format(tag=self.get_asset_tag())
@@ -227,13 +288,19 @@ class UpdateNotificationBar(NotificationBar):
                     downloader.finished.connect(self._verify_and_apply_update)
                     self.download_container_layout.addWidget(downloader)
             else:
-                self.icon_label.setText(self.tr("You have already the newest version."))
+                self.icon_label.setText(self.tr("No new release found."))
                 self.optionalButton.setVisible(True)
         else:
-            self.icon_label.setText(self.tr("No update found"))
+            self.icon_label.setText(
+                self.tr("No compatible update found.")
+                if self.is_new_version_available()
+                else self.tr("No update found")
+            )
             self.optionalButton.setVisible(True)
 
     def _verify_and_apply_update(self, download_thread: DownloadWorker) -> None:
+        if self.installation.managed:
+            return
         artifact_path = download_thread.filename
         if not artifact_path.exists():
             Message(self.tr("Selected update file does not exist."), type=MessageType.Error, parent=self)
@@ -241,7 +308,7 @@ class UpdateNotificationBar(NotificationBar):
 
         signature_file = self.verifyer.get_signature_from_web(artifact_path)
         if not signature_file:
-            Message(self.tr("Could not verify the download. Please try again later."), parent=self)
+            Message(self.tr("Could not verify the download. Try again later."), parent=self)
             self.refresh()
             self.setVisible(False)
             return
@@ -249,7 +316,7 @@ class UpdateNotificationBar(NotificationBar):
         was_signature_verified = self.verifyer.verify_signature(artifact_path, expected_public_key=self.key)
         if not was_signature_verified:
             Message(
-                self.tr("Signature doesn't match!!! Please try again."),
+                self.tr("Signature does not match."),
                 type=MessageType.Error,
                 parent=self,
             )
@@ -297,7 +364,7 @@ class UpdateNotificationBar(NotificationBar):
 
         if not replace_result.was_applied:
             Message(
-                self.tr("Update file was verified but no automatic install was performed:\n{reason}").format(
+                self.tr("Update verified. Could not install:\n{reason}").format(
                     reason=replace_result.message
                 ),
                 type=MessageType.Warning,
@@ -387,7 +454,26 @@ class UpdateNotificationBar(NotificationBar):
         system = platform.system()
         machine = platform.machine().lower()
 
-        current_arch_aliases = ["arm64", "aarch64"] if "arm" in machine else ["x86_64", "amd64"]
+        architectures = (("arm64", "aarch64"), ("x86_64", "amd64"))
+        current_arch_aliases = next((aliases for aliases in architectures if machine in aliases), ())
+
+        method_formats = {
+            InstallMethod.appimage: (".appimage", ".appimage.tar.gz"),
+            InstallMethod.windows_setup: ("setup.exe",),
+            InstallMethod.windows_portable: ("portable.exe",),
+            InstallMethod.mac_dmg: (".dmg",),
+        }
+        if self.installation.method == InstallMethod.unknown:
+            methods_by_system = {
+                "Linux": (InstallMethod.appimage,),
+                "Windows": (InstallMethod.windows_setup, InstallMethod.windows_portable),
+                "Darwin": (InstallMethod.mac_dmg,),
+            }
+            endings = tuple(
+                ending for method in methods_by_system.get(system, ()) for ending in method_formats[method]
+            )
+        else:
+            endings = method_formats.get(self.installation.method, ())
 
         for asset in assets:
             if system == "Windows" and not any(
@@ -404,42 +490,75 @@ class UpdateNotificationBar(NotificationBar):
                 if not any(asset.name.endswith(ending) for ending in self.Mac_Recognized_endings):
                     continue
 
-                lower_name = asset.name.lower()
-                arch_tags = re.findall(r"(arm64|aarch64|x86_64|amd64)", lower_name)
-                if (
-                    arch_tags
-                    and current_arch_aliases
-                    and not any(tag in current_arch_aliases for tag in arch_tags)
-                ):
-                    continue
+            arch_tags = {
+                alias for aliases in architectures for alias in aliases if alias in asset.name.lower()
+            }
+            if arch_tags and arch_tags.isdisjoint(current_arch_aliases):
+                continue
 
             if not self.key.get_tag_if_mine(asset.name):
                 continue
 
+            if not asset.name.lower().endswith(endings):
+                continue
             filtered_assets.append(asset)
 
         return filtered_assets
 
+    def _update_action(self) -> None:
+        if self.installation.method in SOFTWARE_CENTER_METHODS:
+            if not open_software_center():
+                self.show_update_instructions()
+        elif self.installation.managed:
+            self.show_update_instructions()
+        else:
+            self.check()
+
+    def show_update_instructions(self) -> None:
+        PackageUpdateDialog(self.installation, self).exec()
+
     def check(self) -> None:
         """Check."""
 
+        self.check_state = CheckState.checking
+
         async def do() -> list[GitHubRelease]:
             """Do."""
-            return GitHubAssetDownloader(self.key.repository, proxies=self.proxies).get_releases()
+            downloader = GitHubAssetDownloader(self.key.repository, proxies=self.proxies)
+            if self.installation.method == InstallMethod.homebrew:
+                release = downloader.get_latest_release(raise_errors=True)
+                return [release] if release else []
+            return downloader.get_releases(raise_errors=True)
 
         def on_success(releases: list[GitHubRelease] | None) -> None:
             """On success."""
+            eligible = (
+                [release for release in releases or [] if not release.prerelease]
+                if self.installation.managed
+                else releases or []
+            )
             release = self.select_newest_eligible_release(
-                releases=releases or [],
+                releases=eligible,
                 current_version=__version__,
                 show_prerelease_updates=SHOW_PRERELEASE_UPDATES,
             )
-            self.assets = self.get_filtered_assets(release.assets if release else [])
+            self.check_state = CheckState.checked
+            self.upstream_version = release.tag if release else None
+            self.assets = (
+                self.get_filtered_assets(release.assets if release else [])
+                if not self.installation.managed
+                else []
+            )
             self.refresh()
-            self.signal_on_success.emit()
+            self.signal_check_finished.emit()
 
         def on_error(packed_error_info: ExcInfo | None) -> None:
             """On error."""
+            self.check_state = CheckState.error
+            self.upstream_version = None
+            self.assets = []
+            self.refresh()
+            self.signal_check_finished.emit()
             logger.error(f"error in fetching update info {packed_error_info}")
 
         self.loop_in_thread.run_task(

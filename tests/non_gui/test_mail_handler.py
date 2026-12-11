@@ -35,6 +35,7 @@ from unittest.mock import patch
 
 from _pytest.logging import LogCaptureFixture
 
+from bitcoin_safe.install_method import Installation, InstallMethod
 from bitcoin_safe.logging_handlers import mail_error_repot, text_error_report
 from bitcoin_safe.logging_setup import setup_logging
 
@@ -116,3 +117,16 @@ def test_mail_error_repot_includes_plugin_diagnostics() -> None:
 
     assert mock_compose_email.call_count == 1
     assert "External Plugins:\n- sentinel" in mock_compose_email.call_args.args[2]
+
+
+def test_error_reports_include_installation_method() -> None:
+    with patch(
+        "bitcoin_safe.logging_handlers.detect_installation",
+        return_value=Installation(InstallMethod.homebrew, "test"),
+    ):
+        with patch("bitcoin_safe.logging_handlers.compose_email") as compose_email:
+            report = text_error_report("boom")
+            mail_error_repot("boom")
+
+    assert "Installation method: homebrew" in report
+    assert "Installation method: homebrew" in compose_email.call_args.args[2]

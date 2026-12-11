@@ -37,7 +37,7 @@ import pytest
 
 from bitcoin_safe.constants import MIN_RELAY_FEE
 from bitcoin_safe.pythonbdk_types import Balance
-from bitcoin_safe.signature_manager import Asset, GitHubRelease
+from bitcoin_safe.signature_manager import Asset, GitHubAssetDownloader, GitHubRelease
 from bitcoin_safe.wallet import Wallet
 
 
@@ -99,8 +99,8 @@ def _disable_mempool_fetch(self, force=False) -> None:
     self.signal_data_updated.emit()
 
 
-def _fake_github_releases(self) -> list[GitHubRelease]:
-    del self
+def _fake_github_releases(self: GitHubAssetDownloader, raise_errors: bool = False) -> list[GitHubRelease]:
+    del self, raise_errors
     tag = "99.0.0"
     asset_extension_by_system = {
         "Darwin": "dmg",
@@ -127,6 +127,10 @@ def _fake_github_releases(self) -> list[GitHubRelease]:
     ]
 
 
+def _fake_latest_github_release(self: GitHubAssetDownloader, raise_errors: bool = False) -> GitHubRelease:
+    return _fake_github_releases(self, raise_errors)[0]
+
+
 @pytest.fixture(autouse=True)
 def disable_startup_network_fetches(monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep GUI tests deterministic by disabling live startup HTTP fetches."""
@@ -141,6 +145,10 @@ def disable_startup_network_fetches(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(
             "bitcoin_safe.signature_manager.GitHubAssetDownloader.get_releases",
             _fake_github_releases,
+        )
+        monkeypatch.setattr(
+            "bitcoin_safe.signature_manager.GitHubAssetDownloader.get_latest_release",
+            _fake_latest_github_release,
         )
 
 

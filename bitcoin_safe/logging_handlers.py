@@ -40,6 +40,7 @@ from types import TracebackType
 from bitcoin_safe_lib.util_os import xdg_open_file
 
 from bitcoin_safe import __version__
+from bitcoin_safe.install_method import detect_installation
 from bitcoin_safe.plugin_framework.plugin_diagnostics import (
     format_external_plugin_diagnostics_as_text,
 )
@@ -72,7 +73,8 @@ def get_system_info_as_text() -> str:
     body += f"OS: {platform.platform()}\n"
     body += f"Distribution: {distro_name} {distro_version}\n"
     body += f"Python Version: {sys.version}\n"
-    body += f"{APP_NAME} Version: {__version__}\n\n"
+    body += f"{APP_NAME} Version: {__version__}\n"
+    body += f"Installation method: {detect_installation().method.value}\n\n"
     return body
 
 

@@ -31,7 +31,6 @@ from __future__ import annotations
 
 import inspect
 import logging
-import platform
 import tempfile
 from datetime import datetime
 from pathlib import Path
@@ -60,10 +59,10 @@ from bitcoin_safe.gui.qt.register_multisig import (
     preferred_register_multisig_qr_type,
 )
 from bitcoin_safe.gui.qt.settings import Settings
+from bitcoin_safe.gui.qt.update_notification_bar import CheckState
 from bitcoin_safe.gui.qt.usb_register_multisig import USBRegisterMultisigWidget
 from bitcoin_safe.hardware_signers import DescriptorQrExportTypes, HardwareSigners
 from bitcoin_safe.signals import Signals, WalletFunctions
-from bitcoin_safe.signature_manager import Asset, GitHubRelease
 from bitcoin_safe.util import filename_clean
 from bitcoin_safe.wallet import Wallet
 
@@ -78,7 +77,6 @@ from .helpers import (
     do_modal_click,
     get_apply_button,
     main_window_context,
-    running_on_github,
     save_wallet,
     select_manual_entry_signer,
 )
@@ -230,7 +228,6 @@ def test_wallet_features_multisig(
     test_config: TestConfig,
     faucet: Faucet,
     caplog: pytest.LogCaptureFixture,
-    monkeypatch: pytest.MonkeyPatch,
     wallet_name: str = "test_custom_wallet_setup_custom_single_sig2",
     amount: int = int(1e6),
 ) -> None:
@@ -238,33 +235,6 @@ def test_wallet_features_multisig(
     frame = inspect.currentframe()
     assert frame
     shutter = Shutter(qtbot, name=f"{mytest_start_time.timestamp()}_{inspect.getframeinfo(frame).function}")
-
-    asset_extension_by_system = {
-        "Darwin": "dmg",
-        "Linux": "AppImage",
-        "Windows": "exe",
-    }
-    asset_architecture = (
-        "arm64" if platform.system() == "Darwin" and "arm" in platform.machine().lower() else "x86_64"
-    )
-    asset_extension = asset_extension_by_system.get(platform.system(), "AppImage")
-
-    monkeypatch.setattr(
-        "bitcoin_safe.gui.qt.update_notification_bar.GitHubAssetDownloader.get_releases",
-        lambda self: [
-            GitHubRelease(
-                tag="999.0.0",
-                prerelease=False,
-                assets=[
-                    Asset(
-                        tag="999.0.0",
-                        url=f"https://example.com/bitcoin-safe-999.0.0-{asset_architecture}.{asset_extension}",
-                        name=f"bitcoin-safe-999.0.0-{asset_architecture}.{asset_extension}",
-                    )
-                ],
-            )
-        ],
-    )
 
     shutter.create_symlink(test_config=test_config)
     with main_window_context(test_config=test_config) as main_window:
@@ -675,16 +645,15 @@ def test_wallet_features_multisig(
 
             def menu_action_check_update() -> None:
                 """Menu action check update."""
-                if platform.system() == "Windows" and running_on_github():
-                    # github windows network is very flaky
-                    return
-
-                # Trigger update check and wait for success signal.
-                main_window.menu_action_check_update.trigger()
+                with qtbot.waitSignal(
+                    main_window.update_notification_bar.signal_check_finished, timeout=10_000
+                ):
+                    main_window.menu_action_check_update.trigger()
                 shutter.save(main_window)
                 assert main_window.update_notification_bar.isVisible()
-                qtbot.waitUntil(lambda: bool(main_window.update_notification_bar.assets), timeout=10_000)
-                assert main_window.update_notification_bar.assets
+                assert main_window.update_notification_bar.check_state == CheckState.checked
+                assert main_window.update_notification_bar.upstream_version == "99.0.0"
+                assert main_window.update_notification_bar.is_new_version_available()
 
             menu_action_check_update()
 

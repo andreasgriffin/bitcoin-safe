@@ -144,6 +144,7 @@ class Appimage2debConverter:
         target_dir.parent.mkdir(parents=True, exist_ok=True)
         # Keep staging on the same filesystem so we do not duplicate the full AppImage payload in /tmp.
         extracted_folder.rename(target_dir)
+        (target_dir / "bitcoin-safe-install-method").write_text("deb\n", encoding="ascii")
 
         # Ensure the installed application is accessible to non-root users.
         self._fix_directory_permissions(target_dir)
