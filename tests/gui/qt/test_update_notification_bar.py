@@ -368,7 +368,16 @@ def test_invalid_release_response_is_error(
             downloader.get_releases(raise_errors=True)
 
 
-def test_incompatible_macos_asset_is_not_offered_as_update(qtbot, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    ("system", "method", "machine", "filename"),
+    [
+        ("Darwin", "mac_dmg", "arm64", "bitcoin-safe-99.0.0-x86_64.dmg"),
+        ("Linux", "unknown", "aarch64", "bitcoin-safe-99.0.0-x86_64.AppImage"),
+    ],
+)
+def test_incompatible_asset_is_not_offered_as_update(
+    qtbot, monkeypatch: pytest.MonkeyPatch, system: str, method: str, machine: str, filename: str
+) -> None:
     from types import SimpleNamespace
 
     from bitcoin_safe.gui.qt.main import MainWindow
@@ -379,16 +388,14 @@ def test_incompatible_macos_asset_is_not_offered_as_update(qtbot, monkeypatch: p
     class FakeLoop:
         def run_task(self, coroutine, on_success, on_error, **kwargs):
             coroutine.close()
-            asset = Asset(
-                tag="99.0.0", name="bitcoin-safe-99.0.0-x86_64.dmg", url="https://example.com/update"
-            )
+            asset = Asset(tag="99.0.0", name=filename, url="https://example.com/update")
             on_success([GitHubRelease(tag="99.0.0", prerelease=False, assets=[asset])])
 
     applier = UpdateApplier(system="Linux", env={})
-    applier.installation = Installation(InstallMethod.mac_dmg, "test")
+    applier.installation = Installation(InstallMethod(method), "test")
     monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.UpdateApplier", lambda: applier)
-    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.platform.system", lambda: "Darwin")
-    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.platform.machine", lambda: "arm64")
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.platform.system", lambda: system)
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.platform.machine", lambda: machine)
     bar = UpdateNotificationBar(SignalsMin(), FakeLoop(), proxies=None)
     qtbot.addWidget(bar)
     bar.check()
@@ -396,6 +403,49 @@ def test_incompatible_macos_asset_is_not_offered_as_update(qtbot, monkeypatch: p
     assert not bar.assets
     assert not status.has_update
     assert status.no_compatible_update
+
+
+@pytest.mark.parametrize(
+    "system,suffix", [("Linux", ".AppImage"), ("Windows", "-setup.exe"), ("Darwin", ".dmg")]
+)
+@pytest.mark.parametrize(
+    ("machine", "asset_arch", "compatible"),
+    [
+        ("arm64", "aarch64", True),
+        ("aarch64", "arm64", True),
+        ("aarch64", "x86_64", False),
+        ("arm64", "amd64", False),
+        ("x86_64", "amd64", True),
+        ("AMD64", "x86_64", True),
+        ("x86_64", "aarch64", False),
+        ("s390x", "x86_64", False),
+        ("aarch64", "", True),
+    ],
+)
+def test_update_asset_architecture_filter(
+    qtbot,
+    monkeypatch: pytest.MonkeyPatch,
+    system: str,
+    suffix: str,
+    machine: str,
+    asset_arch: str,
+    compatible: bool,
+) -> None:
+    from bitcoin_safe.install_method import Installation, InstallMethod
+    from bitcoin_safe.signals import SignalsMin
+    from bitcoin_safe.update_applier import UpdateApplier
+
+    applier = UpdateApplier(system=system, env={})
+    applier.installation = Installation(InstallMethod.unknown, "test")
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.UpdateApplier", lambda: applier)
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.platform.system", lambda: system)
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.platform.machine", lambda: machine)
+    bar = UpdateNotificationBar(SignalsMin(), None, proxies=None)
+    qtbot.addWidget(bar)
+    arch_part = f"-{asset_arch}" if asset_arch else ""
+    asset = Asset(tag="99.0.0", name=f"bitcoin-safe-99.0.0{arch_part}{suffix}", url="https://example.com")
+
+    assert bool(bar.get_filtered_assets([asset])) == compatible
 
 
 @pytest.mark.parametrize(

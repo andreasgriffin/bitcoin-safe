@@ -32,7 +32,6 @@ from __future__ import annotations
 import enum
 import logging
 import platform
-import re
 import shutil
 import tarfile
 import tempfile
@@ -474,7 +473,8 @@ class UpdateNotificationBar(NotificationBar):
         system = platform.system()
         machine = platform.machine().lower()
 
-        current_arch_aliases = ["arm64", "aarch64"] if "arm" in machine else ["x86_64", "amd64"]
+        architectures = (("arm64", "aarch64"), ("x86_64", "amd64"))
+        current_arch_aliases = next((aliases for aliases in architectures if machine in aliases), ())
 
         method_formats = {
             InstallMethod.appimage: (".appimage", ".appimage.tar.gz"),
@@ -509,14 +509,11 @@ class UpdateNotificationBar(NotificationBar):
                 if not any(asset.name.endswith(ending) for ending in self.Mac_Recognized_endings):
                     continue
 
-                lower_name = asset.name.lower()
-                arch_tags = re.findall(r"(arm64|aarch64|x86_64|amd64)", lower_name)
-                if (
-                    arch_tags
-                    and current_arch_aliases
-                    and not any(tag in current_arch_aliases for tag in arch_tags)
-                ):
-                    continue
+            arch_tags = {
+                alias for aliases in architectures for alias in aliases if alias in asset.name.lower()
+            }
+            if arch_tags and arch_tags.isdisjoint(current_arch_aliases):
+                continue
 
             if not self.key.get_tag_if_mine(asset.name):
                 continue
