@@ -542,12 +542,6 @@ class UpdateNotificationBar(NotificationBar):
                 current_version=__version__,
                 show_prerelease_updates=SHOW_PRERELEASE_UPDATES,
             )
-            if (
-                release
-                and self.installation.method == InstallMethod.homebrew
-                and fast_version(release.tag) < fast_version("2.5.0")
-            ):
-                release = None
             self.check_state = CheckState.checked
             self.upstream_version = release.tag if release else None
             self.assets = (
