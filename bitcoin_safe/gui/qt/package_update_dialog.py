@@ -58,6 +58,7 @@ from PyQt6.QtWidgets import (
 
 from bitcoin_safe.app_metadata import APP_METADATA
 from bitcoin_safe.apt_repository import APT_REPOSITORY_URL, has_bitcoin_safe_apt_repository
+from bitcoin_safe.constants import APP_NAME
 from bitcoin_safe.gui.qt.util import do_copy, svg_tools
 from bitcoin_safe.install_method import (
     HOMEBREW_FORMULAS,
@@ -106,18 +107,29 @@ class PackageUpdateDialog(QDialog):
             )
             alternatives = [
                 (
-                    self.tr("If the Bitcoin-Safe APT repository is not configured, set it up first:"),
+                    self.tr("If the {app_name} APT repository is not configured, set it up first:").format(
+                        app_name=APP_NAME
+                    ),
                     self.tr("Copy setup commands"),
                     setup,
                 ),
-                (self.tr("Then update Bitcoin-Safe:"), self.tr("Copy update commands"), command),
+                (
+                    self.tr("Then update {app_name}:").format(app_name=APP_NAME),
+                    self.tr("Copy update commands"),
+                    command,
+                ),
             ]
         elif command:
             alternatives = [("", self.tr("Copy"), command)]
 
         if alternatives:
             layout.addWidget(
-                QLabel(self.tr("Copy the command, close Bitcoin-Safe, then run it in a terminal:"), self)
+                QLabel(
+                    self.tr("Copy the command, close {app_name}, then run it in a terminal:").format(
+                        app_name=APP_NAME
+                    ),
+                    self,
+                )
             )
         for heading, copy_text, update_command in alternatives:
             if heading:
