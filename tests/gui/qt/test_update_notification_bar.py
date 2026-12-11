@@ -232,8 +232,8 @@ def test_software_center_buttons(
     bar.refresh()
     bar.show()
     assert bar.icon_label.textLabel.text() == f"A new {APP_NAME} release is available (99.0.0)."
-    assert bar.optionalButton.text() == "Update via package manager"
-    assert bar.other_button.text() == "Other method"
+    assert bar.optionalButton.text() == "Open software center"
+    assert bar.other_button.text() == "Update instructions"
     assert not bar.other_button.isHidden()
     bar.optionalButton.click()
     assert called == (["dispatch"] if dispatched else ["dispatch", "instructions"])
@@ -272,6 +272,51 @@ def test_managers_without_software_center_open_instructions(
     assert bar.other_button.isHidden()
     bar.optionalButton.click()
     assert called == ["instructions"]
+
+
+@pytest.mark.parametrize(
+    ("method", "expected_command"),
+    [
+        ("homebrew", "brew upgrade andreasgriffin/bitcoin-safe/bitcoin-safe"),
+        ("flatpak", "flatpak update org.bitcoin_safe.BitcoinSafe"),
+        ("deb", "sudo apt install --only-upgrade bitcoin-safe"),
+        ("winget", "winget upgrade --id org.bitcoin_safe.BitcoinSafe"),
+        ("scoop", "scoop update bitcoin-safe"),
+        ("chocolatey", "choco upgrade bitcoin-safe"),
+    ],
+)
+def test_managed_instruction_button_shows_command(
+    qtbot, monkeypatch: pytest.MonkeyPatch, method: str, expected_command: str
+) -> None:
+    from PyQt6.QtCore import Qt, QTimer
+    from PyQt6.QtWidgets import QApplication, QLabel
+
+    from bitcoin_safe.gui.qt.package_update_dialog import PackageUpdateDialog
+    from bitcoin_safe.install_method import Installation, InstallMethod
+    from bitcoin_safe.signals import SignalsMin
+    from bitcoin_safe.update_applier import UpdateApplier
+
+    applier = UpdateApplier(system="Linux", env={})
+    applier.installation = Installation(InstallMethod(method), "test")
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.UpdateApplier", lambda: applier)
+    monkeypatch.setattr(
+        "bitcoin_safe.gui.qt.package_update_dialog.has_bitcoin_safe_apt_repository", lambda: True
+    )
+    bar = UpdateNotificationBar(SignalsMin(), None, proxies=None)
+    qtbot.addWidget(bar)
+    bar.show()
+    labels: list[str] = []
+
+    def inspect_dialog() -> None:
+        dialog = QApplication.activeModalWidget()
+        if isinstance(dialog, PackageUpdateDialog):
+            labels.extend(label.text() for label in dialog.findChildren(QLabel))
+            dialog.reject()
+
+    QTimer.singleShot(0, inspect_dialog)
+    button = bar.other_button if not bar.other_button.isHidden() else bar.optionalButton
+    qtbot.mouseClick(button, Qt.MouseButton.LeftButton)
+    assert any(expected_command in label for label in labels)
 
 
 @pytest.mark.parametrize("method", ["appimage", "mac_dmg", "unknown", "homebrew"])

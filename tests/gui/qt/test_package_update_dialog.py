@@ -55,6 +55,9 @@ def test_copy_command_only_on_request(
         "bitcoin_safe.gui.qt.util.show_tooltip_after_delay",
         lambda message, parent=None: messages.append(message),
     )
+    monkeypatch.setattr(
+        "bitcoin_safe.gui.qt.package_update_dialog.has_bitcoin_safe_apt_repository", lambda: True
+    )
     formula = HOMEBREW_STABLE if method == InstallMethod.homebrew else None
     dialog = PackageUpdateDialog(Installation(method, "test", formula))
     qtbot.addWidget(dialog)
@@ -110,7 +113,52 @@ def test_homebrew_formula_command(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch,
     assert QApplication.clipboard().text() == f"brew update\nbrew upgrade {formula}"
 
 
-def test_homebrew_unknown_formula_has_no_guessed_command(qtbot: QtBot) -> None:
-    dialog = PackageUpdateDialog(Installation(InstallMethod.homebrew, "test", "untrusted/formula"))
+@pytest.mark.parametrize("formula", [None, "untrusted/formula"])
+def test_homebrew_unknown_formula_offers_stable_command(
+    qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, formula: str | None
+) -> None:
+    monkeypatch.setattr("bitcoin_safe.gui.qt.util.show_tooltip_after_delay", lambda *args, **kwargs: None)
+    dialog = PackageUpdateDialog(Installation(InstallMethod.homebrew, "test", formula))
     qtbot.addWidget(dialog)
-    assert not any(button.text() == "Copy" for button in dialog.findChildren(QPushButton))
+    labels = [label.text() for label in dialog.findChildren(QLabel)]
+    button = next(button for button in dialog.findChildren(QPushButton) if button.text() == "Copy")
+    button.click()
+    assert QApplication.clipboard().text() == f"brew update\nbrew upgrade {HOMEBREW_STABLE}"
+    assert not any("untrusted/formula" in label for label in labels)
+    assert not any(HOMEBREW_MAIN in label for label in labels)
+
+
+@pytest.mark.parametrize("configured", [False, None])
+def test_deb_without_confirmed_repository_shows_setup_and_update(
+    qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, configured: bool | None
+) -> None:
+    monkeypatch.setattr(
+        "bitcoin_safe.gui.qt.package_update_dialog.has_bitcoin_safe_apt_repository", lambda: configured
+    )
+    monkeypatch.setattr("bitcoin_safe.gui.qt.util.show_tooltip_after_delay", lambda *args, **kwargs: None)
+    dialog = PackageUpdateDialog(Installation(InstallMethod.deb, "test"))
+    qtbot.addWidget(dialog)
+    setup = next(
+        button for button in dialog.findChildren(QPushButton) if button.text() == "Copy setup commands"
+    )
+    setup.click()
+    assert QApplication.clipboard().text() == (
+        "curl -fsSL https://bitcoin-safe.org/apt/bitcoin-safe-archive-keyring.gpg | "
+        "sudo tee /usr/share/keyrings/bitcoin-safe-archive-keyring.gpg > /dev/null\n"
+        'echo "deb [signed-by=/usr/share/keyrings/bitcoin-safe-archive-keyring.gpg] https://bitcoin-safe.org/apt stable main" '
+        "| sudo tee /etc/apt/sources.list.d/bitcoin-safe.list"
+    )
+    update = next(
+        button for button in dialog.findChildren(QPushButton) if button.text() == "Copy update commands"
+    )
+    update.click()
+    assert QApplication.clipboard().text() == "sudo apt update\nsudo apt install --only-upgrade bitcoin-safe"
+
+
+@pytest.mark.parametrize("method", [InstallMethod.deb, InstallMethod.flatpak])
+def test_linux_instructions_link_to_download_page(qtbot: QtBot, method: InstallMethod) -> None:
+    dialog = PackageUpdateDialog(Installation(method, "test"))
+    qtbot.addWidget(dialog)
+    assert any(
+        "/download/" in label.text() and label.openExternalLinks() for label in dialog.findChildren(QLabel)
+    )

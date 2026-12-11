@@ -35,8 +35,8 @@ To preview update messages in VS Code:
    `self.update_applier.installation = self.installation = type(self.installation)(InstallMethod.deb, "debug")`
    Replace `deb` with another `InstallMethod` to preview its update flow. For the
    Homebrew command, pass its formula as the third argument to the constructor.
-3. Continue, then use Tools > Check for update and click Other method or Update
-   instructions. The release check needs network access. Restore the version afterward.
+3. Continue, then use Tools > Check for update and click Update instructions.
+   The release check needs network access. Restore the version afterward.
 
 An `apt` file in the project directory will not change detection: the marker value
 is `deb`, and Linux only reads it from an APPDIR containing the running executable.
@@ -57,8 +57,14 @@ from PyQt6.QtWidgets import (
 )
 
 from bitcoin_safe.app_metadata import APP_METADATA
+from bitcoin_safe.apt_repository import APT_REPOSITORY_URL, has_bitcoin_safe_apt_repository
 from bitcoin_safe.gui.qt.util import do_copy, svg_tools
-from bitcoin_safe.install_method import HOMEBREW_FORMULAS, Installation, InstallMethod
+from bitcoin_safe.install_method import (
+    HOMEBREW_FORMULAS,
+    HOMEBREW_STABLE,
+    Installation,
+    InstallMethod,
+)
 
 
 class PackageUpdateDialog(QDialog):
@@ -79,8 +85,46 @@ class PackageUpdateDialog(QDialog):
         }
         command = commands.get(method, "")
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, parent=self)
-        if command:
-            command_label = QLabel(command, self)
+        alternatives: list[tuple[str, str, str]] = []
+        if method == InstallMethod.homebrew and not command:
+            alternatives = [("", self.tr("Copy"), f"brew update\nbrew upgrade {HOMEBREW_STABLE}")]
+            explanation = QLabel(
+                self.tr(
+                    "The installed Homebrew package could not be identified. "
+                    "Check the package name if you installed a different version."
+                ),
+                self,
+            )
+            explanation.setWordWrap(True)
+            layout.addWidget(explanation)
+        elif method == InstallMethod.deb and has_bitcoin_safe_apt_repository() is not True:
+            setup = (
+                f"curl -fsSL {APT_REPOSITORY_URL}/bitcoin-safe-archive-keyring.gpg | "
+                "sudo tee /usr/share/keyrings/bitcoin-safe-archive-keyring.gpg > /dev/null\n"
+                f'echo "deb [signed-by=/usr/share/keyrings/bitcoin-safe-archive-keyring.gpg] {APT_REPOSITORY_URL} stable main" '
+                "| sudo tee /etc/apt/sources.list.d/bitcoin-safe.list"
+            )
+            alternatives = [
+                (
+                    self.tr("If the Bitcoin-Safe APT repository is not configured, set it up first:"),
+                    self.tr("Copy setup commands"),
+                    setup,
+                ),
+                (self.tr("Then update Bitcoin-Safe:"), self.tr("Copy update commands"), command),
+            ]
+        elif command:
+            alternatives = [("", self.tr("Copy"), command)]
+
+        if alternatives:
+            layout.addWidget(
+                QLabel(self.tr("Copy the command, close Bitcoin-Safe, then run it in a terminal:"), self)
+            )
+        for heading, copy_text, update_command in alternatives:
+            if heading:
+                layout.addWidget(QLabel(heading, self))
+            command_label = QLabel(update_command, self)
+            command_label.setWordWrap(True)
+            command_label.setMaximumWidth(720)
             command_label.setTextFormat(Qt.TextFormat.PlainText)
             command_label.setTextInteractionFlags(
                 Qt.TextInteractionFlag.TextSelectableByMouse | Qt.TextInteractionFlag.TextSelectableByKeyboard
@@ -89,17 +133,32 @@ class PackageUpdateDialog(QDialog):
             command_label.setFrameShape(QFrame.Shape.StyledPanel)
             command_label.setMargin(10)
             layout.addWidget(command_label)
-            copy = QPushButton(self.tr("Copy"), self)
+            copy = QPushButton(copy_text, self)
             buttons.addButton(copy, QDialogButtonBox.ButtonRole.ActionRole)
             copy.setIcon(svg_tools.get_QIcon("bi--copy.svg"))
-            copy.clicked.connect(partial(do_copy, command, None, self))
-        else:
+            copy.clicked.connect(partial(do_copy, update_command, None, self))
+        if method in {InstallMethod.deb, InstallMethod.flatpak}:
             message = (
-                self.tr("Update using your package manager.")
-                if method == InstallMethod.homebrew
-                else self.tr("Update using your original installation method.")
+                self.tr(
+                    "APT needs a configured repository for updates. You can also download a newer .deb package."
+                )
+                if method == InstallMethod.deb
+                else self.tr(
+                    "If you installed a standalone Flatpak bundle without an update source, "
+                    "see the download page for a newer bundle."
+                )
             )
-            layout.addWidget(QLabel(message, self))
+            note = QLabel(message, self)
+            note.setWordWrap(True)
+            layout.addWidget(note)
+            url = f"{APP_METADATA.homepage}/download/"
+            link = QLabel(f'<a href="{url}">{self.tr("Download page")}</a>', self)
+            link.setOpenExternalLinks(True)
+            layout.addWidget(link)
+        elif method == InstallMethod.chocolatey:
+            layout.addWidget(QLabel(self.tr("Chocolatey may require an administrator terminal."), self))
+        elif not alternatives:
+            layout.addWidget(QLabel(self.tr("Update using your original installation method."), self))
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
 

@@ -242,7 +242,7 @@ class UpdateNotificationBar(NotificationBar):
             self.download_container.setVisible(False)
             has_software_center = self.installation.method in SOFTWARE_CENTER_METHODS
             if has_software_center:
-                button_text = self.tr("Update via package manager")
+                button_text = self.tr("Open software center")
                 guidance = ""
             else:
                 button_text = self.tr("Update instructions")
@@ -250,7 +250,7 @@ class UpdateNotificationBar(NotificationBar):
             self.optionalButton.setText(button_text)
             self.optionalButton.setIcon(QIcon())
             self.optionalButton.setVisible(True)
-            self.other_button.setText(self.tr("Other method"))
+            self.other_button.setText(self.tr("Update instructions"))
             self.other_button.setVisible(has_software_center)
             if self.check_state == CheckState.error:
                 self.icon_label.setText(self.tr("Update check failed. Check your package manager."))
