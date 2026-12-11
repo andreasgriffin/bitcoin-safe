@@ -79,7 +79,10 @@ SectionEnd
     [
         (None, "", False, "windows_setup"),
         (None, "/INSTALLMETHOD=winget", False, "winget"),
-        (None, "", True, "unknown"),
+        (None, "", True, "windows_setup"),
+        ("unknown", "", True, "windows_setup"),
+        ("unknown", "/INSTALLMETHOD=winget", True, "winget"),
+        ("unknown", "/INSTALLMETHOD=chocolatey", True, "chocolatey"),
         (None, "/INSTALLMETHOD=windows_setup", True, "windows_setup"),
         (None, "/INSTALLMETHOD=winget", True, "winget"),
         ("winget", "", True, "winget"),

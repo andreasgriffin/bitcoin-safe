@@ -184,7 +184,7 @@ def test_flatpak_conflicting_identity(
     )
 
 
-@pytest.mark.parametrize("marker", ["unknown", "invalid", "flatpak", ""])
+@pytest.mark.parametrize("marker", ["invalid", "flatpak", ""])
 def test_invalid_windows_marker_does_not_fall_back_to_installer(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, marker: str
 ) -> None:
@@ -198,3 +198,47 @@ def test_invalid_windows_marker_does_not_fall_back_to_installer(
     applier = UpdateApplier("Windows", binary, {})
     assert not applier.can_apply(artifact)
     assert not applier.apply(artifact).was_applied
+
+
+def test_unknown_windows_installer_marker_uses_standalone_update(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    binary = tmp_path / "bitcoin_safe-2.0.exe"
+    binary.touch()
+    (tmp_path / "bitcoin-safe-install-method").write_text("unknown\n")
+    monkeypatch.setattr("bitcoin_safe.install_method._windows_installed_directory", lambda: tmp_path)
+    artifact = tmp_path / "bitcoin-safe-setup.exe"
+    artifact.touch()
+    applier = UpdateApplier("Windows", binary, {})
+    assert applier.installation.method == InstallMethod.windows_setup
+    assert applier.can_apply(artifact)
+
+
+def test_unknown_marker_without_matching_windows_registration_stays_unknown(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    binary = tmp_path / "bitcoin_safe-2.0.exe"
+    binary.touch()
+    (tmp_path / "bitcoin-safe-install-method").write_text("unknown\n")
+    monkeypatch.setattr("bitcoin_safe.install_method._windows_installed_directory", lambda: None)
+    assert detect_installation("Windows", binary, {}).method == InstallMethod.unknown
+
+
+@pytest.mark.parametrize("method", [InstallMethod.winget, InstallMethod.chocolatey])
+def test_explicit_managed_marker_overrides_unknown_windows_setup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, method: InstallMethod
+) -> None:
+    binary = tmp_path / "bitcoin_safe-2.0.exe"
+    binary.touch()
+    marker = tmp_path / "bitcoin-safe-install-method"
+    marker.write_text("unknown\n")
+    monkeypatch.setattr("bitcoin_safe.install_method._windows_installed_directory", lambda: tmp_path)
+    assert detect_installation("Windows", binary, {}).method == InstallMethod.windows_setup
+
+    marker.write_text(method.value + "\n")
+    artifact = tmp_path / "bitcoin-safe-setup.exe"
+    artifact.touch()
+    applier = UpdateApplier("Windows", binary, {})
+    assert applier.installation.method == method
+    assert applier.installation.managed
+    assert not applier.can_apply(artifact)

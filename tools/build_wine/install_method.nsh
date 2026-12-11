@@ -37,13 +37,12 @@ Function ResolveInstallMethod
         ${OrIf} $1 S== "chocolatey"
         ${OrIf} $1 S== "windows_setup"
           StrCpy $InstallMethod $1
+        ${ElseIf} $1 S== "unknown"
+          StrCpy $InstallMethod "windows_setup"
         ${Else}
           StrCpy $InstallMethod "unknown"
         ${EndIf}
       ${EndIf}
-    ${ElseIf} ${FileExists} "$INSTDIR\bitcoin_safe-*.exe"
-      ; A legacy installation without a marker could belong to a package manager.
-      StrCpy $InstallMethod "unknown"
     ${Else}
       StrCpy $InstallMethod "windows_setup"
     ${EndIf}

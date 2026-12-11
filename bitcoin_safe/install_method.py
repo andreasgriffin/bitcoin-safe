@@ -131,6 +131,13 @@ def _windows_installed_directory() -> Path | None:
         return None
 
 
+def _is_windows_setup(binary: Path) -> bool:
+    installed_dir = _windows_installed_directory()
+    return bool(
+        installed_dir and binary.parent == installed_dir and binary.name.lower().startswith("bitcoin_safe-")
+    )
+
+
 def detect_installation(
     system: str | None = None,
     current_binary: Path | None = None,
@@ -214,6 +221,8 @@ def detect_installation(
         if marker in allowed:
             return result(marker, "package marker")
         if system == "Windows":
+            if marker == InstallMethod.unknown and _is_windows_setup(binary):
+                return result(InstallMethod.windows_setup, "unconfirmed installer marker")
             return result(InstallMethod.unknown, "invalid package marker")
 
     if system == "Linux":
@@ -238,12 +247,7 @@ def detect_installation(
         if binary.is_file() and binary.suffix.lower() == ".appimage":
             return result(InstallMethod.appimage, "appimage executable")
     elif system == "Windows":
-        installed_dir = _windows_installed_directory()
-        if (
-            installed_dir
-            and binary.parent == installed_dir
-            and binary.name.lower().startswith("bitcoin_safe-")
-        ):
+        if _is_windows_setup(binary):
             return result(InstallMethod.windows_setup, "windows install registration")
         if (
             binary.is_file()
