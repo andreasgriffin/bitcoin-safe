@@ -702,8 +702,7 @@ class MainWindow(UnlockableMainWindow):
             is_checked=bar.check_state == CheckState.checked,
             has_update=has_update,
             latest_version=bar.get_asset_tag(),
-            manage_updates=bar.installation.managed
-            or bar.installation.method in {InstallMethod.unknown, InstallMethod.source},
+            manage_updates=bar.installation.managed or bar.installation.method == InstallMethod.source,
             no_compatible_update=bar.is_new_version_available() and not has_update,
         )
 

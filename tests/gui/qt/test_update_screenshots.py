@@ -137,6 +137,8 @@ def test_update_bar_screenshots(
     bar = UpdateNotificationBar(SignalsMin(), None, proxies=None)
     qtbot.addWidget(bar)
     bar.upstream_version = "99.0.0" if newer else None
+    if method == InstallMethod.unknown and newer:
+        bar.assets = [Asset(tag="99.0.0", name="update.AppImage", url="https://example.com/update")]
     bar.check_state = CheckState.checked
     bar.refresh()
     bar.show()
@@ -343,6 +345,7 @@ def test_full_window_update_screenshots(
         bar.installation = Installation(method, "test", formula)
         bar.upstream_version = "99.0.0" if newer else None
         standalone_assets = {
+            InstallMethod.unknown: "update.AppImage",
             InstallMethod.appimage: "update.AppImage",
             InstallMethod.windows_setup: "update-setup.exe",
             InstallMethod.windows_portable: "update-portable.exe",
@@ -360,7 +363,7 @@ def test_full_window_update_screenshots(
         )
         shutter.save(window, delay=0)
 
-        if bar.installation.managed or method in {InstallMethod.unknown, InstallMethod.source}:
+        if bar.installation.managed or method == InstallMethod.source:
             captured: list[bool] = []
 
             def capture_instructions() -> None:

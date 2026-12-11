@@ -229,10 +229,7 @@ class UpdateNotificationBar(NotificationBar):
     def is_update_available(self) -> bool:
         if not self.is_new_version_available():
             return False
-        if self.installation.managed or self.installation.method in {
-            InstallMethod.unknown,
-            InstallMethod.source,
-        }:
+        if self.installation.managed or self.installation.method == InstallMethod.source:
             return True
         return bool(self.assets)
 
@@ -242,10 +239,7 @@ class UpdateNotificationBar(NotificationBar):
             if (layout_item := self.download_container_layout.takeAt(0)) and (widget := layout_item.widget()):
                 widget.close()
 
-        if self.installation.managed or self.installation.method in {
-            InstallMethod.unknown,
-            InstallMethod.source,
-        }:
+        if self.installation.managed or self.installation.method == InstallMethod.source:
             self.download_container.setVisible(False)
             has_software_center = self.installation.method in SOFTWARE_CENTER_METHODS
             if has_software_center:
@@ -321,10 +315,7 @@ class UpdateNotificationBar(NotificationBar):
             self.optionalButton.setVisible(True)
 
     def _verify_and_apply_update(self, download_thread: DownloadWorker) -> None:
-        if self.installation.managed or self.installation.method in {
-            InstallMethod.unknown,
-            InstallMethod.source,
-        }:
+        if self.installation.managed or self.installation.method == InstallMethod.source:
             return
         artifact_path = download_thread.filename
         if not artifact_path.exists():
@@ -485,6 +476,24 @@ class UpdateNotificationBar(NotificationBar):
 
         current_arch_aliases = ["arm64", "aarch64"] if "arm" in machine else ["x86_64", "amd64"]
 
+        method_formats = {
+            InstallMethod.appimage: (".appimage", ".appimage.tar.gz"),
+            InstallMethod.windows_setup: ("setup.exe",),
+            InstallMethod.windows_portable: ("portable.exe",),
+            InstallMethod.mac_dmg: (".dmg",),
+        }
+        if self.installation.method == InstallMethod.unknown:
+            methods_by_system = {
+                "Linux": (InstallMethod.appimage,),
+                "Windows": (InstallMethod.windows_setup, InstallMethod.windows_portable),
+                "Darwin": (InstallMethod.mac_dmg,),
+            }
+            endings = tuple(
+                ending for method in methods_by_system.get(system, ()) for ending in method_formats[method]
+            )
+        else:
+            endings = method_formats.get(self.installation.method, ())
+
         for asset in assets:
             if system == "Windows" and not any(
                 asset.name.endswith(ending) for ending in self.Win_Recognized_endings
@@ -512,13 +521,6 @@ class UpdateNotificationBar(NotificationBar):
             if not self.key.get_tag_if_mine(asset.name):
                 continue
 
-            method_formats = {
-                InstallMethod.appimage: (".appimage", ".appimage.tar.gz"),
-                InstallMethod.windows_setup: ("setup.exe",),
-                InstallMethod.windows_portable: ("portable.exe",),
-                InstallMethod.mac_dmg: (".dmg",),
-            }
-            endings = method_formats.get(self.installation.method, ())
             if not asset.name.lower().endswith(endings):
                 continue
             filtered_assets.append(asset)
@@ -529,10 +531,7 @@ class UpdateNotificationBar(NotificationBar):
         if self.installation.method in SOFTWARE_CENTER_METHODS:
             if not open_software_center():
                 self.show_update_instructions()
-        elif self.installation.managed or self.installation.method in {
-            InstallMethod.unknown,
-            InstallMethod.source,
-        }:
+        elif self.installation.managed or self.installation.method == InstallMethod.source:
             self.show_update_instructions()
         else:
             self.check()
@@ -575,8 +574,7 @@ class UpdateNotificationBar(NotificationBar):
             self.upstream_version = release.tag if release else None
             self.assets = (
                 self.get_filtered_assets(release.assets if release else [])
-                if not self.installation.managed
-                and self.installation.method not in {InstallMethod.unknown, InstallMethod.source}
+                if not self.installation.managed and self.installation.method != InstallMethod.source
                 else []
             )
             self.refresh()

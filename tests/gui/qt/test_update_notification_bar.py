@@ -303,7 +303,7 @@ def test_upstream_release_without_assets_in_about(
     tab = AboutTab(QDialog())
     qtbot.addWidget(tab)
     tab.set_update_status(status)
-    if method in {"unknown", "homebrew"}:
+    if method == "homebrew":
         assert status.has_update
         assert status.manage_updates
         assert tab._update_button.text() == "New release available"
@@ -396,3 +396,67 @@ def test_incompatible_macos_asset_is_not_offered_as_update(qtbot, monkeypatch: p
     assert not bar.assets
     assert not status.has_update
     assert status.no_compatible_update
+
+
+@pytest.mark.parametrize(
+    ("system", "asset_names"),
+    [
+        ("Linux", ["bitcoin-safe-99.0.0-x86_64.AppImage"]),
+        ("Windows", ["bitcoin-safe-99.0.0-x86_64-setup.exe", "bitcoin-safe-99.0.0-x86_64-portable.exe"]),
+        ("Darwin", ["bitcoin-safe-99.0.0-x86_64.dmg"]),
+    ],
+)
+def test_unknown_install_offers_compatible_downloads(
+    qtbot, monkeypatch: pytest.MonkeyPatch, system, asset_names
+):
+    from bitcoin_safe.install_method import Installation, InstallMethod
+    from bitcoin_safe.signals import SignalsMin
+    from bitcoin_safe.update_applier import UpdateApplier
+
+    class FakeLoop:
+        def run_task(self, coroutine, on_success, on_error, **kwargs):
+            coroutine.close()
+            assets = [
+                Asset(tag="99.0.0", name=name, url="https://example.com/update") for name in asset_names
+            ]
+            on_success([GitHubRelease(tag="99.0.0", prerelease=False, assets=assets)])
+
+    applier = UpdateApplier(system=system, env={})
+    applier.installation = Installation(InstallMethod.unknown, "test")
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.UpdateApplier", lambda: applier)
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.platform.system", lambda: system)
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.platform.machine", lambda: "x86_64")
+    bar = UpdateNotificationBar(SignalsMin(), FakeLoop(), proxies=None)
+    qtbot.addWidget(bar)
+    bar.check()
+
+    assert [asset.name for asset in bar.assets] == asset_names
+    assert bar.is_update_available()
+    assert bar.download_container_layout.count() == len(asset_names)
+
+
+def test_unknown_install_rejects_invalid_signature(qtbot, monkeypatch: pytest.MonkeyPatch, tmp_path):
+    from types import SimpleNamespace
+
+    from bitcoin_safe.install_method import Installation, InstallMethod
+    from bitcoin_safe.signals import SignalsMin
+    from bitcoin_safe.update_applier import UpdateApplier
+
+    applier = UpdateApplier(system="Windows", env={})
+    applier.installation = Installation(InstallMethod.unknown, "test")
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.UpdateApplier", lambda: applier)
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.Message", lambda *args, **kwargs: None)
+    bar = UpdateNotificationBar(SignalsMin(), None, proxies=None)
+    qtbot.addWidget(bar)
+    artifact = tmp_path / "update-portable.exe"
+    artifact.write_text("download")
+    signature = tmp_path / "update-portable.exe.asc"
+    signature.touch()
+    monkeypatch.setattr(bar.verifyer, "get_signature_from_web", lambda path: signature)
+    monkeypatch.setattr(bar.verifyer, "verify_signature", lambda *args, **kwargs: False)
+    monkeypatch.setattr(bar, "_ask_and_apply_verified_update", lambda path: pytest.fail("update applied"))
+
+    bar._verify_and_apply_update(SimpleNamespace(filename=artifact))
+
+    assert artifact.read_text() == "download"
+    assert signature.exists()

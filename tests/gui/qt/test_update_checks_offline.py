@@ -53,4 +53,8 @@ def test_update_check_uses_offline_release_fixture(
     assert bar.check_state == CheckState.checked
     assert bar.upstream_version == "99.0.0"
     assert bar.is_new_version_available()
-    assert not bar.assets
+    if method == InstallMethod.homebrew:
+        assert not bar.assets
+        assert bar.is_update_available()
+    else:
+        assert bar.is_update_available() == bool(bar.assets)

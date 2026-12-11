@@ -247,6 +247,22 @@ class UpdateApplier:
         return can_apply
 
     def _allows_artifact(self, artifact_path: Path) -> bool:
+        if self.installation.method == InstallMethod.unknown:
+            artifact_format = self.detect_format(artifact_path)
+            if self.system == "Linux":
+                return artifact_format == UpdateArtifactFormat.appimage
+            if self.system == "Darwin":
+                return artifact_format == UpdateArtifactFormat.dmg
+            if self.system == "Windows" and sys.__dict__.get("frozen") is True:
+                binary = self._current_runtime_binary_path()
+                return bool(
+                    binary
+                    and binary.is_file()
+                    and binary.suffix.lower() == ".exe"
+                    and artifact_format in {UpdateArtifactFormat.exe_setup, UpdateArtifactFormat.exe_portable}
+                )
+            return False
+
         allowed = {
             InstallMethod.appimage: UpdateArtifactFormat.appimage,
             InstallMethod.windows_setup: UpdateArtifactFormat.exe_setup,
