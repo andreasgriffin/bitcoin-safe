@@ -111,7 +111,7 @@ class UpdateNotificationBar(NotificationBar):
         "zip",  # common for portable apps
     ]
 
-    signal_on_success = cast(SignalProtocol[[]], pyqtSignal())
+    signal_check_finished = cast(SignalProtocol[[]], pyqtSignal())
     signal_restart_requested = cast(SignalProtocol[[list[str]]], pyqtSignal(list))
     signal_close_requested = cast(SignalProtocol[[]], pyqtSignal())
 
@@ -226,6 +226,16 @@ class UpdateNotificationBar(NotificationBar):
             return False
         return fast_version(tag) > fast_version(__version__)
 
+    def is_update_available(self) -> bool:
+        if not self.is_new_version_available():
+            return False
+        if self.installation.managed or self.installation.method in {
+            InstallMethod.unknown,
+            InstallMethod.source,
+        }:
+            return True
+        return bool(self.assets)
+
     def refresh(self) -> None:
         """Refresh."""
         while self.download_container_layout.count():
@@ -254,7 +264,13 @@ class UpdateNotificationBar(NotificationBar):
             self.optionalButton.setVisible(True)
             self.other_button.setText(self.tr("Other method"))
             self.other_button.setVisible(has_software_center)
-            if self.is_new_version_available():
+            if self.check_state == CheckState.error:
+                self.icon_label.setText(
+                    self.tr("Update check failed. Check your package manager.")
+                    if self.installation.managed
+                    else self.tr("Update check failed. Use your original installation method.")
+                )
+            elif self.is_new_version_available():
                 message = self.tr("A new {app_name} release is available ({version}).").format(
                     app_name=APP_NAME, version=self.upstream_version
                 )
@@ -276,7 +292,10 @@ class UpdateNotificationBar(NotificationBar):
         self.optionalButton.setIcon(self.refresh_icon)
         self.other_button.setVisible(False)
         self.download_container.setVisible(bool(self.assets))
-        if self.assets:
+        if self.check_state == CheckState.error:
+            self.icon_label.setText(self.tr("Update check failed. Try again."))
+            self.optionalButton.setVisible(True)
+        elif self.assets:
             if self.is_new_version_available():
                 self.icon_label.setText(
                     self.tr("New version available {tag}").format(tag=self.get_asset_tag())
@@ -294,7 +313,11 @@ class UpdateNotificationBar(NotificationBar):
                 self.icon_label.setText(self.tr("No new release found."))
                 self.optionalButton.setVisible(True)
         else:
-            self.icon_label.setText(self.tr("No update found"))
+            self.icon_label.setText(
+                self.tr("No compatible update found.")
+                if self.is_new_version_available()
+                else self.tr("No update found")
+            )
             self.optionalButton.setVisible(True)
 
     def _verify_and_apply_update(self, download_thread: DownloadWorker) -> None:
@@ -515,7 +538,7 @@ class UpdateNotificationBar(NotificationBar):
             self.check()
 
     def show_update_instructions(self) -> None:
-        PackageUpdateDialog(self.installation.method, self.is_new_version_available(), self).exec()
+        PackageUpdateDialog(self.installation, self.is_new_version_available(), self).exec()
 
     def check(self) -> None:
         """Check."""
@@ -557,13 +580,15 @@ class UpdateNotificationBar(NotificationBar):
                 else []
             )
             self.refresh()
-            self.signal_on_success.emit()
+            self.signal_check_finished.emit()
 
         def on_error(packed_error_info: ExcInfo | None) -> None:
             """On error."""
             self.check_state = CheckState.error
+            self.upstream_version = None
+            self.assets = []
             self.refresh()
-            self.signal_on_success.emit()
+            self.signal_check_finished.emit()
             logger.error(f"error in fetching update info {packed_error_info}")
 
         self.loop_in_thread.run_task(

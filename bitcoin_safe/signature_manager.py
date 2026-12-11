@@ -205,7 +205,9 @@ class GitHubAssetDownloader:
             response = cached_get(api_url, {}, self.proxies, default_timeout(self.proxies))
             response.raise_for_status()
             payload = response.json()
-            if not isinstance(payload, dict):
+            if not isinstance(payload, dict) or not isinstance(payload.get("tag_name"), str):
+                if raise_errors:
+                    raise ValueError("Invalid release response")
                 return None
             return self._release_from_payload(payload)
         except requests.RequestException:
@@ -222,6 +224,8 @@ class GitHubAssetDownloader:
             response.raise_for_status()
             payload = response.json()
             if not isinstance(payload, list):
+                if raise_errors:
+                    raise ValueError("Invalid releases response")
                 return []
             return [
                 self._release_from_payload(release_payload)

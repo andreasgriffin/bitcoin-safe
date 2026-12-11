@@ -47,7 +47,7 @@ def test_update_check_uses_offline_release_fixture(
     bar = UpdateNotificationBar(SignalsMin(), loop_in_thread, proxies=None)
     qtbot.addWidget(bar)
 
-    with qtbot.waitSignal(bar.signal_on_success, timeout=10_000):
+    with qtbot.waitSignal(bar.signal_check_finished, timeout=10_000):
         bar.check_and_make_visible()
 
     assert bar.check_state == CheckState.checked

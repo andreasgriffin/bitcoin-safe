@@ -35,20 +35,23 @@ from PyQt6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QLabel, QPu
 
 from bitcoin_safe.app_metadata import APP_METADATA
 from bitcoin_safe.constants import APP_NAME
-from bitcoin_safe.install_method import InstallMethod
+from bitcoin_safe.install_method import HOMEBREW_FORMULAS, Installation, InstallMethod
 
 
 class PackageUpdateDialog(QDialog):
-    def __init__(self, method: InstallMethod, newer: bool = False, parent: QWidget | None = None) -> None:
+    def __init__(
+        self, installation: Installation, newer: bool = False, parent: QWidget | None = None
+    ) -> None:
         super().__init__(parent)
+        method = installation.method
         self.setWindowTitle(self.tr("Manage updates"))
         layout = QVBoxLayout(self)
         instructions = {
             InstallMethod.homebrew: (
-                self.tr(
-                    "In your Homebrew manager, update the bitcoin-safe formula, or use the command below."
-                ),
-                "brew update\nbrew upgrade andreasgriffin/bitcoin-safe/bitcoin-safe",
+                self.tr("Update the installed formula in your Homebrew manager, or use the command below."),
+                f"brew update\nbrew upgrade {installation.package_id}"
+                if installation.package_id in HOMEBREW_FORMULAS
+                else "",
             ),
             InstallMethod.flatpak: (
                 self.tr(
@@ -84,6 +87,8 @@ class PackageUpdateDialog(QDialog):
                 "",
             ),
         )
+        if method == InstallMethod.homebrew and not command:
+            description = self.tr("Update the installed formula in your Homebrew manager.")
         if method == InstallMethod.deb:
             description += "\n\n" + self.tr("The command requires a configured repository with an update.")
         description += "\n\n" + self.tr("Close {app_name} before updating.").format(app_name=APP_NAME)

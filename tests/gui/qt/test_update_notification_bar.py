@@ -152,7 +152,7 @@ def test_managed_check_uses_release_even_without_assets(
     qtbot, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     from bitcoin_safe.gui.qt.update_notification_bar import CheckState
-    from bitcoin_safe.install_method import Installation, InstallMethod
+    from bitcoin_safe.install_method import HOMEBREW_STABLE, Installation, InstallMethod
     from bitcoin_safe.signals import SignalsMin
     from bitcoin_safe.update_applier import UpdateApplier
 
@@ -168,7 +168,7 @@ def test_managed_check_uses_release_even_without_assets(
     qtbot.addWidget(bar)
     bar.check()
     assert "Installation method: homebrew" in caplog.text
-    assert bar.installation == Installation(InstallMethod.homebrew, "launcher marker")
+    assert bar.installation == Installation(InstallMethod.homebrew, "launcher marker", HOMEBREW_STABLE)
     assert bar.check_state == CheckState.checked
     assert bar.upstream_version == "99.0.0"
     assert not bar.assets
@@ -195,6 +195,7 @@ def test_managed_failed_check_still_offers_instructions(qtbot, monkeypatch: pyte
     bar.check_and_make_visible()
     assert bar.check_state == CheckState.error
     assert not bar.optionalButton.isHidden()
+    assert "update check failed" in bar.icon_label.textLabel.text().lower()
     assert "package manager" in bar.icon_label.textLabel.text().lower()
 
 
@@ -270,3 +271,128 @@ def test_managers_without_software_center_open_instructions(
     assert bar.other_button.isHidden()
     bar.optionalButton.click()
     assert called == ["instructions"]
+
+
+@pytest.mark.parametrize("method", ["appimage", "mac_dmg", "unknown", "homebrew"])
+def test_upstream_release_without_assets_in_about(
+    qtbot, monkeypatch: pytest.MonkeyPatch, method: str
+) -> None:
+    from types import SimpleNamespace
+
+    from PyQt6.QtWidgets import QDialog
+
+    from bitcoin_safe.gui.qt.about_tab import AboutTab
+    from bitcoin_safe.gui.qt.main import MainWindow
+    from bitcoin_safe.install_method import Installation, InstallMethod
+    from bitcoin_safe.signals import SignalsMin
+    from bitcoin_safe.update_applier import UpdateApplier
+
+    class FakeLoop:
+        def run_task(self, coroutine, on_success, on_error, **kwargs):
+            coroutine.close()
+            on_success([GitHubRelease(tag="99.0.0", prerelease=False, assets=[])])
+
+    applier = UpdateApplier(system="Linux", env={})
+    applier.installation = Installation(InstallMethod(method), "test")
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.UpdateApplier", lambda: applier)
+    bar = UpdateNotificationBar(SignalsMin(), FakeLoop(), proxies=None)
+    qtbot.addWidget(bar)
+    bar.check()
+    assert bar.is_new_version_available()
+    status = MainWindow._get_update_status(SimpleNamespace(update_notification_bar=bar))
+    tab = AboutTab(QDialog())
+    qtbot.addWidget(tab)
+    tab.set_update_status(status)
+    if method in {"unknown", "homebrew"}:
+        assert status.has_update
+        assert status.manage_updates
+        assert tab._update_button.text() == "New release available"
+    else:
+        assert not status.has_update
+        assert status.no_compatible_update
+        assert tab._update_button.isHidden()
+        assert tab._version_status_label.text() == "(no compatible update)"
+        assert bar.icon_label.textLabel.text() == "No compatible update found."
+
+
+@pytest.mark.parametrize("method", ["appimage", "homebrew", "unknown"])
+def test_failed_check_clears_stale_release_and_reports_error(
+    qtbot, monkeypatch: pytest.MonkeyPatch, method: str
+) -> None:
+    from bitcoin_safe.gui.qt.update_notification_bar import CheckState
+    from bitcoin_safe.install_method import Installation, InstallMethod
+    from bitcoin_safe.signals import SignalsMin
+    from bitcoin_safe.update_applier import UpdateApplier
+
+    class FakeLoop:
+        def run_task(self, coroutine, on_success, on_error, **kwargs):
+            coroutine.close()
+            on_error(None)
+
+    applier = UpdateApplier(system="Linux", env={})
+    applier.installation = Installation(InstallMethod(method), "test")
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.UpdateApplier", lambda: applier)
+    bar = UpdateNotificationBar(SignalsMin(), FakeLoop(), proxies=None)
+    qtbot.addWidget(bar)
+    bar.upstream_version = "99.0.0"
+    bar.assets = _release("99.0.0", False).assets
+    bar.check_state = CheckState.checked
+    bar.refresh()
+    with qtbot.waitSignal(bar.signal_check_finished, timeout=1000):
+        bar.check()
+    assert bar.check_state == CheckState.error
+    assert bar.upstream_version is None
+    assert not bar.assets
+    assert bar.download_container_layout.count() == 0
+    assert "Update check failed" in bar.icon_label.textLabel.text()
+    assert not bar.optionalButton.isHidden()
+
+
+@pytest.mark.parametrize(("payload", "latest"), [({}, True), ([], True), ({}, False)])
+def test_invalid_release_response_is_error(
+    monkeypatch: pytest.MonkeyPatch, payload: object, latest: bool
+) -> None:
+    class Response:
+        def raise_for_status(self) -> None:
+            pass
+
+        def json(self) -> object:
+            return payload
+
+    monkeypatch.setattr("bitcoin_safe.signature_manager.cached_get", lambda *args, **kwargs: Response())
+    downloader = GitHubAssetDownloader("example/repository", proxies=None)
+    with pytest.raises(ValueError):
+        if latest:
+            downloader.get_latest_release(raise_errors=True)
+        else:
+            downloader.get_releases(raise_errors=True)
+
+
+def test_incompatible_macos_asset_is_not_offered_as_update(qtbot, monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    from bitcoin_safe.gui.qt.main import MainWindow
+    from bitcoin_safe.install_method import Installation, InstallMethod
+    from bitcoin_safe.signals import SignalsMin
+    from bitcoin_safe.update_applier import UpdateApplier
+
+    class FakeLoop:
+        def run_task(self, coroutine, on_success, on_error, **kwargs):
+            coroutine.close()
+            asset = Asset(
+                tag="99.0.0", name="bitcoin-safe-99.0.0-x86_64.dmg", url="https://example.com/update"
+            )
+            on_success([GitHubRelease(tag="99.0.0", prerelease=False, assets=[asset])])
+
+    applier = UpdateApplier(system="Linux", env={})
+    applier.installation = Installation(InstallMethod.mac_dmg, "test")
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.UpdateApplier", lambda: applier)
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.platform.system", lambda: "Darwin")
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.platform.machine", lambda: "arm64")
+    bar = UpdateNotificationBar(SignalsMin(), FakeLoop(), proxies=None)
+    qtbot.addWidget(bar)
+    bar.check()
+    status = MainWindow._get_update_status(SimpleNamespace(update_notification_bar=bar))
+    assert not bar.assets
+    assert not status.has_update
+    assert status.no_compatible_update

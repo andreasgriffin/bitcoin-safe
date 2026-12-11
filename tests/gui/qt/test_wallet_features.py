@@ -645,7 +645,9 @@ def test_wallet_features_multisig(
 
             def menu_action_check_update() -> None:
                 """Menu action check update."""
-                with qtbot.waitSignal(main_window.update_notification_bar.signal_on_success, timeout=10_000):
+                with qtbot.waitSignal(
+                    main_window.update_notification_bar.signal_check_finished, timeout=10_000
+                ):
                     main_window.menu_action_check_update.trigger()
                 shutter.save(main_window)
                 assert main_window.update_notification_bar.isVisible()

@@ -50,6 +50,9 @@ from bitcoin_safe.runtime_paths import resolve_windows_runtime_executable
 
 logger = logging.getLogger(__name__)
 MARKER = "bitcoin-safe-install-method"
+HOMEBREW_STABLE = "andreasgriffin/bitcoin-safe/bitcoin-safe"
+HOMEBREW_MAIN = "andreasgriffin/bitcoin-safe/bitcoin-safe-main"
+HOMEBREW_FORMULAS = frozenset({HOMEBREW_STABLE, HOMEBREW_MAIN})
 
 
 class InstallMethod(enum.Enum):
@@ -71,6 +74,7 @@ class InstallMethod(enum.Enum):
 class Installation:
     method: InstallMethod
     evidence: str
+    package_id: str | None = None
 
     @property
     def managed(self) -> bool:
@@ -141,12 +145,16 @@ def detect_installation(
     if system == "Windows":
         binary = resolve_windows_runtime_executable(binary, entrypoint, environment, os_name="nt")
 
-    def result(method: InstallMethod, evidence: str) -> Installation:
+    def result(method: InstallMethod, evidence: str, package_id: str | None = None) -> Installation:
         logger.debug("Installation method=%s evidence=%s", method.value, evidence)
-        return Installation(method, evidence)
+        return Installation(method, evidence, package_id)
 
     if system == "Linux":
-        flatpak_id = environment.get("FLATPAK_ID", "") or _flatpak_id(flatpak_info)
+        env_id = environment.get("FLATPAK_ID", "")
+        metadata_id = _flatpak_id(flatpak_info)
+        if env_id and metadata_id and env_id != metadata_id:
+            return result(InstallMethod.unknown, "conflicting flatpak identity")
+        flatpak_id = env_id or metadata_id
         if flatpak_id == APP_METADATA.flatpak_app_id:
             return result(InstallMethod.flatpak, "flatpak identity")
         # A different sandbox is not evidence that this application is a Flatpak.
@@ -170,7 +178,8 @@ def detect_installation(
         marker = InstallMethod.unknown
     # Only launchers with an established contract may set the environment hint.
     if marker == InstallMethod.homebrew and system == "Darwin":
-        return result(marker, "launcher marker")
+        formula = environment.get("BITCOIN_SAFE_HOMEBREW_FORMULA", HOMEBREW_STABLE)
+        return result(marker, "launcher marker", formula if formula in HOMEBREW_FORMULAS else None)
 
     if system == "Windows":
         for scoop_root in filter(
@@ -195,12 +204,17 @@ def detect_installation(
         if root in binary.parents or root == binary.parent:
             roots.append(root)
     for root in roots:
+        marker_path = root / MARKER
         try:
-            marker = InstallMethod(_read_marker(root / MARKER))
+            marker = InstallMethod(_read_marker(marker_path))
         except ValueError:
+            if system == "Windows" and marker_path.exists():
+                return result(InstallMethod.unknown, "invalid package marker")
             continue
         if marker in allowed:
             return result(marker, "package marker")
+        if system == "Windows":
+            return result(InstallMethod.unknown, "invalid package marker")
 
     if system == "Linux":
         candidates = [binary, entrypoint]

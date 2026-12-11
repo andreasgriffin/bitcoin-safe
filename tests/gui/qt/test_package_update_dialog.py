@@ -33,7 +33,7 @@ from PyQt6.QtWidgets import QApplication, QPushButton
 from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.gui.qt.package_update_dialog import PackageUpdateDialog, open_software_center
-from bitcoin_safe.install_method import InstallMethod
+from bitcoin_safe.install_method import HOMEBREW_MAIN, HOMEBREW_STABLE, Installation, InstallMethod
 
 
 @pytest.mark.parametrize(
@@ -48,7 +48,8 @@ from bitcoin_safe.install_method import InstallMethod
     ],
 )
 def test_copy_command_only_on_request(qtbot: QtBot, method: InstallMethod, command: str) -> None:
-    dialog = PackageUpdateDialog(method, newer=True)
+    formula = HOMEBREW_STABLE if method == InstallMethod.homebrew else None
+    dialog = PackageUpdateDialog(Installation(method, "test", formula), newer=True)
     qtbot.addWidget(dialog)
     dialog.show()
     buttons = dialog.findChildren(QPushButton)
@@ -78,11 +79,28 @@ def test_about_managed_status_stays_actionable(qtbot: QtBot) -> None:
 
     tab = AboutTab(QDialog())
     qtbot.addWidget(tab)
-    tab.set_update_status(UpdateStatus(is_checked=True, has_update=False, latest_version=None, managed=True))
+    tab.set_update_status(
+        UpdateStatus(is_checked=True, has_update=False, latest_version=None, manage_updates=True)
+    )
     assert not tab._update_button.isHidden()
     assert tab._update_button.text() == "Manage updates"
     assert tab._version_status_label.isHidden()
     tab.set_update_status(
-        UpdateStatus(is_checked=True, has_update=True, latest_version="2.5.1", managed=True)
+        UpdateStatus(is_checked=True, has_update=True, latest_version="2.5.1", manage_updates=True)
     )
     assert tab._update_button.text() == "New release available"
+
+
+@pytest.mark.parametrize("formula", [HOMEBREW_STABLE, HOMEBREW_MAIN])
+def test_homebrew_formula_command(qtbot: QtBot, formula: str) -> None:
+    dialog = PackageUpdateDialog(Installation(InstallMethod.homebrew, "test", formula))
+    qtbot.addWidget(dialog)
+    copy = next(button for button in dialog.findChildren(QPushButton) if button.text() == "Copy command")
+    copy.click()
+    assert QApplication.clipboard().text() == f"brew update\nbrew upgrade {formula}"
+
+
+def test_homebrew_unknown_formula_has_no_guessed_command(qtbot: QtBot) -> None:
+    dialog = PackageUpdateDialog(Installation(InstallMethod.homebrew, "test", "untrusted/formula"))
+    qtbot.addWidget(dialog)
+    assert not any(button.text() == "Command line" for button in dialog.findChildren(QPushButton))

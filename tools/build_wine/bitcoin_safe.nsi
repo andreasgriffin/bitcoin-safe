@@ -18,6 +18,7 @@
   !define INSTALL_METHOD_MARKER "bitcoin-safe-install-method"
   !define RUNNING_PROCESS_POLL_ATTEMPTS 20
   !define RUNNING_PROCESS_POLL_DELAY_MS 500
+  !include "install_method.nsh"
 
 ;--------------------------------
 ;General
@@ -149,21 +150,13 @@ Function .onInit
 		SetErrorLevel 740 ;ERROR_ELEVATION_REQUIRED
 		Quit
 	${EndIf}
-  StrCpy $InstallMethod "windows_setup"
-  ${GetParameters} $0
-  ClearErrors
-  ${GetOptions} $0 "/INSTALLMETHOD=" $1
-  ${IfNot} ${Errors}
-    ${If} $1 == "winget"
-    ${OrIf} $1 == "chocolatey"
-      StrCpy $InstallMethod $1
-    ${EndIf}
-  ${EndIf}
   Call EnsureInstalledAppNotRunning
 FunctionEnd
 
 Section
   Call EnsureInstalledAppNotRunning
+
+  Call ResolveInstallMethod
 
   ;Uninstall previous version files
   SetOutPath $INSTDIR

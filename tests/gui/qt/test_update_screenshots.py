@@ -43,7 +43,7 @@ from pytestqt.qtbot import QtBot
 from bitcoin_safe.gui.qt.about_tab import AboutTab, UpdateStatus
 from bitcoin_safe.gui.qt.package_update_dialog import PackageUpdateDialog
 from bitcoin_safe.gui.qt.update_notification_bar import CheckState, UpdateNotificationBar
-from bitcoin_safe.install_method import Installation, InstallMethod
+from bitcoin_safe.install_method import HOMEBREW_STABLE, Installation, InstallMethod
 from bitcoin_safe.signals import SignalsMin
 from bitcoin_safe.signature_manager import Asset
 from bitcoin_safe.update_applier import UpdateApplier, UpdateApplierAction, UpdateApplierResult
@@ -90,7 +90,8 @@ def save_update_screenshot(widget: QWidget, qtbot: QtBot, theme: str, name: str)
 def test_package_update_dialog_screenshots(
     qtbot: QtBot, update_theme: str, method: InstallMethod, newer: bool
 ) -> None:
-    dialog = PackageUpdateDialog(method, newer=newer)
+    formula = HOMEBREW_STABLE if method == InstallMethod.homebrew else None
+    dialog = PackageUpdateDialog(Installation(method, "test", formula), newer=newer)
     qtbot.addWidget(dialog)
     dialog.show()
     name = f"dialog-{method.value}-{'new-release' if newer else 'check'}"
@@ -171,7 +172,7 @@ def test_about_update_screenshots(qtbot: QtBot, update_theme: str, newer: bool) 
     dialog = QDialog()
     tab = AboutTab(dialog)
     qtbot.addWidget(tab)
-    tab.set_update_status(UpdateStatus(True, newer, "2.5.1" if newer else None, managed=True))
+    tab.set_update_status(UpdateStatus(True, newer, "2.5.1" if newer else None, manage_updates=True))
     tab.show()
     save_update_screenshot(tab, qtbot, update_theme, f"about-{'new-release' if newer else 'manage'}")
 
@@ -338,7 +339,8 @@ def test_full_window_update_screenshots(
     with main_window_context(config) as window:
         window.resize(1200, 800)
         bar = window.update_notification_bar
-        bar.installation = Installation(method, "test")
+        formula = HOMEBREW_STABLE if method == InstallMethod.homebrew else None
+        bar.installation = Installation(method, "test", formula)
         bar.upstream_version = "99.0.0" if newer else None
         standalone_assets = {
             InstallMethod.appimage: "update.AppImage",
@@ -378,3 +380,33 @@ def test_full_window_update_screenshots(
             button = bar.other_button if not bar.other_button.isHidden() else bar.optionalButton
             qtbot.mouseClick(button, Qt.MouseButton.LeftButton)
             assert captured
+
+
+@pytest.mark.parametrize("method", [InstallMethod.appimage, InstallMethod.homebrew, InstallMethod.unknown])
+def test_failed_check_bar_screenshots(
+    qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, update_theme: str, method: InstallMethod
+) -> None:
+    applier = UpdateApplier(system="Linux", env={})
+    applier.installation = Installation(method, "test")
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.UpdateApplier", lambda: applier)
+    bar = UpdateNotificationBar(SignalsMin(), None, proxies=None)
+    qtbot.addWidget(bar)
+    bar.check_state = CheckState.error
+    bar.refresh()
+    bar.show()
+    save_update_screenshot(bar, qtbot, update_theme, f"bar-{method.value}-check-error")
+
+
+def test_no_compatible_update_screenshot(
+    qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, update_theme: str
+) -> None:
+    applier = UpdateApplier(system="Linux", env={})
+    applier.installation = Installation(InstallMethod.appimage, "test")
+    monkeypatch.setattr("bitcoin_safe.gui.qt.update_notification_bar.UpdateApplier", lambda: applier)
+    bar = UpdateNotificationBar(SignalsMin(), None, proxies=None)
+    qtbot.addWidget(bar)
+    bar.upstream_version = "99.0.0"
+    bar.check_state = CheckState.checked
+    bar.refresh()
+    bar.show()
+    save_update_screenshot(bar, qtbot, update_theme, "bar-appimage-no-compatible-update")

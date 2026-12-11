@@ -34,7 +34,7 @@ from pathlib import Path
 import pytest
 
 from bitcoin_safe.app_metadata import APP_METADATA
-from bitcoin_safe.install_method import InstallMethod, detect_installation
+from bitcoin_safe.install_method import HOMEBREW_MAIN, HOMEBREW_STABLE, InstallMethod, detect_installation
 from bitcoin_safe.update_applier import UpdateApplier, UpdateApplierAction
 
 
@@ -140,3 +140,61 @@ def test_mac_bundle_and_unknown_source(tmp_path: Path) -> None:
         plistlib.dump({"CFBundleIdentifier": APP_METADATA.macos_bundle_identifier}, file)
     assert detect_installation("Darwin", binary, {}).method == InstallMethod.mac_dmg
     assert detect_installation("Darwin", tmp_path / "venv" / "python", {}).method == InstallMethod.unknown
+
+
+@pytest.mark.parametrize(
+    ("formula", "expected"),
+    [
+        (None, HOMEBREW_STABLE),
+        (HOMEBREW_STABLE, HOMEBREW_STABLE),
+        (HOMEBREW_MAIN, HOMEBREW_MAIN),
+        ("other/formula", None),
+        ("", None),
+    ],
+)
+def test_homebrew_formula_identity(tmp_path: Path, formula: str | None, expected: str | None) -> None:
+    env = {"BITCOIN_SAFE_INSTALL_METHOD": "homebrew"}
+    if formula is not None:
+        env["BITCOIN_SAFE_HOMEBREW_FORMULA"] = formula
+    installation = detect_installation("Darwin", tmp_path / "python", env)
+    assert installation.method == InstallMethod.homebrew
+    assert installation.package_id == expected
+
+
+@pytest.mark.parametrize(
+    ("env_id", "metadata_id", "expected"),
+    [
+        (APP_METADATA.flatpak_app_id, APP_METADATA.flatpak_app_id, InstallMethod.flatpak),
+        ("other.app", APP_METADATA.flatpak_app_id, InstallMethod.unknown),
+        (APP_METADATA.flatpak_app_id, "other.app", InstallMethod.unknown),
+        (APP_METADATA.flatpak_app_id, "", InstallMethod.flatpak),
+        ("", APP_METADATA.flatpak_app_id, InstallMethod.flatpak),
+        ("other.app", "other.app", InstallMethod.unknown),
+    ],
+)
+def test_flatpak_conflicting_identity(
+    tmp_path: Path, env_id: str, metadata_id: str, expected: InstallMethod
+) -> None:
+    info = tmp_path / "flatpak-info"
+    if metadata_id:
+        info.write_text(f"[Application]\nname={metadata_id}\n")
+    assert (
+        detect_installation("Linux", tmp_path / "python", {"FLATPAK_ID": env_id}, flatpak_info=info).method
+        == expected
+    )
+
+
+@pytest.mark.parametrize("marker", ["unknown", "invalid", "flatpak", ""])
+def test_invalid_windows_marker_does_not_fall_back_to_installer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, marker: str
+) -> None:
+    binary = tmp_path / "bitcoin_safe-2.0.exe"
+    binary.touch()
+    (tmp_path / "bitcoin-safe-install-method").write_text(marker)
+    monkeypatch.setattr("bitcoin_safe.install_method._windows_installed_directory", lambda: tmp_path)
+    assert detect_installation("Windows", binary, {}).method == InstallMethod.unknown
+    artifact = tmp_path / "bitcoin-safe-setup.exe"
+    artifact.touch()
+    applier = UpdateApplier("Windows", binary, {})
+    assert not applier.can_apply(artifact)
+    assert not applier.apply(artifact).was_applied
