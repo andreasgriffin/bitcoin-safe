@@ -47,7 +47,14 @@ from bitcoin_safe.install_method import HOMEBREW_MAIN, HOMEBREW_STABLE, Installa
         (InstallMethod.chocolatey, "choco upgrade bitcoin-safe"),
     ],
 )
-def test_copy_command_only_on_request(qtbot: QtBot, method: InstallMethod, command: str) -> None:
+def test_copy_command_only_on_request(
+    qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, method: InstallMethod, command: str
+) -> None:
+    messages = []
+    monkeypatch.setattr(
+        "bitcoin_safe.gui.qt.util.show_tooltip_after_delay",
+        lambda message, parent=None: messages.append(message),
+    )
     formula = HOMEBREW_STABLE if method == InstallMethod.homebrew else None
     dialog = PackageUpdateDialog(Installation(method, "test", formula))
     qtbot.addWidget(dialog)
@@ -60,7 +67,8 @@ def test_copy_command_only_on_request(qtbot: QtBot, method: InstallMethod, comma
     assert not copy.icon().isNull()
     qtbot.mouseClick(copy, Qt.MouseButton.LeftButton)
     assert QApplication.clipboard().text() == command
-    assert copy.text() == "Copied"
+    assert copy.text() == "Copy"
+    assert messages == ["Text copied to Clipboard"]
 
 
 def test_software_center_uses_appstream_uri(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -93,7 +101,8 @@ def test_about_managed_status_stays_actionable(qtbot: QtBot) -> None:
 
 
 @pytest.mark.parametrize("formula", [HOMEBREW_STABLE, HOMEBREW_MAIN])
-def test_homebrew_formula_command(qtbot: QtBot, formula: str) -> None:
+def test_homebrew_formula_command(qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, formula: str) -> None:
+    monkeypatch.setattr("bitcoin_safe.gui.qt.util.show_tooltip_after_delay", lambda *args, **kwargs: None)
     dialog = PackageUpdateDialog(Installation(InstallMethod.homebrew, "test", formula))
     qtbot.addWidget(dialog)
     copy = next(button for button in dialog.findChildren(QPushButton) if button.text() == "Copy")

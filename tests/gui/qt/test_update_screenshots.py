@@ -86,7 +86,10 @@ def save_update_screenshot(widget: QWidget, qtbot: QtBot, theme: str, name: str)
         InstallMethod.unknown,
     ],
 )
-def test_package_update_dialog_screenshots(qtbot: QtBot, update_theme: str, method: InstallMethod) -> None:
+def test_package_update_dialog_screenshots(
+    qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, update_theme: str, method: InstallMethod
+) -> None:
+    monkeypatch.setattr("bitcoin_safe.gui.qt.util.show_tooltip_after_delay", lambda *args, **kwargs: None)
     formula = HOMEBREW_STABLE if method == InstallMethod.homebrew else None
     dialog = PackageUpdateDialog(Installation(method, "test", formula))
     qtbot.addWidget(dialog)

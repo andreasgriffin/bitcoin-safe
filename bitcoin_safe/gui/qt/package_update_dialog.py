@@ -42,10 +42,11 @@ An `apt` file in the project directory will not change detection: the marker val
 is `deb`, and Linux only reads it from an APPDIR containing the running executable.
 """
 
+from functools import partial
+
 from PyQt6.QtCore import Qt, QUrl
 from PyQt6.QtGui import QDesktopServices, QFontDatabase
 from PyQt6.QtWidgets import (
-    QApplication,
     QDialog,
     QDialogButtonBox,
     QFrame,
@@ -56,7 +57,7 @@ from PyQt6.QtWidgets import (
 )
 
 from bitcoin_safe.app_metadata import APP_METADATA
-from bitcoin_safe.gui.qt.util import svg_tools
+from bitcoin_safe.gui.qt.util import do_copy, svg_tools
 from bitcoin_safe.install_method import HOMEBREW_FORMULAS, Installation, InstallMethod
 
 
@@ -91,7 +92,7 @@ class PackageUpdateDialog(QDialog):
             copy = QPushButton(self.tr("Copy"), self)
             buttons.addButton(copy, QDialogButtonBox.ButtonRole.ActionRole)
             copy.setIcon(svg_tools.get_QIcon("bi--copy.svg"))
-            copy.clicked.connect(lambda: self._copy_command(command, copy))
+            copy.clicked.connect(partial(do_copy, command, None, self))
         else:
             message = (
                 self.tr("Update using your package manager.")
@@ -101,12 +102,6 @@ class PackageUpdateDialog(QDialog):
             layout.addWidget(QLabel(message, self))
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
-
-    def _copy_command(self, command: str, button: QPushButton) -> None:
-        clipboard = QApplication.clipboard()
-        if clipboard is not None:
-            clipboard.setText(command)
-            button.setText(self.tr("Copied"))
 
 
 def open_software_center() -> bool:
