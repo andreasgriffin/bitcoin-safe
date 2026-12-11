@@ -86,25 +86,16 @@ def save_update_screenshot(widget: QWidget, qtbot: QtBot, theme: str, name: str)
         InstallMethod.unknown,
     ],
 )
-@pytest.mark.parametrize("newer", [False, True], ids=["check", "new-release"])
-def test_package_update_dialog_screenshots(
-    qtbot: QtBot, update_theme: str, method: InstallMethod, newer: bool
-) -> None:
+def test_package_update_dialog_screenshots(qtbot: QtBot, update_theme: str, method: InstallMethod) -> None:
     formula = HOMEBREW_STABLE if method == InstallMethod.homebrew else None
-    dialog = PackageUpdateDialog(Installation(method, "test", formula), newer=newer)
+    dialog = PackageUpdateDialog(Installation(method, "test", formula))
     qtbot.addWidget(dialog)
     dialog.show()
-    name = f"dialog-{method.value}-{'new-release' if newer else 'check'}"
+    name = f"dialog-{method.value}"
     save_update_screenshot(dialog, qtbot, update_theme, name)
 
-    disclosure = next(
-        (button for button in dialog.findChildren(QPushButton) if button.text() == "Command line"), None
-    )
-    if disclosure:
-        disclosure.click()
-        dialog.adjustSize()
-        save_update_screenshot(dialog, qtbot, update_theme, f"{name}-command")
-        copy = next(button for button in dialog.findChildren(QPushButton) if button.text() == "Copy command")
+    copy = next((button for button in dialog.findChildren(QPushButton) if button.text() == "Copy"), None)
+    if copy:
         copy.click()
         save_update_screenshot(dialog, qtbot, update_theme, f"{name}-copied")
 

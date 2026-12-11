@@ -534,7 +534,7 @@ class UpdateNotificationBar(NotificationBar):
             self.check()
 
     def show_update_instructions(self) -> None:
-        PackageUpdateDialog(self.installation, self.is_new_version_available(), self).exec()
+        PackageUpdateDialog(self.installation, self).exec()
 
     def check(self) -> None:
         """Check."""

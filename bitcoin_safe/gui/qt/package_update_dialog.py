@@ -43,93 +43,62 @@ is `deb`, and Linux only reads it from an APPDIR containing the running executab
 """
 
 from PyQt6.QtCore import Qt, QUrl
-from PyQt6.QtGui import QDesktopServices
-from PyQt6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QLabel, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtGui import QDesktopServices, QFontDatabase
+from PyQt6.QtWidgets import (
+    QApplication,
+    QDialog,
+    QDialogButtonBox,
+    QFrame,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from bitcoin_safe.app_metadata import APP_METADATA
-from bitcoin_safe.constants import APP_NAME
+from bitcoin_safe.gui.qt.util import svg_tools
 from bitcoin_safe.install_method import HOMEBREW_FORMULAS, Installation, InstallMethod
 
 
 class PackageUpdateDialog(QDialog):
-    def __init__(
-        self, installation: Installation, newer: bool = False, parent: QWidget | None = None
-    ) -> None:
+    def __init__(self, installation: Installation, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         method = installation.method
         self.setWindowTitle(self.tr("Manage updates"))
         layout = QVBoxLayout(self)
-        instructions = {
-            InstallMethod.homebrew: (
-                self.tr("Update the installed formula in your Homebrew manager, or use the command below."),
-                f"brew update\nbrew upgrade {installation.package_id}"
-                if installation.package_id in HOMEBREW_FORMULAS
-                else "",
-            ),
-            InstallMethod.flatpak: (
-                self.tr(
-                    "In Software Center, update the installed Flatpak. For a local bundle, use its original source."
-                ),
-                f"flatpak update {APP_METADATA.flatpak_app_id}",
-            ),
-            InstallMethod.deb: (
-                self.tr(
-                    "In Software Center, update the installed Debian package. If missing, get a verified .deb from its original source."
-                ),
-                "sudo apt update\nsudo apt install --only-upgrade bitcoin-safe",
-            ),
-            InstallMethod.winget: (
-                self.tr("Update in your WinGet app, or use the command below."),
-                "winget upgrade --id org.bitcoin_safe.BitcoinSafe --exact --source winget",
-            ),
-            InstallMethod.scoop: (
-                self.tr("Update in your Scoop app, or use the command below."),
-                "scoop update bitcoin-safe",
-            ),
-            InstallMethod.chocolatey: (
-                self.tr("Use Chocolatey GUI, or the command below in an administrator terminal if required."),
-                "choco upgrade bitcoin-safe",
-            ),
+        commands = {
+            InstallMethod.homebrew: f"brew update\nbrew upgrade {installation.package_id}"
+            if installation.package_id in HOMEBREW_FORMULAS
+            else "",
+            InstallMethod.flatpak: f"flatpak update {APP_METADATA.flatpak_app_id}",
+            InstallMethod.deb: "sudo apt update\nsudo apt install --only-upgrade bitcoin-safe",
+            InstallMethod.winget: "winget upgrade --id org.bitcoin_safe.BitcoinSafe --exact --source winget",
+            InstallMethod.scoop: "scoop update bitcoin-safe",
+            InstallMethod.chocolatey: "choco upgrade bitcoin-safe",
         }
-        description, command = instructions.get(
-            method,
-            (
-                self.tr("Update {app_name} using its original installation method.").format(
-                    app_name=APP_NAME
-                ),
-                "",
-            ),
-        )
-        if method == InstallMethod.homebrew and not command:
-            description = self.tr("Update the installed formula in your Homebrew manager.")
-        if method == InstallMethod.deb:
-            description += "\n\n" + self.tr("The command requires a configured repository with an update.")
-        description += "\n\n" + self.tr("Close {app_name} before updating.").format(app_name=APP_NAME)
-        if newer and method in instructions:
-            description += "\n\n" + self.tr("If the update is not listed yet, check again later.")
-        label = QLabel(description, self)
-        label.setTextFormat(Qt.TextFormat.PlainText)
-        label.setWordWrap(True)
-        layout.addWidget(label)
+        command = commands.get(method, "")
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, parent=self)
         if command:
-            disclosure = QPushButton(self.tr("Command line"), self)
-            disclosure.setCheckable(True)
-            layout.addWidget(disclosure)
-            details = QWidget(self)
-            details_layout = QVBoxLayout(details)
-            command_label = QLabel(command, details)
+            command_label = QLabel(command, self)
             command_label.setTextFormat(Qt.TextFormat.PlainText)
             command_label.setTextInteractionFlags(
                 Qt.TextInteractionFlag.TextSelectableByMouse | Qt.TextInteractionFlag.TextSelectableByKeyboard
             )
-            details_layout.addWidget(command_label)
-            copy = QPushButton(self.tr("Copy command"), details)
+            command_label.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
+            command_label.setFrameShape(QFrame.Shape.StyledPanel)
+            command_label.setMargin(10)
+            layout.addWidget(command_label)
+            copy = QPushButton(self.tr("Copy"), self)
+            buttons.addButton(copy, QDialogButtonBox.ButtonRole.ActionRole)
+            copy.setIcon(svg_tools.get_QIcon("bi--copy.svg"))
             copy.clicked.connect(lambda: self._copy_command(command, copy))
-            details_layout.addWidget(copy)
-            details.hide()
-            disclosure.toggled.connect(details.setVisible)
-            layout.addWidget(details)
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close, parent=self)
+        else:
+            message = (
+                self.tr("Update using your package manager.")
+                if method == InstallMethod.homebrew
+                else self.tr("Update using your original installation method.")
+            )
+            layout.addWidget(QLabel(message, self))
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
 
@@ -137,7 +106,7 @@ class PackageUpdateDialog(QDialog):
         clipboard = QApplication.clipboard()
         if clipboard is not None:
             clipboard.setText(command)
-            button.setText(self.tr("Command copied"))
+            button.setText(self.tr("Copied"))
 
 
 def open_software_center() -> bool:

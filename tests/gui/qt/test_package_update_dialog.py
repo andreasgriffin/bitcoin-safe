@@ -29,7 +29,7 @@
 
 import pytest
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QApplication, QPushButton
+from PyQt6.QtWidgets import QApplication, QLabel, QPushButton
 from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.gui.qt.package_update_dialog import PackageUpdateDialog, open_software_center
@@ -49,17 +49,18 @@ from bitcoin_safe.install_method import HOMEBREW_MAIN, HOMEBREW_STABLE, Installa
 )
 def test_copy_command_only_on_request(qtbot: QtBot, method: InstallMethod, command: str) -> None:
     formula = HOMEBREW_STABLE if method == InstallMethod.homebrew else None
-    dialog = PackageUpdateDialog(Installation(method, "test", formula), newer=True)
+    dialog = PackageUpdateDialog(Installation(method, "test", formula))
     qtbot.addWidget(dialog)
     dialog.show()
     buttons = dialog.findChildren(QPushButton)
-    disclosure = next(button for button in buttons if button.text() == "Command line")
-    copy = next(button for button in buttons if button.text() == "Copy command")
-    assert not copy.isVisible()
-    qtbot.mouseClick(disclosure, Qt.MouseButton.LeftButton)
+    label = next(label for label in dialog.findChildren(QLabel) if label.text() == command)
+    copy = next(button for button in buttons if button.text() == "Copy")
+    assert label.isVisible()
+    assert copy.isVisible()
+    assert not copy.icon().isNull()
     qtbot.mouseClick(copy, Qt.MouseButton.LeftButton)
     assert QApplication.clipboard().text() == command
-    assert copy.text() == "Command copied"
+    assert copy.text() == "Copied"
 
 
 def test_software_center_uses_appstream_uri(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -95,7 +96,7 @@ def test_about_managed_status_stays_actionable(qtbot: QtBot) -> None:
 def test_homebrew_formula_command(qtbot: QtBot, formula: str) -> None:
     dialog = PackageUpdateDialog(Installation(InstallMethod.homebrew, "test", formula))
     qtbot.addWidget(dialog)
-    copy = next(button for button in dialog.findChildren(QPushButton) if button.text() == "Copy command")
+    copy = next(button for button in dialog.findChildren(QPushButton) if button.text() == "Copy")
     copy.click()
     assert QApplication.clipboard().text() == f"brew update\nbrew upgrade {formula}"
 
@@ -103,4 +104,4 @@ def test_homebrew_formula_command(qtbot: QtBot, formula: str) -> None:
 def test_homebrew_unknown_formula_has_no_guessed_command(qtbot: QtBot) -> None:
     dialog = PackageUpdateDialog(Installation(InstallMethod.homebrew, "test", "untrusted/formula"))
     qtbot.addWidget(dialog)
-    assert not any(button.text() == "Command line" for button in dialog.findChildren(QPushButton))
+    assert not any(button.text() == "Copy" for button in dialog.findChildren(QPushButton))
