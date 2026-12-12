@@ -653,7 +653,7 @@ pysocks = "^1.7.1"
 type = "git"
 url = "https://github.com/andreasgriffin/bitcoin-safe-lib.git"
 reference = "main"
-resolved_reference = "ec2f77e8c6913f9cac457362aed5334d563fb110"
+resolved_reference = "08e3ca7f128fe62a470e8c3692845af2193a81c7"
 
 [[package]]
 name = "bitcoin-usb"
@@ -681,7 +681,7 @@ trezor = "^0.20.0"
 type = "git"
 url = "https://github.com/andreasgriffin/bitcoin-usb.git"
 reference = "usb-firmware"
-resolved_reference = "9fb73f878c2cd4e01a4fb23270e645391d0a614f"
+resolved_reference = "399f1afd40098c59be54518343e19efcabb38a3e"
 
 [[package]]
 name = "bleak"
