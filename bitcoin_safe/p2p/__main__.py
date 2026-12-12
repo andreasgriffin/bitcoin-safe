@@ -34,10 +34,10 @@ import sys
 from time import sleep
 
 import bdkpython as bdk
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from PyQt6.QtCore import QCoreApplication
 
 from bitcoin_safe.network_config import Peers
-from bitcoin_safe.network_utils import ProxyInfo
 
 from .p2p_client import Peer
 from .p2p_listener import P2pListener

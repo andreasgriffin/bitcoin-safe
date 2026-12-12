@@ -50,10 +50,10 @@ from typing import Any, cast
 import bdkpython as bdk
 from aiohttp_socks import open_connection as socks_open_connection
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from PyQt6.QtCore import QObject, pyqtSignal
 
 from bitcoin_safe.network_config import ConnectionInfo, Peer, Peers
-from bitcoin_safe.network_utils import ProxyInfo
 from bitcoin_safe.util import default_timeout
 
 logger = logging.getLogger(__name__)

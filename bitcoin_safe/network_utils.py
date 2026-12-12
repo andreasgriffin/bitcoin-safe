@@ -47,6 +47,7 @@ import bdkpython as bdk
 import requests
 import socks
 from aiohttp_socks import ProxyConnector
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from cachetools.func import ttl_cache
 
 from bitcoin_safe.util import default_timeout
@@ -114,47 +115,6 @@ class ResolvedEndpoint:
     host: str
     port: int | None
     family: int
-
-
-@dataclass
-class ProxyInfo:
-    host: str | None
-    port: int | None
-    scheme: str = "socks5h"
-
-    def get_socks_scheme(self) -> int:
-        """Get socks scheme."""
-        if self.scheme == "socks4":
-            return socks.SOCKS4
-        return socks.SOCKS5
-
-    def get_url(self):
-        """Get url."""
-        return f"{self.scheme}://{self.host}:{self.port}"
-
-    def get_url_no_h(self):
-        """Get url no h."""
-        return f"{self.scheme[:-1] if self.scheme.endswith('h') else self.scheme}://{self.host}:{self.port}"
-
-    def get_requests_proxy_dict(self):
-        """Get requests proxy dict."""
-        return {"http": self.get_url(), "https": self.get_url()}
-
-    @classmethod
-    def parse(cls, proxy_url: str):
-        # Prepend "socks5h://" if the proxy string does not contain a scheme
-        """Parse."""
-        if "://" not in proxy_url:
-            proxy_url = f"{cls.scheme}://{proxy_url}"  # Default to SOCKS5 with remote DNS
-        parsed_proxy = urlparse(proxy_url)
-        return cls(host=parsed_proxy.hostname, port=parsed_proxy.port, scheme=parsed_proxy.scheme)
-
-    def to_bdk(self) -> bdk.Socks5Proxy:
-        """To bdk."""
-
-        assert self.host, "No host set"
-        assert self.port, "No port set"
-        return bdk.Socks5Proxy(address=IpAddress.from_host(self.host), port=self.port)
 
 
 @dataclass(frozen=True)

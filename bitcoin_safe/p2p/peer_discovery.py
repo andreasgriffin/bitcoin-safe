@@ -42,9 +42,10 @@ from typing import Any
 import bdkpython as bdk
 import psutil
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 
 from bitcoin_safe.network_config import Peers, get_default_port
-from bitcoin_safe.network_utils import ProxyInfo, resolve_host_endpoints_async
+from bitcoin_safe.network_utils import resolve_host_endpoints_async
 from bitcoin_safe.pythonbdk_types import BlockchainType
 
 from .p2p_client import Peer, check_peer_connection

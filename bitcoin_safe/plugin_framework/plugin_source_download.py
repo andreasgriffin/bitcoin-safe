@@ -34,8 +34,9 @@ from urllib.parse import unquote, urlparse
 from zipfile import ZipInfo
 
 import requests
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 
-from bitcoin_safe.network_utils import ProxyInfo, RequestsGetException
+from bitcoin_safe.network_utils import RequestsGetException
 from bitcoin_safe.plugin_framework.external_plugin_registry_dataclasses import ExternalPluginError
 
 MAX_MANIFEST_BYTES = 1 * 1024 * 1024

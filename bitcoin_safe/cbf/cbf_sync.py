@@ -35,11 +35,11 @@ from pathlib import Path
 from typing import cast
 
 import bdkpython as bdk
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from bitcoin_usb.address_types import DescriptorInfo
 
 from bitcoin_safe.client_helpers import UpdateInfo
 from bitcoin_safe.descriptors import get_recovery_point
-from bitcoin_safe.network_utils import ProxyInfo
 
 logger = logging.getLogger(__name__)
 

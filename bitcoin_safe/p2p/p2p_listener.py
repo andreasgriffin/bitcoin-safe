@@ -44,12 +44,12 @@ from typing import TypeVar, cast
 import bdkpython as bdk
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTracker
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from PyQt6.QtCore import QObject, pyqtSignal
 
 from bitcoin_safe.execute_config import ENABLE_P2P_LISTENER_DIAGNOSTICS
 from bitcoin_safe.input_signature_verifier import has_signature_material
 from bitcoin_safe.network_config import ConnectionInfo
-from bitcoin_safe.network_utils import ProxyInfo
 from bitcoin_safe.tx import short_tx_id
 
 from .p2p_client import Inventory, InventoryType, P2PClient, P2PDiagnosticEvent, Peer, Peers

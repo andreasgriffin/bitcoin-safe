@@ -37,12 +37,13 @@ from pathlib import Path
 
 import bdkpython as bdk
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 
 from bitcoin_safe.cbf.cbf_sync import CbfSync
 from bitcoin_safe.client_helpers import ProgressInfo, SyncStatus, UpdateInfo
 from bitcoin_safe.i18n import translate
 from bitcoin_safe.network_config import ElectrumConfig, Peer, Peers
-from bitcoin_safe.network_utils import ProxyInfo, clean_electrum_url
+from bitcoin_safe.network_utils import clean_electrum_url
 from bitcoin_safe.p2p.peer_discovery import (
     CBF_REQUIRED_SERVICE_FLAGS,
     PeerDiscovery,
