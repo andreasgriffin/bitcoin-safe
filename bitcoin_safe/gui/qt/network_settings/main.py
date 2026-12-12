@@ -40,6 +40,7 @@ import requests
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
 from bitcoin_safe_lib.gui.qt.util import question_dialog
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from bitcoin_safe_lib.util import unique_elements
 from bitcoin_safe_lib.util_os import webopen
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
@@ -95,7 +96,6 @@ from bitcoin_safe.network_config import (
     get_mempool_url,
 )
 from bitcoin_safe.network_utils import (
-    ProxyInfo,
     get_electrum_server_version,
 )
 from bitcoin_safe.p2p.p2p_client import (

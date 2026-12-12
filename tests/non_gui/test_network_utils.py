@@ -33,9 +33,10 @@ import asyncio
 import socket
 from typing import Any
 
+from bitcoin_safe_lib.proxy_info import ProxyInfo
+
 from bitcoin_safe.network_utils import (
     AsyncHttpResponse,
-    ProxyInfo,
     ResolvedEndpoint,
     post_form_async,
     resolve_host_addresses,
@@ -256,7 +257,7 @@ def test_post_form_async_with_http_proxy_uses_request_proxy(monkeypatch) -> None
 
 
 def test_socks5h_connector_keeps_remote_dns() -> None:
-    from bitcoin_safe.network_utils import ProxyInfo, _aiohttp_session_kwargs
+    from bitcoin_safe.network_utils import _aiohttp_session_kwargs
 
     async def check() -> None:
         kwargs, request_kwargs = _aiohttp_session_kwargs(ProxyInfo.parse("socks5h://127.0.0.1:9050"), 5)
@@ -269,7 +270,7 @@ def test_socks5h_connector_keeps_remote_dns() -> None:
 
 
 def test_socks5_connector_uses_local_dns() -> None:
-    from bitcoin_safe.network_utils import ProxyInfo, _aiohttp_session_kwargs
+    from bitcoin_safe.network_utils import _aiohttp_session_kwargs
 
     async def check() -> None:
         kwargs, request_kwargs = _aiohttp_session_kwargs(ProxyInfo.parse("socks5://127.0.0.1:9050"), 5)

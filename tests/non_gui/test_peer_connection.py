@@ -30,10 +30,10 @@
 from __future__ import annotations
 
 import bdkpython as bdk
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 
 from bitcoin_safe.gui.qt.network_settings import main as network_settings_main
 from bitcoin_safe.network_config import NetworkConfig, Peer, Peers, PeerSelectionMode
-from bitcoin_safe.network_utils import ProxyInfo
 from bitcoin_safe.p2p.p2p_client import (
     P2PClient,
     PeerConnectionResult,

@@ -55,6 +55,7 @@ from bitcoin_safe_lib.bitcoin_data.multipath_descriptor import (
     convert_to_multipath_descriptor,
 )
 from bitcoin_safe_lib.gui.qt.satoshis import Satoshis
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from bitcoin_safe_lib.storage import BaseSaveableClass, filtered_for_init
 from bitcoin_safe_lib.tx_util import hex_to_serialized, serialized_to_hex
 from bitcoin_safe_lib.util import (
@@ -74,7 +75,6 @@ from bitcoin_safe.client_helpers import UpdateInfo, log_rejected_transactions
 from bitcoin_safe.constants import LOCAL_TX_LAST_SEEN
 from bitcoin_safe.locktime_estimation import is_nlocktime_already_valid
 from bitcoin_safe.network_config import PeerSelectionMode
-from bitcoin_safe.network_utils import ProxyInfo
 from bitcoin_safe.output_validation import validate_raw_output_script, validate_transaction_outputs
 from bitcoin_safe.persister.serialize_persistence import SerializePersistence
 from bitcoin_safe.psbt_util import FeeInfo, FeeRate, address_derivations, previous_txout

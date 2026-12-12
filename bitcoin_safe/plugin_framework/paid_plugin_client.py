@@ -38,6 +38,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from bitcoin_safe_lib.async_tools.loop_in_thread import ExcInfo, LoopInThread, MultipleStrategy
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTracker
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from btcpay_tools.btcpay_subscription_api.models import PlanCatalogItem
 from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtGui import QIcon
@@ -45,7 +46,6 @@ from PyQt6.QtWidgets import QVBoxLayout, QWidget
 
 from bitcoin_safe.config import UserConfig
 from bitcoin_safe.fx import FX
-from bitcoin_safe.network_utils import ProxyInfo
 from bitcoin_safe.plugin_framework.plugin_list_widget import (
     ExternalPaidPluginWidget,
     PaidPluginWidget,

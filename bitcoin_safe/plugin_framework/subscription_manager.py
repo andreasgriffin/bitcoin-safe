@@ -42,6 +42,7 @@ import bdkpython as bdk
 from bitcoin_safe_lib.async_tools.loop_in_thread import ExcInfo, LoopInThread, MultipleStrategy
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTracker
 from bitcoin_safe_lib.gui.qt.util import question_dialog
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from bitcoin_safe_lib.storage import BaseSaveableClass, SaveAllClass, filtered_for_init
 from btcpay_tools.btcpay_subscription_api.models import SubscriptionStatusCode, SubscriptionStatusResponse
 from PyQt6.QtCore import QObject, Qt, pyqtSignal
@@ -52,7 +53,6 @@ from bitcoin_safe.constants import SUPPORT_EMAIL
 from bitcoin_safe.descriptors import hash_from_descriptor
 from bitcoin_safe.gui.qt.util import Message, MessageType, open_website
 from bitcoin_safe.i18n import translate
-from bitcoin_safe.network_utils import ProxyInfo
 from bitcoin_safe.plugin_framework.subscription_api_client import (
     LIVE_SUBSCRIPTION_CODES,
     SubscriptionApiClient,

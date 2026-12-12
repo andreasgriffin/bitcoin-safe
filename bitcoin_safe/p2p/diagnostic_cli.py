@@ -40,10 +40,10 @@ from dataclasses import dataclass, field
 from operator import attrgetter
 
 import bdkpython as bdk
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from PyQt6.QtCore import QCoreApplication, QTimer
 
 from bitcoin_safe.network_config import ConnectionInfo, Peer, Peers
-from bitcoin_safe.network_utils import ProxyInfo
 
 from .p2p_client import P2PDiagnosticEvent
 from .p2p_listener import P2pListener
