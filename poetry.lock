@@ -681,7 +681,7 @@ trezor = "^0.20.0"
 type = "git"
 url = "https://github.com/andreasgriffin/bitcoin-usb.git"
 reference = "usb-firmware"
-resolved_reference = "399f1afd40098c59be54518343e19efcabb38a3e"
+resolved_reference = "b53b44cf878a5250a9f1b5c4ea28526581e496cc"
 
 [[package]]
 name = "bleak"

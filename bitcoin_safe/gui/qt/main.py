@@ -1241,7 +1241,7 @@ class MainWindow(UnlockableMainWindow):
     def show_usb_gui(self):
         """Show usb gui."""
         proxy_url = self.config.network_config.proxy_url
-        self.hwi_tool_gui.usb.proxy_info = ProxyInfo.parse(proxy_url) if proxy_url else None
+        self.hwi_tool_gui.set_proxy_info(ProxyInfo.parse(proxy_url) if proxy_url else None)
         center_on_screen(self.hwi_tool_gui)
         self.hwi_tool_gui.show()
         self.hwi_tool_gui.raise_()
