@@ -177,6 +177,7 @@ from .wallet_file_import import WalletFileImportScreen
 logger = logging.getLogger(__name__)
 
 MAC_OPEN_WALLET_LIMIT = 5
+SUPPORT_ICON = "bi--heart.svg"
 
 
 def should_show_network_choice_welcome_screen(config: UserConfig) -> bool:
@@ -543,6 +544,7 @@ class MainWindow(UnlockableMainWindow):
             (self.config.network != bdk.Network.BITCOIN) and not DEMO_MODE
         )
         self.sidebar_support_button = QPushButton(parent=self.sidebar_search_tree.bottom_controls_container)
+        self.sidebar_support_button.setIcon(svg_tools.get_QIcon(SUPPORT_ICON))
         self.sidebar_support_button.clicked.connect(lambda: webopen("https://bitcoin-safe.org/en/donate/"))
         self.sidebar_search_tree.bottom_controls_layout.addWidget(self.sidebar_support_button)
 
@@ -662,6 +664,7 @@ class MainWindow(UnlockableMainWindow):
         if is_theme_change_event(a0):
             central_widget = self.centralWidget()
             if central_widget is not None:
+                self.sidebar_support_button.setIcon(svg_tools.get_QIcon(SUPPORT_ICON))
                 propagate_theme_change_to_descendants(central_widget)
 
     def p2p_listening_on_block(self, block_hash: str):
