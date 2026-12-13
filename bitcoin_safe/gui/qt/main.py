@@ -545,7 +545,7 @@ class MainWindow(UnlockableMainWindow):
         )
         self.sidebar_support_button = QPushButton(parent=self.sidebar_search_tree.bottom_controls_container)
         self.sidebar_support_button.setIcon(svg_tools.get_QIcon(SUPPORT_ICON))
-        self.sidebar_support_button.clicked.connect(lambda: webopen("https://bitcoin-safe.org/en/donate/"))
+        self.sidebar_support_button.clicked.connect(partial(webopen, "https://bitcoin-safe.org/en/donate/"))
         self.sidebar_search_tree.bottom_controls_layout.addWidget(self.sidebar_support_button)
 
         self.tab_wallets.setObjectName(f"member of {self.__class__.__name__}")
