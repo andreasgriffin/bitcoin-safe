@@ -1416,6 +1416,7 @@ class MainWindow(UnlockableMainWindow):
 
         self.menu_action_donate.setText(self.tr("&Donate"))
         self.sidebar_support_button.setText(self.tr("Support {app_name}").format(app_name=APP_NAME))
+        self.sidebar_support_button.setToolTip(self.tr("Open the donation page in your browser."))
 
         self.notification_bar_testnet.updateUi()
         self.update_notification_bar.updateUi()
