@@ -82,6 +82,7 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QMessageBox,
+    QPushButton,
     QSizePolicy,
     QStyle,
     QVBoxLayout,
@@ -541,6 +542,9 @@ class MainWindow(UnlockableMainWindow):
         self.sidebar_network_combobox.setVisible(
             (self.config.network != bdk.Network.BITCOIN) and not DEMO_MODE
         )
+        self.sidebar_support_button = QPushButton(parent=self.sidebar_search_tree.bottom_controls_container)
+        self.sidebar_support_button.clicked.connect(lambda: webopen("https://bitcoin-safe.org/en/donate/"))
+        self.sidebar_search_tree.bottom_controls_layout.addWidget(self.sidebar_support_button)
 
         self.tab_wallets.setObjectName(f"member of {self.__class__.__name__}")
         self.tab_wallets.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
@@ -1408,6 +1412,7 @@ class MainWindow(UnlockableMainWindow):
         self.menu_action_about.setText(self.tr("&About"))
 
         self.menu_action_donate.setText(self.tr("&Donate"))
+        self.sidebar_support_button.setText(self.tr("Support {app_name}").format(app_name=APP_NAME))
 
         self.notification_bar_testnet.updateUi()
         self.update_notification_bar.updateUi()
