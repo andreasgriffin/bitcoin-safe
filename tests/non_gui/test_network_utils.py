@@ -52,17 +52,46 @@ from bitcoin_safe.network_utils import (
 )
 
 
-def test_bdk_proxy_resolution_bounds_stalled_dns_and_retries(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_bdk_proxy_resolution_continues_when_one_lookup_stalls(monkeypatch: pytest.MonkeyPatch) -> None:
     started = Event()
     release = Event()
     finished = Event()
+    original_conversion = ProxyInfo.to_bdk
+
+    def conversion(self: ProxyInfo) -> bdk.Socks5Proxy:
+        if self.host == "stalled.local":
+            started.set()
+            release.wait()
+            finished.set()
+            raise OSError("DNS unavailable")
+        if self.host == "working.local":
+            return ProxyInfo("127.0.0.1", self.port).to_bdk()
+        return original_conversion(self)
+
+    monkeypatch.setattr(ProxyInfo, "to_bdk", conversion)
+    resolver = BdkProxyResolver()
+    try:
+        with pytest.raises(TimeoutError, match="Timed out resolving the BDK proxy host"):
+            resolver.resolve(ProxyInfo("stalled.local", 9050), timeout=0.1)
+        assert started.is_set()
+        for _ in range(2):
+            assert resolver.resolve(ProxyInfo("working.local", 9050), timeout=1).port == 9050
+        assert not finished.is_set()
+    finally:
+        release.set()
+        assert finished.wait(1)
+
+
+def test_bdk_proxy_resolution_bounds_stalled_dns_and_retries(monkeypatch: pytest.MonkeyPatch) -> None:
+    release = Event()
+    finished = {host: Event() for host in ("first.local", "second.local")}
     attempts: list[str] = []
 
     def slow_conversion(self: ProxyInfo) -> bdk.Socks5Proxy:
-        attempts.append(self.host or "")
-        started.set()
-        release.wait(2)
-        finished.set()
+        assert self.host is not None
+        attempts.append(self.host)
+        release.wait()
+        finished[self.host].set()
         raise OSError("DNS unavailable")
 
     original_conversion = ProxyInfo.to_bdk
@@ -70,18 +99,17 @@ def test_bdk_proxy_resolution_bounds_stalled_dns_and_retries(monkeypatch: pytest
     resolver = BdkProxyResolver()
     start = monotonic()
     try:
-        for _ in range(4):
+        for host in ("first.local", "second.local", "queued.local", "queued-again.local"):
             with pytest.raises(TimeoutError, match="Timed out resolving the BDK proxy host"):
-                resolver.resolve(ProxyInfo("proxy.local", 9050), timeout=0.05)
-        assert started.is_set()
-        assert attempts == ["proxy.local"]
-        assert monotonic() - start < 1
+                resolver.resolve(ProxyInfo(host, 9050), timeout=0.1)
+        assert attempts == ["first.local", "second.local"]
+        assert monotonic() - start < 2
     finally:
         release.set()
-        assert finished.wait(1)
+        assert all(event.wait(1) for event in finished.values())
     monkeypatch.setattr(ProxyInfo, "to_bdk", original_conversion)
     assert resolver.resolve(ProxyInfo("127.0.0.1", 9050), timeout=1).port == 9050
-    assert attempts == ["proxy.local"]
+    assert attempts == ["first.local", "second.local"]
 
 
 def test_bdk_proxy_resolution_preserves_validation_errors() -> None:

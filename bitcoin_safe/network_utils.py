@@ -70,15 +70,15 @@ class RequestsGetException(ExternalPluginError):
 
 
 class BdkProxyResolver:
-    """Resolve BDK proxies on one reusable daemon thread, with at most one waiting job.
+    """Resolve BDK proxies on two reusable daemon threads, with at most one waiting job.
 
-    A stalled DNS lookup cannot create more threads, and cannot hold up app shutdown.
+    One stalled lookup leaves a worker available; two stalled lookups exhaust the resolver.
     """
 
     def __init__(self) -> None:
         self._jobs: Queue[tuple[ProxyInfo, Future[bdk.Socks5Proxy]]] = Queue(maxsize=1)
         self._lock = Lock()
-        self._worker: Thread | None = None
+        self._workers: list[Thread] = []
 
     def _run(self) -> None:
         while True:
@@ -95,10 +95,11 @@ class BdkProxyResolver:
         result: Future[bdk.Socks5Proxy] = Future()
         deadline = monotonic() + timeout
         with self._lock:
-            if self._worker is None:
-                worker = Thread(target=self._run, daemon=True, name="bdk-proxy-resolver")
-                worker.start()
-                self._worker = worker
+            if not self._workers:
+                for i in range(2):
+                    worker = Thread(target=self._run, daemon=True, name=f"bdk-proxy-resolver-{i}")
+                    worker.start()
+                    self._workers.append(worker)
         try:
             self._jobs.put((proxy_info, result), timeout=max(0, deadline - monotonic()))
             return result.result(timeout=max(0, deadline - monotonic()))
