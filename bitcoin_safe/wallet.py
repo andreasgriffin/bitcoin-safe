@@ -74,7 +74,6 @@ from bitcoin_safe.client_helpers import UpdateInfo, log_rejected_transactions
 from bitcoin_safe.constants import LOCAL_TX_LAST_SEEN
 from bitcoin_safe.locktime_estimation import is_nlocktime_already_valid
 from bitcoin_safe.network_config import PeerSelectionMode
-from bitcoin_safe.network_utils import ProxyInfo
 from bitcoin_safe.output_validation import validate_raw_output_script, validate_transaction_outputs
 from bitcoin_safe.persister.serialize_persistence import SerializePersistence
 from bitcoin_safe.psbt_util import FeeInfo, FeeRate, address_derivations, previous_txout
@@ -1248,11 +1247,7 @@ class Wallet(BaseSaveableClass, CacheManager):
             return None
 
         logger.info(f"Creating blockchain connection for {self.config.network_config=}")
-        proxy_info = (
-            ProxyInfo.parse(self.config.network_config.proxy_url)
-            if self.config.network_config.proxy_url
-            else None
-        )
+        proxy_info = self.config.network_config.parse_proxy()
 
         if self.config.network_config.server_type == BlockchainType.Electrum:
             client = Client.from_electrum(

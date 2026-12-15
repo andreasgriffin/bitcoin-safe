@@ -49,6 +49,7 @@ import pysequoia
 import pytest
 from bitcoin_safe_lib.async_tools.loop_in_thread import ExcInfo, MultipleStrategy
 from bitcoin_safe_lib.gui.qt.spinning_button import SpinningButton
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from bitcoin_safe_lib.storage import BaseSaveableClass
 from bitcoin_safe_lib.util import network_kind
 from btcpay_tools.btcpay_subscription_api.models import SubscriptionStatusCode, SubscriptionStatusResponse
@@ -71,7 +72,7 @@ from bitcoin_safe.config import UserConfig
 from bitcoin_safe.gui.qt.language_chooser import LanguageChooser
 from bitcoin_safe.gui.qt.settings import Settings
 from bitcoin_safe.gui.qt.sidebar.sidebar_tree import SidebarNode, SidebarRow, SidebarTree
-from bitcoin_safe.network_utils import ProxyInfo, fetch_bytes
+from bitcoin_safe.network_utils import fetch_bytes
 from bitcoin_safe.plugin_framework.builtin_plugins import (
     BUILTIN_PLUGIN_BUNDLES_BY_CLIENT_CLASS,
 )

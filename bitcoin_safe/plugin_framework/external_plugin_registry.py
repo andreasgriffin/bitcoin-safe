@@ -49,6 +49,7 @@ from typing import Any, cast
 from urllib.parse import ParseResult, unquote, urljoin, urlparse
 
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTools
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from bitcoin_safe_lib.storage import BaseSaveableClass, filtered_for_init
 from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import InvalidVersion, Version
@@ -58,7 +59,7 @@ from bitcoin_safe import __version__
 from bitcoin_safe.config import UserConfig
 from bitcoin_safe.constants import APP_NAME
 from bitcoin_safe.execute_config import IS_PRODUCTION
-from bitcoin_safe.network_utils import ProxyInfo, fetch_bytes
+from bitcoin_safe.network_utils import fetch_bytes
 from bitcoin_safe.plugin_framework.external_plugin_registry_dataclasses import (
     SOURCE_MANIFEST_FILENAME,
     SOURCE_SIGNATURE_SUFFIX,

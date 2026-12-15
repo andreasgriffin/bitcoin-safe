@@ -39,12 +39,12 @@ import bdkpython as bdk
 import requests
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread, MultipleStrategy
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from PyQt6.QtCore import QLocale, QObject, pyqtSignal
 
 from bitcoin_safe.config import UserConfig
 from bitcoin_safe.fx_types import FXProvider
 from bitcoin_safe.mempool_manager import fetch_from_url
-from bitcoin_safe.network_utils import ProxyInfo
 from bitcoin_safe.util import SATOSHIS_PER_BTC, default_timeout
 
 logger = logging.getLogger(__name__)

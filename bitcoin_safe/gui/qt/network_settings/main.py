@@ -40,6 +40,7 @@ import requests
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
 from bitcoin_safe_lib.gui.qt.util import question_dialog
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from bitcoin_safe_lib.util import unique_elements
 from bitcoin_safe_lib.util_os import webopen
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
@@ -95,7 +96,6 @@ from bitcoin_safe.network_config import (
     get_mempool_url,
 )
 from bitcoin_safe.network_utils import (
-    ProxyInfo,
     get_electrum_server_version,
 )
 from bitcoin_safe.p2p.p2p_client import (
@@ -164,7 +164,10 @@ def merge_configured_peers(existing: Peers, discovered: Peers) -> Peers:
 
 def test_connection(network_config: NetworkConfig) -> ConnectionTestResult:
     """Test connection."""
-    proxy_info = ProxyInfo.parse(network_config.proxy_url) if network_config.proxy_url else None
+    try:
+        proxy_info = network_config.parse_proxy()
+    except ValueError as e:
+        return ConnectionTestResult(False, str(e))
 
     if network_config.server_type == BlockchainType.Electrum:
         try:
@@ -807,6 +810,8 @@ class NetworkSettingsUI(QWidget):
     def test_connection(self):
         """Test connection."""
         new_network_config = self.get_network_settings_from_ui()
+        if not self._validate_proxy(new_network_config):
+            return
         server_connection, mempool_server = self._test_connection(network_config=new_network_config)
 
         Message(
@@ -860,9 +865,19 @@ class NetworkSettingsUI(QWidget):
         self.edit_mempool_url.add_current_to_memory()
         self.proxy_url_edit.add_current_to_memory()
 
+    def _validate_proxy(self, network_config: NetworkConfig) -> bool:
+        try:
+            network_config.parse_proxy()
+        except ValueError as e:
+            Message(self.tr("Invalid proxy settings: {error}").format(error=str(e)), parent=self)
+            return False
+        return True
+
     def on_apply_click(self):
         """On apply click."""
         new_network_config = self.get_network_settings_from_ui()
+        if not self._validate_proxy(new_network_config):
+            return
         if (
             new_network_config.server_type == BlockchainType.CompactBlockFilter
             and new_network_config.peer_selection_mode == PeerSelectionMode.only_configured

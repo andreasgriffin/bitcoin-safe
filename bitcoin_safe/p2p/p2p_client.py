@@ -50,10 +50,12 @@ from typing import Any, cast
 import bdkpython as bdk
 from aiohttp_socks import open_connection as socks_open_connection
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from PyQt6.QtCore import QObject, pyqtSignal
+from python_socks import ProxyType
 
 from bitcoin_safe.network_config import ConnectionInfo, Peer, Peers
-from bitcoin_safe.network_utils import ProxyInfo
+from bitcoin_safe.network_utils import connect_https_proxy
 from bitcoin_safe.util import default_timeout
 
 logger = logging.getLogger(__name__)
@@ -454,52 +456,38 @@ class P2PClient(QObject):
         proxy_info: ProxyInfo | None,
         timeout: float = 20,
     ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
-        """If proxy_info is None (or missing host/port), do a plain connection.
-
-        If proxy_info.scheme starts with "socks", use aiohttp_socks.open_connection. Otherwise, fall back to
-        direct asyncio.open_connection.
-        """
-        # 1) No proxy → plain open_connection
+        """Connect directly or through the configured proxy."""
         if proxy_info is None:
             return await asyncio.wait_for(asyncio.open_connection(peer.host, peer.port), timeout=timeout)
 
         scheme = proxy_info.scheme.lower()
-
-        # 2) SOCKS proxy (v4 or v5)
-        if scheme.startswith("socks"):
-            assert proxy_info.host is not None, "Proxy information incomplete"
-            assert proxy_info.port is not None, "Proxy information incomplete"
-            # aiohttp_socks will detect "socks4://" vs "socks5://" automatically
+        if scheme == "https":
             return await asyncio.wait_for(
-                socks_open_connection(
-                    host=peer.host,
-                    port=peer.port,
-                    rdns=scheme.endswith("h"),  # remote DNS if "…h"
-                    username=None,
-                    password=None,
-                    proxy_host=proxy_info.host,
-                    proxy_port=proxy_info.port,
-                ),
-                timeout=timeout,
+                connect_https_proxy(peer.host, peer.port, proxy_info), timeout=timeout
             )
-
-        # 3) HTTP CONNECT proxy
-        if scheme.startswith("http"):
-            assert proxy_info.host is not None, "Proxy information incomplete"
-            assert proxy_info.port is not None, "Proxy information incomplete"
-            # Pass an "http://…" URL to open_connection; aiohttp_socks does the CONNECT.
-            return await asyncio.wait_for(
-                socks_open_connection(
-                    proxy_host=proxy_info.host,
-                    proxy_port=proxy_info.port,
-                    host=peer.host,
-                    port=peer.port,
-                ),
-                timeout=timeout,
-            )
-
-        # 4) Anything else is unsupported
-        raise ValueError(f"Unsupported proxy scheme: {proxy_info.scheme!r}")
+        proxy_types = {
+            "socks4": ProxyType.SOCKS4,
+            "socks5": ProxyType.SOCKS5,
+            "socks5h": ProxyType.SOCKS5,
+            "http": ProxyType.HTTP,
+        }
+        if scheme not in proxy_types:
+            raise ValueError(f"Unsupported P2P proxy scheme: {proxy_info.scheme!r}")
+        assert proxy_info.host is not None, "Proxy information incomplete"
+        assert proxy_info.port is not None, "Proxy information incomplete"
+        return await asyncio.wait_for(
+            socks_open_connection(
+                host=peer.host,
+                port=peer.port,
+                proxy_type=proxy_types[scheme],
+                rdns=scheme.endswith("h"),
+                username=proxy_info.username,
+                password=proxy_info.password,
+                proxy_host=proxy_info.host,
+                proxy_port=proxy_info.port,
+            ),
+            timeout=timeout,
+        )
 
     async def disconnect(self, reason: str | None = None) -> None:  # type: ignore
         """Close the underlying TCP connection *and* clear the reader/writer so that

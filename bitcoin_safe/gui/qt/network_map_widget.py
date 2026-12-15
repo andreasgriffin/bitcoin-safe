@@ -41,6 +41,7 @@ from typing import cast
 
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread, MultipleStrategy
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTracker
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from bitcoin_safe_lib.time_util import AgeStyle, age
 from PyQt6.QtCore import QEvent, QLocale, QPointF, QRectF, Qt, pyqtSignal
 from PyQt6.QtGui import (
@@ -72,7 +73,6 @@ from bitcoin_safe.constants import APP_NAME
 from bitcoin_safe.geoip_rough import RoughGeoIpDatabase
 from bitcoin_safe.network_config import Peer
 from bitcoin_safe.network_utils import (
-    ProxyInfo,
     get_host_and_port,
     is_ip_address,
     resolve_host_addresses_async,

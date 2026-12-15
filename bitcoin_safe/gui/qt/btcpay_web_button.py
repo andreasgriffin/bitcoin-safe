@@ -48,6 +48,7 @@ from uuid import uuid4
 
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from PyQt6.QtCore import (
     QSize,
     Qt,
@@ -71,7 +72,7 @@ from bitcoin_safe.config import BtcPayInvoiceDetails, UserConfig
 from bitcoin_safe.constants import APP_NAME, LOGO_NAME, SUPPORT_EMAIL
 from bitcoin_safe.gui.qt.util import svg_tools
 from bitcoin_safe.logging_handlers import mail_help_contact
-from bitcoin_safe.network_utils import ProxyInfo, post_form_async
+from bitcoin_safe.network_utils import post_form_async
 from bitcoin_safe.plugin_framework.subscription_api_client import SubscriptionApiClient
 from bitcoin_safe.util import SATOSHIS_PER_BTC, OptExcInfo
 from bitcoin_safe.util_os import webopen

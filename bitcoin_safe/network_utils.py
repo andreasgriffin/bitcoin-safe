@@ -35,10 +35,13 @@ import json
 import logging
 import socket
 import ssl
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeoutError
 from dataclasses import dataclass
 from pathlib import Path
+from queue import Full, Queue
+from threading import Lock, Thread
+from time import monotonic
 from typing import Any, Literal
 from urllib.parse import unquote, urlparse
 
@@ -47,6 +50,7 @@ import bdkpython as bdk
 import requests
 import socks
 from aiohttp_socks import ProxyConnector
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from cachetools.func import ttl_cache
 
 from bitcoin_safe.util import default_timeout
@@ -63,6 +67,48 @@ class ExternalPluginError(Exception):
 
 class RequestsGetException(ExternalPluginError):
     pass
+
+
+class BdkProxyResolver:
+    """Resolve BDK proxies on two reusable daemon threads, with at most one waiting job.
+
+    One stalled lookup leaves a worker available; two stalled lookups exhaust the resolver.
+    """
+
+    def __init__(self) -> None:
+        self._jobs: Queue[tuple[ProxyInfo, Future[bdk.Socks5Proxy]]] = Queue(maxsize=1)
+        self._lock = Lock()
+        self._workers: list[Thread] = []
+
+    def _run(self) -> None:
+        while True:
+            proxy_info, result = self._jobs.get()
+            # A timed-out queued request must not trigger another DNS lookup later.
+            if not result.set_running_or_notify_cancel():
+                continue
+            try:
+                result.set_result(proxy_info.to_bdk())
+            except Exception as exc:
+                result.set_exception(exc)
+
+    def resolve(self, proxy_info: ProxyInfo, timeout: float = 5.0) -> bdk.Socks5Proxy:
+        result: Future[bdk.Socks5Proxy] = Future()
+        deadline = monotonic() + timeout
+        with self._lock:
+            if not self._workers:
+                for i in range(2):
+                    worker = Thread(target=self._run, daemon=True, name=f"bdk-proxy-resolver-{i}")
+                    worker.start()
+                    self._workers.append(worker)
+        try:
+            self._jobs.put((proxy_info, result), timeout=max(0, deadline - monotonic()))
+            return result.result(timeout=max(0, deadline - monotonic()))
+        except (Full, FutureTimeoutError) as exc:
+            result.cancel()
+            raise TimeoutError("Timed out resolving the BDK proxy host") from exc
+
+
+bdk_proxy_resolver = BdkProxyResolver()
 
 
 class IpAddress(bdk.IpAddress):
@@ -116,52 +162,49 @@ class ResolvedEndpoint:
     family: int
 
 
-@dataclass
-class ProxyInfo:
-    host: str | None
-    port: int | None
-    scheme: str = "socks5h"
-
-    def get_socks_scheme(self) -> int:
-        """Get socks scheme."""
-        if self.scheme == "socks4":
-            return socks.SOCKS4
-        return socks.SOCKS5
-
-    def get_url(self):
-        """Get url."""
-        return f"{self.scheme}://{self.host}:{self.port}"
-
-    def get_url_no_h(self):
-        """Get url no h."""
-        return f"{self.scheme[:-1] if self.scheme.endswith('h') else self.scheme}://{self.host}:{self.port}"
-
-    def get_requests_proxy_dict(self):
-        """Get requests proxy dict."""
-        return {"http": self.get_url(), "https": self.get_url()}
-
-    @classmethod
-    def parse(cls, proxy_url: str):
-        # Prepend "socks5h://" if the proxy string does not contain a scheme
-        """Parse."""
-        if "://" not in proxy_url:
-            proxy_url = f"{cls.scheme}://{proxy_url}"  # Default to SOCKS5 with remote DNS
-        parsed_proxy = urlparse(proxy_url)
-        return cls(host=parsed_proxy.hostname, port=parsed_proxy.port, scheme=parsed_proxy.scheme)
-
-    def to_bdk(self) -> bdk.Socks5Proxy:
-        """To bdk."""
-
-        assert self.host, "No host set"
-        assert self.port, "No port set"
-        return bdk.Socks5Proxy(address=IpAddress.from_host(self.host), port=self.port)
-
-
 @dataclass(frozen=True)
 class AsyncHttpResponse:
     status_code: int
     headers: dict[str, str]
     body: bytes
+
+
+async def connect_https_proxy(
+    host: str, port: int, proxy_info: ProxyInfo
+) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+    """Establish a verified TLS connection to the proxy, then request a CONNECT tunnel."""
+    if proxy_info.username is not None or proxy_info.password is not None:
+        raise ValueError("HTTPS proxy authentication is not supported")
+    if not host or any(c.isspace() or ord(c) < 32 or ord(c) == 127 or c in "/?#@" for c in host):
+        raise ValueError("Invalid destination host")
+    if not 1 <= port <= 65535:
+        raise ValueError("Invalid destination port")
+    assert proxy_info.host is not None, "Proxy information incomplete"
+    assert proxy_info.port is not None, "Proxy information incomplete"
+    host = host.encode("idna").decode("ascii")
+    if ":" in host and not host.startswith("["):
+        host = f"[{host}]"
+    authority = f"{host}:{port}"
+    reader, writer = await asyncio.open_connection(
+        proxy_info.host, proxy_info.port, ssl=ssl.create_default_context(), server_hostname=proxy_info.host
+    )
+    try:
+        writer.write(f"CONNECT {authority} HTTP/1.1\r\nHost: {authority}\r\n\r\n".encode("ascii"))
+        await writer.drain()
+        response = await reader.readuntil(b"\r\n\r\n")
+        status_line = response.split(b"\r\n", 1)[0].split(b" ", 2)
+        if (
+            len(status_line) < 2
+            or status_line[0] not in (b"HTTP/1.0", b"HTTP/1.1")
+            or len(status_line[1]) != 3
+            or not status_line[1].isdigit()
+            or not 200 <= int(status_line[1]) < 300
+        ):
+            raise ConnectionError("HTTPS proxy CONNECT failed")
+        return reader, writer
+    except BaseException:
+        writer.close()
+        raise
 
 
 def _aiohttp_session_kwargs(
@@ -430,14 +473,15 @@ def send_request_to_electrum_server(
     try:
         # Set up the proxy if provided.
         if proxy_info:
-            socks.set_default_proxy(
+            sock = socks.socksocket()
+            sock.set_proxy(
                 proxy_info.get_socks_scheme(),
                 proxy_info.host,
                 proxy_info.port,
                 rdns=(proxy_info.scheme == "socks5h"),
+                username=proxy_info.username,
+                password=proxy_info.password,
             )
-            # Create a socks socket instance directly.
-            sock = socks.socksocket()
             sock.settimeout(timeout)
             sock.connect((host, port))
         else:

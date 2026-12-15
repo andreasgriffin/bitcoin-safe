@@ -34,6 +34,7 @@ from unittest.mock import Mock
 
 import bdkpython as bdk
 import pytest
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 
 from bitcoin_safe.cbf.cbf_sync import CBF_NEW_WALLET_CHECKPOINT, CBF_UPDATE_INTERVAL, CbfSync
 from bitcoin_safe.client import Client
@@ -48,6 +49,26 @@ def test_cbf_sync_close_shuts_down_node() -> None:
     cbf_sync.close()
 
     cbf_sync.shutdown_node.assert_called_once_with()
+
+
+def test_cbf_builder_uses_bdk_proxy_resolver(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
+    wallet = Mock()
+    wallet.latest_checkpoint.return_value.height = 100
+    builder = Mock()
+    builder.scan_type.return_value = builder
+    builder.emit_update_every_n_blocks.return_value = builder
+    builder.socks5_proxy.return_value = builder
+    builder.connections.return_value = builder
+    monkeypatch.setattr("bitcoin_safe.cbf.cbf_sync.bdk.CbfBuilder", lambda: builder)
+    proxy = ProxyInfo("127.0.0.1", 9050)
+    resolved_proxy = proxy.to_bdk()
+    resolve = Mock(return_value=resolved_proxy)
+    monkeypatch.setattr("bitcoin_safe.cbf.cbf_sync.bdk_proxy_resolver.resolve", resolve)
+
+    CbfSync("test", wallet, [], tmp_path, proxy, 1).build_node()
+
+    resolve.assert_called_once_with(proxy)
+    builder.socks5_proxy.assert_called_once_with(proxy=resolved_proxy)
 
 
 @pytest.mark.parametrize(

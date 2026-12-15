@@ -39,7 +39,9 @@ from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 
-from bitcoin_safe.gui.qt.main import should_show_network_choice_welcome_screen
+from bitcoin_safe.gui.qt.main import MainWindow, should_show_network_choice_welcome_screen
+from bitcoin_safe.network_config import P2pListenerType
+from bitcoin_safe.pythonbdk_types import BlockchainType
 
 from ...helpers import TestConfig
 from .helpers import main_window_context
@@ -63,6 +65,102 @@ def _disable_p2p_init(monkeypatch: pytest.MonkeyPatch) -> None:
         "bitcoin_safe.gui.qt.main.MainWindow.init_p2p_listening",
         lambda self: setattr(self, "p2p_listener", None),
     )
+
+
+@pytest.mark.parametrize("p2p_type", [P2pListenerType.automatic, P2pListenerType.deactive])
+@pytest.mark.parametrize(
+    ("proxy_url", "server_type"),
+    [
+        ("ftp://alice:secret@localhost:9050", BlockchainType.Electrum),
+        ("socks5h://localhost:bad", BlockchainType.Electrum),
+        ("http://localhost:8080", BlockchainType.CompactBlockFilter),
+        ("http://localhost:8080", BlockchainType.Electrum),
+        ("socks5://alice:secret@localhost:9050", BlockchainType.CompactBlockFilter),
+    ],
+)
+def test_startup_removes_invalid_saved_proxy_before_initializing_network(
+    qapp: QApplication,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    p2p_type: P2pListenerType,
+    proxy_url: str,
+    server_type: BlockchainType,
+) -> None:
+    del qapp
+    monkeypatch.setattr(TestConfig, "config_dir", tmp_path)
+    monkeypatch.setattr(TestConfig, "config_file", tmp_path / "config.conf")
+    monkeypatch.setattr("bitcoin_safe.gui.qt.main.delayed_execution", lambda f, parent, delay=10: None)
+    start_listener = Mock()
+    monkeypatch.setattr("bitcoin_safe.gui.qt.main.P2pListener.start", start_listener)
+    ask_shutdown = Mock(return_value=False)
+    monkeypatch.setattr("bitcoin_safe.gui.qt.main.question_dialog", ask_shutdown)
+    config = TestConfig()
+    config.network = bdk.Network.REGTEST
+    config.network_config.proxy_url = proxy_url
+    config.network_config.server_type = server_type
+    config.network_config.p2p_listener_type = p2p_type
+    config.save()
+    loaded_config = TestConfig.from_file()
+
+    with main_window_context(test_config=loaded_config):
+        assert loaded_config.network_config.proxy_url is None
+        assert TestConfig.from_file().network_config.proxy_url is None
+        ask_shutdown.assert_called_once()
+        message = ask_shutdown.call_args.args[0]
+        assert "invalid" in message and "without a proxy" in message and "shut down" in message
+        assert "alice" not in message and "secret" not in message
+        if p2p_type == P2pListenerType.automatic:
+            assert start_listener.call_args.kwargs["proxy_info"] is None
+        else:
+            start_listener.assert_not_called()
+
+
+def test_startup_preserves_valid_saved_proxy(
+    qapp: QApplication, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    del qapp
+    monkeypatch.setattr(TestConfig, "config_dir", tmp_path)
+    monkeypatch.setattr(TestConfig, "config_file", tmp_path / "config.conf")
+    monkeypatch.setattr("bitcoin_safe.gui.qt.main.delayed_execution", lambda f, parent, delay=10: None)
+    monkeypatch.setattr("bitcoin_safe.gui.qt.main.P2pListener.start", Mock())
+    ask_shutdown = Mock()
+    monkeypatch.setattr("bitcoin_safe.gui.qt.main.question_dialog", ask_shutdown)
+    config = TestConfig()
+    config.network = bdk.Network.REGTEST
+    config.network_config.server_type = BlockchainType.Electrum
+    config.network_config.proxy_url = "socks5h://alice:secret@localhost:9050"
+    config.save()
+    loaded_config = TestConfig.from_file()
+
+    with main_window_context(test_config=loaded_config):
+        assert loaded_config.network_config.proxy_url == "socks5h://alice:secret@localhost:9050"
+        assert TestConfig.from_file().network_config.proxy_url == loaded_config.network_config.proxy_url
+        ask_shutdown.assert_not_called()
+
+
+@pytest.mark.parametrize("answer", [True, None])
+def test_invalid_proxy_shutdown_saves_config_before_network_starts(
+    qapp: QApplication, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, answer: bool | None
+) -> None:
+    del qapp
+    monkeypatch.setattr(TestConfig, "config_dir", tmp_path)
+    monkeypatch.setattr(TestConfig, "config_file", tmp_path / "config.conf")
+    ask_shutdown = Mock(return_value=answer)
+    monkeypatch.setattr("bitcoin_safe.gui.qt.main.question_dialog", ask_shutdown)
+    fx = Mock()
+    monkeypatch.setattr("bitcoin_safe.gui.qt.main.FX", fx)
+    config = TestConfig()
+    config.network = bdk.Network.REGTEST
+    config.network_config.proxy_url = "ftp://localhost:9050"
+    config.save()
+
+    with pytest.raises(SystemExit) as exc:
+        MainWindow(config=TestConfig.from_file())
+
+    assert exc.value.code == 0
+    assert TestConfig.from_file().network_config.proxy_url is None
+    ask_shutdown.assert_called_once()
+    fx.assert_not_called()
 
 
 def test_should_show_network_choice_welcome_screen_on_mainnet_without_recent_wallets(

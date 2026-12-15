@@ -51,6 +51,7 @@ from bitcoin_safe_lib.bitcoin_data.data import Data, DataType
 from bitcoin_safe_lib.bitcoin_data.multipath_descriptor import convert_to_multipath_descriptor
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTools, SignalTracker
 from bitcoin_safe_lib.gui.qt.util import question_dialog
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from bitcoin_safe_lib.storage import Storage
 from bitcoin_safe_lib.util import fast_version, rel_home_path_to_abs_path
 from bitcoin_safe_lib.util_os import show_file_in_explorer, webopen, xdg_open_file
@@ -124,7 +125,6 @@ from bitcoin_safe.keystore import KeyStore, KeyStoreImporterTypes
 from bitcoin_safe.logging_handlers import mail_feedback, mail_help_contact
 from bitcoin_safe.logging_setup import get_log_file
 from bitcoin_safe.network_config import P2pListenerType, Peer, Peers, PeerSelectionMode
-from bitcoin_safe.network_utils import ProxyInfo
 from bitcoin_safe.p2p.p2p_client import ConnectionInfo
 from bitcoin_safe.p2p.p2p_listener import P2pListener
 from bitcoin_safe.p2p.tools import transaction_table
@@ -210,6 +210,24 @@ class MainWindow(UnlockableMainWindow):
         app = QApplication.instance()
         if isinstance(app, QApplication):
             apply_theme_mode(app, self.config.theme_mode)
+        if self.config.network_config.proxy_url:
+            try:
+                self.config.network_config.parse_proxy()
+            except ValueError:
+                self.config.network_config.proxy_url = None
+                self.config.save()
+                if (
+                    question_dialog(
+                        self.tr(
+                            "The saved proxy configuration was invalid and has been removed. "
+                            "Continuing will make network connections without a proxy.\n\n"
+                            "Do you want to shut down the application?"
+                        ),
+                        false_button=QMessageBox.StandardButton.No,
+                    )
+                    is not False
+                ):
+                    sys.exit(0)
         self.external_registry = ExternalPluginRegistry.from_config(self.config)
         self.new_startup_network: bdk.Network | None = None
         self._before_close_was_run = False
@@ -1240,6 +1258,8 @@ class MainWindow(UnlockableMainWindow):
 
     def show_usb_gui(self):
         """Show usb gui."""
+        proxy_url = self.config.network_config.proxy_url
+        self.hwi_tool_gui.set_proxy_info(ProxyInfo.parse(proxy_url) if proxy_url else None)
         center_on_screen(self.hwi_tool_gui)
         self.hwi_tool_gui.show()
         self.hwi_tool_gui.raise_()
@@ -2879,11 +2899,12 @@ class MainWindow(UnlockableMainWindow):
                     isinstance(tab, QTWallet)
                     and self.config.network_config.p2p_listener_type != P2pListenerType.deactive
                 ):
+                    proxy_description = self.config.network_config.proxy_description()
                     tooltip += "\n" + (
                         self.tr("Monitoring the p2p bitcoin network via the proxy {proxy}").format(
-                            proxy=self.config.network_config.proxy_url
+                            proxy=proxy_description
                         )
-                        if self.config.network_config.proxy_url
+                        if proxy_description
                         else self.tr("Monitoring the p2p bitcoin network")
                     )
 

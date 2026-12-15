@@ -31,18 +31,119 @@ from __future__ import annotations
 
 import asyncio
 import socket
+from threading import Event
+from time import monotonic
 from typing import Any
+
+import bdkpython as bdk
+import pytest
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 
 from bitcoin_safe.network_utils import (
     AsyncHttpResponse,
-    ProxyInfo,
+    BdkProxyResolver,
     ResolvedEndpoint,
     post_form_async,
     resolve_host_addresses,
     resolve_host_addresses_async,
     resolve_host_endpoints,
     resolve_host_endpoints_async,
+    send_request_to_electrum_server,
 )
+
+
+def test_bdk_proxy_resolution_continues_when_one_lookup_stalls(monkeypatch: pytest.MonkeyPatch) -> None:
+    started = Event()
+    release = Event()
+    finished = Event()
+    original_conversion = ProxyInfo.to_bdk
+
+    def conversion(self: ProxyInfo) -> bdk.Socks5Proxy:
+        if self.host == "stalled.local":
+            started.set()
+            release.wait()
+            finished.set()
+            raise OSError("DNS unavailable")
+        if self.host == "working.local":
+            return ProxyInfo("127.0.0.1", self.port).to_bdk()
+        return original_conversion(self)
+
+    monkeypatch.setattr(ProxyInfo, "to_bdk", conversion)
+    resolver = BdkProxyResolver()
+    try:
+        with pytest.raises(TimeoutError, match="Timed out resolving the BDK proxy host"):
+            resolver.resolve(ProxyInfo("stalled.local", 9050), timeout=0.1)
+        assert started.is_set()
+        for _ in range(2):
+            assert resolver.resolve(ProxyInfo("working.local", 9050), timeout=1).port == 9050
+        assert not finished.is_set()
+    finally:
+        release.set()
+        assert finished.wait(1)
+
+
+def test_bdk_proxy_resolution_bounds_stalled_dns_and_retries(monkeypatch: pytest.MonkeyPatch) -> None:
+    release = Event()
+    finished = {host: Event() for host in ("first.local", "second.local")}
+    attempts: list[str] = []
+
+    def slow_conversion(self: ProxyInfo) -> bdk.Socks5Proxy:
+        assert self.host is not None
+        attempts.append(self.host)
+        release.wait()
+        finished[self.host].set()
+        raise OSError("DNS unavailable")
+
+    original_conversion = ProxyInfo.to_bdk
+    monkeypatch.setattr(ProxyInfo, "to_bdk", slow_conversion)
+    resolver = BdkProxyResolver()
+    start = monotonic()
+    try:
+        for host in ("first.local", "second.local", "queued.local", "queued-again.local"):
+            with pytest.raises(TimeoutError, match="Timed out resolving the BDK proxy host"):
+                resolver.resolve(ProxyInfo(host, 9050), timeout=0.1)
+        assert attempts == ["first.local", "second.local"]
+        assert monotonic() - start < 2
+    finally:
+        release.set()
+        assert all(event.wait(1) for event in finished.values())
+    monkeypatch.setattr(ProxyInfo, "to_bdk", original_conversion)
+    assert resolver.resolve(ProxyInfo("127.0.0.1", 9050), timeout=1).port == 9050
+    assert attempts == ["first.local", "second.local"]
+
+
+def test_bdk_proxy_resolution_preserves_validation_errors() -> None:
+    resolver = BdkProxyResolver()
+    with pytest.raises(ValueError, match="BDK does not support proxy authentication"):
+        resolver.resolve(ProxyInfo.parse("socks5://alice:secret@127.0.0.1:9050"))
+    assert resolver.resolve(ProxyInfo("127.0.0.1", 9050)).port == 9050
+
+
+def test_electrum_request_uses_authenticated_proxy(monkeypatch) -> None:
+    class FakeSocket:
+        def set_proxy(self, *args, **kwargs):
+            assert args == (2, "127.0.0.1", 9050)
+            assert kwargs == {"rdns": True, "username": "user@name", "password": "p:ass"}
+
+        def settimeout(self, timeout):
+            pass
+
+        def connect(self, address):
+            assert address == ("example.com", 50001)
+
+        def sendall(self, data):
+            pass
+
+        def recv(self, size):
+            return b'{"result": "ok"}\n'
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr("bitcoin_safe.network_utils.socks.socksocket", FakeSocket)
+    proxy = ProxyInfo.parse("socks5h://user%40name:p%3Aass@127.0.0.1:9050")
+
+    assert send_request_to_electrum_server("example.com", 50001, {}, False, proxy) == {"result": "ok"}
 
 
 def test_resolve_host_addresses_bypasses_dns_for_ip_literals(monkeypatch) -> None:
@@ -256,7 +357,7 @@ def test_post_form_async_with_http_proxy_uses_request_proxy(monkeypatch) -> None
 
 
 def test_socks5h_connector_keeps_remote_dns() -> None:
-    from bitcoin_safe.network_utils import ProxyInfo, _aiohttp_session_kwargs
+    from bitcoin_safe.network_utils import _aiohttp_session_kwargs
 
     async def check() -> None:
         kwargs, request_kwargs = _aiohttp_session_kwargs(ProxyInfo.parse("socks5h://127.0.0.1:9050"), 5)
@@ -269,7 +370,7 @@ def test_socks5h_connector_keeps_remote_dns() -> None:
 
 
 def test_socks5_connector_uses_local_dns() -> None:
-    from bitcoin_safe.network_utils import ProxyInfo, _aiohttp_session_kwargs
+    from bitcoin_safe.network_utils import _aiohttp_session_kwargs
 
     async def check() -> None:
         kwargs, request_kwargs = _aiohttp_session_kwargs(ProxyInfo.parse("socks5://127.0.0.1:9050"), 5)

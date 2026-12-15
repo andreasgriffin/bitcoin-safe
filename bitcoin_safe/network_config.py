@@ -36,11 +36,12 @@ from typing import Any
 from urllib.parse import urlparse
 
 import bdkpython as bdk
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from bitcoin_safe_lib.storage import BaseSaveableClass, filtered_for_init
 from bitcoin_safe_lib.util import fast_version
 
 from bitcoin_safe.mempool_data import MempoolData
-from bitcoin_safe.network_utils import IpAddress, ProxyInfo
+from bitcoin_safe.network_utils import IpAddress
 from bitcoin_safe.pythonbdk_types import BlockchainType
 
 from .html_utils import link
@@ -468,6 +469,37 @@ class NetworkConfig(BaseSaveableClass):
 
         self.cbf_connections: int = 2
 
+    def parse_proxy(self) -> ProxyInfo | None:
+        """Parse and validate the proxy for the selected backend and P2P listener."""
+        proxy = ProxyInfo.parse(self.proxy_url) if self.proxy_url else None
+        if not proxy:
+            return None
+        if self.server_type == BlockchainType.CompactBlockFilter:
+            if proxy.scheme not in ("socks5", "socks5h"):
+                raise ValueError(f"BDK only supports SOCKS5 proxies, got {proxy.scheme}")
+            if proxy.username is not None or proxy.password is not None:
+                raise ValueError("BDK does not support proxy authentication for Compact Block Filters")
+        if self.server_type == BlockchainType.Electrum and proxy.scheme not in ("socks5", "socks5h"):
+            raise ValueError(f"Electrum only supports SOCKS5 proxies, got {proxy.scheme}")
+        if (
+            proxy.scheme == "https"
+            and (proxy.username is not None or proxy.password is not None)
+            and self.p2p_listener_type != P2pListenerType.deactive
+        ):
+            raise ValueError("P2P connections do not support HTTPS proxy authentication")
+        return proxy
+
+    def proxy_description(self) -> str | None:
+        """Describe the proxy endpoint without exposing credentials."""
+        if not self.proxy_url:
+            return None
+        try:
+            proxy = ProxyInfo.parse(self.proxy_url)
+        except ValueError:
+            return translate("network_config", "invalid proxy")
+        host = f"[{proxy.host}]" if proxy.host and ":" in proxy.host else proxy.host
+        return f"{host}:{proxy.port}"
+
     def description_short(self):
         """Description short."""
         server_name = ""
@@ -482,9 +514,9 @@ class NetworkConfig(BaseSaveableClass):
         elif self.server_type == BlockchainType.RPC:
             server_name = f"{self.server_type.name}"
 
-        if self.proxy_url:
+        if proxy_description := self.proxy_description():
             return translate("network_config", "{server_name} via the proxy {proxy}").format(
-                server_name=server_name, proxy=self.proxy_url
+                server_name=server_name, proxy=proxy_description
             )
         else:
             return translate("network_config", "{server_name}").format(server_name=server_name)

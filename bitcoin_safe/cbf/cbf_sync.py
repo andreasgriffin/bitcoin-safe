@@ -35,11 +35,12 @@ from pathlib import Path
 from typing import cast
 
 import bdkpython as bdk
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from bitcoin_usb.address_types import DescriptorInfo
 
 from bitcoin_safe.client_helpers import UpdateInfo
 from bitcoin_safe.descriptors import get_recovery_point
-from bitcoin_safe.network_utils import ProxyInfo
+from bitcoin_safe.network_utils import bdk_proxy_resolver
 
 logger = logging.getLogger(__name__)
 
@@ -255,7 +256,7 @@ class CbfSync:
             .emit_update_every_n_blocks(CBF_UPDATE_INTERVAL)
         )
         if self.proxy_info:
-            builder = builder.socks5_proxy(proxy=self.proxy_info.to_bdk())
+            builder = builder.socks5_proxy(proxy=bdk_proxy_resolver.resolve(self.proxy_info))
         if self.peers:
             builder = builder.peers(self.peers)
         if self.only_configured_peers:

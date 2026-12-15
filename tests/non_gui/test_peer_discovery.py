@@ -33,9 +33,10 @@ import asyncio
 import time
 
 import bdkpython as bdk
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 
 from bitcoin_safe.network_config import Peer
-from bitcoin_safe.network_utils import ProxyInfo, ResolvedEndpoint
+from bitcoin_safe.network_utils import ResolvedEndpoint
 from bitcoin_safe.p2p.peer_discovery import DNS_SEEDS, PeerDiscovery
 
 
