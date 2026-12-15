@@ -41,6 +41,7 @@ from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.gui.qt.main import MainWindow, should_show_network_choice_welcome_screen
 from bitcoin_safe.network_config import P2pListenerType
+from bitcoin_safe.pythonbdk_types import BlockchainType
 
 from ...helpers import TestConfig
 from .helpers import main_window_context
@@ -67,13 +68,23 @@ def _disable_p2p_init(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.parametrize("p2p_type", [P2pListenerType.automatic, P2pListenerType.deactive])
-@pytest.mark.parametrize("proxy_url", ["ftp://alice:secret@localhost:9050", "socks5h://localhost:bad"])
+@pytest.mark.parametrize(
+    ("proxy_url", "server_type"),
+    [
+        ("ftp://alice:secret@localhost:9050", BlockchainType.Electrum),
+        ("socks5h://localhost:bad", BlockchainType.Electrum),
+        ("http://localhost:8080", BlockchainType.CompactBlockFilter),
+        ("http://localhost:8080", BlockchainType.Electrum),
+        ("socks5://alice:secret@localhost:9050", BlockchainType.CompactBlockFilter),
+    ],
+)
 def test_startup_removes_invalid_saved_proxy_before_initializing_network(
     qapp: QApplication,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     p2p_type: P2pListenerType,
     proxy_url: str,
+    server_type: BlockchainType,
 ) -> None:
     del qapp
     monkeypatch.setattr(TestConfig, "config_dir", tmp_path)
@@ -86,6 +97,7 @@ def test_startup_removes_invalid_saved_proxy_before_initializing_network(
     config = TestConfig()
     config.network = bdk.Network.REGTEST
     config.network_config.proxy_url = proxy_url
+    config.network_config.server_type = server_type
     config.network_config.p2p_listener_type = p2p_type
     config.save()
     loaded_config = TestConfig.from_file()
@@ -115,6 +127,7 @@ def test_startup_preserves_valid_saved_proxy(
     monkeypatch.setattr("bitcoin_safe.gui.qt.main.question_dialog", ask_shutdown)
     config = TestConfig()
     config.network = bdk.Network.REGTEST
+    config.network_config.server_type = BlockchainType.Electrum
     config.network_config.proxy_url = "socks5h://alice:secret@localhost:9050"
     config.save()
     loaded_config = TestConfig.from_file()

@@ -212,7 +212,7 @@ class MainWindow(UnlockableMainWindow):
             apply_theme_mode(app, self.config.theme_mode)
         if self.config.network_config.proxy_url:
             try:
-                ProxyInfo.parse(self.config.network_config.proxy_url)
+                self.config.network_config.parse_proxy()
             except ValueError:
                 self.config.network_config.proxy_url = None
                 self.config.save()

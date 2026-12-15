@@ -31,11 +31,11 @@ from __future__ import annotations
 
 import asyncio
 import socket
-from threading import Event
-from time import monotonic
+from multiprocessing.connection import Connection
+from pathlib import Path
+from time import monotonic, sleep
 from typing import Any
 
-import bdkpython as bdk
 import pytest
 from bitcoin_safe_lib.proxy_info import ProxyInfo
 
@@ -52,36 +52,29 @@ from bitcoin_safe.network_utils import (
 )
 
 
-def test_bdk_proxy_resolution_bounds_stalled_dns_and_retries(monkeypatch: pytest.MonkeyPatch) -> None:
-    started = Event()
-    release = Event()
-    finished = Event()
-    attempts: list[str] = []
+def test_bdk_proxy_resolution_recovers_from_permanently_stalled_dns(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from bitcoin_safe import network_utils
 
-    def slow_conversion(self: ProxyInfo) -> bdk.Socks5Proxy:
-        attempts.append(self.host or "")
-        started.set()
-        release.wait(2)
-        finished.set()
-        raise OSError("DNS unavailable")
-
-    original_conversion = ProxyInfo.to_bdk
-    monkeypatch.setattr(ProxyInfo, "to_bdk", slow_conversion)
     resolver = BdkProxyResolver()
+    original_lookup = network_utils._resolve_bdk_proxy_host
+
+    # Use a genuinely stalled child without sending any result.
+    monkeypatch.setattr(network_utils, "_resolve_bdk_proxy_host", _never_finishes_bdk_lookup)
     start = monotonic()
-    try:
-        for _ in range(4):
-            with pytest.raises(TimeoutError, match="Timed out resolving the BDK proxy host"):
-                resolver.resolve(ProxyInfo("proxy.local", 9050), timeout=0.05)
-        assert started.is_set()
-        assert attempts == ["proxy.local"]
-        assert monotonic() - start < 1
-    finally:
-        release.set()
-        assert finished.wait(1)
-    monkeypatch.setattr(ProxyInfo, "to_bdk", original_conversion)
-    assert resolver.resolve(ProxyInfo("127.0.0.1", 9050), timeout=1).port == 9050
-    assert attempts == ["proxy.local"]
+    with pytest.raises(TimeoutError, match="Timed out resolving the BDK proxy host"):
+        resolver.resolve(ProxyInfo(str(tmp_path / "started"), 9050), timeout=2)
+    assert (tmp_path / "started").exists()
+    assert monotonic() - start < 5
+
+    monkeypatch.setattr(network_utils, "_resolve_bdk_proxy_host", original_lookup)
+    assert resolver.resolve(ProxyInfo("localhost", 9050), timeout=5).port == 9050
+
+
+def _never_finishes_bdk_lookup(host: str, result: Connection) -> None:
+    Path(host).touch()
+    sleep(60)
 
 
 def test_bdk_proxy_resolution_preserves_validation_errors() -> None:

@@ -34,6 +34,7 @@ import base64
 import ssl
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from unittest.mock import Mock
 
 import bdkpython as bdk
 import pytest
@@ -53,6 +54,9 @@ from bitcoin_safe.p2p.p2p_client import (
     validate_peer_connections,
 )
 from bitcoin_safe.pythonbdk_types import BlockchainType
+from bitcoin_safe.wallet import Wallet
+
+from ..helpers import TestConfig
 
 
 class _Reader:
@@ -248,7 +252,7 @@ def test_https_proxy_can_be_used_without_authentication(listener: P2pListenerTyp
     config.server_type = BlockchainType.Esplora
     config.proxy_url = "https://proxy.example:9050"
     config.p2p_listener_type = listener
-    assert network_settings_main.parse_network_proxy(config) == ProxyInfo.parse(config.proxy_url)
+    assert config.parse_proxy() == ProxyInfo.parse(config.proxy_url)
 
 
 def test_authenticated_https_proxy_can_be_used_when_p2p_is_disabled() -> None:
@@ -256,7 +260,7 @@ def test_authenticated_https_proxy_can_be_used_when_p2p_is_disabled() -> None:
     config.server_type = BlockchainType.Esplora
     config.proxy_url = "https://user:pass@proxy.example:9050"
     config.p2p_listener_type = P2pListenerType.deactive
-    assert network_settings_main.parse_network_proxy(config) == ProxyInfo.parse(config.proxy_url)
+    assert config.parse_proxy() == ProxyInfo.parse(config.proxy_url)
 
 
 @pytest.mark.parametrize(
@@ -266,6 +270,9 @@ def test_authenticated_https_proxy_can_be_used_when_p2p_is_disabled() -> None:
         ("socks5://localhost:bad", BlockchainType.Electrum, "Port could not be cast"),
         ("socks5://user:pass@127.0.0.1:9050", BlockchainType.CompactBlockFilter, "proxy authentication"),
         ("http://127.0.0.1:8080", BlockchainType.CompactBlockFilter, "only supports SOCKS5"),
+        ("http://127.0.0.1:8080", BlockchainType.Electrum, "Electrum only supports SOCKS5"),
+        ("https://127.0.0.1:8080", BlockchainType.Electrum, "Electrum only supports SOCKS5"),
+        ("socks4://127.0.0.1:9050", BlockchainType.Electrum, "Electrum only supports SOCKS5"),
         ("https://user:pass@127.0.0.1:8080", BlockchainType.Esplora, "HTTPS proxy authentication"),
     ],
 )
@@ -436,3 +443,32 @@ def test_cbf_connection_test_reports_failed_peers(monkeypatch) -> None:
     details = result.format_details()
     assert "Connected: 127.0.0.1:18444" in details
     assert "Failed: 127.0.0.1:18445 (refused)" in details
+
+
+@pytest.mark.parametrize(
+    ("proxy_url", "server_type", "error"),
+    [
+        ("http://localhost:8080", BlockchainType.CompactBlockFilter, "only supports SOCKS5"),
+        ("socks5://user:pass@localhost:9050", BlockchainType.CompactBlockFilter, "proxy authentication"),
+        ("https://localhost:8080", BlockchainType.Electrum, "Electrum only supports SOCKS5"),
+        ("https://user:pass@localhost:8080", BlockchainType.Esplora, "HTTPS proxy authentication"),
+    ],
+)
+def test_wallet_rejects_invalid_proxy_before_creating_client(
+    monkeypatch: pytest.MonkeyPatch, proxy_url: str, server_type: BlockchainType, error: str
+) -> None:
+    config = TestConfig()
+    config.network = bdk.Network.REGTEST
+    config.network_config.proxy_url = proxy_url
+    config.network_config.server_type = server_type
+    wallet = Wallet.__new__(Wallet)
+    wallet.config = config
+    wallet.client = None
+    create_client = Mock()
+    monkeypatch.setattr("bitcoin_safe.wallet.Client.from_cbf", create_client)
+    monkeypatch.setattr("bitcoin_safe.wallet.Client.from_electrum", create_client)
+    monkeypatch.setattr("bitcoin_safe.wallet.Client.from_esplora", create_client)
+
+    with pytest.raises(ValueError, match=error):
+        wallet.init_blockchain()
+    create_client.assert_not_called()

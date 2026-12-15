@@ -55,7 +55,6 @@ from bitcoin_safe_lib.bitcoin_data.multipath_descriptor import (
     convert_to_multipath_descriptor,
 )
 from bitcoin_safe_lib.gui.qt.satoshis import Satoshis
-from bitcoin_safe_lib.proxy_info import ProxyInfo
 from bitcoin_safe_lib.storage import BaseSaveableClass, filtered_for_init
 from bitcoin_safe_lib.tx_util import hex_to_serialized, serialized_to_hex
 from bitcoin_safe_lib.util import (
@@ -1248,11 +1247,7 @@ class Wallet(BaseSaveableClass, CacheManager):
             return None
 
         logger.info(f"Creating blockchain connection for {self.config.network_config=}")
-        proxy_info = (
-            ProxyInfo.parse(self.config.network_config.proxy_url)
-            if self.config.network_config.proxy_url
-            else None
-        )
+        proxy_info = self.config.network_config.parse_proxy()
 
         if self.config.network_config.server_type == BlockchainType.Electrum:
             client = Client.from_electrum(

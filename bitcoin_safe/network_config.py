@@ -469,6 +469,26 @@ class NetworkConfig(BaseSaveableClass):
 
         self.cbf_connections: int = 2
 
+    def parse_proxy(self) -> ProxyInfo | None:
+        """Parse and validate the proxy for the selected backend and P2P listener."""
+        proxy = ProxyInfo.parse(self.proxy_url) if self.proxy_url else None
+        if not proxy:
+            return None
+        if self.server_type == BlockchainType.CompactBlockFilter:
+            if proxy.scheme not in ("socks5", "socks5h"):
+                raise ValueError(f"BDK only supports SOCKS5 proxies, got {proxy.scheme}")
+            if proxy.username is not None or proxy.password is not None:
+                raise ValueError("BDK does not support proxy authentication for Compact Block Filters")
+        if self.server_type == BlockchainType.Electrum and proxy.scheme not in ("socks5", "socks5h"):
+            raise ValueError(f"Electrum only supports SOCKS5 proxies, got {proxy.scheme}")
+        if (
+            proxy.scheme == "https"
+            and (proxy.username is not None or proxy.password is not None)
+            and self.p2p_listener_type != P2pListenerType.deactive
+        ):
+            raise ValueError("P2P connections do not support HTTPS proxy authentication")
+        return proxy
+
     def description_short(self):
         """Description short."""
         server_name = ""

@@ -162,28 +162,10 @@ def merge_configured_peers(existing: Peers, discovered: Peers) -> Peers:
     return merged
 
 
-def parse_network_proxy(network_config: NetworkConfig) -> ProxyInfo | None:
-    """Validate the proxy against the selected network backend."""
-    proxy_info = ProxyInfo.parse(network_config.proxy_url) if network_config.proxy_url else None
-    if proxy_info and network_config.server_type == BlockchainType.CompactBlockFilter:
-        if proxy_info.scheme not in ("socks5", "socks5h"):
-            raise ValueError(f"BDK only supports SOCKS5 proxies, got {proxy_info.scheme}")
-        if proxy_info.username is not None or proxy_info.password is not None:
-            raise ValueError("BDK does not support proxy authentication for Compact Block Filters")
-    if (
-        proxy_info
-        and proxy_info.scheme == "https"
-        and (proxy_info.username is not None or proxy_info.password is not None)
-        and network_config.p2p_listener_type != P2pListenerType.deactive
-    ):
-        raise ValueError("P2P connections do not support HTTPS proxy authentication")
-    return proxy_info
-
-
 def test_connection(network_config: NetworkConfig) -> ConnectionTestResult:
     """Test connection."""
     try:
-        proxy_info = parse_network_proxy(network_config)
+        proxy_info = network_config.parse_proxy()
     except ValueError as e:
         return ConnectionTestResult(False, str(e))
 
@@ -885,7 +867,7 @@ class NetworkSettingsUI(QWidget):
 
     def _validate_proxy(self, network_config: NetworkConfig) -> bool:
         try:
-            parse_network_proxy(network_config)
+            network_config.parse_proxy()
         except ValueError as e:
             Message(self.tr("Invalid proxy settings: {error}").format(error=str(e)), parent=self)
             return False
