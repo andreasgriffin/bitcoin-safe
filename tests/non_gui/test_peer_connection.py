@@ -29,7 +29,10 @@
 
 from __future__ import annotations
 
+import asyncio
+
 import bdkpython as bdk
+import pytest
 from bitcoin_safe_lib.proxy_info import ProxyInfo
 
 from bitcoin_safe.gui.qt.network_settings import main as network_settings_main
@@ -63,6 +66,86 @@ class _Writer:
 
     async def wait_closed(self) -> None:
         return None
+
+
+def test_p2p_connect_uses_authenticated_proxy(monkeypatch) -> None:
+    async def fake_open_connection(**kwargs):
+        assert kwargs == {
+            "host": "example.com",
+            "port": 8333,
+            "rdns": True,
+            "username": "user@name",
+            "password": "p:ass",
+            "proxy_host": "127.0.0.1",
+            "proxy_port": 9050,
+        }
+        return _Reader(), _Writer()
+
+    monkeypatch.setattr("bitcoin_safe.p2p.p2p_client.socks_open_connection", fake_open_connection)
+    proxy = ProxyInfo.parse("socks5h://user%40name:p%3Aass@127.0.0.1:9050")
+
+    reader, writer = asyncio.run(P2PClient._connect(Peer("example.com", 8333), proxy))
+    assert isinstance(reader, _Reader)
+    assert isinstance(writer, _Writer)
+
+
+@pytest.mark.parametrize(
+    ("proxy_url", "server_type", "error"),
+    [
+        ("ftp://localhost:9050", BlockchainType.Electrum, "Unsupported proxy scheme"),
+        ("socks5://localhost:bad", BlockchainType.Electrum, "Port could not be cast"),
+        ("socks5://user:pass@127.0.0.1:9050", BlockchainType.CompactBlockFilter, "proxy authentication"),
+        ("http://127.0.0.1:8080", BlockchainType.CompactBlockFilter, "only supports SOCKS5"),
+    ],
+)
+def test_invalid_network_proxies_are_reported(proxy_url, server_type, error) -> None:
+    config = NetworkConfig(network=bdk.Network.REGTEST)
+    config.server_type = server_type
+    config.proxy_url = proxy_url
+
+    result = network_settings_main.test_connection(config)
+
+    assert not result.success
+    assert error in result.details
+
+
+@pytest.mark.parametrize("action", ["test_connection", "on_apply_click"])
+@pytest.mark.parametrize(
+    ("proxy_url", "server_type", "error"),
+    [
+        ("ftp://localhost:9050", BlockchainType.Electrum, "Unsupported proxy scheme"),
+        ("socks5://user:pass@127.0.0.1:9050", BlockchainType.CompactBlockFilter, "proxy authentication"),
+    ],
+)
+def test_settings_actions_report_invalid_proxy_without_testing_or_applying(
+    monkeypatch, action, proxy_url, server_type, error
+) -> None:
+    config = NetworkConfig(network=bdk.Network.REGTEST)
+    config.proxy_url = proxy_url
+    config.server_type = server_type
+    messages: list[str] = []
+
+    class FakeSettings:
+        _validate_proxy = network_settings_main.NetworkSettingsUI._validate_proxy
+
+        def get_network_settings_from_ui(self):
+            return config
+
+        def tr(self, message):
+            return message
+
+        def _test_connection(self, network_config):
+            raise AssertionError("Invalid settings must not be tested or applied")
+
+    monkeypatch.setattr(network_settings_main, "Message", lambda message, parent: messages.append(message))
+    settings = FakeSettings()
+    if action == "test_connection":
+        network_settings_main.NetworkSettingsUI.test_connection(settings)
+    else:
+        network_settings_main.NetworkSettingsUI.on_apply_click(settings)
+
+    assert len(messages) == 1
+    assert error in messages[0]
 
 
 def test_peer_connections_tests_all_peers_and_applies_threshold(monkeypatch) -> None:

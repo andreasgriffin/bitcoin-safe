@@ -162,9 +162,23 @@ def merge_configured_peers(existing: Peers, discovered: Peers) -> Peers:
     return merged
 
 
+def parse_network_proxy(network_config: NetworkConfig) -> ProxyInfo | None:
+    """Validate the proxy against the selected network backend."""
+    proxy_info = ProxyInfo.parse(network_config.proxy_url) if network_config.proxy_url else None
+    if proxy_info and network_config.server_type == BlockchainType.CompactBlockFilter:
+        if proxy_info.scheme not in ("socks5", "socks5h"):
+            raise ValueError(f"BDK only supports SOCKS5 proxies, got {proxy_info.scheme}")
+        if proxy_info.username is not None or proxy_info.password is not None:
+            raise ValueError("BDK does not support proxy authentication for Compact Block Filters")
+    return proxy_info
+
+
 def test_connection(network_config: NetworkConfig) -> ConnectionTestResult:
     """Test connection."""
-    proxy_info = ProxyInfo.parse(network_config.proxy_url) if network_config.proxy_url else None
+    try:
+        proxy_info = parse_network_proxy(network_config)
+    except ValueError as e:
+        return ConnectionTestResult(False, str(e))
 
     if network_config.server_type == BlockchainType.Electrum:
         try:
@@ -807,6 +821,8 @@ class NetworkSettingsUI(QWidget):
     def test_connection(self):
         """Test connection."""
         new_network_config = self.get_network_settings_from_ui()
+        if not self._validate_proxy(new_network_config):
+            return
         server_connection, mempool_server = self._test_connection(network_config=new_network_config)
 
         Message(
@@ -860,9 +876,19 @@ class NetworkSettingsUI(QWidget):
         self.edit_mempool_url.add_current_to_memory()
         self.proxy_url_edit.add_current_to_memory()
 
+    def _validate_proxy(self, network_config: NetworkConfig) -> bool:
+        try:
+            parse_network_proxy(network_config)
+        except ValueError as e:
+            Message(self.tr("Invalid proxy settings: {error}").format(error=str(e)), parent=self)
+            return False
+        return True
+
     def on_apply_click(self):
         """On apply click."""
         new_network_config = self.get_network_settings_from_ui()
+        if not self._validate_proxy(new_network_config):
+            return
         if (
             new_network_config.server_type == BlockchainType.CompactBlockFilter
             and new_network_config.peer_selection_mode == PeerSelectionMode.only_configured

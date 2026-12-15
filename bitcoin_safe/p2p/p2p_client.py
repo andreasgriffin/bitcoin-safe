@@ -475,8 +475,8 @@ class P2PClient(QObject):
                     host=peer.host,
                     port=peer.port,
                     rdns=scheme.endswith("h"),  # remote DNS if "…h"
-                    username=None,
-                    password=None,
+                    username=proxy_info.username,
+                    password=proxy_info.password,
                     proxy_host=proxy_info.host,
                     proxy_port=proxy_info.port,
                 ),

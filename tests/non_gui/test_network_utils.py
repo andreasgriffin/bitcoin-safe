@@ -43,7 +43,35 @@ from bitcoin_safe.network_utils import (
     resolve_host_addresses_async,
     resolve_host_endpoints,
     resolve_host_endpoints_async,
+    send_request_to_electrum_server,
 )
+
+
+def test_electrum_request_uses_authenticated_proxy(monkeypatch) -> None:
+    class FakeSocket:
+        def set_proxy(self, *args, **kwargs):
+            assert args == (2, "127.0.0.1", 9050)
+            assert kwargs == {"rdns": True, "username": "user@name", "password": "p:ass"}
+
+        def settimeout(self, timeout):
+            pass
+
+        def connect(self, address):
+            assert address == ("example.com", 50001)
+
+        def sendall(self, data):
+            pass
+
+        def recv(self, size):
+            return b'{"result": "ok"}\n'
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr("bitcoin_safe.network_utils.socks.socksocket", FakeSocket)
+    proxy = ProxyInfo.parse("socks5h://user%40name:p%3Aass@127.0.0.1:9050")
+
+    assert send_request_to_electrum_server("example.com", 50001, {}, False, proxy) == {"result": "ok"}
 
 
 def test_resolve_host_addresses_bypasses_dns_for_ip_literals(monkeypatch) -> None:

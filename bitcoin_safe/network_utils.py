@@ -390,14 +390,15 @@ def send_request_to_electrum_server(
     try:
         # Set up the proxy if provided.
         if proxy_info:
-            socks.set_default_proxy(
+            sock = socks.socksocket()
+            sock.set_proxy(
                 proxy_info.get_socks_scheme(),
                 proxy_info.host,
                 proxy_info.port,
                 rdns=(proxy_info.scheme == "socks5h"),
+                username=proxy_info.username,
+                password=proxy_info.password,
             )
-            # Create a socks socket instance directly.
-            sock = socks.socksocket()
             sock.settimeout(timeout)
             sock.connect((host, port))
         else:
