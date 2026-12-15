@@ -124,6 +124,44 @@ class AsyncHttpResponse:
     body: bytes
 
 
+async def connect_https_proxy(
+    host: str, port: int, proxy_info: ProxyInfo
+) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+    """Establish a verified TLS connection to the proxy, then request a CONNECT tunnel."""
+    if proxy_info.username is not None or proxy_info.password is not None:
+        raise ValueError("HTTPS proxy authentication is not supported")
+    if not host or any(c.isspace() or ord(c) < 32 or ord(c) == 127 or c in "/?#@" for c in host):
+        raise ValueError("Invalid destination host")
+    if not 1 <= port <= 65535:
+        raise ValueError("Invalid destination port")
+    assert proxy_info.host is not None, "Proxy information incomplete"
+    assert proxy_info.port is not None, "Proxy information incomplete"
+    host = host.encode("idna").decode("ascii")
+    if ":" in host and not host.startswith("["):
+        host = f"[{host}]"
+    authority = f"{host}:{port}"
+    reader, writer = await asyncio.open_connection(
+        proxy_info.host, proxy_info.port, ssl=ssl.create_default_context(), server_hostname=proxy_info.host
+    )
+    try:
+        writer.write(f"CONNECT {authority} HTTP/1.1\r\nHost: {authority}\r\n\r\n".encode("ascii"))
+        await writer.drain()
+        response = await reader.readuntil(b"\r\n\r\n")
+        status_line = response.split(b"\r\n", 1)[0].split(b" ", 2)
+        if (
+            len(status_line) < 2
+            or status_line[0] not in (b"HTTP/1.0", b"HTTP/1.1")
+            or len(status_line[1]) != 3
+            or not status_line[1].isdigit()
+            or not 200 <= int(status_line[1]) < 300
+        ):
+            raise ConnectionError("HTTPS proxy CONNECT failed")
+        return reader, writer
+    except BaseException:
+        writer.close()
+        raise
+
+
 def _aiohttp_session_kwargs(
     proxy_info: ProxyInfo | None, timeout: float
 ) -> tuple[dict[str, Any], dict[str, Any]]:

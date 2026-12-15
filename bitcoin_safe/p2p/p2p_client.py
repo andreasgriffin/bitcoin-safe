@@ -40,7 +40,6 @@ import logging
 import os
 import random
 import socket
-import ssl
 import struct
 import time
 from asyncio import StreamReader, StreamWriter
@@ -56,42 +55,10 @@ from PyQt6.QtCore import QObject, pyqtSignal
 from python_socks import ProxyType
 
 from bitcoin_safe.network_config import ConnectionInfo, Peer, Peers
+from bitcoin_safe.network_utils import connect_https_proxy
 from bitcoin_safe.util import default_timeout
 
 logger = logging.getLogger(__name__)
-
-
-async def _connect_https_proxy(peer: Peer, proxy_info: ProxyInfo) -> tuple[StreamReader, StreamWriter]:
-    """Establish a verified TLS connection to the proxy, then request a CONNECT tunnel."""
-    if proxy_info.username is not None or proxy_info.password is not None:
-        raise ValueError("P2P connections do not support HTTPS proxy authentication")
-    if not peer.host or any(c.isspace() or ord(c) < 32 or ord(c) == 127 or c in "/?#@" for c in peer.host):
-        raise ValueError("Invalid peer host")
-    if not 1 <= peer.port <= 65535:
-        raise ValueError("Invalid peer port")
-    assert proxy_info.host is not None, "Proxy information incomplete"
-    assert proxy_info.port is not None, "Proxy information incomplete"
-    authority = str(Peer(peer.host.encode("idna").decode("ascii"), peer.port))
-    reader, writer = await asyncio.open_connection(
-        proxy_info.host, proxy_info.port, ssl=ssl.create_default_context(), server_hostname=proxy_info.host
-    )
-    try:
-        writer.write(f"CONNECT {authority} HTTP/1.1\r\nHost: {authority}\r\n\r\n".encode("ascii"))
-        await writer.drain()
-        response = await reader.readuntil(b"\r\n\r\n")
-        status_line = response.split(b"\r\n", 1)[0].split(b" ", 2)
-        if (
-            len(status_line) < 2
-            or status_line[0] not in (b"HTTP/1.0", b"HTTP/1.1")
-            or len(status_line[1]) != 3
-            or not status_line[1].isdigit()
-            or not 200 <= int(status_line[1]) < 300
-        ):
-            raise ConnectionError("HTTPS proxy CONNECT failed")
-        return reader, writer
-    except BaseException:
-        writer.close()
-        raise
 
 
 @dataclass(frozen=True)
@@ -495,7 +462,9 @@ class P2PClient(QObject):
 
         scheme = proxy_info.scheme.lower()
         if scheme == "https":
-            return await asyncio.wait_for(_connect_https_proxy(peer, proxy_info), timeout=timeout)
+            return await asyncio.wait_for(
+                connect_https_proxy(peer.host, peer.port, proxy_info), timeout=timeout
+            )
         proxy_types = {
             "socks4": ProxyType.SOCKS4,
             "socks5": ProxyType.SOCKS5,

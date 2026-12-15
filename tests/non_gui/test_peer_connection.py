@@ -167,7 +167,7 @@ def test_p2p_connect_uses_http_connect_proxy(authenticated: bool) -> None:
 @pytest.mark.parametrize("userinfo", ["user:pass", "user", ":"])
 def test_p2p_connect_rejects_authenticated_https_proxy(userinfo: str) -> None:
     proxy = ProxyInfo.parse(f"https://{userinfo}@127.0.0.1:9050")
-    with pytest.raises(ValueError, match="P2P connections do not support HTTPS proxy authentication"):
+    with pytest.raises(ValueError, match="HTTPS proxy authentication is not supported"):
         asyncio.run(P2PClient._connect(Peer("example.com", 8333), proxy))
 
 
@@ -200,7 +200,7 @@ def test_p2p_connect_uses_verified_https_proxy(
     server_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     server_context.load_cert_chain(cert_path, key_path)
     client_context = ssl.create_default_context(cafile=str(cert_path) if trusted else None)
-    monkeypatch.setattr("bitcoin_safe.p2p.p2p_client.ssl.create_default_context", lambda: client_context)
+    monkeypatch.setattr("bitcoin_safe.network_utils.ssl.create_default_context", lambda: client_context)
 
     async def run_test() -> None:
         requests: list[bytes] = []
