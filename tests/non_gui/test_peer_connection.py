@@ -31,10 +31,17 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import ssl
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import bdkpython as bdk
 import pytest
 from bitcoin_safe_lib.proxy_info import ProxyInfo
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.x509.oid import NameOID
 from python_socks import ProxyType
 
 from bitcoin_safe.gui.qt.network_settings import main as network_settings_main
@@ -157,16 +164,97 @@ def test_p2p_connect_uses_http_connect_proxy(authenticated: bool) -> None:
     asyncio.run(run_test())
 
 
-def test_p2p_connect_rejects_https_proxy() -> None:
-    proxy = ProxyInfo.parse("https://user:pass@127.0.0.1:9050")
-    with pytest.raises(ValueError, match="Unsupported P2P proxy scheme: 'https'"):
+@pytest.mark.parametrize("userinfo", ["user:pass", "user", ":"])
+def test_p2p_connect_rejects_authenticated_https_proxy(userinfo: str) -> None:
+    proxy = ProxyInfo.parse(f"https://{userinfo}@127.0.0.1:9050")
+    with pytest.raises(ValueError, match="P2P connections do not support HTTPS proxy authentication"):
         asyncio.run(P2PClient._connect(Peer("example.com", 8333), proxy))
 
 
-def test_https_proxy_can_be_used_when_p2p_is_disabled() -> None:
+@pytest.mark.parametrize(("trusted", "status"), [(False, 200), (True, 200), (True, 407)])
+def test_p2p_connect_uses_verified_https_proxy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, trusted: bool, status: int
+) -> None:
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "localhost")])
+    now = datetime.now(UTC)
+    certificate = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - timedelta(minutes=1))
+        .not_valid_after(now + timedelta(days=1))
+        .add_extension(x509.SubjectAlternativeName([x509.DNSName("localhost")]), critical=False)
+        .sign(key, hashes.SHA256())
+    )
+    cert_path = tmp_path / "proxy.pem"
+    key_path = tmp_path / "proxy-key.pem"
+    cert_path.write_bytes(certificate.public_bytes(serialization.Encoding.PEM))
+    key_path.write_bytes(
+        key.private_bytes(
+            serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
+        )
+    )
+    server_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    server_context.load_cert_chain(cert_path, key_path)
+    client_context = ssl.create_default_context(cafile=str(cert_path) if trusted else None)
+    monkeypatch.setattr("bitcoin_safe.p2p.p2p_client.ssl.create_default_context", lambda: client_context)
+
+    async def run_test() -> None:
+        requests: list[bytes] = []
+
+        async def handle_proxy(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+            requests.append(await reader.readuntil(b"\r\n\r\n"))
+            writer.write(f"HTTP/1.1 {status} Response\r\n\r\n".encode())
+            await writer.drain()
+            if status != 200:
+                writer.close()
+                await writer.wait_closed()
+                return
+            assert await reader.readexactly(4) == b"ping"
+            writer.write(b"pong")
+            await writer.drain()
+            writer.close()
+            await writer.wait_closed()
+
+        server = await asyncio.start_server(handle_proxy, "127.0.0.1", 0, ssl=server_context)
+        async with server:
+            port = server.sockets[0].getsockname()[1]
+            proxy = ProxyInfo.parse(f"https://localhost:{port}")
+            if not trusted:
+                with pytest.raises(ssl.SSLCertVerificationError):
+                    await P2PClient._connect(Peer("example.com", 8333), proxy)
+                return
+            if status != 200:
+                with pytest.raises(ConnectionError, match="HTTPS proxy CONNECT failed"):
+                    await P2PClient._connect(Peer("example.com", 8333), proxy)
+                return
+            reader, writer = await P2PClient._connect(Peer("2001:db8::1", 8333), proxy)
+            writer.write(b"ping")
+            await writer.drain()
+            assert await reader.readexactly(4) == b"pong"
+            writer.close()
+            await writer.wait_closed()
+        assert requests == [b"CONNECT [2001:db8::1]:8333 HTTP/1.1\r\nHost: [2001:db8::1]:8333\r\n\r\n"]
+
+    asyncio.run(run_test())
+
+
+@pytest.mark.parametrize("listener", [P2pListenerType.automatic, P2pListenerType.deactive])
+def test_https_proxy_can_be_used_without_authentication(listener: P2pListenerType) -> None:
     config = NetworkConfig(network=bdk.Network.REGTEST)
     config.server_type = BlockchainType.Esplora
     config.proxy_url = "https://proxy.example:9050"
+    config.p2p_listener_type = listener
+    assert network_settings_main.parse_network_proxy(config) == ProxyInfo.parse(config.proxy_url)
+
+
+def test_authenticated_https_proxy_can_be_used_when_p2p_is_disabled() -> None:
+    config = NetworkConfig(network=bdk.Network.REGTEST)
+    config.server_type = BlockchainType.Esplora
+    config.proxy_url = "https://user:pass@proxy.example:9050"
     config.p2p_listener_type = P2pListenerType.deactive
     assert network_settings_main.parse_network_proxy(config) == ProxyInfo.parse(config.proxy_url)
 
@@ -178,7 +266,7 @@ def test_https_proxy_can_be_used_when_p2p_is_disabled() -> None:
         ("socks5://localhost:bad", BlockchainType.Electrum, "Port could not be cast"),
         ("socks5://user:pass@127.0.0.1:9050", BlockchainType.CompactBlockFilter, "proxy authentication"),
         ("http://127.0.0.1:8080", BlockchainType.CompactBlockFilter, "only supports SOCKS5"),
-        ("https://127.0.0.1:8080", BlockchainType.Esplora, "P2P connections do not support HTTPS"),
+        ("https://user:pass@127.0.0.1:8080", BlockchainType.Esplora, "HTTPS proxy authentication"),
     ],
 )
 def test_invalid_network_proxies_are_reported(proxy_url, server_type, error) -> None:
@@ -198,7 +286,7 @@ def test_invalid_network_proxies_are_reported(proxy_url, server_type, error) -> 
     [
         ("ftp://localhost:9050", BlockchainType.Electrum, "Unsupported proxy scheme"),
         ("socks5://user:pass@127.0.0.1:9050", BlockchainType.CompactBlockFilter, "proxy authentication"),
-        ("https://127.0.0.1:8080", BlockchainType.Esplora, "P2P connections do not support HTTPS"),
+        ("https://user:pass@127.0.0.1:8080", BlockchainType.Esplora, "HTTPS proxy authentication"),
     ],
 )
 def test_settings_actions_report_invalid_proxy_without_testing_or_applying(

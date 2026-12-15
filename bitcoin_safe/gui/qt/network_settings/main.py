@@ -173,9 +173,10 @@ def parse_network_proxy(network_config: NetworkConfig) -> ProxyInfo | None:
     if (
         proxy_info
         and proxy_info.scheme == "https"
+        and (proxy_info.username is not None or proxy_info.password is not None)
         and network_config.p2p_listener_type != P2pListenerType.deactive
     ):
-        raise ValueError("P2P connections do not support HTTPS proxies")
+        raise ValueError("P2P connections do not support HTTPS proxy authentication")
     return proxy_info
 
 
