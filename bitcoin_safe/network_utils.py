@@ -35,10 +35,13 @@ import json
 import logging
 import socket
 import ssl
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeoutError
 from dataclasses import dataclass
 from pathlib import Path
+from queue import Full, Queue
+from threading import Lock, Thread
+from time import monotonic
 from typing import Any, Literal
 from urllib.parse import unquote, urlparse
 
@@ -64,6 +67,47 @@ class ExternalPluginError(Exception):
 
 class RequestsGetException(ExternalPluginError):
     pass
+
+
+class BdkProxyResolver:
+    """Resolve BDK proxies on one reusable daemon thread, with at most one waiting job.
+
+    A stalled DNS lookup cannot create more threads, and cannot hold up app shutdown.
+    """
+
+    def __init__(self) -> None:
+        self._jobs: Queue[tuple[ProxyInfo, Future[bdk.Socks5Proxy]]] = Queue(maxsize=1)
+        self._lock = Lock()
+        self._worker: Thread | None = None
+
+    def _run(self) -> None:
+        while True:
+            proxy_info, result = self._jobs.get()
+            # A timed-out queued request must not trigger another DNS lookup later.
+            if not result.set_running_or_notify_cancel():
+                continue
+            try:
+                result.set_result(proxy_info.to_bdk())
+            except Exception as exc:
+                result.set_exception(exc)
+
+    def resolve(self, proxy_info: ProxyInfo, timeout: float = 5.0) -> bdk.Socks5Proxy:
+        result: Future[bdk.Socks5Proxy] = Future()
+        deadline = monotonic() + timeout
+        with self._lock:
+            if self._worker is None:
+                worker = Thread(target=self._run, daemon=True, name="bdk-proxy-resolver")
+                worker.start()
+                self._worker = worker
+        try:
+            self._jobs.put((proxy_info, result), timeout=max(0, deadline - monotonic()))
+            return result.result(timeout=max(0, deadline - monotonic()))
+        except (Full, FutureTimeoutError) as exc:
+            result.cancel()
+            raise TimeoutError("Timed out resolving the BDK proxy host") from exc
+
+
+bdk_proxy_resolver = BdkProxyResolver()
 
 
 class IpAddress(bdk.IpAddress):

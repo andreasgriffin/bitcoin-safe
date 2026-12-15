@@ -210,6 +210,24 @@ class MainWindow(UnlockableMainWindow):
         app = QApplication.instance()
         if isinstance(app, QApplication):
             apply_theme_mode(app, self.config.theme_mode)
+        if self.config.network_config.proxy_url:
+            try:
+                ProxyInfo.parse(self.config.network_config.proxy_url)
+            except ValueError:
+                self.config.network_config.proxy_url = None
+                self.config.save()
+                if (
+                    question_dialog(
+                        self.tr(
+                            "The saved proxy configuration was invalid and has been removed. "
+                            "Continuing will make network connections without a proxy.\n\n"
+                            "Do you want to shut down the application?"
+                        ),
+                        false_button=QMessageBox.StandardButton.No,
+                    )
+                    is not False
+                ):
+                    sys.exit(0)
         self.external_registry = ExternalPluginRegistry.from_config(self.config)
         self.new_startup_network: bdk.Network | None = None
         self._before_close_was_run = False

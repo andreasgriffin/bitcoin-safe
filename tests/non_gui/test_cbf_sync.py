@@ -30,49 +30,15 @@
 from __future__ import annotations
 
 import asyncio
-from threading import Event
-from time import monotonic
 from unittest.mock import Mock
 
 import bdkpython as bdk
 import pytest
 from bitcoin_safe_lib.proxy_info import ProxyInfo
 
-from bitcoin_safe.cbf.cbf_sync import (
-    CBF_NEW_WALLET_CHECKPOINT,
-    CBF_UPDATE_INTERVAL,
-    CbfSync,
-    _bdk_proxy_with_timeout,
-)
+from bitcoin_safe.cbf.cbf_sync import CBF_NEW_WALLET_CHECKPOINT, CBF_UPDATE_INTERVAL, CbfSync
 from bitcoin_safe.client import Client
 from bitcoin_safe.client_helpers import SyncStatus
-
-
-def test_cbf_proxy_conversion_times_out_without_waiting_for_dns(monkeypatch: pytest.MonkeyPatch) -> None:
-    started = Event()
-    release = Event()
-
-    def slow_conversion(self: ProxyInfo) -> bdk.Socks5Proxy:
-        started.set()
-        release.wait(2)
-        raise OSError("DNS unavailable")
-
-    monkeypatch.setattr(ProxyInfo, "to_bdk", slow_conversion)
-    monkeypatch.setattr("bitcoin_safe.cbf.cbf_sync.PROXY_RESOLUTION_TIMEOUT_SECONDS", 0.05)
-    start = monotonic()
-    try:
-        with pytest.raises(TimeoutError, match="Timed out resolving the CBF proxy host"):
-            _bdk_proxy_with_timeout(ProxyInfo("proxy.local", 9050))
-        assert started.is_set()
-        assert monotonic() - start < 1
-    finally:
-        release.set()
-
-
-def test_cbf_proxy_conversion_preserves_validation_errors() -> None:
-    with pytest.raises(ValueError, match="BDK does not support proxy authentication"):
-        _bdk_proxy_with_timeout(ProxyInfo.parse("socks5://alice:secret@127.0.0.1:9050"))
-    assert _bdk_proxy_with_timeout(ProxyInfo("127.0.0.1", 9050)).port == 9050
 
 
 def test_cbf_sync_close_shuts_down_node() -> None:
@@ -83,6 +49,26 @@ def test_cbf_sync_close_shuts_down_node() -> None:
     cbf_sync.close()
 
     cbf_sync.shutdown_node.assert_called_once_with()
+
+
+def test_cbf_builder_uses_bdk_proxy_resolver(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
+    wallet = Mock()
+    wallet.latest_checkpoint.return_value.height = 100
+    builder = Mock()
+    builder.scan_type.return_value = builder
+    builder.emit_update_every_n_blocks.return_value = builder
+    builder.socks5_proxy.return_value = builder
+    builder.connections.return_value = builder
+    monkeypatch.setattr("bitcoin_safe.cbf.cbf_sync.bdk.CbfBuilder", lambda: builder)
+    proxy = ProxyInfo("127.0.0.1", 9050)
+    resolved_proxy = proxy.to_bdk()
+    resolve = Mock(return_value=resolved_proxy)
+    monkeypatch.setattr("bitcoin_safe.cbf.cbf_sync.bdk_proxy_resolver.resolve", resolve)
+
+    CbfSync("test", wallet, [], tmp_path, proxy, 1).build_node()
+
+    resolve.assert_called_once_with(proxy)
+    builder.socks5_proxy.assert_called_once_with(proxy=resolved_proxy)
 
 
 @pytest.mark.parametrize(

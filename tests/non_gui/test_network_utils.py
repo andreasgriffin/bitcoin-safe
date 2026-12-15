@@ -31,12 +31,17 @@ from __future__ import annotations
 
 import asyncio
 import socket
+from threading import Event
+from time import monotonic
 from typing import Any
 
+import bdkpython as bdk
+import pytest
 from bitcoin_safe_lib.proxy_info import ProxyInfo
 
 from bitcoin_safe.network_utils import (
     AsyncHttpResponse,
+    BdkProxyResolver,
     ResolvedEndpoint,
     post_form_async,
     resolve_host_addresses,
@@ -45,6 +50,45 @@ from bitcoin_safe.network_utils import (
     resolve_host_endpoints_async,
     send_request_to_electrum_server,
 )
+
+
+def test_bdk_proxy_resolution_bounds_stalled_dns_and_retries(monkeypatch: pytest.MonkeyPatch) -> None:
+    started = Event()
+    release = Event()
+    finished = Event()
+    attempts: list[str] = []
+
+    def slow_conversion(self: ProxyInfo) -> bdk.Socks5Proxy:
+        attempts.append(self.host or "")
+        started.set()
+        release.wait(2)
+        finished.set()
+        raise OSError("DNS unavailable")
+
+    original_conversion = ProxyInfo.to_bdk
+    monkeypatch.setattr(ProxyInfo, "to_bdk", slow_conversion)
+    resolver = BdkProxyResolver()
+    start = monotonic()
+    try:
+        for _ in range(4):
+            with pytest.raises(TimeoutError, match="Timed out resolving the BDK proxy host"):
+                resolver.resolve(ProxyInfo("proxy.local", 9050), timeout=0.05)
+        assert started.is_set()
+        assert attempts == ["proxy.local"]
+        assert monotonic() - start < 1
+    finally:
+        release.set()
+        assert finished.wait(1)
+    monkeypatch.setattr(ProxyInfo, "to_bdk", original_conversion)
+    assert resolver.resolve(ProxyInfo("127.0.0.1", 9050), timeout=1).port == 9050
+    assert attempts == ["proxy.local"]
+
+
+def test_bdk_proxy_resolution_preserves_validation_errors() -> None:
+    resolver = BdkProxyResolver()
+    with pytest.raises(ValueError, match="BDK does not support proxy authentication"):
+        resolver.resolve(ProxyInfo.parse("socks5://alice:secret@127.0.0.1:9050"))
+    assert resolver.resolve(ProxyInfo("127.0.0.1", 9050)).port == 9050
 
 
 def test_electrum_request_uses_authenticated_proxy(monkeypatch) -> None:
