@@ -31,7 +31,10 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from concurrent.futures import Future
+from concurrent.futures import TimeoutError as FutureTimeoutError
 from pathlib import Path
+from threading import Thread
 from typing import cast
 
 import bdkpython as bdk
@@ -44,6 +47,7 @@ from bitcoin_safe.descriptors import get_recovery_point
 logger = logging.getLogger(__name__)
 
 CBF_UPDATE_INTERVAL = 10_000
+PROXY_RESOLUTION_TIMEOUT_SECONDS = 5.0
 # Mainnet only; refreshed locally by .update_version.py.
 CBF_NEW_WALLET_CHECKPOINT: tuple[int, str] | None = (
     979232,
@@ -55,6 +59,23 @@ PERSISTENCE_FILES = [
     Path("./data/signet/headers.db"),
     Path("./data/signet/peers.db"),
 ]
+
+
+def _bdk_proxy_with_timeout(proxy_info: ProxyInfo) -> bdk.Socks5Proxy:
+    """Bound DNS resolution until the shared proxy library includes its own timeout."""
+    result: Future[bdk.Socks5Proxy] = Future()
+
+    def convert() -> None:
+        try:
+            result.set_result(proxy_info.to_bdk())
+        except Exception as exc:
+            result.set_exception(exc)
+
+    Thread(target=convert, daemon=True).start()
+    try:
+        return result.result(timeout=PROXY_RESOLUTION_TIMEOUT_SECONDS)
+    except FutureTimeoutError as exc:
+        raise TimeoutError("Timed out resolving the CBF proxy host") from exc
 
 
 class CbfSync:
@@ -255,7 +276,7 @@ class CbfSync:
             .emit_update_every_n_blocks(CBF_UPDATE_INTERVAL)
         )
         if self.proxy_info:
-            builder = builder.socks5_proxy(proxy=self.proxy_info.to_bdk())
+            builder = builder.socks5_proxy(proxy=_bdk_proxy_with_timeout(self.proxy_info))
         if self.peers:
             builder = builder.peers(self.peers)
         if self.only_configured_peers:

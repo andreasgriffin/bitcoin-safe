@@ -484,8 +484,14 @@ class NetworkConfig(BaseSaveableClass):
             server_name = f"{self.server_type.name}"
 
         if self.proxy_url:
+            try:
+                proxy = ProxyInfo.parse(self.proxy_url)
+                host = f"[{proxy.host}]" if proxy.host and ":" in proxy.host else proxy.host
+                proxy_description = f"{host}:{proxy.port}"
+            except ValueError:
+                proxy_description = translate("network_config", "invalid proxy")
             return translate("network_config", "{server_name} via the proxy {proxy}").format(
-                server_name=server_name, proxy=self.proxy_url
+                server_name=server_name, proxy=proxy_description
             )
         else:
             return translate("network_config", "{server_name}").format(server_name=server_name)

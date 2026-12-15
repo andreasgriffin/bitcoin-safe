@@ -68,6 +68,28 @@ class _Writer:
         return None
 
 
+@pytest.mark.parametrize(
+    ("proxy_url", "displayed_proxy"),
+    [
+        ("socks5h://alice:secret@proxy.example:9050", "proxy.example:9050"),
+        ("socks5h://ali%40ce:p%3Aass@[::1]:9050", "[::1]:9050"),
+        ("localhost:9050", "localhost:9050"),
+        ("socks5h://alice:secret@proxy.example:bad", "invalid proxy"),
+    ],
+)
+def test_network_description_redacts_proxy_credentials(proxy_url: str, displayed_proxy: str) -> None:
+    config = NetworkConfig(network=bdk.Network.REGTEST)
+    config.proxy_url = proxy_url
+
+    description = config.description_short()
+
+    assert displayed_proxy in description
+    assert "alice" not in description
+    assert "secret" not in description
+    assert "ali%40ce" not in description
+    assert "p%3Aass" not in description
+
+
 def test_p2p_connect_uses_authenticated_proxy(monkeypatch) -> None:
     async def fake_open_connection(**kwargs):
         assert kwargs == {
