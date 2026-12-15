@@ -37,6 +37,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from bitcoin_qr_tools.unified_encoder import QrExportType, QrExportTypes
+from bitcoin_usb.signer_models import SignerModels
 
 logger = logging.getLogger(__name__)
 
@@ -173,9 +174,9 @@ class HardwareSigners:
         bluetooth=FeatureLevel.supported,
     )
     coldcard = HardwareSigner(
-        id="coldcard",
-        brand_name="Coinkite",
-        display_name="Coldcard-Mk4",
+        id=SignerModels.coldcard.id,
+        brand_name=SignerModels.coldcard.brand_name,
+        display_name=SignerModels.coldcard.display_name,
         qr_types=[],
         descriptor_export_types=[DescriptorExportTypes.coldcard],
         usb=FeatureLevel.supported,
@@ -185,9 +186,9 @@ class HardwareSigners:
         release_date=date(2022, 4, 1),
     )
     coldcard_mk5 = HardwareSigner(
-        id="coldcard_mk5",
-        brand_name="Coinkite",
-        display_name="Coldcard-Mk5",
+        id=SignerModels.coldcard_mk5.id,
+        brand_name=SignerModels.coldcard_mk5.brand_name,
+        display_name=SignerModels.coldcard_mk5.display_name,
         qr_types=[],
         descriptor_export_types=[DescriptorExportTypes.coldcard],
         usb=FeatureLevel.supported,
@@ -197,9 +198,9 @@ class HardwareSigners:
         release_date=date(2026, 3, 10),
     )
     q = HardwareSigner(
-        id="q",
-        brand_name="Coinkite",
-        display_name="Q",
+        id=SignerModels.q.id,
+        brand_name=SignerModels.q.brand_name,
+        display_name=SignerModels.q.display_name,
         qr_types=[
             QrExportTypes.bbqr,
             DescriptorQrExportTypes.coldcard_legacy,
@@ -214,9 +215,9 @@ class HardwareSigners:
         release_date=date(2024, 3, 1),
     )
     bitbox02 = HardwareSigner(
-        id="bitbox02",
-        brand_name="Shift Crypto",
-        display_name="BitBox02",
+        id=SignerModels.bitbox02.id,
+        brand_name=SignerModels.bitbox02.brand_name,
+        display_name=SignerModels.bitbox02.display_name,
         qr_types=[],
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
@@ -226,9 +227,9 @@ class HardwareSigners:
         release_date=date(2019, 9, 25),
     )
     bitbox02_nova = HardwareSigner(
-        id="bitbox02_nova",
-        brand_name="Shift Crypto",
-        display_name="BitBox02 Nova",
+        id=SignerModels.bitbox02_nova.id,
+        brand_name=SignerModels.bitbox02_nova.brand_name,
+        display_name=SignerModels.bitbox02_nova.display_name,
         qr_types=[],
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
@@ -238,9 +239,9 @@ class HardwareSigners:
         release_date=date(2025, 6, 20),
     )
     jade = HardwareSigner(
-        id="jade",
-        brand_name="Blockstream",
-        display_name="Jade",
+        id=SignerModels.jade.id,
+        brand_name=SignerModels.jade.brand_name,
+        display_name=SignerModels.jade.display_name,
         qr_types=[QrExportTypes.ur, DescriptorQrExportTypes.default, SignMessageRequestQrExportTypes.text],
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
@@ -251,9 +252,9 @@ class HardwareSigners:
         release_date=date(2021, 1, 3),
     )
     jade_plus = HardwareSigner(
-        id="jade_plus",
-        brand_name="Blockstream",
-        display_name="Jade Plus",
+        id=SignerModels.jade_plus.id,
+        brand_name=SignerModels.jade_plus.brand_name,
+        display_name=SignerModels.jade_plus.display_name,
         qr_types=[QrExportTypes.ur, DescriptorQrExportTypes.default, SignMessageRequestQrExportTypes.text],
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
@@ -264,9 +265,9 @@ class HardwareSigners:
         release_date=date(2025, 1, 3),
     )
     metrovault = HardwareSigner(
-        id="metrovault",
-        brand_name="MetroVault",
-        display_name="MetroVault",
+        id=SignerModels.metrovault.id,
+        brand_name=SignerModels.metrovault.brand_name,
+        display_name=SignerModels.metrovault.display_name,
         qr_types=[
             QrExportTypes.bbqr,
             QrExportTypes.ur,
@@ -281,9 +282,9 @@ class HardwareSigners:
         release_date=date(2025, 12, 7),
     )
     passport = HardwareSigner(
-        id="passport",
-        brand_name="Foundation",
-        display_name="Passport Core",
+        id=SignerModels.passport.id,
+        brand_name=SignerModels.passport.brand_name,
+        display_name=SignerModels.passport.display_name,
         qr_types=[QrExportTypes.ur, DescriptorQrExportTypes.default, SignMessageRequestQrExportTypes.text],
         descriptor_export_types=[DescriptorExportTypes.default],
         usb=FeatureLevel.not_capable,
@@ -293,9 +294,9 @@ class HardwareSigners:
         release_date=date(2022, 4, 1),
     )
     passport_prime = HardwareSigner(
-        id="passport_prime",
-        brand_name="Foundation",
-        display_name="Passport Prime",
+        id=SignerModels.passport_prime.id,
+        brand_name=SignerModels.passport_prime.brand_name,
+        display_name=SignerModels.passport_prime.display_name,
         qr_types=[QrExportTypes.ur, DescriptorQrExportTypes.default, SignMessageRequestQrExportTypes.text],
         descriptor_export_types=[DescriptorExportTypes.default],
         usb=FeatureLevel.not_capable,
@@ -305,9 +306,9 @@ class HardwareSigners:
         release_date=date(2026, 3, 1),
     )
     keystone = HardwareSigner(
-        id="keystone",
-        brand_name="Keystone",
-        display_name="Keystone",
+        id=SignerModels.keystone.id,
+        brand_name=SignerModels.keystone.brand_name,
+        display_name=SignerModels.keystone.display_name,
         qr_types=[QrExportTypes.ur, DescriptorQrExportTypes.default, SignMessageRequestQrExportTypes.text],
         descriptor_export_types=[DescriptorExportTypes.default],
         usb=FeatureLevel.not_capable,
@@ -317,9 +318,9 @@ class HardwareSigners:
         release_date=date(2021, 6, 1),
     )
     trezor5 = HardwareSigner(
-        id="trezor_safe_5",
-        brand_name="Trezor",
-        display_name="Safe 5",
+        id=SignerModels.trezor5.id,
+        brand_name=SignerModels.trezor5.brand_name,
+        display_name=SignerModels.trezor5.display_name,
         qr_types=[],
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
@@ -329,9 +330,9 @@ class HardwareSigners:
         release_date=date(2024, 6, 14),
     )
     trezor3 = HardwareSigner(
-        id="trezor_safe_3",
-        brand_name="Trezor",
-        display_name="Safe 3",
+        id=SignerModels.trezor3.id,
+        brand_name=SignerModels.trezor3.brand_name,
+        display_name=SignerModels.trezor3.display_name,
         qr_types=[],
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
@@ -341,9 +342,9 @@ class HardwareSigners:
         release_date=date(2023, 10, 12),
     )
     trezor7 = HardwareSigner(
-        id="trezor_safe_7",
-        brand_name="Trezor",
-        display_name="Safe 7",
+        id=SignerModels.trezor7.id,
+        brand_name=SignerModels.trezor7.brand_name,
+        display_name=SignerModels.trezor7.display_name,
         qr_types=[],
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
@@ -353,9 +354,9 @@ class HardwareSigners:
         release_date=date(2025, 10, 21),
     )
     ledger = HardwareSigner(
-        id="ledger",
-        brand_name="Ledger",
-        display_name="Nano S",
+        id=SignerModels.ledger.id,
+        brand_name=SignerModels.ledger.brand_name,
+        display_name=SignerModels.ledger.display_name,
         qr_types=[],
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
@@ -365,9 +366,9 @@ class HardwareSigners:
         release_date=date(2016, 6, 1),
     )
     ledger_nano_s_plus = HardwareSigner(
-        id="ledger_nano_s_plus",
-        brand_name="Ledger",
-        display_name="Nano S Plus",
+        id=SignerModels.ledger_nano_s_plus.id,
+        brand_name=SignerModels.ledger_nano_s_plus.brand_name,
+        display_name=SignerModels.ledger_nano_s_plus.display_name,
         qr_types=[],
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
@@ -377,9 +378,9 @@ class HardwareSigners:
         release_date=date(2022, 4, 1),
     )
     ledger_flex = HardwareSigner(
-        id="ledger_flex",
-        brand_name="Ledger",
-        display_name="Flex",
+        id=SignerModels.ledger_flex.id,
+        brand_name=SignerModels.ledger_flex.brand_name,
+        display_name=SignerModels.ledger_flex.display_name,
         qr_types=[],
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
@@ -389,9 +390,9 @@ class HardwareSigners:
         release_date=date(2024, 7, 26),
     )
     ledger_x = HardwareSigner(
-        id="ledger_x",
-        brand_name="Ledger",
-        display_name="X",
+        id=SignerModels.ledger_x.id,
+        brand_name=SignerModels.ledger_x.brand_name,
+        display_name=SignerModels.ledger_x.display_name,
         qr_types=[],
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
@@ -401,9 +402,9 @@ class HardwareSigners:
         release_date=date(2019, 5, 15),
     )
     specterdiy = HardwareSigner(
-        id="specterdiy",
-        brand_name="Specter",
-        display_name="Specter-DIY",
+        id=SignerModels.specterdiy.id,
+        brand_name=SignerModels.specterdiy.brand_name,
+        display_name=SignerModels.specterdiy.display_name,
         qr_types=[QrExportTypes.ur, DescriptorQrExportTypes.specterdiy, SignMessageRequestQrExportTypes.text],
         descriptor_export_types=[DescriptorExportTypes.specterdiy],
         usb=FeatureLevel.not_capable,
@@ -413,9 +414,9 @@ class HardwareSigners:
         release_date=date(2020, 2, 27),
     )
     seedsigner = HardwareSigner(
-        id="seedsigner",
-        brand_name="SeedSigner",
-        display_name="SeedSigner",
+        id=SignerModels.seedsigner.id,
+        brand_name=SignerModels.seedsigner.brand_name,
+        display_name=SignerModels.seedsigner.display_name,
         qr_types=[
             QrExportTypes.ur,
         ],
@@ -427,9 +428,9 @@ class HardwareSigners:
         release_date=date(2020, 12, 20),
     )
     krux_diy = HardwareSigner(
-        id="krux",
-        brand_name="Krux",
-        display_name="Krux DIY",
+        id=SignerModels.krux_diy.id,
+        brand_name=SignerModels.krux_diy.brand_name,
+        display_name=SignerModels.krux_diy.display_name,
         qr_types=[
             QrExportTypes.ur,
             QrExportTypes.bbqr,
@@ -447,9 +448,9 @@ class HardwareSigners:
         release_date=date(2022, 3, 31),
     )
     keycard_shell = HardwareSigner(
-        id="keycard_shell",
-        brand_name="Keycard",
-        display_name="Shell",
+        id=SignerModels.keycard_shell.id,
+        brand_name=SignerModels.keycard_shell.brand_name,
+        display_name=SignerModels.keycard_shell.display_name,
         qr_types=[QrExportTypes.ur, DescriptorQrExportTypes.default],
         descriptor_export_types=[DescriptorExportTypes.default],
         usb=FeatureLevel.supported,

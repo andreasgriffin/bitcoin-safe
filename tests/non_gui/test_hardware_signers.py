@@ -103,3 +103,32 @@ def test_trezor_models_keep_shared_screenshot_assets() -> None:
     assert HardwareSigners.trezor7.register_multisig_decriptor_png == (
         "trezor-register-multisig-decriptor.png"
     )
+
+
+def test_persisted_signer_ids_remain_stable() -> None:
+    """Keystores store these IDs, so sharing their definitions must not rename them."""
+    assert {signer.id for signer in HardwareSigners.as_list()} == {
+        "generic",
+        "coldcard",
+        "coldcard_mk5",
+        "q",
+        "bitbox02",
+        "bitbox02_nova",
+        "jade",
+        "jade_plus",
+        "metrovault",
+        "passport",
+        "passport_prime",
+        "keystone",
+        "trezor_safe_5",
+        "trezor_safe_3",
+        "trezor_safe_7",
+        "ledger",
+        "ledger_nano_s_plus",
+        "ledger_flex",
+        "ledger_x",
+        "specterdiy",
+        "seedsigner",
+        "krux",
+        "keycard_shell",
+    }
