@@ -489,6 +489,17 @@ class NetworkConfig(BaseSaveableClass):
             raise ValueError("P2P connections do not support HTTPS proxy authentication")
         return proxy
 
+    def proxy_description(self) -> str | None:
+        """Describe the proxy endpoint without exposing credentials."""
+        if not self.proxy_url:
+            return None
+        try:
+            proxy = ProxyInfo.parse(self.proxy_url)
+        except ValueError:
+            return translate("network_config", "invalid proxy")
+        host = f"[{proxy.host}]" if proxy.host and ":" in proxy.host else proxy.host
+        return f"{host}:{proxy.port}"
+
     def description_short(self):
         """Description short."""
         server_name = ""
@@ -503,13 +514,7 @@ class NetworkConfig(BaseSaveableClass):
         elif self.server_type == BlockchainType.RPC:
             server_name = f"{self.server_type.name}"
 
-        if self.proxy_url:
-            try:
-                proxy = ProxyInfo.parse(self.proxy_url)
-                host = f"[{proxy.host}]" if proxy.host and ":" in proxy.host else proxy.host
-                proxy_description = f"{host}:{proxy.port}"
-            except ValueError:
-                proxy_description = translate("network_config", "invalid proxy")
+        if proxy_description := self.proxy_description():
             return translate("network_config", "{server_name} via the proxy {proxy}").format(
                 server_name=server_name, proxy=proxy_description
             )

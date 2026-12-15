@@ -29,12 +29,18 @@
 
 from __future__ import annotations
 
+import logging
+from unittest.mock import Mock
+
+import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.gui.qt.cbf_progress_bar import CBFProgressBar
+from bitcoin_safe.gui.qt.main import MainWindow
 from bitcoin_safe.gui.qt.network_map_widget import NetworkMapWidget
+from bitcoin_safe.gui.qt.qt_wallet import QTWallet
 
 from ...helpers import TestConfig
 from .helpers import main_window_context
@@ -89,3 +95,35 @@ def test_network_map_tool_tab_is_lazy_and_reusable(qtbot: QtBot, test_config: Te
 
         main_window.refresh_global_network_map()
         QApplication.processEvents()
+
+
+@pytest.mark.parametrize(
+    ("proxy_url", "expected"),
+    [
+        ("socks5h://alice:secret@proxy.example:9050", "proxy.example:9050"),
+        ("socks5h://ali%40ce:p%3Aass@[::1]:9050", "[::1]:9050"),
+        ("socks5h://alice:secret@proxy.example:bad", "invalid proxy"),
+        (None, "Monitoring the p2p bitcoin network"),
+    ],
+)
+def test_wallet_tooltip_and_log_do_not_expose_proxy_credentials(
+    test_config: TestConfig, caplog: pytest.LogCaptureFixture, proxy_url: str | None, expected: str
+) -> None:
+    test_config.network_config.proxy_url = proxy_url
+    wallet = Mock(spec=QTWallet)
+    root = Mock()
+    root.data = wallet
+    window = Mock()
+    window.config = test_config
+    window.tab_wallets.roots = [root]
+    window.tr.side_effect = lambda text: text
+
+    with caplog.at_level(logging.DEBUG, logger="bitcoin_safe.gui.qt.main"):
+        MainWindow.on_set_tab_properties(window, wallet, "Wallet", "connected.svg", "Connected")
+
+    tooltip = root.setToolTip.call_args.args[0]
+    assert expected in tooltip
+    assert expected in caplog.text
+    for secret in ("alice", "secret", "ali%40ce", "p%3Aass"):
+        assert secret not in tooltip
+        assert secret not in caplog.text

@@ -2899,11 +2899,12 @@ class MainWindow(UnlockableMainWindow):
                     isinstance(tab, QTWallet)
                     and self.config.network_config.p2p_listener_type != P2pListenerType.deactive
                 ):
+                    proxy_description = self.config.network_config.proxy_description()
                     tooltip += "\n" + (
                         self.tr("Monitoring the p2p bitcoin network via the proxy {proxy}").format(
-                            proxy=self.config.network_config.proxy_url
+                            proxy=proxy_description
                         )
-                        if self.config.network_config.proxy_url
+                        if proxy_description
                         else self.tr("Monitoring the p2p bitcoin network")
                     )
 
