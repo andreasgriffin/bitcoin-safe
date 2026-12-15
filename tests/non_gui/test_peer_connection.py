@@ -30,13 +30,15 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 
 import bdkpython as bdk
 import pytest
 from bitcoin_safe_lib.proxy_info import ProxyInfo
+from python_socks import ProxyType
 
 from bitcoin_safe.gui.qt.network_settings import main as network_settings_main
-from bitcoin_safe.network_config import NetworkConfig, Peer, Peers, PeerSelectionMode
+from bitcoin_safe.network_config import NetworkConfig, P2pListenerType, Peer, Peers, PeerSelectionMode
 from bitcoin_safe.p2p.p2p_client import (
     P2PClient,
     PeerConnectionResult,
@@ -90,12 +92,21 @@ def test_network_description_redacts_proxy_credentials(proxy_url: str, displayed
     assert "p%3Aass" not in description
 
 
-def test_p2p_connect_uses_authenticated_proxy(monkeypatch) -> None:
+@pytest.mark.parametrize(
+    ("scheme", "proxy_type", "rdns"),
+    [
+        ("socks4", ProxyType.SOCKS4, False),
+        ("socks5", ProxyType.SOCKS5, False),
+        ("socks5h", ProxyType.SOCKS5, True),
+    ],
+)
+def test_p2p_connect_uses_authenticated_proxy(monkeypatch, scheme, proxy_type, rdns) -> None:
     async def fake_open_connection(**kwargs):
         assert kwargs == {
             "host": "example.com",
             "port": 8333,
-            "rdns": True,
+            "rdns": rdns,
+            "proxy_type": proxy_type,
             "username": "user@name",
             "password": "p:ass",
             "proxy_host": "127.0.0.1",
@@ -104,11 +115,60 @@ def test_p2p_connect_uses_authenticated_proxy(monkeypatch) -> None:
         return _Reader(), _Writer()
 
     monkeypatch.setattr("bitcoin_safe.p2p.p2p_client.socks_open_connection", fake_open_connection)
-    proxy = ProxyInfo.parse("socks5h://user%40name:p%3Aass@127.0.0.1:9050")
+    proxy = ProxyInfo.parse(f"{scheme}://user%40name:p%3Aass@127.0.0.1:9050")
 
     reader, writer = asyncio.run(P2PClient._connect(Peer("example.com", 8333), proxy))
     assert isinstance(reader, _Reader)
     assert isinstance(writer, _Writer)
+
+
+@pytest.mark.parametrize("authenticated", [False, True])
+def test_p2p_connect_uses_http_connect_proxy(authenticated: bool) -> None:
+    async def run_test() -> None:
+        requests: list[bytes] = []
+
+        async def handle_proxy(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+            requests.append(await reader.readuntil(b"\r\n\r\n"))
+            writer.write(b"HTTP/1.1 200 Connection Established\r\n\r\n")
+            await writer.drain()
+            assert await reader.readexactly(4) == b"ping"
+            writer.write(b"pong")
+            await writer.drain()
+            writer.close()
+            await writer.wait_closed()
+
+        server = await asyncio.start_server(handle_proxy, "127.0.0.1", 0)
+        async with server:
+            port = server.sockets[0].getsockname()[1]
+            userinfo = "user%40name:p%3Aass@" if authenticated else ""
+            proxy = ProxyInfo.parse(f"http://{userinfo}127.0.0.1:{port}")
+            reader, writer = await P2PClient._connect(Peer("example.com", 8333), proxy)
+            writer.write(b"ping")
+            await writer.drain()
+            assert await reader.readexactly(4) == b"pong"
+            writer.close()
+            await writer.wait_closed()
+
+        assert len(requests) == 1
+        assert requests[0].startswith(b"CONNECT example.com:8333 HTTP/1.1\r\n")
+        authorization = b"proxy-authorization: basic " + base64.b64encode(b"user@name:p:ass").lower()
+        assert (authorization in requests[0].lower()) == authenticated
+
+    asyncio.run(run_test())
+
+
+def test_p2p_connect_rejects_https_proxy() -> None:
+    proxy = ProxyInfo.parse("https://user:pass@127.0.0.1:9050")
+    with pytest.raises(ValueError, match="Unsupported P2P proxy scheme: 'https'"):
+        asyncio.run(P2PClient._connect(Peer("example.com", 8333), proxy))
+
+
+def test_https_proxy_can_be_used_when_p2p_is_disabled() -> None:
+    config = NetworkConfig(network=bdk.Network.REGTEST)
+    config.server_type = BlockchainType.Esplora
+    config.proxy_url = "https://proxy.example:9050"
+    config.p2p_listener_type = P2pListenerType.deactive
+    assert network_settings_main.parse_network_proxy(config) == ProxyInfo.parse(config.proxy_url)
 
 
 @pytest.mark.parametrize(
@@ -118,6 +178,7 @@ def test_p2p_connect_uses_authenticated_proxy(monkeypatch) -> None:
         ("socks5://localhost:bad", BlockchainType.Electrum, "Port could not be cast"),
         ("socks5://user:pass@127.0.0.1:9050", BlockchainType.CompactBlockFilter, "proxy authentication"),
         ("http://127.0.0.1:8080", BlockchainType.CompactBlockFilter, "only supports SOCKS5"),
+        ("https://127.0.0.1:8080", BlockchainType.Esplora, "P2P connections do not support HTTPS"),
     ],
 )
 def test_invalid_network_proxies_are_reported(proxy_url, server_type, error) -> None:
@@ -137,6 +198,7 @@ def test_invalid_network_proxies_are_reported(proxy_url, server_type, error) -> 
     [
         ("ftp://localhost:9050", BlockchainType.Electrum, "Unsupported proxy scheme"),
         ("socks5://user:pass@127.0.0.1:9050", BlockchainType.CompactBlockFilter, "proxy authentication"),
+        ("https://127.0.0.1:8080", BlockchainType.Esplora, "P2P connections do not support HTTPS"),
     ],
 )
 def test_settings_actions_report_invalid_proxy_without_testing_or_applying(

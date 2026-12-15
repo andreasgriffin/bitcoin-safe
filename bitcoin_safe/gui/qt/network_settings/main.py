@@ -170,6 +170,12 @@ def parse_network_proxy(network_config: NetworkConfig) -> ProxyInfo | None:
             raise ValueError(f"BDK only supports SOCKS5 proxies, got {proxy_info.scheme}")
         if proxy_info.username is not None or proxy_info.password is not None:
             raise ValueError("BDK does not support proxy authentication for Compact Block Filters")
+    if (
+        proxy_info
+        and proxy_info.scheme == "https"
+        and network_config.p2p_listener_type != P2pListenerType.deactive
+    ):
+        raise ValueError("P2P connections do not support HTTPS proxies")
     return proxy_info
 
 
