@@ -33,15 +33,14 @@ import asyncio
 import ipaddress
 import json
 import logging
-import multiprocessing
 import socket
 import ssl
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeoutError
-from dataclasses import dataclass, replace
-from multiprocessing.connection import Connection
+from dataclasses import dataclass
 from pathlib import Path
-from threading import BoundedSemaphore
+from queue import Full, Queue
+from threading import Lock, Thread
 from time import monotonic
 from typing import Any, Literal
 from urllib.parse import unquote, urlparse
@@ -70,61 +69,42 @@ class RequestsGetException(ExternalPluginError):
     pass
 
 
-def _resolve_bdk_proxy_host(host: str, result: Connection) -> None:
-    """Resolve in a separate process so a stuck system resolver can be terminated."""
-    try:
-        result.send((socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)[0][4][0], None))
-    except OSError as exc:
-        result.send((None, str(exc)))
-    finally:
-        result.close()
-
-
 class BdkProxyResolver:
-    """Bound concurrent DNS lookups and terminate them when their deadline expires."""
+    """Resolve BDK proxies on one reusable daemon thread, with at most one waiting job.
+
+    A stalled DNS lookup cannot create more threads, and cannot hold up app shutdown.
+    """
 
     def __init__(self) -> None:
-        self._slots = BoundedSemaphore(4)
-        self._context = multiprocessing.get_context("spawn")
+        self._jobs: Queue[tuple[ProxyInfo, Future[bdk.Socks5Proxy]]] = Queue(maxsize=1)
+        self._lock = Lock()
+        self._worker: Thread | None = None
+
+    def _run(self) -> None:
+        while True:
+            proxy_info, result = self._jobs.get()
+            # A timed-out queued request must not trigger another DNS lookup later.
+            if not result.set_running_or_notify_cancel():
+                continue
+            try:
+                result.set_result(proxy_info.to_bdk())
+            except Exception as exc:
+                result.set_exception(exc)
 
     def resolve(self, proxy_info: ProxyInfo, timeout: float = 5.0) -> bdk.Socks5Proxy:
-        # Validate the proxy before starting a process, without resolving its hostname.
-        proxy_info.get_url()
-        replace(proxy_info, host="127.0.0.1").to_bdk()
-        assert proxy_info.host is not None
-        if is_ip_address(proxy_info.host):
-            return proxy_info.to_bdk()
-
+        result: Future[bdk.Socks5Proxy] = Future()
         deadline = monotonic() + timeout
-        if not self._slots.acquire(timeout=max(0, deadline - monotonic())):
-            raise TimeoutError("Timed out resolving the BDK proxy host")
+        with self._lock:
+            if self._worker is None:
+                worker = Thread(target=self._run, daemon=True, name="bdk-proxy-resolver")
+                worker.start()
+                self._worker = worker
         try:
-            reader, writer = self._context.Pipe(duplex=False)
-            process = self._context.Process(
-                target=_resolve_bdk_proxy_host, args=(proxy_info.host, writer), daemon=True
-            )
-            try:
-                process.start()
-                writer.close()
-                if not reader.poll(max(0, deadline - monotonic())):
-                    raise TimeoutError("Timed out resolving the BDK proxy host")
-                try:
-                    address, error = reader.recv()
-                except EOFError as exc:
-                    raise OSError("BDK proxy host resolver exited unexpectedly") from exc
-                if error is not None:
-                    raise OSError(error)
-                return replace(proxy_info, host=address).to_bdk()
-            finally:
-                reader.close()
-                writer.close()
-                if process.pid is not None:
-                    if process.is_alive():
-                        process.terminate()
-                    process.join()
-                    process.close()
-        finally:
-            self._slots.release()
+            self._jobs.put((proxy_info, result), timeout=max(0, deadline - monotonic()))
+            return result.result(timeout=max(0, deadline - monotonic()))
+        except (Full, FutureTimeoutError) as exc:
+            result.cancel()
+            raise TimeoutError("Timed out resolving the BDK proxy host") from exc
 
 
 bdk_proxy_resolver = BdkProxyResolver()

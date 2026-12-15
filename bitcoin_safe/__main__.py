@@ -29,14 +29,9 @@
 
 import argparse
 import logging
-import multiprocessing
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
-
-# Frozen multiprocessing workers must exit before application initialization.
-if __name__ == "__main__":
-    multiprocessing.freeze_support()
 
 # all import must be absolute, because this is the entry script for pyinstaller
 from bitcoin_safe.logging_setup import setup_logging
