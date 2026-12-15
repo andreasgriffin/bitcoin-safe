@@ -41,6 +41,7 @@ from bitcoin_safe.gui.qt.cbf_progress_bar import CBFProgressBar
 from bitcoin_safe.gui.qt.main import MainWindow
 from bitcoin_safe.gui.qt.network_map_widget import NetworkMapWidget
 from bitcoin_safe.gui.qt.qt_wallet import QTWallet
+from bitcoin_safe.network_config import P2pListenerType
 
 from ...helpers import TestConfig
 from .helpers import main_window_context
@@ -107,9 +108,11 @@ def test_network_map_tool_tab_is_lazy_and_reusable(qtbot: QtBot, test_config: Te
     ],
 )
 def test_wallet_tooltip_and_log_do_not_expose_proxy_credentials(
-    test_config: TestConfig, caplog: pytest.LogCaptureFixture, proxy_url: str | None, expected: str
+    caplog: pytest.LogCaptureFixture, proxy_url: str | None, expected: str
 ) -> None:
+    test_config = TestConfig()
     test_config.network_config.proxy_url = proxy_url
+    test_config.network_config.p2p_listener_type = P2pListenerType.automatic
     wallet = Mock(spec=QTWallet)
     root = Mock()
     root.data = wallet
