@@ -1,0 +1,72 @@
+name: PR merge gate
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled, unlabeled, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  builds:
+    uses: ./.github/workflows/run_all_builds.yml
+    secrets: inherit
+
+  tests:
+    if: ${{ github.base_ref == 'main' }}
+    uses: ./.github/workflows/tests.yml
+    secrets: inherit
+
+  reproducibility:
+    uses: ./.github/workflows/check-build-reproducibility.yml
+    secrets: inherit
+
+  merge-gate:
+    name: merge-gate
+    if: ${{ always() }}
+    needs: [builds, tests, reproducibility]
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Evaluate PR workflows
+        if: ${{ always() }}
+        env:
+          BUILD_RESULT: ${{ needs.builds.result }}
+          TEST_RESULT: ${{ needs.tests.result }}
+          REPRO_RESULT: ${{ needs.reproducibility.result }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          failed=0
+          report() {
+            printf '%s: %s — %s\n' "$1" "$2" "$3" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+
+          for workflow in build reproducibility; do
+            if [[ "$workflow" == build ]]; then
+              result="$BUILD_RESULT"
+            else
+              result="$REPRO_RESULT"
+            fi
+            if [[ "$result" == success ]]; then
+              report "$workflow" "$result" 'all required jobs passed or were intentionally skipped'
+            else
+              report "$workflow" "$result" 'blocking: workflow did not succeed'
+              failed=1
+            fi
+          done
+
+          if [[ "$BASE_REF" == main && "$TEST_RESULT" == success ]]; then
+            report tests "$TEST_RESULT" 'all required jobs passed or were intentionally skipped'
+          elif [[ "$BASE_REF" != main && "$TEST_RESULT" == skipped ]]; then
+            report tests "$TEST_RESULT" 'intentionally skipped: base branch is not main'
+          else
+            report tests "$TEST_RESULT" 'blocking: unexpected result for the base branch'
+            failed=1
+          fi
+
+          exit "$failed"
+      - name: Block a cancelled workflow
+        if: ${{ cancelled() }}
+        run: |
+          echo 'PR merge gate: blocking because the workflow was cancelled' | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 1
