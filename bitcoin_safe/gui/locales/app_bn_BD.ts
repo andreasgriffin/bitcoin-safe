@@ -8,6 +8,11 @@
 		</message>
 		<name>AboutTab</name>
 		<message>
+			<source>(no compatible update)</source>
+			<translation/>
+		</message>
+		<name>AboutTab</name>
+		<message>
 			<source>A secure bitcoin savings wallet for everyone.</source>
 			<translation>সবার জন্য একটি নিরাপদ বিটকয়েন সেভিংস ওয়ালেট।</translation>
 		</message>
@@ -25,6 +30,16 @@
 		<message>
 			<source>Licence</source>
 			<translation>লাইসেন্স</translation>
+		</message>
+		<name>AboutTab</name>
+		<message>
+			<source>Manage updates</source>
+			<translation/>
+		</message>
+		<name>AboutTab</name>
+		<message>
+			<source>New release available</source>
+			<translation/>
 		</message>
 		<name>AboutTab</name>
 		<message>
@@ -48,6 +63,11 @@
 		</message>
 	</context>
 	<context>
+		<name>AbstractSignatureImporter</name>
+		<message>
+			<source>Could not verify PSBT inputs</source>
+			<translation/>
+		</message>
 		<name>AbstractSignatureImporter</name>
 		<message>
 			<source>No additional signatures were added</source>
@@ -1684,6 +1704,92 @@ since the final size of the transaction is unknown.</source>
 		</message>
 	</context>
 	<context>
+		<name>FirmwareDialog</name>
+		<message>
+			<source>Supported over USB: Trezor Model T and Safe; Jade Classic, Plus and Core; BitBox02 and Nova.</source>
+			<translation/>
+		</message>
+	</context>
+	<context>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Check latest firmware</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Checking latest firmware…</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Could not check firmware: {error}</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Edition or configuration:</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Hardware revision:</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Latest available firmware: {version}</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Latest firmware</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Ledger firmware versions must be checked in Ledger Wallet or its release notes.</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Model:</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Not applicable</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Select a revision</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Source:</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Vendor:</source>
+			<translation/>
+		</message>
+	</context>
+	<context>
+		<name>FirmwareProgress</name>
+		<message>
+			<source>Hardware wallet firmware</source>
+			<translation/>
+		</message>
+		<name>FirmwareProgress</name>
+		<message>
+			<source>Preparing firmware update…</source>
+			<translation/>
+		</message>
+	</context>
+	<context>
 		<name>HardwareSignerInteractionWidget</name>
 		<message>
 			<source>Export File</source>
@@ -2034,6 +2140,11 @@ since the final size of the transaction is unknown.</source>
 		</message>
 		<name>KeyStoreUI</name>
 		<message>
+			<source>Check latest firmware</source>
+			<translation/>
+		</message>
+		<name>KeyStoreUI</name>
+		<message>
 			<source>Derivation path</source>
 			<translation>ডেরিভেশন পাথ</translation>
 		</message>
@@ -2046,6 +2157,16 @@ since the final size of the transaction is unknown.</source>
 		<message>
 			<source>Fingerprint</source>
 			<translation>ফিঙ্গারপ্রিন্ট</translation>
+		</message>
+		<name>KeyStoreUI</name>
+		<message>
+			<source>Firmware</source>
+			<translation/>
+		</message>
+		<name>KeyStoreUI</name>
+		<message>
+			<source>Firmware version</source>
+			<translation/>
 		</message>
 		<name>KeyStoreUI</name>
 		<message>
@@ -2071,6 +2192,11 @@ since the final size of the transaction is unknown.</source>
 		<message>
 			<source>Import signer data with QR, USB, Bluetooth, or text/file import.</source>
 			<translation>QR, USB, Bluetooth, অথবা টেক্সট/ফাইল আমদানির মাধ্যমে স্বাক্ষরকারী ডেটা আমদানি করুন।</translation>
+		</message>
+		<name>KeyStoreUI</name>
+		<message>
+			<source>Installed firmware version: {version}</source>
+			<translation/>
 		</message>
 		<name>KeyStoreUI</name>
 		<message>
@@ -2191,6 +2317,11 @@ since the final size of the transaction is unknown.</source>
 		<message>
 			<source>Show details</source>
 			<translation>বিস্তারিত দেখান</translation>
+		</message>
+		<name>KeyStoreUI</name>
+		<message>
+			<source>Show installed firmware version</source>
+			<translation/>
 		</message>
 		<name>KeyStoreUI</name>
 		<message>
@@ -2667,11 +2798,6 @@ For a single signature wallet it gives full control over the funds.</source>
 		</message>
 		<name>MainWindow</name>
 		<message>
-			<source>Close anyway</source>
-			<translation>তবুও বন্ধ করুন</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
 			<source>Close wallet</source>
 			<translation>ওয়ালেট বন্ধ করুন</translation>
 		</message>
@@ -2707,18 +2833,13 @@ For a single signature wallet it gives full control over the funds.</source>
 		</message>
 		<name>MainWindow</name>
 		<message>
-			<source>Could not open PSBT</source>
-			<translation>PSBT খোলা যায়নি</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>Could not open PSBT, because it lacks the input UTXOs.</source>
-			<translation>PSBT খোলা যায়নি, কারণ এতে input UTXO নেই।</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
 			<source>Could not recognize the input. Do you want to scan again?</source>
 			<translation>ইনপুটটি শনাক্ত করা যায়নি। আপনি কি আবার স্ক্যান করতে চান?</translation>
+		</message>
+		<name>MainWindow</name>
+		<message>
+			<source>Could not verify PSBT inputs</source>
+			<translation/>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -2739,11 +2860,6 @@ For a single signature wallet it gives full control over the funds.</source>
 		<message>
 			<source>From &amp;text</source>
 			<translation>&amp;টেক্সট থেকে</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>Hide to tray</source>
-			<translation>ট্রেতে লুকান</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -2770,11 +2886,6 @@ You can switch to Testnet to test {app_name} without using real Bitcoin.</source
 		<message>
 			<source>Is this a new wallet?</source>
 			<translation>এটি কি একটি নতুন ওয়ালেট?</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>Keep open</source>
-			<translation>খোলা রাখুন</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -2918,6 +3029,11 @@ You can switch to Testnet to test {app_name} without using real Bitcoin.</source
 		</message>
 		<name>MainWindow</name>
 		<message>
+			<source>Previous transactions are missing and no block explorer is configured.</source>
+			<translation/>
+		</message>
+		<name>MainWindow</name>
+		<message>
 			<source>Print overview</source>
 			<translation>সারসংক্ষেপ প্রিন্ট করুন</translation>
 		</message>
@@ -3013,6 +3129,13 @@ You can switch to Testnet to test {app_name} without using real Bitcoin.</source
 		</message>
 		<name>MainWindow</name>
 		<message>
+			<source>The saved proxy configuration was invalid and has been removed. Continuing will make network connections without a proxy.
+
+Do you want to shut down the application?</source>
+			<translation/>
+		</message>
+		<name>MainWindow</name>
+		<message>
 			<source>The wallet {file_path} is already open.</source>
 			<translation>ওয়ালেট {file_path} ইতিমধ্যেই খোলা আছে।</translation>
 		</message>
@@ -3025,12 +3148,6 @@ You can switch to Testnet to test {app_name} without using real Bitcoin.</source
 		<message>
 			<source>There is no such file: {file_path}</source>
 			<translation>এমন কোনো ফাইল নেই: {file_path}</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>This wallet is still syncing and syncing would need to start from scratch if you close it.
-Do you want to keep the wallet open?</source>
-			<translation>এই ওয়ালেটটি এখনও সিঙ্ক হচ্ছে এবং আপনি এটি বন্ধ করলে সিঙ্কিং আবার শুরু থেকে করতে হবে। আপনি কি ওয়ালেটটি খোলা রাখতে চান?</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -3069,24 +3186,8 @@ Do you want to keep the wallet open?</source>
 		</message>
 		<name>MainWindow</name>
 		<message>
-			<source>Wallet syncing</source>
-			<translation>ওয়ালেট সিঙ্ক হচ্ছে</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
 			<source>Wallet {n}</source>
 			<translation>ওয়ালেট {n}</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>Wallets are still syncing and syncing would need to start from scratch if you close the app.
-Do you want to hide to tray instead?</source>
-			<translation>ওয়ালেটগুলো এখনও সিঙ্ক হচ্ছে এবং আপনি অ্যাপ বন্ধ করলে সিঙ্কিং আবার শুরু থেকে করতে হবে। আপনি কি এর বদলে ট্রেতে লুকাতে চান?</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>Wallets still syncing</source>
-			<translation>ওয়ালেটগুলো এখনও সিঙ্ক হচ্ছে</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -3100,8 +3201,8 @@ Do you want to hide to tray instead?</source>
 		</message>
 		<name>MainWindow</name>
 		<message>
-			<source>Yes</source>
-			<translation>হ্যাঁ</translation>
+			<source>Yes, never used before</source>
+			<translation/>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -3620,6 +3721,11 @@ received from these peers via the bitcoin network.</source>
 		</message>
 		<name>NetworkSettingsUI</name>
 		<message>
+			<source>Invalid proxy settings: {error}</source>
+			<translation/>
+		</message>
+		<name>NetworkSettingsUI</name>
+		<message>
 			<source>Local peer discovery failed: {error}</source>
 			<translation>স্থানীয় নেটওয়ার্কে পিয়ার অনুসন্ধান ব্যর্থ হয়েছে: {error}</translation>
 		</message>
@@ -3942,6 +4048,73 @@ You can switch to Testnet to test {app_name} without using real Bitcoin.</source
 		<message>
 			<source>This transaction {txid} was already signed and is in wallet {wallet}</source>
 			<translation>এই ট্রানজ্যাকশন {txid} ইতোমধ্যেই স্বাক্ষরিত এবং ওয়ালেট {wallet}-এ আছে</translation>
+		</message>
+	</context>
+	<context>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>APT needs a configured repository for updates. You can also download a newer .deb package.</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Chocolatey may require an administrator terminal.</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Copy</source>
+			<translation>কপি</translation>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Copy setup commands</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Copy the command, close {app_name}, then run it in a terminal:</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Copy update commands</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Download page</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>If the {app_name} APT repository is not configured, set it up first:</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>If you installed a standalone Flatpak bundle without an update source, see the download page for a newer bundle.</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Manage updates</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>The installed Homebrew package could not be identified. Check the package name if you installed a different version.</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Then update {app_name}:</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Update using your original installation method.</source>
+			<translation/>
 		</message>
 	</context>
 	<context>
@@ -5556,8 +5729,38 @@ If you want to keep using both, please reset the Chat &amp; Sync sync key (nsec)
 		</message>
 		<name>ToolGui</name>
 		<message>
+			<source>Check latest firmware</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Device</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
 			<source>Display Address</source>
 			<translation>ঠিকানা প্রদর্শন করুন</translation>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Display address</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Enable experimental firmware updates</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Firmware</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Firmware version</source>
+			<translation/>
 		</message>
 		<name>ToolGui</name>
 		<message>
@@ -5566,13 +5769,28 @@ If you want to keep using both, please reset the Chat &amp; Sync sync key (nsec)
 		</message>
 		<name>ToolGui</name>
 		<message>
+			<source>Install Linux USB access rules for supported hardware wallets.</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
 			<source>Install udev rules</source>
 			<translation>udev rules ইনস্টল করুন</translation>
 		</message>
 		<name>ToolGui</name>
 		<message>
-			<source>PSBT</source>
-			<translation>PSBT</translation>
+			<source>Installed firmware version: {version}</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Message</source>
+			<translation>বার্তা</translation>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Network:</source>
+			<translation/>
 		</message>
 		<name>ToolGui</name>
 		<message>
@@ -5581,8 +5799,8 @@ If you want to keep using both, please reset the Chat &amp; Sync sync key (nsec)
 		</message>
 		<name>ToolGui</name>
 		<message>
-			<source>Paste your address descriptor, .e.g. wpkh([fingerprint/84'/0'/0']xpub/0/0)</source>
-			<translation>আপনার address descriptor পেস্ট করুন, যেমন wpkh([fingerprint/84'/0'/0']xpub/0/0)</translation>
+			<source>Paste your address descriptor, e.g. wpkh([fingerprint/84'/0'/0']xpub/0/0)</source>
+			<translation/>
 		</message>
 		<name>ToolGui</name>
 		<message>
@@ -5591,8 +5809,28 @@ If you want to keep using both, please reset the Chat &amp; Sync sync key (nsec)
 		</message>
 		<name>ToolGui</name>
 		<message>
+			<source>Recovery</source>
+			<translation>রিকভারি</translation>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Reset</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
 			<source>Show Seed</source>
 			<translation>Seed দেখান</translation>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Show firmware version</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Sign</source>
+			<translation>স্বাক্ষর করুন</translation>
 		</message>
 		<name>ToolGui</name>
 		<message>
@@ -5606,18 +5844,48 @@ If you want to keep using both, please reset the Chat &amp; Sync sync key (nsec)
 		</message>
 		<name>ToolGui</name>
 		<message>
+			<source>Supported: BitBox02, Coldcard, Jade, KeepKey, Trezor Model T and Safe.</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Supported: BitBox02. The recovery words appear on the device.</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Supported: Trezor, KeepKey and BitBox02.</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>System</source>
+			<translation>সিস্টেম</translation>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Transaction (PSBT)</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
 			<source>USB Signer Tools</source>
 			<translation>USB Signer Tools</translation>
 		</message>
 		<name>ToolGui</name>
 		<message>
-			<source>Unlock</source>
-			<translation>আনলক করুন</translation>
+			<source>Unlock Devices</source>
+			<translation>ডিভাইস আনলক করুন</translation>
 		</message>
 		<name>ToolGui</name>
 		<message>
-			<source>Unlock Devices</source>
-			<translation>ডিভাইস আনলক করুন</translation>
+			<source>Update hardware wallet firmware (experimental)</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Wallet</source>
+			<translation>Wallet</translation>
 		</message>
 		<name>ToolGui</name>
 		<message>
@@ -5937,11 +6205,6 @@ below {rate} to consolidate UTXOs and reduce future fees</source>
 		</message>
 		<name>UITx_Creator</name>
 		<message>
-			<source>Download previous transactions</source>
-			<translation>আগের লেনদেনগুলো ডাউনলোড করুন</translation>
-		</message>
-		<name>UITx_Creator</name>
-		<message>
 			<source>Enter one UTXO per line in the format txid:vout.</source>
 			<translation>প্রতি লাইনে txid:vout ফরম্যাটে একটি UTXO লিখুন।</translation>
 		</message>
@@ -6029,11 +6292,6 @@ otherwise you may not be able to broadcast it.</source>
 		</message>
 		<name>UITx_Creator</name>
 		<message>
-			<source>Some previous transactions must be downloaded from the configured block explorer. The explorer can see the requested transaction IDs. Download them?</source>
-			<translation>আগের কিছু লেনদেন কনফিগার করা ব্লক এক্সপ্লোরার থেকে ডাউনলোড করতে হবে। এক্সপ্লোরার অনুরোধ করা লেনদেন ID দেখতে পারে। সেগুলো ডাউনলোড করবেন?</translation>
-		</message>
-		<name>UITx_Creator</name>
-		<message>
 			<source>Some selected inputs are unavailable.</source>
 			<translation>নির্বাচিত কিছু ইনপুট উপলভ্য নয়।</translation>
 		</message>
@@ -6081,8 +6339,13 @@ otherwise you may not be able to broadcast it.</source>
 		</message>
 		<name>UITx_Viewer</name>
 		<message>
-			<source>Could not open PSBT</source>
-			<translation>PSBT খোলা যায়নি</translation>
+			<source>Could not calculate the verified PSBT fee</source>
+			<translation/>
+		</message>
+		<name>UITx_Viewer</name>
+		<message>
+			<source>Could not verify PSBT inputs</source>
+			<translation/>
 		</message>
 		<name>UITx_Viewer</name>
 		<message>
@@ -6170,13 +6433,18 @@ Do you want to broadcast anyway?</source>
 	<context>
 		<name>USBDevice</name>
 		<message>
+			<source>Another hardware wallet operation is active.</source>
+			<translation/>
+		</message>
+		<name>USBDevice</name>
+		<message>
 			<source>Do you want to restore an existing seed onto the device?</source>
 			<translation>আপনি কি ডিভাইসে একটি বিদ্যমান seed পুনরুদ্ধার করতে চান?</translation>
 		</message>
 		<name>USBDevice</name>
 		<message>
-			<source>The Trezor firmware update finished and the device rebooted. Please reconnect the device and try again.</source>
-			<translation>Trezor ফার্মওয়্যার আপডেট সম্পন্ন হয়েছে এবং ডিভাইসটি পুনরায় চালু হয়েছে। অনুগ্রহ করে ডিভাইসটি আবার সংযুক্ত করে পুনরায় চেষ্টা করুন।</translation>
+			<source>The Trezor firmware installation attempt finished. Please reconnect the device and try again.</source>
+			<translation/>
 		</message>
 	</context>
 	<context>
@@ -6364,13 +6632,23 @@ Do you want to broadcast anyway?</source>
 	<context>
 		<name>UpdateNotificationBar</name>
 		<message>
+			<source>A new {app_name} release is available ({version}).</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
 			<source>Check for Update</source>
 			<translation>আপডেট পরীক্ষা করুন</translation>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
-			<source>Could not verify the download. Please try again later.</source>
-			<translation>ডাউনলোড যাচাই করা যায়নি। অনুগ্রহ করে পরে আবার চেষ্টা করুন।</translation>
+			<source>Check your package manager for updates</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
+			<source>Could not verify the download. Try again later.</source>
+			<translation/>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
@@ -6389,8 +6667,23 @@ Do you want to broadcast anyway?</source>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
+			<source>No compatible update found.</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
+			<source>No new release found.</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
 			<source>No update found</source>
 			<translation>কোনো update পাওয়া যায়নি</translation>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
+			<source>Open software center</source>
+			<translation/>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
@@ -6399,8 +6692,8 @@ Do you want to broadcast anyway?</source>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
-			<source>Signature doesn't match!!! Please try again.</source>
-			<translation>signature মিলছে না!!! অনুগ্রহ করে আবার চেষ্টা করুন।</translation>
+			<source>Signature does not match.</source>
+			<translation/>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
@@ -6424,15 +6717,29 @@ Do you want to broadcast anyway?</source>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
-			<source>Update file was verified but no automatic install was performed:
-{reason}</source>
-			<translation>update file যাচাই করা হয়েছিল কিন্তু কোনো স্বয়ংক্রিয় install করা হয়নি:
-{reason}</translation>
+			<source>Update check failed. Check your package manager.</source>
+			<translation/>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
-			<source>You have already the newest version.</source>
-			<translation>আপনার কাছে ইতিমধ্যেই সর্বশেষ সংস্করণ আছে।</translation>
+			<source>Update check failed. Try again.</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
+			<source>Update instructions</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
+			<source>Update using your original package manager.</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
+			<source>Update verified. Could not install:
+{reason}</source>
+			<translation/>
 		</message>
 	</context>
 	<context>
@@ -8570,6 +8877,11 @@ It is best to use your own server, such as {link}.</source>
 	<context>
 		<name>network_config</name>
 		<message>
+			<source>invalid proxy</source>
+			<translation/>
+		</message>
+		<name>network_config</name>
+		<message>
 			<source>{cbf_connections} bitcoin nodes via {server_type}</source>
 			<translation>{server_type} এর মাধ্যমে {cbf_connections} টি bitcoin node</translation>
 		</message>
@@ -9445,8 +9757,8 @@ Click here to learn more.</source>
 		</message>
 		<name>updater</name>
 		<message>
-			<source>Open download folder</source>
-			<translation>ডাউনলোড ফোল্ডার খুলুন</translation>
+			<source>Open folder</source>
+			<translation/>
 		</message>
 		<name>updater</name>
 		<message>
@@ -9460,18 +9772,23 @@ Click here to learn more.</source>
 		</message>
 		<name>updater</name>
 		<message>
-			<source>Update verified. Do you want to apply the update now?</source>
-			<translation>আপডেট যাচাই করা হয়েছে। আপনি কি এখন আপডেটটি প্রয়োগ করতে চান?</translation>
+			<source>Update verified. Apply it now?</source>
+			<translation/>
 		</message>
 		<name>updater</name>
 		<message>
-			<source>Update verified. Do you want to open the update file now?</source>
-			<translation>আপডেট যাচাই করা হয়েছে। আপনি কি এখন আপডেট ফাইলটি খুলতে চান?</translation>
+			<source>Update verified. Open the installer?</source>
+			<translation/>
 		</message>
 		<name>updater</name>
 		<message>
-			<source>Update verified. Do you want to start the installer now?</source>
-			<translation>আপডেট যাচাই করা হয়েছে। আপনি কি এখন installer শুরু করতে চান?</translation>
+			<source>Update verified. Start the installer?</source>
+			<translation/>
+		</message>
+		<name>updater</name>
+		<message>
+			<source>Update {app_name} using its original installation method.</source>
+			<translation/>
 		</message>
 	</context>
 	<context>
@@ -9514,10 +9831,25 @@ Only works on RBF-signaled transactions and is not guaranteed to succeed.</sourc
 		</message>
 		<name>util</name>
 		<message>
+			<source>Cancel</source>
+			<translation>বাতিল</translation>
+		</message>
+		<name>util</name>
+		<message>
 			<source>Child-Pays-For-Parent spends a change output of the pending transaction
 with a higher fee to pull both into a block.
 Works only if you have an available change output and raise the combined fee rate.</source>
 			<translation>Child-Pays-For-Parent pending ট্রানজ্যাকশনের একটি change output বেশি fee দিয়ে খরচ করে, যাতে দুটিকেই ব্লকে টেনে আনা যায়। এটি তখনই কাজ করে যখন আপনার একটি available change output থাকে এবং আপনি combined fee rate বাড়ান।</translation>
+		</message>
+		<name>util</name>
+		<message>
+			<source>Download</source>
+			<translation/>
+		</message>
+		<name>util</name>
+		<message>
+			<source>Download previous transactions</source>
+			<translation>আগের লেনদেনগুলো ডাউনলোড করুন</translation>
 		</message>
 		<name>util</name>
 		<message>
@@ -9748,6 +10080,11 @@ Requires the original transaction to signal RBF and your wallet to own a change 
 		</message>
 		<name>util</name>
 		<message>
+			<source>{count} previous transactions need to be downloaded from the block explorer ({explorer})? The explorer can see the requested transaction IDs. If you decline, this operation will be cancelled.</source>
+			<translation/>
+		</message>
+		<name>util</name>
+		<message>
 			<source>{} seconds</source>
 			<translation>{} সেকেন্ড</translation>
 		</message>
@@ -9884,6 +10221,11 @@ Pick a fee above the minimum fee rate {rate_min}.</source>
 		</message>
 		<name>video</name>
 		<message>
+			<source>No camera available</source>
+			<translation/>
+		</message>
+		<name>video</name>
+		<message>
 			<source>Postprocess</source>
 			<translation>Postprocess</translation>
 		</message>
@@ -9911,6 +10253,11 @@ Pick a fee above the minimum fee rate {rate_min}.</source>
 		<message>
 			<source>The camera could not be opened</source>
 			<translation>ক্যামেরা খোলা যায়নি</translation>
+		</message>
+		<name>video</name>
+		<message>
+			<source>Waiting for screen capture</source>
+			<translation/>
 		</message>
 		<name>video</name>
 		<message>

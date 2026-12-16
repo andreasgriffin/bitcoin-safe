@@ -8,6 +8,11 @@
 		</message>
 		<name>AboutTab</name>
 		<message>
+			<source>(no compatible update)</source>
+			<translation/>
+		</message>
+		<name>AboutTab</name>
+		<message>
 			<source>A secure bitcoin savings wallet for everyone.</source>
 			<translation>En säker sparplånbok för bitcoin, för alla.</translation>
 		</message>
@@ -25,6 +30,16 @@
 		<message>
 			<source>Licence</source>
 			<translation>Licens</translation>
+		</message>
+		<name>AboutTab</name>
+		<message>
+			<source>Manage updates</source>
+			<translation/>
+		</message>
+		<name>AboutTab</name>
+		<message>
+			<source>New release available</source>
+			<translation/>
 		</message>
 		<name>AboutTab</name>
 		<message>
@@ -48,6 +63,11 @@
 		</message>
 	</context>
 	<context>
+		<name>AbstractSignatureImporter</name>
+		<message>
+			<source>Could not verify PSBT inputs</source>
+			<translation/>
+		</message>
 		<name>AbstractSignatureImporter</name>
 		<message>
 			<source>No additional signatures were added</source>
@@ -1692,6 +1712,92 @@ eftersom transaktionens slutliga storlek är okänd.</translation>
 		</message>
 	</context>
 	<context>
+		<name>FirmwareDialog</name>
+		<message>
+			<source>Supported over USB: Trezor Model T and Safe; Jade Classic, Plus and Core; BitBox02 and Nova.</source>
+			<translation/>
+		</message>
+	</context>
+	<context>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Check latest firmware</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Checking latest firmware…</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Could not check firmware: {error}</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Edition or configuration:</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Hardware revision:</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Latest available firmware: {version}</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Latest firmware</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Ledger firmware versions must be checked in Ledger Wallet or its release notes.</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Model:</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Not applicable</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Select a revision</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Source:</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Vendor:</source>
+			<translation/>
+		</message>
+	</context>
+	<context>
+		<name>FirmwareProgress</name>
+		<message>
+			<source>Hardware wallet firmware</source>
+			<translation/>
+		</message>
+		<name>FirmwareProgress</name>
+		<message>
+			<source>Preparing firmware update…</source>
+			<translation/>
+		</message>
+	</context>
+	<context>
 		<name>HardwareSignerInteractionWidget</name>
 		<message>
 			<source>Export File</source>
@@ -2042,6 +2148,11 @@ eftersom transaktionens slutliga storlek är okänd.</translation>
 		</message>
 		<name>KeyStoreUI</name>
 		<message>
+			<source>Check latest firmware</source>
+			<translation/>
+		</message>
+		<name>KeyStoreUI</name>
+		<message>
 			<source>Derivation path</source>
 			<translation>Härledningssökväg</translation>
 		</message>
@@ -2054,6 +2165,16 @@ eftersom transaktionens slutliga storlek är okänd.</translation>
 		<message>
 			<source>Fingerprint</source>
 			<translation>Fingeravtryck</translation>
+		</message>
+		<name>KeyStoreUI</name>
+		<message>
+			<source>Firmware</source>
+			<translation/>
+		</message>
+		<name>KeyStoreUI</name>
+		<message>
+			<source>Firmware version</source>
+			<translation/>
 		</message>
 		<name>KeyStoreUI</name>
 		<message>
@@ -2079,6 +2200,11 @@ eftersom transaktionens slutliga storlek är okänd.</translation>
 		<message>
 			<source>Import signer data with QR, USB, Bluetooth, or text/file import.</source>
 			<translation>Importera signerardata med QR, USB, Bluetooth eller text-/filimport.</translation>
+		</message>
+		<name>KeyStoreUI</name>
+		<message>
+			<source>Installed firmware version: {version}</source>
+			<translation/>
 		</message>
 		<name>KeyStoreUI</name>
 		<message>
@@ -2199,6 +2325,11 @@ eftersom transaktionens slutliga storlek är okänd.</translation>
 		<message>
 			<source>Show details</source>
 			<translation>Visa detaljer</translation>
+		</message>
+		<name>KeyStoreUI</name>
+		<message>
+			<source>Show installed firmware version</source>
+			<translation/>
 		</message>
 		<name>KeyStoreUI</name>
 		<message>
@@ -2679,11 +2810,6 @@ För en enkelsignaturplånbok ger den full kontroll över medlen.</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
-			<source>Close anyway</source>
-			<translation>Stäng ändå</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
 			<source>Close wallet</source>
 			<translation>Stäng plånbok</translation>
 		</message>
@@ -2719,18 +2845,13 @@ För en enkelsignaturplånbok ger den full kontroll över medlen.</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
-			<source>Could not open PSBT</source>
-			<translation>Kunde inte öppna PSBT</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>Could not open PSBT, because it lacks the input UTXOs.</source>
-			<translation>Kunde inte öppna PSBT eftersom den saknar ingångarnas UTXO:er.</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
 			<source>Could not recognize the input. Do you want to scan again?</source>
 			<translation>Kunde inte identifiera inmatningen. Vill du skanna igen?</translation>
+		</message>
+		<name>MainWindow</name>
+		<message>
+			<source>Could not verify PSBT inputs</source>
+			<translation/>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -2751,11 +2872,6 @@ För en enkelsignaturplånbok ger den full kontroll över medlen.</translation>
 		<message>
 			<source>From &amp;text</source>
 			<translation>Från &amp;text</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>Hide to tray</source>
-			<translation>Dölj i systemfältet</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -2783,11 +2899,6 @@ Du kan byta till testnätet för att testa {app_name} utan riktiga bitcoin.</tra
 		<message>
 			<source>Is this a new wallet?</source>
 			<translation>Är detta en ny plånbok?</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>Keep open</source>
-			<translation>Håll öppen</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -2931,6 +3042,11 @@ Du kan byta till testnätet för att testa {app_name} utan riktiga bitcoin.</tra
 		</message>
 		<name>MainWindow</name>
 		<message>
+			<source>Previous transactions are missing and no block explorer is configured.</source>
+			<translation/>
+		</message>
+		<name>MainWindow</name>
+		<message>
 			<source>Print overview</source>
 			<translation>Skriv ut översikt</translation>
 		</message>
@@ -3026,6 +3142,13 @@ Du kan byta till testnätet för att testa {app_name} utan riktiga bitcoin.</tra
 		</message>
 		<name>MainWindow</name>
 		<message>
+			<source>The saved proxy configuration was invalid and has been removed. Continuing will make network connections without a proxy.
+
+Do you want to shut down the application?</source>
+			<translation/>
+		</message>
+		<name>MainWindow</name>
+		<message>
 			<source>The wallet {file_path} is already open.</source>
 			<translation>Plånboken {file_path} är redan öppen.</translation>
 		</message>
@@ -3038,13 +3161,6 @@ Du kan byta till testnätet för att testa {app_name} utan riktiga bitcoin.</tra
 		<message>
 			<source>There is no such file: {file_path}</source>
 			<translation>Filen finns inte: {file_path}</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>This wallet is still syncing and syncing would need to start from scratch if you close it.
-Do you want to keep the wallet open?</source>
-			<translation>Denna plånbok synkroniseras fortfarande. Synkroniseringen måste börja om från början om du stänger den.
-Vill du hålla plånboken öppen?</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -3083,25 +3199,8 @@ Vill du hålla plånboken öppen?</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
-			<source>Wallet syncing</source>
-			<translation>Plånboken synkroniseras</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
 			<source>Wallet {n}</source>
 			<translation>Plånbok {n}</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>Wallets are still syncing and syncing would need to start from scratch if you close the app.
-Do you want to hide to tray instead?</source>
-			<translation>Plånböcker synkroniseras fortfarande. Synkroniseringen måste börja om från början om du stänger appen.
-Vill du dölja appen i systemfältet i stället?</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>Wallets still syncing</source>
-			<translation>Plånböcker synkroniseras fortfarande</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -3641,6 +3740,11 @@ tas emot från dessa noder via Bitcoinnätverket.</translation>
 		</message>
 		<name>NetworkSettingsUI</name>
 		<message>
+			<source>Invalid proxy settings: {error}</source>
+			<translation/>
+		</message>
+		<name>NetworkSettingsUI</name>
+		<message>
 			<source>Local peer discovery failed: {error}</source>
 			<translation>Upptäckt av lokala noder misslyckades: {error}</translation>
 		</message>
@@ -3967,6 +4071,73 @@ Du kan byta till testnätet för att testa {app_name} utan riktiga bitcoin.</tra
 		<message>
 			<source>This transaction {txid} was already signed and is in wallet {wallet}</source>
 			<translation>Transaktionen {txid} har redan signerats och finns i plånboken {wallet}</translation>
+		</message>
+	</context>
+	<context>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>APT needs a configured repository for updates. You can also download a newer .deb package.</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Chocolatey may require an administrator terminal.</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Copy</source>
+			<translation>Kopiera</translation>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Copy setup commands</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Copy the command, close {app_name}, then run it in a terminal:</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Copy update commands</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Download page</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>If the {app_name} APT repository is not configured, set it up first:</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>If you installed a standalone Flatpak bundle without an update source, see the download page for a newer bundle.</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Manage updates</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>The installed Homebrew package could not be identified. Check the package name if you installed a different version.</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Then update {app_name}:</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Update using your original installation method.</source>
+			<translation/>
 		</message>
 	</context>
 	<context>
@@ -5592,8 +5763,38 @@ Om du vill fortsätta använda båda, återställ synkroniseringsnyckeln (nsec) 
 		</message>
 		<name>ToolGui</name>
 		<message>
+			<source>Check latest firmware</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Device</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
 			<source>Display Address</source>
 			<translation>Visa adress</translation>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Display address</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Enable experimental firmware updates</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Firmware</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Firmware version</source>
+			<translation/>
 		</message>
 		<name>ToolGui</name>
 		<message>
@@ -5602,13 +5803,28 @@ Om du vill fortsätta använda båda, återställ synkroniseringsnyckeln (nsec) 
 		</message>
 		<name>ToolGui</name>
 		<message>
+			<source>Install Linux USB access rules for supported hardware wallets.</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
 			<source>Install udev rules</source>
 			<translation>Installera udev-regler</translation>
 		</message>
 		<name>ToolGui</name>
 		<message>
-			<source>PSBT</source>
-			<translation>PSBT</translation>
+			<source>Installed firmware version: {version}</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Message</source>
+			<translation>Meddelande</translation>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Network:</source>
+			<translation/>
 		</message>
 		<name>ToolGui</name>
 		<message>
@@ -5617,8 +5833,8 @@ Om du vill fortsätta använda båda, återställ synkroniseringsnyckeln (nsec) 
 		</message>
 		<name>ToolGui</name>
 		<message>
-			<source>Paste your address descriptor, .e.g. wpkh([fingerprint/84'/0'/0']xpub/0/0)</source>
-			<translation>Klistra in din adressdeskriptor, t.ex. wpkh([fingerprint/84'/0'/0']xpub/0/0)</translation>
+			<source>Paste your address descriptor, e.g. wpkh([fingerprint/84'/0'/0']xpub/0/0)</source>
+			<translation/>
 		</message>
 		<name>ToolGui</name>
 		<message>
@@ -5627,8 +5843,28 @@ Om du vill fortsätta använda båda, återställ synkroniseringsnyckeln (nsec) 
 		</message>
 		<name>ToolGui</name>
 		<message>
+			<source>Recovery</source>
+			<translation>Återställning</translation>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Reset</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
 			<source>Show Seed</source>
 			<translation>Visa seedfras</translation>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Show firmware version</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Sign</source>
+			<translation>Signera</translation>
 		</message>
 		<name>ToolGui</name>
 		<message>
@@ -5642,18 +5878,48 @@ Om du vill fortsätta använda båda, återställ synkroniseringsnyckeln (nsec) 
 		</message>
 		<name>ToolGui</name>
 		<message>
+			<source>Supported: BitBox02, Coldcard, Jade, KeepKey, Trezor Model T and Safe.</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Supported: BitBox02. The recovery words appear on the device.</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Supported: Trezor, KeepKey and BitBox02.</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>System</source>
+			<translation>System</translation>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Transaction (PSBT)</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
 			<source>USB Signer Tools</source>
 			<translation>USB-signerarverktyg</translation>
 		</message>
 		<name>ToolGui</name>
 		<message>
-			<source>Unlock</source>
-			<translation>Lås upp</translation>
+			<source>Unlock Devices</source>
+			<translation>Lås upp enheter</translation>
 		</message>
 		<name>ToolGui</name>
 		<message>
-			<source>Unlock Devices</source>
-			<translation>Lås upp enheter</translation>
+			<source>Update hardware wallet firmware (experimental)</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Wallet</source>
+			<translation>Plånbok</translation>
 		</message>
 		<name>ToolGui</name>
 		<message>
@@ -5975,11 +6241,6 @@ under {rate} för att konsolidera UTXO:er och minska framtida avgifter</translat
 		</message>
 		<name>UITx_Creator</name>
 		<message>
-			<source>Download previous transactions</source>
-			<translation>Hämta tidigare transaktioner</translation>
-		</message>
-		<name>UITx_Creator</name>
-		<message>
 			<source>Enter one UTXO per line in the format txid:vout.</source>
 			<translation>Ange en UTXO per rad i formatet txid:vout.</translation>
 		</message>
@@ -6067,11 +6328,6 @@ annars kanske du inte kan sända transaktionen.</translation>
 		</message>
 		<name>UITx_Creator</name>
 		<message>
-			<source>Some previous transactions must be downloaded from the configured block explorer. The explorer can see the requested transaction IDs. Download them?</source>
-			<translation>Vissa tidigare transaktioner måste hämtas från den konfigurerade blockutforskaren. Utforskaren kan se efterfrågade transaktions-ID:n. Hämta dem?</translation>
-		</message>
-		<name>UITx_Creator</name>
-		<message>
 			<source>Some selected inputs are unavailable.</source>
 			<translation>Vissa valda ingångar är inte tillgängliga.</translation>
 		</message>
@@ -6119,8 +6375,13 @@ annars kanske du inte kan sända transaktionen.</translation>
 		</message>
 		<name>UITx_Viewer</name>
 		<message>
-			<source>Could not open PSBT</source>
-			<translation>Kunde inte öppna PSBT</translation>
+			<source>Could not calculate the verified PSBT fee</source>
+			<translation/>
+		</message>
+		<name>UITx_Viewer</name>
+		<message>
+			<source>Could not verify PSBT inputs</source>
+			<translation/>
 		</message>
 		<name>UITx_Viewer</name>
 		<message>
@@ -6210,13 +6471,18 @@ Vill du sända ändå?</translation>
 	<context>
 		<name>USBDevice</name>
 		<message>
+			<source>Another hardware wallet operation is active.</source>
+			<translation/>
+		</message>
+		<name>USBDevice</name>
+		<message>
 			<source>Do you want to restore an existing seed onto the device?</source>
 			<translation>Vill du återställa en befintlig seedfras till enheten?</translation>
 		</message>
 		<name>USBDevice</name>
 		<message>
-			<source>The Trezor firmware update finished and the device rebooted. Please reconnect the device and try again.</source>
-			<translation>Trezors firmwareuppdatering slutfördes och enheten startades om. Anslut enheten igen och försök på nytt.</translation>
+			<source>The Trezor firmware installation attempt finished. Please reconnect the device and try again.</source>
+			<translation/>
 		</message>
 	</context>
 	<context>
@@ -6404,13 +6670,23 @@ Vill du sända ändå?</translation>
 	<context>
 		<name>UpdateNotificationBar</name>
 		<message>
+			<source>A new {app_name} release is available ({version}).</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
 			<source>Check for Update</source>
 			<translation>Sök efter uppdatering</translation>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
-			<source>Could not verify the download. Please try again later.</source>
-			<translation>Kunde inte verifiera hämtningen. Försök igen senare.</translation>
+			<source>Check your package manager for updates</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
+			<source>Could not verify the download. Try again later.</source>
+			<translation/>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
@@ -6429,8 +6705,23 @@ Vill du sända ändå?</translation>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
+			<source>No compatible update found.</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
+			<source>No new release found.</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
 			<source>No update found</source>
 			<translation>Ingen uppdatering hittades</translation>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
+			<source>Open software center</source>
+			<translation/>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
@@ -6439,8 +6730,8 @@ Vill du sända ändå?</translation>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
-			<source>Signature doesn't match!!! Please try again.</source>
-			<translation>Signaturen matchar inte!!! Försök igen.</translation>
+			<source>Signature does not match.</source>
+			<translation/>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
@@ -6464,15 +6755,29 @@ Vill du sända ändå?</translation>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
-			<source>Update file was verified but no automatic install was performed:
-{reason}</source>
-			<translation>Uppdateringsfilen verifierades men ingen automatisk installation utfördes:
-{reason}</translation>
+			<source>Update check failed. Check your package manager.</source>
+			<translation/>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
-			<source>You have already the newest version.</source>
-			<translation>Du har redan den senaste versionen.</translation>
+			<source>Update check failed. Try again.</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
+			<source>Update instructions</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
+			<source>Update using your original package manager.</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
+			<source>Update verified. Could not install:
+{reason}</source>
+			<translation/>
 		</message>
 	</context>
 	<context>
@@ -8613,6 +8918,11 @@ Det är bäst att använda en egen server, till exempel {link}.</translation>
 	<context>
 		<name>network_config</name>
 		<message>
+			<source>invalid proxy</source>
+			<translation/>
+		</message>
+		<name>network_config</name>
+		<message>
 			<source>{cbf_connections} bitcoin nodes via {server_type}</source>
 			<translation>{cbf_connections} bitcoinnoder via {server_type}</translation>
 		</message>
@@ -9499,8 +9809,8 @@ Klicka här för att läsa mer.</translation>
 		</message>
 		<name>updater</name>
 		<message>
-			<source>Open download folder</source>
-			<translation>Öppna hämtningsmapp</translation>
+			<source>Open folder</source>
+			<translation/>
 		</message>
 		<name>updater</name>
 		<message>
@@ -9514,18 +9824,23 @@ Klicka här för att läsa mer.</translation>
 		</message>
 		<name>updater</name>
 		<message>
-			<source>Update verified. Do you want to apply the update now?</source>
-			<translation>Uppdateringen verifierad. Vill du installera uppdateringen nu?</translation>
+			<source>Update verified. Apply it now?</source>
+			<translation/>
 		</message>
 		<name>updater</name>
 		<message>
-			<source>Update verified. Do you want to open the update file now?</source>
-			<translation>Uppdateringen verifierad. Vill du öppna uppdateringsfilen nu?</translation>
+			<source>Update verified. Open the installer?</source>
+			<translation/>
 		</message>
 		<name>updater</name>
 		<message>
-			<source>Update verified. Do you want to start the installer now?</source>
-			<translation>Uppdateringen verifierad. Vill du starta installationsprogrammet nu?</translation>
+			<source>Update verified. Start the installer?</source>
+			<translation/>
+		</message>
+		<name>updater</name>
+		<message>
+			<source>Update {app_name} using its original installation method.</source>
+			<translation/>
 		</message>
 	</context>
 	<context>
@@ -9569,12 +9884,27 @@ Fungerar endast för transaktioner som signalerar RBF och är inte garanterat at
 		</message>
 		<name>util</name>
 		<message>
+			<source>Cancel</source>
+			<translation>Avbryt</translation>
+		</message>
+		<name>util</name>
+		<message>
 			<source>Child-Pays-For-Parent spends a change output of the pending transaction
 with a higher fee to pull both into a block.
 Works only if you have an available change output and raise the combined fee rate.</source>
 			<translation>Child-Pays-For-Parent spenderar en växelutgång från den väntande transaktionen
 med en högre avgift för att få med båda i ett block.
 Fungerar endast om du har en tillgänglig växelutgång och höjer den sammanlagda avgiftssatsen.</translation>
+		</message>
+		<name>util</name>
+		<message>
+			<source>Download</source>
+			<translation/>
+		</message>
+		<name>util</name>
+		<message>
+			<source>Download previous transactions</source>
+			<translation>Hämta tidigare transaktioner</translation>
 		</message>
 		<name>util</name>
 		<message>
@@ -9807,6 +10137,11 @@ Kräver att den ursprungliga transaktionen signalerar RBF och att plånboken äg
 		</message>
 		<name>util</name>
 		<message>
+			<source>{count} previous transactions need to be downloaded from the block explorer ({explorer})? The explorer can see the requested transaction IDs. If you decline, this operation will be cancelled.</source>
+			<translation/>
+		</message>
+		<name>util</name>
+		<message>
 			<source>{} seconds</source>
 			<translation>{} sekunder</translation>
 		</message>
@@ -9946,6 +10281,11 @@ Välj en avgift över den lägsta avgiftssatsen {rate_min}.</translation>
 		</message>
 		<name>video</name>
 		<message>
+			<source>No camera available</source>
+			<translation/>
+		</message>
+		<name>video</name>
+		<message>
 			<source>Postprocess</source>
 			<translation>Efterbearbetning</translation>
 		</message>
@@ -9973,6 +10313,11 @@ Välj en avgift över den lägsta avgiftssatsen {rate_min}.</translation>
 		<message>
 			<source>The camera could not be opened</source>
 			<translation>Kameran kunde inte öppnas</translation>
+		</message>
+		<name>video</name>
+		<message>
+			<source>Waiting for screen capture</source>
+			<translation/>
 		</message>
 		<name>video</name>
 		<message>
