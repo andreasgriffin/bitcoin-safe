@@ -13,12 +13,7 @@ on:
           - test-signing
           - release-signing
         default: ''
-  pull_request:
-    types:
-      - opened
-      - reopened
-      - synchronize
-      - labeled
+  workflow_call:
 
 jobs:
   lockfile-changes:
@@ -26,25 +21,25 @@ jobs:
 
   mac:
     needs: lockfile-changes
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Build-Relevant') || needs.lockfile-changes.outputs.changed == 'true') && (github.event.action != 'labeled' || (github.event.label.name == 'Build-Relevant' && needs.lockfile-changes.outputs.changed != 'true'))) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Build-Relevant') || needs.lockfile-changes.outputs.changed == 'true')) }}
     uses: ./.github/workflows/build-and-test-mac.yml
     secrets: inherit
 
   linux:
     needs: lockfile-changes
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Build-Relevant') || needs.lockfile-changes.outputs.changed == 'true') && (github.event.action != 'labeled' || (github.event.label.name == 'Build-Relevant' && needs.lockfile-changes.outputs.changed != 'true'))) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Build-Relevant') || needs.lockfile-changes.outputs.changed == 'true')) }}
     uses: ./.github/workflows/build-appimage-and-test.yml
     secrets: inherit
 
   flatpak:
     needs: lockfile-changes
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Build-Relevant') || needs.lockfile-changes.outputs.changed == 'true') && (github.event.action != 'labeled' || (github.event.label.name == 'Build-Relevant' && needs.lockfile-changes.outputs.changed != 'true'))) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Build-Relevant') || needs.lockfile-changes.outputs.changed == 'true')) }}
     uses: ./.github/workflows/build-flatpak-and-test.yml
     secrets: inherit
 
   flathub-files:
     needs: lockfile-changes
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Build-Relevant') || needs.lockfile-changes.outputs.changed == 'true') && (github.event.action != 'labeled' || (github.event.label.name == 'Build-Relevant' && needs.lockfile-changes.outputs.changed != 'true'))) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Build-Relevant') || needs.lockfile-changes.outputs.changed == 'true')) }}
     uses: ./.github/workflows/generate-flathub-files.yml
     with:
       commit: ${{ github.sha }}
@@ -52,7 +47,7 @@ jobs:
 
   windows:
     needs: lockfile-changes
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Build-Relevant') || needs.lockfile-changes.outputs.changed == 'true') && (github.event.action != 'labeled' || (github.event.label.name == 'Build-Relevant' && needs.lockfile-changes.outputs.changed != 'true'))) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Build-Relevant') || needs.lockfile-changes.outputs.changed == 'true')) }}
     uses: ./.github/workflows/build-windows-and-test.yml
     with:
       signing-policy-slug: ${{ github.event.inputs.signing-policy-slug || '' }}
