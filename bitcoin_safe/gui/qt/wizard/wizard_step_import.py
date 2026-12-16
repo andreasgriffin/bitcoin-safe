@@ -70,6 +70,7 @@ class ImportXpubs(BaseTab):
             get_address_type=self.get_address_type,
             signals_min=self.refs.qtwalletbase.signals,
             loop_in_thread=self.loop_in_thread,
+            proxy_url=self.refs.qtwalletbase.config.network_config.proxy_url,
         )
         self.keystore_uis.signal_ui_changed.connect(self._on_keystore_ui_changed)
         self.keystore_uis.signal_on_tab_change.connect(self.updateUi)

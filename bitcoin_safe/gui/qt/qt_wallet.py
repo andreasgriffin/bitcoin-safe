@@ -266,6 +266,7 @@ class QTProtoWallet(QtWalletBase):
             wallet_functions=self.wallet_functions,
             loop_in_thread=self.loop_in_thread,
             parent=self,
+            proxy_url=self.config.network_config.proxy_url,
         )
         settings_node = SidebarNode[object](
             widget=wallet_descriptor_ui,
@@ -956,6 +957,7 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
             wallet_functions=self.wallet_functions,
             wallet=self.wallet,
             loop_in_thread=self.loop_in_thread,
+            proxy_url=self.config.network_config.proxy_url,
         )
         settings_node = SidebarNode[object](
             data=wallet_descriptor_ui,

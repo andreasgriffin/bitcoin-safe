@@ -83,6 +83,7 @@ class DescriptorUI(QWidget):
         loop_in_thread: LoopInThread,
         wallet: Wallet | None = None,
         parent: QWidget | None = None,
+        proxy_url: str | None = None,
     ) -> None:
         """Initialize instance."""
         super().__init__(parent)
@@ -108,6 +109,7 @@ class DescriptorUI(QWidget):
             read_only_mode=self.wallet is not None,
             show_register_button=False,
             show_empty_details=self.wallet is None,
+            proxy_url=proxy_url,
         )
         self.keystore_uis.request_show_register_multisig.connect(self.show_register_multisig)
         self._layout.addWidget(self.keystore_uis)

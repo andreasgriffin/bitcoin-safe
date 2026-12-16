@@ -68,6 +68,7 @@ class KeyStoreUIs(QWidget):
         read_only_mode: bool = False,
         show_register_button: bool = True,
         show_empty_details: bool = False,
+        proxy_url: str | None = None,
     ) -> None:
         """Initialize instance."""
         super().__init__()
@@ -77,6 +78,7 @@ class KeyStoreUIs(QWidget):
         self.read_only_mode = read_only_mode
         self.show_register_button = show_register_button
         self.show_empty_details = show_empty_details
+        self.proxy_url = proxy_url
 
         self.get_editable_protowallet = get_editable_protowallet
         self.get_address_type = get_address_type
@@ -125,6 +127,7 @@ class KeyStoreUIs(QWidget):
             read_only_mode=self.read_only_mode,
             show_register_button=self.show_register_button,
             show_empty_details=self.show_empty_details,
+            proxy_url=self.proxy_url,
         )
         self._connect_keystore_ui(keystore_ui)
         return keystore_ui
