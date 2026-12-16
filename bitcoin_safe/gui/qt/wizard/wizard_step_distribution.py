@@ -101,6 +101,7 @@ class RegisterMultisig(BaseTab):
             get_address_type=self.refs.qtwalletbase.wallet_descriptor_ui.get_address_type_from_ui,
             signals_min=self.refs.qtwalletbase.signals,
             loop_in_thread=self.loop_in_thread,
+            config=self.refs.qtwalletbase.config,
             read_only_mode=True,
             show_register_button=True,
         )

@@ -43,10 +43,13 @@ from bitcoin_safe_lib.bitcoin_data.signer_info import SignerInfo
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTools, SignalTracker
 from bitcoin_safe_lib.gui.qt.spinning_button import SpinningButton
 from bitcoin_safe_lib.gui.qt.util import question_dialog
+from bitcoin_safe_lib.proxy_info import ProxyInfo
 from bitcoin_safe_lib.util_os import webopen
 from bitcoin_usb.address_types import AddressType, SimplePubKeyProvider
 from bitcoin_usb.dialogs import AutoScanMode
+from bitcoin_usb.firmware.capabilities import FirmwareAction, supported_model_ids
 from bitcoin_usb.seed_tools import derive
+from bitcoin_usb.tool_gui import FirmwareModelDialog
 from bitcoin_usb.usb_gui import USBGui
 from PyQt6.QtCore import QEvent, QObject, Qt, pyqtSignal
 from PyQt6.QtGui import QIcon, QPalette, QPixmap
@@ -66,6 +69,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from bitcoin_safe.config import UserConfig
 from bitcoin_safe.constants import FORM_LABEL_FIELD_SPACING
 from bitcoin_safe.gui.qt.analyzers import (
     FingerprintAnalyzer,
@@ -152,6 +156,7 @@ class KeyStoreUI(CardBase):
         read_only_mode: bool = False,
         show_register_button: bool = True,
         show_empty_details: bool = False,
+        config: UserConfig | None = None,
     ) -> None:
         """Initialize instance."""
         self._theme_assets_ready = False
@@ -165,6 +170,7 @@ class KeyStoreUI(CardBase):
         self.read_only_mode = read_only_mode
         self.show_register_button = show_register_button
         self.show_empty_details = show_empty_details
+        self.config = config
         self.loop_in_thread = loop_in_thread
         self.counter_register_button_clicked = 0
         self._device_type_editing = False
@@ -309,6 +315,9 @@ class KeyStoreUI(CardBase):
         )
         self.action_reregister = self.menu_button_menu.add_action(slot=self._request_show_register_multisig)
         self.action_change_device_type = self.menu_button_menu.add_action(slot=self.start_device_type_change)
+        self.menu_firmware = self.menu_button_menu.add_menu()
+        self.action_installed_firmware = self.menu_firmware.add_action(slot=self.show_installed_firmware)
+        self.action_latest_firmware = self.menu_firmware.add_action(slot=self.show_latest_firmware)
         self.header_actions_layout.addWidget(self.button_menu)
 
         self.content_body = QWidget(self.content_widget)
@@ -894,6 +903,14 @@ class KeyStoreUI(CardBase):
         self.button_menu.setVisible(
             not is_add_state and not self._device_type_editing and self.selected_hardware_signer is not None
         )
+        signer_id = self.selected_hardware_signer.id if self.selected_hardware_signer else None
+        installed_supported = signer_id in supported_model_ids(FirmwareAction.INSTALLED_VERSION)
+        latest_supported = signer_id in supported_model_ids(FirmwareAction.LATEST_VERSION)
+        self.action_installed_firmware.setVisible(installed_supported)
+        self.action_latest_firmware.setVisible(latest_supported)
+        menu_action = self.menu_firmware.menuAction()
+        if menu_action is not None:
+            menu_action.setVisible(installed_supported or latest_supported)
         self.action_set_account_number.setVisible(
             not self.read_only_mode and self.selected_hardware_signer is not None
         )
@@ -972,6 +989,27 @@ class KeyStoreUI(CardBase):
     def scan_signer_data_from_qr(self) -> None:
         """Scan signer data from a camera QR code."""
         self.edit_xpub.input_qr_from_camera(self.network, set_data_as_string=False)
+
+    def show_installed_firmware(self) -> None:
+        """Read the firmware version from a connected USB signer."""
+        self.usb_gui.set_autoscan_mode(AutoScanMode.USB)
+        version = self.usb_gui.get_firmware_version()
+        if version is not None:
+            Message(
+                self.tr("Installed firmware version: {version}").format(version=version),
+                parent=self,
+                title=self.tr("Firmware version"),
+            )
+
+    def show_latest_firmware(self) -> None:
+        """Check published firmware for the selected signer model."""
+        signer = self.selected_hardware_signer
+        if signer is None:
+            return
+        proxy_info = None
+        if self.config and self.config.network_config.proxy_url:
+            proxy_info = ProxyInfo.parse(self.config.network_config.proxy_url)
+        FirmwareModelDialog(self, proxy_info, model_id=signer.id, hide_vendor=True, hide_model=True).exec()
 
     def show_device_instructions(self) -> None:
         """Show device instructions for the selected hardware signer."""
@@ -1326,6 +1364,9 @@ class KeyStoreUI(CardBase):
         self.action_set_account_number.setText(self.tr("Set account number..."))
         self.action_reregister.setText(self.tr("Reregister multisig"))
         self.action_change_device_type.setText(self.tr("Change device type"))
+        self.menu_firmware.setTitle(self.tr("Firmware"))
+        self.action_installed_firmware.setText(self.tr("Show installed firmware version"))
+        self.action_latest_firmware.setText(self.tr("Check latest firmware"))
         self.button_connect_qr.setText(self.tr("QR Code"))
         self.button_connect_usb.setText(self.tr("USB"))
         self.button_connect_bluetooth.setText(self.tr("Bluetooth"))

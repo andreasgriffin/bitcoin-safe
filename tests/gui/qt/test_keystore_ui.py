@@ -29,6 +29,8 @@
 
 from __future__ import annotations
 
+from unittest.mock import patch
+
 import bdkpython as bdk
 import pytest
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
@@ -36,11 +38,14 @@ from bitcoin_safe_lib.bitcoin_data.data import Data, DataType
 from bitcoin_safe_lib.bitcoin_data.signer_info import SignerInfo
 from bitcoin_usb.address_types import AddressType, AddressTypes
 from bitcoin_usb.dialogs import AutoScanMode
+from bitcoin_usb.firmware.capabilities import FirmwareAction, supported_model_ids
+from bitcoin_usb.tool_gui import FirmwareModelDialog
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 
+from bitcoin_safe.config import UserConfig
 from bitcoin_safe.gui.qt.custom_edits import AnalyzerState
 from bitcoin_safe.gui.qt.keystore_ui import KeyStoreUI, KeyStoreUiState
 from bitcoin_safe.gui.qt.util import ColorScheme, svg_tools_hardware_signer
@@ -753,3 +758,65 @@ def test_keystore_ui_learn_more_menu_opens_signer_guide(
 
     assert HardwareSigners.krux_diy.info_url
     assert opened_urls == [HardwareSigners.krux_diy.info_url]
+
+
+@pytest.mark.parametrize("read_only_mode", [False, True])
+def test_firmware_menu_follows_signer_capabilities(
+    qtbot: QtBot, loop_in_thread: LoopInThread, read_only_mode: bool
+) -> None:
+    widget = _make_widget(qtbot, loop_in_thread, read_only_mode=read_only_mode)
+    for signer in HardwareSigners.as_list():
+        widget.set_selected_hardware_signer(signer)
+        widget.updateUi()
+        installed = signer.id in supported_model_ids(FirmwareAction.INSTALLED_VERSION)
+        latest = signer.id in supported_model_ids(FirmwareAction.LATEST_VERSION)
+        assert widget.action_installed_firmware.isVisible() == installed
+        assert widget.action_latest_firmware.isVisible() == latest
+        assert widget.menu_firmware.menuAction().isVisible() == (installed or latest)
+
+
+def test_firmware_actions_use_selected_model_and_proxy(qtbot: QtBot, loop_in_thread: LoopInThread) -> None:
+    widget = _make_widget(qtbot, loop_in_thread)
+    widget.config = UserConfig()
+    widget.config.network_config.proxy_url = "socks5h://127.0.0.1:9050"
+    _select_signer(widget, HardwareSigners.jade.id)
+    widget.usb_gui.set_autoscan_mode(AutoScanMode.BLUETOOTH)
+
+    with (
+        patch.object(widget.usb_gui, "get_firmware_version", return_value="1.2.3") as read_version,
+        patch("bitcoin_safe.gui.qt.keystore_ui.Message") as message,
+        patch("bitcoin_safe.gui.qt.keystore_ui.FirmwareModelDialog") as dialog,
+    ):
+        widget.action_installed_firmware.trigger()
+        read_version.assert_called_once_with()
+        assert widget.usb_gui.autoscan_mode == AutoScanMode.USB
+        assert message.call_args.args == ("Installed firmware version: 1.2.3",)
+
+        widget.action_latest_firmware.trigger()
+        assert dialog.call_args.args[0] is widget
+        assert dialog.call_args.args[1].get_url() == "socks5h://127.0.0.1:9050"
+        assert dialog.call_args.kwargs == {
+            "model_id": HardwareSigners.jade.id,
+            "hide_vendor": True,
+            "hide_model": True,
+        }
+        dialog.return_value.exec.assert_called_once_with()
+
+        read_version.return_value = None
+        message.reset_mock()
+        widget.action_installed_firmware.trigger()
+        message.assert_not_called()
+
+
+def test_latest_firmware_dialog_accepts_supported_signers(qtbot: QtBot, loop_in_thread: LoopInThread) -> None:
+    widget = _make_widget(qtbot, loop_in_thread)
+    with patch.object(FirmwareModelDialog, "exec"):
+        for signer in HardwareSigners.as_list():
+            if signer.id not in supported_model_ids(FirmwareAction.LATEST_VERSION):
+                continue
+            widget.set_selected_hardware_signer(signer)
+            widget.show_latest_firmware()
+            dialog = widget.findChild(FirmwareModelDialog)
+            assert dialog is not None
+            assert dialog.model_combo.currentData() == signer.id
+            dialog.setParent(None)

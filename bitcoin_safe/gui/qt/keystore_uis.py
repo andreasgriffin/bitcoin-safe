@@ -41,6 +41,7 @@ from bitcoin_safe_lib.gui.qt.util import question_dialog
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QVBoxLayout, QWidget
 
+from bitcoin_safe.config import UserConfig
 from bitcoin_safe.gui.qt.card_base import CardList
 from bitcoin_safe.gui.qt.custom_edits import AnalyzerState
 from bitcoin_safe.hardware_signers import HardwareSigner
@@ -68,6 +69,7 @@ class KeyStoreUIs(QWidget):
         read_only_mode: bool = False,
         show_register_button: bool = True,
         show_empty_details: bool = False,
+        config: UserConfig | None = None,
     ) -> None:
         """Initialize instance."""
         super().__init__()
@@ -77,6 +79,7 @@ class KeyStoreUIs(QWidget):
         self.read_only_mode = read_only_mode
         self.show_register_button = show_register_button
         self.show_empty_details = show_empty_details
+        self.config = config
 
         self.get_editable_protowallet = get_editable_protowallet
         self.get_address_type = get_address_type
@@ -125,6 +128,7 @@ class KeyStoreUIs(QWidget):
             read_only_mode=self.read_only_mode,
             show_register_button=self.show_register_button,
             show_empty_details=self.show_empty_details,
+            config=self.config,
         )
         self._connect_keystore_ui(keystore_ui)
         return keystore_ui

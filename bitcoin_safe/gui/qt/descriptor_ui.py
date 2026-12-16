@@ -55,6 +55,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from bitcoin_safe.config import UserConfig
 from bitcoin_safe.constants import FORM_LABEL_FIELD_SPACING
 from bitcoin_safe.gui.qt.descriptor_edit import DescriptorEdit
 from bitcoin_safe.gui.qt.icon_label import IconLabel
@@ -83,6 +84,7 @@ class DescriptorUI(QWidget):
         loop_in_thread: LoopInThread,
         wallet: Wallet | None = None,
         parent: QWidget | None = None,
+        config: UserConfig | None = None,
     ) -> None:
         """Initialize instance."""
         super().__init__(parent)
@@ -108,6 +110,7 @@ class DescriptorUI(QWidget):
             read_only_mode=self.wallet is not None,
             show_register_button=False,
             show_empty_details=self.wallet is None,
+            config=config,
         )
         self.keystore_uis.request_show_register_multisig.connect(self.show_register_multisig)
         self._layout.addWidget(self.keystore_uis)
