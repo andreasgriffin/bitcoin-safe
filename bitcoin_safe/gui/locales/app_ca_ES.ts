@@ -8,6 +8,11 @@
 		</message>
 		<name>AboutTab</name>
 		<message>
+			<source>(no compatible update)</source>
+			<translation/>
+		</message>
+		<name>AboutTab</name>
+		<message>
 			<source>A secure bitcoin savings wallet for everyone.</source>
 			<translation>Una cartera d’estalvi Bitcoin segura per a tothom.</translation>
 		</message>
@@ -25,6 +30,16 @@
 		<message>
 			<source>Licence</source>
 			<translation>Llicència</translation>
+		</message>
+		<name>AboutTab</name>
+		<message>
+			<source>Manage updates</source>
+			<translation/>
+		</message>
+		<name>AboutTab</name>
+		<message>
+			<source>New release available</source>
+			<translation/>
 		</message>
 		<name>AboutTab</name>
 		<message>
@@ -48,6 +63,11 @@
 		</message>
 	</context>
 	<context>
+		<name>AbstractSignatureImporter</name>
+		<message>
+			<source>Could not verify PSBT inputs</source>
+			<translation/>
+		</message>
 		<name>AbstractSignatureImporter</name>
 		<message>
 			<source>No additional signatures were added</source>
@@ -1684,6 +1704,92 @@ ja que la mida final de la transacció és desconeguda.</translation>
 		</message>
 	</context>
 	<context>
+		<name>FirmwareDialog</name>
+		<message>
+			<source>Supported over USB: Trezor Model T and Safe; Jade Classic, Plus and Core; BitBox02 and Nova.</source>
+			<translation/>
+		</message>
+	</context>
+	<context>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Check latest firmware</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Checking latest firmware…</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Could not check firmware: {error}</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Edition or configuration:</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Hardware revision:</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Latest available firmware: {version}</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Latest firmware</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Ledger firmware versions must be checked in Ledger Wallet or its release notes.</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Model:</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Not applicable</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Select a revision</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Source:</source>
+			<translation/>
+		</message>
+		<name>FirmwareModelDialog</name>
+		<message>
+			<source>Vendor:</source>
+			<translation/>
+		</message>
+	</context>
+	<context>
+		<name>FirmwareProgress</name>
+		<message>
+			<source>Hardware wallet firmware</source>
+			<translation/>
+		</message>
+		<name>FirmwareProgress</name>
+		<message>
+			<source>Preparing firmware update…</source>
+			<translation/>
+		</message>
+	</context>
+	<context>
 		<name>HardwareSignerInteractionWidget</name>
 		<message>
 			<source>Export File</source>
@@ -2034,6 +2140,11 @@ ja que la mida final de la transacció és desconeguda.</translation>
 		</message>
 		<name>KeyStoreUI</name>
 		<message>
+			<source>Check latest firmware</source>
+			<translation/>
+		</message>
+		<name>KeyStoreUI</name>
+		<message>
 			<source>Derivation path</source>
 			<translation>Camí de derivació</translation>
 		</message>
@@ -2046,6 +2157,16 @@ ja que la mida final de la transacció és desconeguda.</translation>
 		<message>
 			<source>Fingerprint</source>
 			<translation>Empremta digital</translation>
+		</message>
+		<name>KeyStoreUI</name>
+		<message>
+			<source>Firmware</source>
+			<translation/>
+		</message>
+		<name>KeyStoreUI</name>
+		<message>
+			<source>Firmware version</source>
+			<translation/>
 		</message>
 		<name>KeyStoreUI</name>
 		<message>
@@ -2071,6 +2192,11 @@ ja que la mida final de la transacció és desconeguda.</translation>
 		<message>
 			<source>Import signer data with QR, USB, Bluetooth, or text/file import.</source>
 			<translation>Importa les dades del signant amb QR, USB, Bluetooth o importació de text/fitxer.</translation>
+		</message>
+		<name>KeyStoreUI</name>
+		<message>
+			<source>Installed firmware version: {version}</source>
+			<translation/>
 		</message>
 		<name>KeyStoreUI</name>
 		<message>
@@ -2191,6 +2317,11 @@ ja que la mida final de la transacció és desconeguda.</translation>
 		<message>
 			<source>Show details</source>
 			<translation>Mostra els detalls</translation>
+		</message>
+		<name>KeyStoreUI</name>
+		<message>
+			<source>Show installed firmware version</source>
+			<translation/>
 		</message>
 		<name>KeyStoreUI</name>
 		<message>
@@ -2669,11 +2800,6 @@ Per a una cartera de signatura única, dona control total sobre els fons.</trans
 		</message>
 		<name>MainWindow</name>
 		<message>
-			<source>Close anyway</source>
-			<translation>Tanca igualment</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
 			<source>Close wallet</source>
 			<translation>Tancar cartera</translation>
 		</message>
@@ -2709,18 +2835,13 @@ Per a una cartera de signatura única, dona control total sobre els fons.</trans
 		</message>
 		<name>MainWindow</name>
 		<message>
-			<source>Could not open PSBT</source>
-			<translation>No s'ha pogut obrir la PSBT</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>Could not open PSBT, because it lacks the input UTXOs.</source>
-			<translation>No s'ha pogut obrir la PSBT, perquè falten els UTXO d'entrada.</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
 			<source>Could not recognize the input. Do you want to scan again?</source>
 			<translation>No s'ha pogut reconèixer l'entrada. Vols tornar a escanejar?</translation>
+		</message>
+		<name>MainWindow</name>
+		<message>
+			<source>Could not verify PSBT inputs</source>
+			<translation/>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -2741,11 +2862,6 @@ Per a una cartera de signatura única, dona control total sobre els fons.</trans
 		<message>
 			<source>From &amp;text</source>
 			<translation>Des de &amp;text</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>Hide to tray</source>
-			<translation>Amaga a la safata</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -2773,11 +2889,6 @@ Pots canviar a Testnet per provar {app_name} sense utilitzar Bitcoin real.</tran
 		<message>
 			<source>Is this a new wallet?</source>
 			<translation>És una cartera nova?</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>Keep open</source>
-			<translation>Mantenir obert</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -2921,6 +3032,11 @@ Pots canviar a Testnet per provar {app_name} sense utilitzar Bitcoin real.</tran
 		</message>
 		<name>MainWindow</name>
 		<message>
+			<source>Previous transactions are missing and no block explorer is configured.</source>
+			<translation/>
+		</message>
+		<name>MainWindow</name>
+		<message>
 			<source>Print overview</source>
 			<translation>Imprimeix el resum</translation>
 		</message>
@@ -3016,6 +3132,13 @@ Pots canviar a Testnet per provar {app_name} sense utilitzar Bitcoin real.</tran
 		</message>
 		<name>MainWindow</name>
 		<message>
+			<source>The saved proxy configuration was invalid and has been removed. Continuing will make network connections without a proxy.
+
+Do you want to shut down the application?</source>
+			<translation/>
+		</message>
+		<name>MainWindow</name>
+		<message>
 			<source>The wallet {file_path} is already open.</source>
 			<translation>La cartera {file_path} ja està oberta.</translation>
 		</message>
@@ -3028,13 +3151,6 @@ Pots canviar a Testnet per provar {app_name} sense utilitzar Bitcoin real.</tran
 		<message>
 			<source>There is no such file: {file_path}</source>
 			<translation>No existeix el fitxer: {file_path}</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>This wallet is still syncing and syncing would need to start from scratch if you close it.
-Do you want to keep the wallet open?</source>
-			<translation>Aquesta cartera encara s’està sincronitzant i caldrà començar des de zero si la tanques.
-Vols mantenir la cartera oberta?</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -3073,25 +3189,8 @@ Vols mantenir la cartera oberta?</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
-			<source>Wallet syncing</source>
-			<translation>Sincronització del moneder</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
 			<source>Wallet {n}</source>
 			<translation>Moneder {n}</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>Wallets are still syncing and syncing would need to start from scratch if you close the app.
-Do you want to hide to tray instead?</source>
-			<translation>Les carteres encara s’estan sincronitzant i caldrà començar des de zero si tanques l’aplicació.
-Vols amagar-la a la safata?</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>Wallets still syncing</source>
-			<translation>Els moneders encara s’estan sincronitzant</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -3105,8 +3204,8 @@ Vols amagar-la a la safata?</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
-			<source>Yes</source>
-			<translation>Sí</translation>
+			<source>Yes, never used before</source>
+			<translation/>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -3627,6 +3726,11 @@ Vols continuar igualment?</translation>
 		</message>
 		<name>NetworkSettingsUI</name>
 		<message>
+			<source>Invalid proxy settings: {error}</source>
+			<translation/>
+		</message>
+		<name>NetworkSettingsUI</name>
+		<message>
 			<source>Local peer discovery failed: {error}</source>
 			<translation>Ha fallat la descoberta de parells de la xarxa local: {error}</translation>
 		</message>
@@ -3953,6 +4057,73 @@ Pots canviar a Testnet per provar {app_name} sense utilitzar Bitcoin real.</tran
 		<message>
 			<source>This transaction {txid} was already signed and is in wallet {wallet}</source>
 			<translation>Aquesta transacció {txid} ja s’ha signat i és a la cartera {wallet}</translation>
+		</message>
+	</context>
+	<context>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>APT needs a configured repository for updates. You can also download a newer .deb package.</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Chocolatey may require an administrator terminal.</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Copy</source>
+			<translation>Copia</translation>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Copy setup commands</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Copy the command, close {app_name}, then run it in a terminal:</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Copy update commands</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Download page</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>If the {app_name} APT repository is not configured, set it up first:</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>If you installed a standalone Flatpak bundle without an update source, see the download page for a newer bundle.</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Manage updates</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>The installed Homebrew package could not be identified. Check the package name if you installed a different version.</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Then update {app_name}:</source>
+			<translation/>
+		</message>
+		<name>PackageUpdateDialog</name>
+		<message>
+			<source>Update using your original installation method.</source>
+			<translation/>
 		</message>
 	</context>
 	<context>
@@ -5573,8 +5744,38 @@ Si voleu continuar utilitzant tots dos, restabliu ara la clau de sincronització
 		</message>
 		<name>ToolGui</name>
 		<message>
+			<source>Check latest firmware</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Device</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
 			<source>Display Address</source>
 			<translation>Mostra adreça</translation>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Display address</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Enable experimental firmware updates</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Firmware</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Firmware version</source>
+			<translation/>
 		</message>
 		<name>ToolGui</name>
 		<message>
@@ -5583,13 +5784,28 @@ Si voleu continuar utilitzant tots dos, restabliu ara la clau de sincronització
 		</message>
 		<name>ToolGui</name>
 		<message>
+			<source>Install Linux USB access rules for supported hardware wallets.</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
 			<source>Install udev rules</source>
 			<translation>Instal·la les regles udev</translation>
 		</message>
 		<name>ToolGui</name>
 		<message>
-			<source>PSBT</source>
-			<translation>PSBT</translation>
+			<source>Installed firmware version: {version}</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Message</source>
+			<translation>Missatge</translation>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Network:</source>
+			<translation/>
 		</message>
 		<name>ToolGui</name>
 		<message>
@@ -5598,8 +5814,8 @@ Si voleu continuar utilitzant tots dos, restabliu ara la clau de sincronització
 		</message>
 		<name>ToolGui</name>
 		<message>
-			<source>Paste your address descriptor, .e.g. wpkh([fingerprint/84'/0'/0']xpub/0/0)</source>
-			<translation>Enganxa el teu descriptor d'adreça, p. ex. wpkh([fingerprint/84'/0'/0']xpub/0/0)</translation>
+			<source>Paste your address descriptor, e.g. wpkh([fingerprint/84'/0'/0']xpub/0/0)</source>
+			<translation/>
 		</message>
 		<name>ToolGui</name>
 		<message>
@@ -5608,8 +5824,28 @@ Si voleu continuar utilitzant tots dos, restabliu ara la clau de sincronització
 		</message>
 		<name>ToolGui</name>
 		<message>
+			<source>Recovery</source>
+			<translation>Recuperació</translation>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Reset</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
 			<source>Show Seed</source>
 			<translation>Mostra seed</translation>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Show firmware version</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Sign</source>
+			<translation>Signa</translation>
 		</message>
 		<name>ToolGui</name>
 		<message>
@@ -5623,18 +5859,48 @@ Si voleu continuar utilitzant tots dos, restabliu ara la clau de sincronització
 		</message>
 		<name>ToolGui</name>
 		<message>
+			<source>Supported: BitBox02, Coldcard, Jade, KeepKey, Trezor Model T and Safe.</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Supported: BitBox02. The recovery words appear on the device.</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Supported: Trezor, KeepKey and BitBox02.</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>System</source>
+			<translation>Sistema</translation>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Transaction (PSBT)</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
 			<source>USB Signer Tools</source>
 			<translation>Eines de signador USB</translation>
 		</message>
 		<name>ToolGui</name>
 		<message>
-			<source>Unlock</source>
-			<translation>Desbloca</translation>
+			<source>Unlock Devices</source>
+			<translation>Desbloca dispositius</translation>
 		</message>
 		<name>ToolGui</name>
 		<message>
-			<source>Unlock Devices</source>
-			<translation>Desbloca dispositius</translation>
+			<source>Update hardware wallet firmware (experimental)</source>
+			<translation/>
+		</message>
+		<name>ToolGui</name>
+		<message>
+			<source>Wallet</source>
+			<translation>Cartera</translation>
 		</message>
 		<name>ToolGui</name>
 		<message>
@@ -5953,11 +6219,6 @@ below {rate} to consolidate UTXOs and reduce future fees</source>
 		</message>
 		<name>UITx_Creator</name>
 		<message>
-			<source>Download previous transactions</source>
-			<translation>Descarrega les transaccions anteriors</translation>
-		</message>
-		<name>UITx_Creator</name>
-		<message>
 			<source>Enter one UTXO per line in the format txid:vout.</source>
 			<translation>Introdueix un UTXO per línia en el format txid:vout.</translation>
 		</message>
@@ -6045,11 +6306,6 @@ en cas contrari potser no podreu transmetre-la.</translation>
 		</message>
 		<name>UITx_Creator</name>
 		<message>
-			<source>Some previous transactions must be downloaded from the configured block explorer. The explorer can see the requested transaction IDs. Download them?</source>
-			<translation>Cal descarregar algunes transaccions anteriors de l'explorador de blocs configurat. L'explorador pot veure els identificadors de transacció sol·licitats. Les vols descarregar?</translation>
-		</message>
-		<name>UITx_Creator</name>
-		<message>
 			<source>Some selected inputs are unavailable.</source>
 			<translation>Algunes entrades seleccionades no estan disponibles.</translation>
 		</message>
@@ -6097,8 +6353,13 @@ en cas contrari potser no podreu transmetre-la.</translation>
 		</message>
 		<name>UITx_Viewer</name>
 		<message>
-			<source>Could not open PSBT</source>
-			<translation>No s'ha pogut obrir la PSBT</translation>
+			<source>Could not calculate the verified PSBT fee</source>
+			<translation/>
+		</message>
+		<name>UITx_Viewer</name>
+		<message>
+			<source>Could not verify PSBT inputs</source>
+			<translation/>
 		</message>
 		<name>UITx_Viewer</name>
 		<message>
@@ -6188,13 +6449,18 @@ La transmissió fallarà. Voleu transmetre igualment?</translation>
 	<context>
 		<name>USBDevice</name>
 		<message>
+			<source>Another hardware wallet operation is active.</source>
+			<translation/>
+		</message>
+		<name>USBDevice</name>
+		<message>
 			<source>Do you want to restore an existing seed onto the device?</source>
 			<translation>Vols restaurar una seed existent al dispositiu?</translation>
 		</message>
 		<name>USBDevice</name>
 		<message>
-			<source>The Trezor firmware update finished and the device rebooted. Please reconnect the device and try again.</source>
-			<translation>L'actualització del microprogramari de Trezor ha finalitzat i el dispositiu s'ha reiniciat. Torneu a connectar el dispositiu i proveu-ho de nou.</translation>
+			<source>The Trezor firmware installation attempt finished. Please reconnect the device and try again.</source>
+			<translation/>
 		</message>
 	</context>
 	<context>
@@ -6382,13 +6648,23 @@ La transmissió fallarà. Voleu transmetre igualment?</translation>
 	<context>
 		<name>UpdateNotificationBar</name>
 		<message>
+			<source>A new {app_name} release is available ({version}).</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
 			<source>Check for Update</source>
 			<translation>Comprova actualitzacions</translation>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
-			<source>Could not verify the download. Please try again later.</source>
-			<translation>No s'ha pogut verificar la descàrrega. Torna-ho a provar més tard.</translation>
+			<source>Check your package manager for updates</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
+			<source>Could not verify the download. Try again later.</source>
+			<translation/>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
@@ -6407,8 +6683,23 @@ La transmissió fallarà. Voleu transmetre igualment?</translation>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
+			<source>No compatible update found.</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
+			<source>No new release found.</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
 			<source>No update found</source>
 			<translation>No s'ha trobat actualització</translation>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
+			<source>Open software center</source>
+			<translation/>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
@@ -6417,8 +6708,8 @@ La transmissió fallarà. Voleu transmetre igualment?</translation>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
-			<source>Signature doesn't match!!! Please try again.</source>
-			<translation>La signatura no coincideix!!! Torna-ho a intentar.</translation>
+			<source>Signature does not match.</source>
+			<translation/>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
@@ -6442,15 +6733,29 @@ La transmissió fallarà. Voleu transmetre igualment?</translation>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
-			<source>Update file was verified but no automatic install was performed:
-{reason}</source>
-			<translation>El fitxer d’actualització s’ha verificat però no s’ha fet cap instal·lació automàtica:
-{reason}</translation>
+			<source>Update check failed. Check your package manager.</source>
+			<translation/>
 		</message>
 		<name>UpdateNotificationBar</name>
 		<message>
-			<source>You have already the newest version.</source>
-			<translation>Ja tens la versió més recent.</translation>
+			<source>Update check failed. Try again.</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
+			<source>Update instructions</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
+			<source>Update using your original package manager.</source>
+			<translation/>
+		</message>
+		<name>UpdateNotificationBar</name>
+		<message>
+			<source>Update verified. Could not install:
+{reason}</source>
+			<translation/>
 		</message>
 	</context>
 	<context>
@@ -8589,6 +8894,11 @@ It is best to use your own server, such as {link}.</source>
 	<context>
 		<name>network_config</name>
 		<message>
+			<source>invalid proxy</source>
+			<translation/>
+		</message>
+		<name>network_config</name>
+		<message>
 			<source>{cbf_connections} bitcoin nodes via {server_type}</source>
 			<translation>{cbf_connections} nodes bitcoin mitjançant {server_type}</translation>
 		</message>
@@ -9468,8 +9778,8 @@ Fes clic aquí per saber-ne més.</translation>
 		</message>
 		<name>updater</name>
 		<message>
-			<source>Open download folder</source>
-			<translation>Obre la carpeta de descàrregues</translation>
+			<source>Open folder</source>
+			<translation/>
 		</message>
 		<name>updater</name>
 		<message>
@@ -9483,18 +9793,23 @@ Fes clic aquí per saber-ne més.</translation>
 		</message>
 		<name>updater</name>
 		<message>
-			<source>Update verified. Do you want to apply the update now?</source>
-			<translation>Actualització verificada. Voleu aplicar l’actualització ara?</translation>
+			<source>Update verified. Apply it now?</source>
+			<translation/>
 		</message>
 		<name>updater</name>
 		<message>
-			<source>Update verified. Do you want to open the update file now?</source>
-			<translation>Actualització verificada. Voleu obrir el fitxer d’actualització ara?</translation>
+			<source>Update verified. Open the installer?</source>
+			<translation/>
 		</message>
 		<name>updater</name>
 		<message>
-			<source>Update verified. Do you want to start the installer now?</source>
-			<translation>Actualització verificada. Voleu iniciar l’instal·lador ara?</translation>
+			<source>Update verified. Start the installer?</source>
+			<translation/>
+		</message>
+		<name>updater</name>
+		<message>
+			<source>Update {app_name} using its original installation method.</source>
+			<translation/>
 		</message>
 	</context>
 	<context>
@@ -9537,11 +9852,26 @@ Només funciona en transaccions amb senyal RBF i no es garanteix l’èxit.</tra
 		</message>
 		<name>util</name>
 		<message>
+			<source>Cancel</source>
+			<translation>Cancel·la</translation>
+		</message>
+		<name>util</name>
+		<message>
 			<source>Child-Pays-For-Parent spends a change output of the pending transaction
 with a higher fee to pull both into a block.
 Works only if you have an available change output and raise the combined fee rate.</source>
 			<translation>Child-Pays-For-Parent gasta una sortida de canvi de la transacció pendent amb una comissió més alta per arrossegar-les totes dues a un bloc.
 Només funciona si teniu una sortida de canvi disponible i augmenteu la taxa combinada.</translation>
+		</message>
+		<name>util</name>
+		<message>
+			<source>Download</source>
+			<translation/>
+		</message>
+		<name>util</name>
+		<message>
+			<source>Download previous transactions</source>
+			<translation>Descarrega les transaccions anteriors</translation>
 		</message>
 		<name>util</name>
 		<message>
@@ -9774,6 +10104,11 @@ Requereix que l’original indiqui RBF i que el moneder tingui una sortida de ca
 		</message>
 		<name>util</name>
 		<message>
+			<source>{count} previous transactions need to be downloaded from the block explorer ({explorer})? The explorer can see the requested transaction IDs. If you decline, this operation will be cancelled.</source>
+			<translation/>
+		</message>
+		<name>util</name>
+		<message>
 			<source>{} seconds</source>
 			<translation>{} segons</translation>
 		</message>
@@ -9910,6 +10245,11 @@ Pick a fee above the minimum fee rate {rate_min}.</source>
 		</message>
 		<name>video</name>
 		<message>
+			<source>No camera available</source>
+			<translation/>
+		</message>
+		<name>video</name>
+		<message>
 			<source>Postprocess</source>
 			<translation>Postprocés</translation>
 		</message>
@@ -9937,6 +10277,11 @@ Pick a fee above the minimum fee rate {rate_min}.</source>
 		<message>
 			<source>The camera could not be opened</source>
 			<translation>No s'ha pogut obrir la càmera</translation>
+		</message>
+		<name>video</name>
+		<message>
+			<source>Waiting for screen capture</source>
+			<translation/>
 		</message>
 		<name>video</name>
 		<message>
