@@ -45,7 +45,6 @@ from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 
-from bitcoin_safe.config import UserConfig
 from bitcoin_safe.gui.qt.custom_edits import AnalyzerState
 from bitcoin_safe.gui.qt.keystore_ui import KeyStoreUI, KeyStoreUiState
 from bitcoin_safe.gui.qt.util import ColorScheme, svg_tools_hardware_signer
@@ -63,6 +62,7 @@ def _make_widget(
     network: bdk.Network = bdk.Network.REGTEST,
     show_register_button: bool = True,
     address_type: AddressType = AddressTypes.p2wsh,
+    proxy_url: str | None = None,
 ) -> KeyStoreUI:
     widget = KeyStoreUI(
         network=network,
@@ -72,6 +72,7 @@ def _make_widget(
         hardware_signer_label="Signer 1",
         read_only_mode=read_only_mode,
         show_register_button=show_register_button,
+        proxy_url=proxy_url,
     )
     qtbot.addWidget(widget)
     widget.show()
@@ -776,9 +777,7 @@ def test_firmware_menu_follows_signer_capabilities(
 
 
 def test_firmware_actions_use_selected_model_and_proxy(qtbot: QtBot, loop_in_thread: LoopInThread) -> None:
-    widget = _make_widget(qtbot, loop_in_thread)
-    widget.config = UserConfig()
-    widget.config.network_config.proxy_url = "socks5h://127.0.0.1:9050"
+    widget = _make_widget(qtbot, loop_in_thread, proxy_url="socks5h://127.0.0.1:9050")
     _select_signer(widget, HardwareSigners.jade.id)
     widget.usb_gui.set_autoscan_mode(AutoScanMode.BLUETOOTH)
 

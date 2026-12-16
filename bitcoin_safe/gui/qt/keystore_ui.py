@@ -69,7 +69,6 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from bitcoin_safe.config import UserConfig
 from bitcoin_safe.constants import FORM_LABEL_FIELD_SPACING
 from bitcoin_safe.gui.qt.analyzers import (
     FingerprintAnalyzer,
@@ -156,7 +155,7 @@ class KeyStoreUI(CardBase):
         read_only_mode: bool = False,
         show_register_button: bool = True,
         show_empty_details: bool = False,
-        config: UserConfig | None = None,
+        proxy_url: str | None = None,
     ) -> None:
         """Initialize instance."""
         self._theme_assets_ready = False
@@ -170,7 +169,7 @@ class KeyStoreUI(CardBase):
         self.read_only_mode = read_only_mode
         self.show_register_button = show_register_button
         self.show_empty_details = show_empty_details
-        self.config = config
+        self.proxy_url = proxy_url
         self.loop_in_thread = loop_in_thread
         self.counter_register_button_clicked = 0
         self._device_type_editing = False
@@ -1006,9 +1005,7 @@ class KeyStoreUI(CardBase):
         signer = self.selected_hardware_signer
         if signer is None:
             return
-        proxy_info = None
-        if self.config and self.config.network_config.proxy_url:
-            proxy_info = ProxyInfo.parse(self.config.network_config.proxy_url)
+        proxy_info = ProxyInfo.parse(self.proxy_url) if self.proxy_url else None
         FirmwareModelDialog(self, proxy_info, model_id=signer.id, hide_vendor=True, hide_model=True).exec()
 
     def show_device_instructions(self) -> None:

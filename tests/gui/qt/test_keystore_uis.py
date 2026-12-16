@@ -48,6 +48,7 @@ from ...non_gui.utils import create_test_seed_keystores
 
 
 def test_keystore_uis_empty_slots_render_as_add_cards(qtbot: QtBot, loop_in_thread: LoopInThread) -> None:
+    proxy_url = "socks5h://127.0.0.1:9050"
     protowallet = ProtoWallet(
         wallet_id="wallet",
         threshold=2,
@@ -60,11 +61,13 @@ def test_keystore_uis_empty_slots_render_as_add_cards(qtbot: QtBot, loop_in_thre
         get_address_type=lambda: AddressTypes.p2wsh,
         signals_min=SignalsMin(),
         loop_in_thread=loop_in_thread,
+        proxy_url=proxy_url,
     )
     qtbot.addWidget(widget)
     widget.show()
 
     assert widget.count() == 2
+    assert all(keystore_ui.proxy_url == proxy_url for keystore_ui in widget.getAllTabData().values())
     assert [keystore_ui.state for keystore_ui in widget.getAllTabData().values()] == [
         KeyStoreUiState.Add,
         KeyStoreUiState.Add,
