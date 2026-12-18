@@ -40,6 +40,7 @@ import bdkpython as bdk
 import platformdirs
 import pytest
 from bitcoin_qr_tools.gui.bitcoin_video_widget import BitcoinVideoWidget
+from bitcoin_qr_tools.unified_encoder import QrExportType
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
 from bitcoin_usb.address_types import AddressTypes
 from bitcoin_usb.tool_gui import ToolGui
@@ -61,7 +62,7 @@ from bitcoin_safe.gui.qt.register_multisig import (
 from bitcoin_safe.gui.qt.settings import Settings
 from bitcoin_safe.gui.qt.update_notification_bar import CheckState
 from bitcoin_safe.gui.qt.usb_register_multisig import USBRegisterMultisigWidget
-from bitcoin_safe.hardware_signers import DescriptorQrExportTypes, HardwareSigners
+from bitcoin_safe.hardware_signers import DescriptorQrExportTypes, HardwareSigner, HardwareSigners
 from bitcoin_safe.signals import Signals, WalletFunctions
 from bitcoin_safe.util import filename_clean
 from bitcoin_safe.wallet import Wallet
@@ -124,6 +125,7 @@ def test_preferred_register_multisig_qr_type_prefers_coldcard_legacy() -> None:
 
 def test_preferred_register_multisig_qr_type_returns_default_descriptor_qr() -> None:
     assert preferred_register_multisig_qr_type(HardwareSigners.passport) == DescriptorQrExportTypes.default
+    assert preferred_register_multisig_qr_type(HardwareSigners.generic) == DescriptorQrExportTypes.default
 
 
 def test_preferred_register_multisig_qr_type_returns_none_without_descriptor_qr() -> None:
@@ -131,21 +133,33 @@ def test_preferred_register_multisig_qr_type_returns_none_without_descriptor_qr(
 
 
 @pytest.mark.marker_qt_1
+@pytest.mark.parametrize(
+    ("hardware_signer", "expected_qr_type"),
+    [
+        (HardwareSigners.q, DescriptorQrExportTypes.coldcard_legacy),
+        (HardwareSigners.generic, DescriptorQrExportTypes.default),
+    ],
+)
 def test_register_multisig_dialog_uses_hardware_signer_default_qr(
-    qtbot: QtBot, loop_in_thread: LoopInThread, test_config: TestConfig
+    qtbot: QtBot,
+    loop_in_thread: LoopInThread,
+    test_config: TestConfig,
+    hardware_signer: HardwareSigner,
+    expected_qr_type: QrExportType,
 ) -> None:
     wallet = _create_register_multisig_wallet(test_config=test_config, loop_in_thread=loop_in_thread)
     dialog = RegisterMultisigInteractionWidget(
         wallet_functions=WalletFunctions(Signals()),
         wallet=wallet,
         loop_in_thread=loop_in_thread,
-        hardware_signer=HardwareSigners.q,
+        hardware_signer=hardware_signer,
     )
     qtbot.addWidget(dialog)
 
-    assert dialog.export_qr_button.export_qr_widget.combo_qr_type.getCurrentExportType() == (
-        DescriptorQrExportTypes.coldcard_legacy
-    )
+    export_widget = dialog.export_qr_button.export_qr_widget
+    assert export_widget.combo_qr_type.getCurrentExportType() == expected_qr_type
+    if hardware_signer == HardwareSigners.generic:
+        assert export_widget.generate_qr_fragments(export_widget.data)[0].lower().startswith("ur:")
 
 
 @pytest.mark.marker_qt_1
