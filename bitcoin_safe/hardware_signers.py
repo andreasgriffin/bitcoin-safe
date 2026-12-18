@@ -166,7 +166,7 @@ class HardwareSigners:
         id="generic",
         brand_name="Generic",
         display_name="Generic Signer",
-        qr_types=QrExportTypes.as_list(),
+        qr_types=[DescriptorQrExportTypes.default, *QrExportTypes.as_list()],
         descriptor_export_types=DescriptorExportTypes.as_list(),
         usb=FeatureLevel.capable,
         icon_filename="generic-hardware-wallet-icon.svg",

@@ -128,6 +128,7 @@ def test_krux_psbt_qr_prefers_bbqr() -> None:
 
 
 def test_generic_signer_allows_psbt_qr_type_choice() -> None:
+    assert preferred_psbt_qr_type(HardwareSigners.generic) == QrExportTypes.ur
     assert allows_psbt_qr_type_choice(HardwareSigners.generic)
     assert not allows_psbt_qr_type_choice(HardwareSigners.krux_diy)
 
@@ -1024,6 +1025,9 @@ def test_generic_signer_qr_popup_keeps_qr_type_choice_visible(qtbot: QtBot, loop
     assert export_widget
     qtbot.waitUntil(export_widget.isVisible)
     assert export_widget.combo_qr_type.isVisible()
+    assert export_widget.combo_qr_type.getCurrentExportType() == QrExportTypes.ur
+    export_widget.combo_qr_type.select_export_type(QrExportTypes.bbqr)
+    assert export_widget.combo_qr_type.getCurrentExportType() == QrExportTypes.bbqr
     export_widget.close()
 
 

@@ -130,6 +130,8 @@ class TxSigningDeviceGuidance:
 
 
 def preferred_psbt_qr_type(hardware_signer: HardwareSigner) -> QrExportType | None:
+    if hardware_signer.id == HardwareSigners.generic.id:
+        return QrExportTypes.ur
     psbt_qr_type_names = {item.name for item in QrExportTypes.as_list()}
     psbt_qr_types = [qr_type for qr_type in hardware_signer.qr_types if qr_type.name in psbt_qr_type_names]
     for qr_type in psbt_qr_types:
