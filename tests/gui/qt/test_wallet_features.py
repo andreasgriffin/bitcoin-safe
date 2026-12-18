@@ -125,6 +125,7 @@ def test_preferred_register_multisig_qr_type_prefers_coldcard_legacy() -> None:
 
 def test_preferred_register_multisig_qr_type_returns_default_descriptor_qr() -> None:
     assert preferred_register_multisig_qr_type(HardwareSigners.passport) == DescriptorQrExportTypes.default
+    assert preferred_register_multisig_qr_type(HardwareSigners.goldfish) == DescriptorQrExportTypes.default
     assert preferred_register_multisig_qr_type(HardwareSigners.generic) == DescriptorQrExportTypes.default
 
 
