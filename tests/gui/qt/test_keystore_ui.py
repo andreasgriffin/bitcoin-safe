@@ -776,6 +776,14 @@ def test_firmware_menu_follows_signer_capabilities(
         assert widget.menu_firmware.menuAction().isVisible() == (installed or latest)
 
 
+def test_goldfish_shows_latest_firmware_action(qtbot: QtBot, loop_in_thread: LoopInThread) -> None:
+    widget = _make_widget(qtbot, loop_in_thread)
+    widget.set_selected_hardware_signer(HardwareSigners.goldfish)
+    widget.updateUi()
+    assert widget.action_latest_firmware.isVisible()
+    assert not widget.action_installed_firmware.isVisible()
+
+
 def test_firmware_actions_use_selected_model_and_proxy(qtbot: QtBot, loop_in_thread: LoopInThread) -> None:
     widget = _make_widget(qtbot, loop_in_thread, proxy_url="socks5h://127.0.0.1:9050")
     _select_signer(widget, HardwareSigners.jade.id)

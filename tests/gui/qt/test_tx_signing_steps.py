@@ -127,6 +127,11 @@ def test_krux_psbt_qr_prefers_bbqr() -> None:
     assert preferred_psbt_qr_type(HardwareSigners.krux_diy) == QrExportTypes.bbqr
 
 
+def test_goldfish_psbt_qr_uses_ur() -> None:
+    assert preferred_psbt_qr_type(HardwareSigners.goldfish) == QrExportTypes.ur
+    assert not allows_psbt_qr_type_choice(HardwareSigners.goldfish)
+
+
 def test_generic_signer_allows_psbt_qr_type_choice() -> None:
     assert preferred_psbt_qr_type(HardwareSigners.generic) == QrExportTypes.ur
     assert allows_psbt_qr_type_choice(HardwareSigners.generic)

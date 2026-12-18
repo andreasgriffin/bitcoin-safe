@@ -29,7 +29,9 @@
 
 from __future__ import annotations
 
-from bitcoin_safe.hardware_signers import FeatureLevel, HardwareSigners
+from bitcoin_qr_tools.unified_encoder import QrExportTypes
+
+from bitcoin_safe.hardware_signers import DescriptorQrExportTypes, FeatureLevel, HardwareSigners
 
 
 def test_models_for_brand_returns_expected_signers() -> None:
@@ -47,7 +49,11 @@ def test_latest_for_brand_uses_release_date() -> None:
     assert HardwareSigners.latest_for_brand("Trezor") == HardwareSigners.trezor7
     assert HardwareSigners.latest_for_brand("Generic") == HardwareSigners.generic
     assert HardwareSigners.latest_for_brand("Unknown") is None
-    assert all(signer.release_date is not None for signer in HardwareSigners.as_list(include_generic=False))
+    assert all(
+        signer.release_date is not None
+        for signer in HardwareSigners.as_list(include_generic=False)
+        if signer != HardwareSigners.goldfish
+    )
 
 
 def test_generic_signer_is_available() -> None:
@@ -81,6 +87,16 @@ def test_infer_from_text_matches_display_name() -> None:
 def test_infer_from_text_matches_metrovault() -> None:
     """Test free-form text inference resolves MetroVault by name."""
     assert HardwareSigners.infer_from_text("MetroVault signer backup") == HardwareSigners.metrovault
+
+
+def test_goldfish_signer_qr_capabilities() -> None:
+    goldfish = HardwareSigners.goldfish
+    assert HardwareSigners.from_id("goldfish") == goldfish
+    assert HardwareSigners.infer_from_text("Goldfish signer") == goldfish
+    assert HardwareSigners.latest_for_brand("Goldfish") == goldfish
+    assert goldfish.qr_types == [QrExportTypes.ur, DescriptorQrExportTypes.default]
+    assert goldfish.usb == FeatureLevel.not_capable
+    assert goldfish.bluetooth == FeatureLevel.not_capable
 
 
 def test_signer_ids_are_unique() -> None:
@@ -129,6 +145,7 @@ def test_persisted_signer_ids_remain_stable() -> None:
         "ledger_x",
         "specterdiy",
         "seedsigner",
+        "goldfish",
         "krux",
         "keycard_shell",
     }
