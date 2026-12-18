@@ -428,9 +428,9 @@ class HardwareSigners:
         release_date=date(2020, 12, 20),
     )
     goldfish = HardwareSigner(
-        id="goldfish",
-        brand_name="Goldfish",
-        display_name="Goldfish",
+        id=SignerModels.goldfish.id,
+        brand_name=SignerModels.goldfish.brand_name,
+        display_name=SignerModels.goldfish.display_name,
         qr_types=[QrExportTypes.ur, DescriptorQrExportTypes.default],
         descriptor_export_types=[],
         info_url=_signer_info_url("goldfish"),
