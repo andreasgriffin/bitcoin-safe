@@ -71,6 +71,7 @@ from PyQt6.QtWidgets import (
 from bitcoin_safe.config import BtcPayInvoiceDetails, UserConfig
 from bitcoin_safe.constants import APP_NAME, LOGO_NAME, SUPPORT_EMAIL
 from bitcoin_safe.gui.qt.util import svg_tools
+from bitcoin_safe.gui.qt.website import website_url
 from bitcoin_safe.logging_handlers import mail_help_contact
 from bitcoin_safe.network_utils import post_form_async
 from bitcoin_safe.plugin_framework.subscription_api_client import SubscriptionApiClient
@@ -678,8 +679,8 @@ class DonateDialog(QWidget):
             self.tr(
                 "{app_name} is community funded. Your support keeps development independent, "
                 "lets us ship new features, and improves security reviews. Larger supporters "
-                "can be featured on our <a href='https://bitcoin-safe.org/en/donate/'>supporters page</a>."
-            ).format(app_name=APP_NAME)
+                "can be featured on our <a href='{url}'>supporters page</a>."
+            ).format(app_name=APP_NAME, url=website_url("https://bitcoin-safe.org/en/donate/"))
         )
         description.setAlignment(Qt.AlignmentFlag.AlignCenter)
         description.setWordWrap(True)

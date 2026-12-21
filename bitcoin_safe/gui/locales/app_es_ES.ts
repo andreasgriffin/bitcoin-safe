@@ -1438,8 +1438,8 @@ Un valor mínimo razonable es 20</translation>
 		</message>
 		<name>DonateDialog</name>
 		<message>
-			<source>{app_name} is community funded. Your support keeps development independent, lets us ship new features, and improves security reviews. Larger supporters can be featured on our &lt;a href='https://bitcoin-safe.org/en/donate/'&gt;supporters page&lt;/a&gt;.</source>
-			<translation>{app_name} está financiado por la comunidad. Tu apoyo mantiene el desarrollo independiente, nos permite lanzar nuevas funciones y mejora las revisiones de seguridad. Los colaboradores más importantes pueden aparecer en nuestra &lt;a href='https://bitcoin-safe.org/en/donate/'&gt;página de colaboradores&lt;/a&gt;.</translation>
+			<source>{app_name} is community funded. Your support keeps development independent, lets us ship new features, and improves security reviews. Larger supporters can be featured on our &lt;a href='{url}'&gt;supporters page&lt;/a&gt;.</source>
+			<translation>{app_name} está financiado por la comunidad. Tu apoyo mantiene el desarrollo independiente, nos permite lanzar nuevas funciones y mejora las revisiones de seguridad. Los colaboradores más importantes pueden aparecer en nuestra &lt;a href='{url}'&gt;página de colaboradores&lt;/a&gt;.</translation>
 		</message>
 	</context>
 	<context>

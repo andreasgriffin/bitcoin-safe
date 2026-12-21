@@ -61,6 +61,7 @@ from bitcoin_safe.gui.qt.util import (
     save_file_dialog,
     svg_tools,
 )
+from bitcoin_safe.gui.qt.website import website_url
 from bitcoin_safe.html_utils import link
 from bitcoin_safe.i18n import translate
 from bitcoin_safe.plugin_framework.plugin_client import PluginClient
@@ -152,11 +153,11 @@ class SyncClient(PluginClient):
             "- Everything is always encrypted (learn more about the {protocol_link})",
         ).format(
             videolink=link(
-                url="https://bitcoin-safe.org/en/features/collaboration/",
+                url=website_url("https://bitcoin-safe.org/en/features/collaboration/"),
                 text=translate("SyncClient", "Collaboration Video"),
             ),
             synclink=link(
-                url="https://bitcoin-safe.org/en/features/label-sync/",
+                url=website_url("https://bitcoin-safe.org/en/features/label-sync/"),
                 text=translate("SyncClient", "Synchronization Video"),
             ),
             protocol_link=link(
