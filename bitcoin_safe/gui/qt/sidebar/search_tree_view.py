@@ -61,6 +61,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from bitcoin_safe.gui.qt.search_edit import SearchEdit
 from bitcoin_safe.gui.qt.util import svg_tools
 
 logger = logging.getLogger(__name__)
@@ -418,8 +419,7 @@ class SearchTreeView(QWidget):
         self._layout.setSpacing(0)
 
         # Search field
-        self.search_field = QLineEdit(self)
-        self.search_field.setClearButtonEnabled(True)
+        self.search_field = SearchEdit(self)
 
         # Results view (hidden until there is text)
         self.tree_view = CustomTreeView(self, on_click=on_click, on_double_click=self._on_double_click)
