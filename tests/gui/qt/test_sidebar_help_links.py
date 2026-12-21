@@ -50,6 +50,7 @@ def test_sidebar_help_links_above_search_and_remain_available(qtbot: QtBot) -> N
 
     assert links.isVisible()
     assert links.geometry().bottom() < search.lineEdit().geometry().top()
+    assert links.consulting_button.x() == links.community_button.x()
     search.lineEdit().setText("wallet")
     assert links.isVisible()
 
@@ -72,7 +73,12 @@ def test_sidebar_help_icons_follow_app_theme(qtbot: QtBot, qapp: QApplication) -
         for palette, expected in ((create_light_palette(), 0), (create_dark_palette(), 255)):
             qapp.setPalette(palette)
             qapp.processEvents()
-            for button in (links.consulting_link_button, links.community_button, links.donate_button):
+            for button in (
+                links.consulting_button,
+                links.consulting_link_button,
+                links.community_button,
+                links.donate_button,
+            ):
                 image = button.icon().pixmap(QSize(16, 16)).toImage()
                 colors = [
                     image.pixelColor(x, y)

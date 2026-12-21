@@ -30,7 +30,7 @@
 from __future__ import annotations
 
 from PyQt6.QtCore import QEvent, Qt, pyqtSignal
-from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QToolButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QToolButton, QVBoxLayout, QWidget
 
 from bitcoin_safe.gui.qt.qr_components.square_buttons import FlatSquareButton
 from bitcoin_safe.gui.qt.util import should_process_theme_change, svg_tools
@@ -50,9 +50,7 @@ class SidebarHelpLinks(QWidget):
         self.help_label = QLabel(self)
         layout.addWidget(self.help_label)
 
-        self.consulting_button = QPushButton(self)
-        self.consulting_button.setFlat(True)
-        self.consulting_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.consulting_button = QToolButton(self)
         font = self.consulting_button.font()
         font.setUnderline(True)
         self.consulting_button.setFont(font)
@@ -77,10 +75,11 @@ class SidebarHelpLinks(QWidget):
         buttons.setContentsMargins(0, 0, 0, 0)
         self.community_button = QToolButton(self)
         self.donate_button = QToolButton(self)
-        for button in (self.community_button, self.donate_button):
+        for button in (self.consulting_button, self.community_button, self.donate_button):
             button.setAutoRaise(True)
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        for button in (self.community_button, self.donate_button):
             buttons.addWidget(button)
         buttons.addStretch()
         layout.addLayout(buttons)
@@ -91,6 +90,7 @@ class SidebarHelpLinks(QWidget):
         self.updateUi()
 
     def refresh_icons(self) -> None:
+        self.consulting_button.setIcon(svg_tools.get_QIcon("consulting-person.svg"))
         self.consulting_link_button.setIcon(svg_tools.get_QIcon("lucide--external-link.svg"))
         self.community_button.setIcon(svg_tools.get_QIcon("bi--recipients.svg"))
         self.donate_button.setIcon(svg_tools.get_QIcon("heart.svg"))
