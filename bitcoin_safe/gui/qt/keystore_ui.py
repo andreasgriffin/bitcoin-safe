@@ -95,6 +95,7 @@ from bitcoin_safe.gui.qt.util import (
     svg_tools,
     svg_tools_hardware_signer,
 )
+from bitcoin_safe.gui.qt.website import homepage_url
 from bitcoin_safe.gui.qt.wrappers import Menu
 from bitcoin_safe.i18n import translate
 from bitcoin_safe.xpub_utils import check_xpub_origin_depth_and_child_number
@@ -600,16 +601,16 @@ class KeyStoreUI(CardBase):
         if hardware_signer and hardware_signer.info_url:
             return (
                 self.tr('Learn more about <a href="{url}">{device}</a>.').format(
-                    url=hardware_signer.info_url,
+                    url=homepage_url(hardware_signer.info_url),
                     device=hardware_signer.display_name,
                 ),
-                hardware_signer.info_url,
+                homepage_url(hardware_signer.info_url),
             )
         return (
             self.tr('Learn more about <a href="{url}">supported signers</a>.').format(
-                url=SUPPORTED_HARDWARE_SIGNERS_URL
+                url=homepage_url(SUPPORTED_HARDWARE_SIGNERS_URL)
             ),
-            SUPPORTED_HARDWARE_SIGNERS_URL,
+            homepage_url(SUPPORTED_HARDWARE_SIGNERS_URL),
         )
 
     def _update_device_type_help(self) -> None:

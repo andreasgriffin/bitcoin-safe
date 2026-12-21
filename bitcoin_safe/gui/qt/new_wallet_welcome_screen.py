@@ -65,12 +65,13 @@ from bitcoin_safe.gui.qt.util import (
     to_color_name,
 )
 from bitcoin_safe.gui.qt.wallet_file_import import WALLET_FILE_FORMATS
+from bitcoin_safe.gui.qt.website import homepage_url
 from bitcoin_safe.hardware_signers import SUPPORTED_HARDWARE_SIGNERS_URL
 from bitcoin_safe.signals import Signals
 
 logger = logging.getLogger(__name__)
 
-METROVAULT_SIGNER_URL = "https://bitcoin-safe.org/en/library/supported-hardware-signers/metrovault/"
+METROVAULT_SIGNER_URL = "library/supported-hardware-signers/metrovault/"
 
 
 class _ConfigWithWalletDir(Protocol):
@@ -654,7 +655,7 @@ class NewWalletWelcomeScreen(QWidget):
         self.hot_wallet_help_label.setText(self.tr("No signer available?"))
         self.hot_wallet_help_label.set_icon_as_help(
             self.tr("Learn how to turn an Android phone into a dedicated bitcoin signer."),
-            METROVAULT_SIGNER_URL,
+            homepage_url(METROVAULT_SIGNER_URL),
         )
         self.card_connect_devices.set_content(
             title=self.tr("Connect Device(s)"),
@@ -663,7 +664,7 @@ class NewWalletWelcomeScreen(QWidget):
         self.connect_devices_help_label.setText(self.tr("Supported signers"))
         self.connect_devices_help_label.set_icon_as_help(
             self.tr("Open the list of supported hardware wallets and signers."),
-            SUPPORTED_HARDWARE_SIGNERS_URL,
+            homepage_url(SUPPORTED_HARDWARE_SIGNERS_URL),
         )
         self.card_import_wallet.set_content(
             title=self.tr("Import from another wallet file"),

@@ -29,14 +29,17 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from unittest.mock import Mock
 
 import bdkpython as bdk
-from PyQt6.QtCore import QEvent, Qt
+import pytest
+from PyQt6.QtCore import QEvent, QLocale, Qt
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QApplication, QGraphicsOpacityEffect, QLabel
 from pytestqt.qtbot import QtBot
 
+from bitcoin_safe.app_metadata import APP_METADATA
 from bitcoin_safe.gui.qt.card_base import CardBase, CardExpansionMode, CardList
 from bitcoin_safe.gui.qt.new_wallet_welcome_screen import (
     METROVAULT_SIGNER_URL,
@@ -430,7 +433,17 @@ def test_network_choice_welcome_screen_refreshes_cards_on_palette_change(qtbot: 
     )
 
 
-def test_mainnet_hot_wallet_card_keeps_help_link_clickable(qtbot: QtBot, monkeypatch) -> None:
+@pytest.fixture
+def italian_locale() -> Iterator[None]:
+    previous = QLocale()
+    QLocale.setDefault(QLocale("it_IT"))
+    yield
+    QLocale.setDefault(previous)
+
+
+def test_mainnet_hot_wallet_card_keeps_help_link_clickable(
+    qtbot: QtBot, monkeypatch, italian_locale: None
+) -> None:
     screen = NewWalletWelcomeScreen(network=bdk.Network.BITCOIN, signals=Signals())
     qtbot.addWidget(screen)
     screen.show()
@@ -455,4 +468,4 @@ def test_mainnet_hot_wallet_card_keeps_help_link_clickable(qtbot: QtBot, monkeyp
     assert message_mock.call_args.kwargs["type"].name == "Warning"
 
     qtbot.mouseClick(screen.hot_wallet_help_label.textLabel, Qt.MouseButton.LeftButton)
-    open_mock.assert_called_once_with(METROVAULT_SIGNER_URL)
+    open_mock.assert_called_once_with(f"{APP_METADATA.homepage}/it/{METROVAULT_SIGNER_URL}")

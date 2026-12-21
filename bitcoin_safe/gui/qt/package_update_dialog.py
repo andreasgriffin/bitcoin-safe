@@ -60,6 +60,7 @@ from bitcoin_safe.app_metadata import APP_METADATA
 from bitcoin_safe.apt_repository import APT_REPOSITORY_URL, has_bitcoin_safe_apt_repository
 from bitcoin_safe.constants import APP_NAME
 from bitcoin_safe.gui.qt.util import do_copy, svg_tools
+from bitcoin_safe.gui.qt.website import homepage_url
 from bitcoin_safe.install_method import (
     HOMEBREW_FORMULAS,
     HOMEBREW_STABLE,
@@ -163,7 +164,7 @@ class PackageUpdateDialog(QDialog):
             note = QLabel(message, self)
             note.setWordWrap(True)
             layout.addWidget(note)
-            url = f"{APP_METADATA.homepage}/download/"
+            url = homepage_url("download/")
             link = QLabel(f'<a href="{url}">{self.tr("Download page")}</a>', self)
             link.setOpenExternalLinks(True)
             layout.addWidget(link)
