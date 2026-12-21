@@ -549,9 +549,9 @@ fastjsonschema==2.22.3 \
     # via
     #   -c tools/deterministic-build/.locked-build-constraints.txt
     #   poetry
-filelock==4.6.2 \
-    --hash=sha256:0b1f2853ba8e2497316a5c8df19f02c2d658d3c4374a24206a5c8a0b071f874a \
-    --hash=sha256:115d34506566898db8d5ff1e2a09a7a5714442ba3e85c9865bd8fa77d7ce3a05
+filelock==4.7.0 \
+    --hash=sha256:4683ff145006a0a568ae9ebcacedab5b7c36974ff1852beb8d24eb543b68769b \
+    --hash=sha256:e8bd243a446fc6d5b72beaf66ea9c8fe861b9c9282cd22866c41e9899182c076
     # via
     #   -c tools/deterministic-build/.locked-build-constraints.txt
     #   cachecontrol
@@ -783,9 +783,9 @@ pyproject-hooks==1.3.3 \
     #   -c tools/deterministic-build/.locked-build-constraints.txt
     #   build
     #   poetry
-python-discovery==1.9.14 \
-    --hash=sha256:371c2c51ee56565568e6fbd4e969284bac43229faedf22a1dfe307aa6cf2e52e \
-    --hash=sha256:fe8ef14fa0cf529ff55f3a97b3b7bb271b736195cc51446fb1ba293be46d0062
+python-discovery==1.9.15 \
+    --hash=sha256:00d778df9a6305af0e7dbbe86a5c383f9e6e7480e847b4d7fa0b7675f4c4a63f \
+    --hash=sha256:8d15f34d9132be6d6c9aa3293f46a793341172c5f12aeefd591daa3adcc61d12
     # via
     #   -c tools/deterministic-build/.locked-build-constraints.txt
     #   virtualenv
