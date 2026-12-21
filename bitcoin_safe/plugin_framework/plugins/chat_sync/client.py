@@ -153,11 +153,11 @@ class SyncClient(PluginClient):
             "- Everything is always encrypted (learn more about the {protocol_link})",
         ).format(
             videolink=link(
-                url=website_url("https://bitcoin-safe.org/en/features/collaboration/"),
+                url=website_url("features/collaboration/"),
                 text=translate("SyncClient", "Collaboration Video"),
             ),
             synclink=link(
-                url=website_url("https://bitcoin-safe.org/en/features/label-sync/"),
+                url=website_url("features/label-sync/"),
                 text=translate("SyncClient", "Synchronization Video"),
             ),
             protocol_link=link(

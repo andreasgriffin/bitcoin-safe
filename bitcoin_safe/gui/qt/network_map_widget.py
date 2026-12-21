@@ -524,7 +524,7 @@ class WalletSyncProgressCard(BaseBorderCardFrame):
 class NetworkMapWidget(QWidget):
     """Reusable network map widget for both wallet-local and global tool views."""
 
-    _PRIVACY_INFO_URL = "https://bitcoin-safe.org/knowledge/compact-block-filters/"
+    _PRIVACY_INFO_URL = "knowledge/compact-block-filters/"
     signal_request_open_network_settings = cast(SignalProtocol[[]], pyqtSignal())
 
     def __init__(

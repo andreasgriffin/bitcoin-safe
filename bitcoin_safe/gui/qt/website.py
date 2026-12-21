@@ -5,6 +5,8 @@ from urllib.parse import urlsplit, urlunsplit
 from bitcoin_safe_lib.util_os import webopen
 from PyQt6.QtCore import QLocale
 
+from bitcoin_safe.app_metadata import APP_METADATA
+
 # Website language prefixes, as published in the site's alternate-language links.
 # Bitcoin-Safe
 # Copyright (C) 2026 Andreas Griffin
@@ -63,17 +65,20 @@ WEBSITE_LANGUAGES = {
 
 
 def website_url(url: str, language_code: str | None = None) -> str:
-    """Localize a website URL, preserving its path, query and fragment.
+    """Build a localized homepage URL from a path, preserving query and fragment.
 
     For example, pt_BR uses /pt-br/, while de_DE uses /de/. Unknown languages
     fall back to English; URLs on other domains are left alone.
     """
     parts = urlsplit(url)
-    if parts.scheme not in {"http", "https"} or parts.netloc.lower() not in {
-        "bitcoin-safe.org",
-        "www.bitcoin-safe.org",
-    }:
-        return url
+    homepage = urlsplit(APP_METADATA.homepage)
+    if parts.netloc or parts.scheme:
+        if parts.scheme not in {"http", "https"} or parts.netloc.lower().removeprefix("www.") != (
+            homepage.netloc.lower().removeprefix("www.")
+        ):
+            return url
+    else:
+        parts = parts._replace(scheme=homepage.scheme, netloc=homepage.netloc)
     locale = (language_code or QLocale().name()).replace("_", "-").lower()
     language = locale if locale in WEBSITE_LANGUAGES else locale.split("-")[0]
     if language not in WEBSITE_LANGUAGES:
@@ -85,6 +90,6 @@ def website_url(url: str, language_code: str | None = None) -> str:
     return urlunsplit((parts.scheme, parts.netloc, f"/{language}/{path}", parts.query, parts.fragment))
 
 
-def open_website(url: str) -> bool:
+def open_homepage(url: str = "") -> bool:
     """Open a website link using the current application language."""
     return webopen(website_url(url))

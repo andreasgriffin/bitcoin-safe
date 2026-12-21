@@ -39,9 +39,11 @@ from datetime import date
 from bitcoin_qr_tools.unified_encoder import QrExportType, QrExportTypes
 from bitcoin_usb.signer_models import SignerModels
 
+from bitcoin_safe.app_metadata import APP_METADATA
+
 logger = logging.getLogger(__name__)
 
-SUPPORTED_HARDWARE_SIGNERS_URL = "https://bitcoin-safe.org/en/knowledge/supported-hardware-signers/"
+SUPPORTED_HARDWARE_SIGNERS_URL = f"{APP_METADATA.homepage}/en/knowledge/supported-hardware-signers/"
 METROVAULT_REPOSITORY_URL = "https://github.com/gorunjinian/MetroVault"
 
 

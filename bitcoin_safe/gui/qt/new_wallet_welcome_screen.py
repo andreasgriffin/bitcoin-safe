@@ -71,7 +71,7 @@ from bitcoin_safe.signals import Signals
 
 logger = logging.getLogger(__name__)
 
-METROVAULT_SIGNER_URL = "https://bitcoin-safe.org/en/library/supported-hardware-signers/metrovault/"
+METROVAULT_SIGNER_URL = "library/supported-hardware-signers/metrovault/"
 
 
 class _ConfigWithWalletDir(Protocol):

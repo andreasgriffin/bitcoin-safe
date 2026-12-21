@@ -30,6 +30,7 @@
 import pytest
 from PyQt6.QtCore import QLocale
 
+from bitcoin_safe.app_metadata import APP_METADATA
 from bitcoin_safe.gui.qt.website import website_url
 
 
@@ -47,8 +48,8 @@ from bitcoin_safe.gui.qt.website import website_url
     ],
 )
 def test_website_language_mapping(language: str, prefix: str) -> None:
-    assert website_url("https://bitcoin-safe.org/en/knowledge/example/?a=1#section", language) == (
-        f"https://bitcoin-safe.org/{prefix}/knowledge/example/?a=1#section"
+    assert website_url("knowledge/example/?a=1#section", language) == (
+        f"{APP_METADATA.homepage}/{prefix}/knowledge/example/?a=1#section"
     )
 
 
@@ -58,15 +59,16 @@ def test_website_url_handles_unprefixed_and_external_links() -> None:
     )
     assert website_url("https://bitcoin-safe.org/pt-br/", "de_DE") == "https://bitcoin-safe.org/de/"
     assert website_url("https://example.org/en/page", "de_DE") == "https://example.org/en/page"
+    assert website_url("download/", "it_IT") == f"{APP_METADATA.homepage}/it/download/"
 
 
 def test_website_url_uses_current_application_locale() -> None:
     previous = QLocale()
     try:
         QLocale.setDefault(QLocale("it_IT"))
-        assert website_url("https://bitcoin-safe.org/en/") == "https://bitcoin-safe.org/it/"
+        assert website_url("") == f"{APP_METADATA.homepage}/it/"
         QLocale.setDefault(QLocale("pt_BR"))
-        assert website_url("https://bitcoin-safe.org/en/") == "https://bitcoin-safe.org/pt-br/"
+        assert website_url("") == f"{APP_METADATA.homepage}/pt-br/"
     finally:
         QLocale.setDefault(previous)
 
@@ -88,3 +90,16 @@ def test_donation_link_placeholder_in_compiled_translations() -> None:
         translation = translator.translate("DonateDialog", source)
         assert "{url}" in translation, catalog
         assert "{app_name}" in translation, catalog
+
+
+def test_homepage_address_is_centralized() -> None:
+    from dataclasses import replace
+    from unittest.mock import patch
+
+    from bitcoin_safe.gui.qt import website
+
+    with patch.object(website, "APP_METADATA", replace(APP_METADATA, homepage="https://example.org")):
+        assert website.website_url("knowledge/", "it_IT") == "https://example.org/it/knowledge/"
+        assert (
+            website.website_url("https://example.org/en/guide/", "de_DE") == "https://example.org/de/guide/"
+        )

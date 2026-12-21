@@ -122,5 +122,5 @@ class NotificationBarCBF(NotificationBar):
 
         self.learn_more_button.set_icon_as_help(
             tooltip=tooltip,
-            click_url=website_url("https://bitcoin-safe.org/en/knowledge/compact-block-filters/"),
+            click_url=website_url("knowledge/compact-block-filters/"),
         )

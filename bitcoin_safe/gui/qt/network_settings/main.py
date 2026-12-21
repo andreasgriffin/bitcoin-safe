@@ -684,16 +684,14 @@ class NetworkSettingsUI(QWidget):
         self.groupbox_proxy.setTitle(self.tr("Proxy"))
         self.proxy_url_edit_label.set_icon_as_help(
             tooltip=self.tr("Click here for an example of a Tor proxy configuration."),
-            click_url=website_url("https://bitcoin-safe.org/en/knowledge/tor-config/"),
+            click_url=website_url("knowledge/tor-config/"),
         )
         if ok_button := self.button_box.button(QDialogButtonBox.StandardButton.Ok):
             ok_button.setText(self.tr("Apply and restart"))
         self.proxy_warning_label.updateUi()
         self.p2p_listener_icon_label_help.set_icon_as_help(
             tooltip=get_p2p_tooltip_text(),
-            click_url=website_url(
-                "https://bitcoin-safe.org/en/knowledge/instant-transactions-notifications/"
-            ),
+            click_url=website_url("knowledge/instant-transactions-notifications/"),
         )
         self.p2p_parallel_label.textLabel.setText(self.tr("Number of connections:"))
         self.p2p_parallel_label.set_icon_as_help(

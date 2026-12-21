@@ -680,7 +680,7 @@ class DonateDialog(QWidget):
                 "{app_name} is community funded. Your support keeps development independent, "
                 "lets us ship new features, and improves security reviews. Larger supporters "
                 "can be featured on our <a href='{url}'>supporters page</a>."
-            ).format(app_name=APP_NAME, url=website_url("https://bitcoin-safe.org/en/donate/"))
+            ).format(app_name=APP_NAME, url=website_url("donate/"))
         )
         description.setAlignment(Qt.AlignmentFlag.AlignCenter)
         description.setWordWrap(True)

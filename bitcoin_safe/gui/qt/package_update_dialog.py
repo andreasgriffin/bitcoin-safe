@@ -164,7 +164,7 @@ class PackageUpdateDialog(QDialog):
             note = QLabel(message, self)
             note.setWordWrap(True)
             layout.addWidget(note)
-            url = website_url(f"{APP_METADATA.homepage}/download/")
+            url = website_url("download/")
             link = QLabel(f'<a href="{url}">{self.tr("Download page")}</a>', self)
             link.setOpenExternalLinks(True)
             layout.addWidget(link)

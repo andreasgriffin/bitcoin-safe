@@ -119,7 +119,7 @@ from bitcoin_safe.gui.qt.tx_util import are_txs_identical
 from bitcoin_safe.gui.qt.ui_tx.ui_tx_viewer import UITx_Viewer
 from bitcoin_safe.gui.qt.update_notification_bar import CheckState, UpdateNotificationBar
 from bitcoin_safe.gui.qt.util import svg_tools
-from bitcoin_safe.gui.qt.website import open_website
+from bitcoin_safe.gui.qt.website import open_homepage
 from bitcoin_safe.gui.qt.wizard.wizard import ImportXpubs, TutorialStep, WalletSetupOptions, Wizard
 from bitcoin_safe.gui.qt.wrappers import Menu, MenuBar
 from bitcoin_safe.inheritance_overview import InheritanceOverviewPDF
@@ -1210,9 +1210,7 @@ class MainWindow(UnlockableMainWindow):
         self.menu_action_about.setShortcut(QKeySequence("CTRL+?"))
         self.menu_action_donate = self.menu_help.add_action("", self.show_donate_dialog)
 
-        self.action_knowledge_website = self.menu_help.add_action(
-            "", partial(open_website, "https://bitcoin-safe.org/en/knowledge/")
-        )
+        self.action_knowledge_website = self.menu_help.add_action("", partial(open_homepage, "knowledge/"))
         self.action_knowledge_website.setShortcut(QKeySequence("F1"))
         self.menu_show_logs = self.menu_help.add_action("", self.menu_action_show_log)
 
@@ -1230,9 +1228,7 @@ class MainWindow(UnlockableMainWindow):
         )
 
         self.menu_contact = self.menu_help.add_menu("")
-        self.action_book_call = self.menu_contact.add_action(
-            "", partial(open_website, "https://bitcoin-safe.org/en/consulting/")
-        )
+        self.action_book_call = self.menu_contact.add_action("", partial(open_homepage, "consulting/"))
         self.action_help_contact_email = self.menu_contact.add_action(
             "",
             mail_help_contact,
