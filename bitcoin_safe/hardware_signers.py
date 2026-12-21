@@ -464,7 +464,7 @@ class HardwareSigners:
         qr_types=[QrExportTypes.ur, DescriptorQrExportTypes.default],
         descriptor_export_types=[DescriptorExportTypes.default],
         usb=FeatureLevel.supported,
-        info_url=_signer_info_url("keycard"),
+        info_url=_signer_info_url("keycard-shell"),
         icon_filename="keycard-icon.svg",
         release_date=date(2025, 10, 1),
     )
