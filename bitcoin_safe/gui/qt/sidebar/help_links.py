@@ -32,7 +32,6 @@ from __future__ import annotations
 from PyQt6.QtCore import QEvent, Qt, pyqtSignal
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
-from bitcoin_safe.gui.qt.qr_components.square_buttons import FlatSquareButton
 from bitcoin_safe.gui.qt.util import set_translucent, should_process_theme_change, svg_tools
 
 
@@ -55,14 +54,9 @@ class SidebarHelpLinks(QWidget):
         font.setUnderline(True)
         self.consulting_button.setFont(font)
         self.consulting_button.clicked.connect(self.consulting_clicked.emit)
-        self.consulting_link_button = FlatSquareButton(
-            svg_tools.get_QIcon("lucide--external-link.svg"), parent=self
-        )
-        self.consulting_link_button.clicked.connect(self.consulting_clicked.emit)
         consulting_layout = QHBoxLayout()
         consulting_layout.setSpacing(0)
         consulting_layout.addWidget(self.consulting_button)
-        consulting_layout.addWidget(self.consulting_link_button)
         consulting_layout.addStretch()
         layout.addLayout(consulting_layout)
 
@@ -93,7 +87,6 @@ class SidebarHelpLinks(QWidget):
         for button in (self.consulting_button, self.community_button, self.donate_button):
             button.setPalette(self.palette())
         self.consulting_button.setIcon(svg_tools.get_QIcon("consulting-person.svg"))
-        self.consulting_link_button.setIcon(svg_tools.get_QIcon("lucide--external-link.svg"))
         self.community_button.setIcon(svg_tools.get_QIcon("bi--recipients.svg"))
         self.donate_button.setIcon(svg_tools.get_QIcon("heart.svg"))
 
@@ -105,6 +98,5 @@ class SidebarHelpLinks(QWidget):
     def updateUi(self) -> None:
         self.help_label.setText(self.tr("Need help?"))
         self.consulting_button.setText(self.tr("Book a call"))
-        self.consulting_link_button.setToolTip(self.tr("Book a call"))
         self.community_button.setText(self.tr("Community"))
         self.donate_button.setText(self.tr("Donate"))
