@@ -57,7 +57,6 @@ def test_sidebar_help_links_above_search_and_remain_available(qtbot: QtBot) -> N
 
     for button, signal in (
         (links.consulting_button, links.consulting_clicked),
-        (links.consulting_link_button, links.consulting_clicked),
         (links.community_button, links.community_clicked),
         (links.donate_button, links.donate_clicked),
     ):
@@ -78,7 +77,6 @@ def test_sidebar_help_icons_follow_app_theme(qtbot: QtBot, qapp: QApplication) -
                 assert button.palette().color(QPalette.ColorRole.ButtonText).red() == expected
             for button in (
                 links.consulting_button,
-                links.consulting_link_button,
                 links.community_button,
                 links.donate_button,
             ):
