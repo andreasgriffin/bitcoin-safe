@@ -126,6 +126,7 @@ from PyQt6.QtWidgets import (
 
 from bitcoin_safe.gui.qt.dialog_import import file_to_str
 from bitcoin_safe.gui.qt.html_delegate import HTMLDelegate
+from bitcoin_safe.gui.qt.search_edit import SearchEdit
 from bitcoin_safe.gui.qt.util import svg_tools
 from bitcoin_safe.gui.qt.wrappers import Menu
 from bitcoin_safe.signals import Signals
@@ -1715,8 +1716,7 @@ class TreeViewWithToolbar(SearchableTab, BaseSaveableClass):
         self.balance_label = QLabel(self.toolbar)
         self.balance_label.setVisible(False)
 
-        self.search_edit = QLineEdit(self.toolbar)
-        self.search_edit.setClearButtonEnabled(True)
+        self.search_edit = SearchEdit(self.toolbar)
         self.search_edit.setMaximumWidth(280)
         if self.searchable_list:
             self.search_edit.textChanged.connect(self.searchable_list.filter)
