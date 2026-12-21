@@ -64,7 +64,7 @@ WEBSITE_LANGUAGES = {
 }
 
 
-def website_url(url: str, language_code: str | None = None) -> str:
+def homepage_url(url: str, language_code: str | None = None) -> str:
     """Build a localized homepage URL from a path, preserving query and fragment.
 
     For example, pt_BR uses /pt-br/, while de_DE uses /de/. Unknown languages
@@ -92,4 +92,4 @@ def website_url(url: str, language_code: str | None = None) -> str:
 
 def open_homepage(url: str = "") -> bool:
     """Open a website link using the current application language."""
-    return webopen(website_url(url))
+    return webopen(homepage_url(url))

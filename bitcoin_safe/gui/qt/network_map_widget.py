@@ -71,7 +71,7 @@ from bitcoin_safe.client import ProgressInfo
 from bitcoin_safe.config import UserConfig
 from bitcoin_safe.constants import APP_NAME
 from bitcoin_safe.geoip_rough import RoughGeoIpDatabase
-from bitcoin_safe.gui.qt.website import website_url
+from bitcoin_safe.gui.qt.website import homepage_url
 from bitcoin_safe.network_config import Peer
 from bitcoin_safe.network_utils import (
     get_host_and_port,
@@ -834,7 +834,7 @@ class NetworkMapWidget(QWidget):
                     "Compact Block Filters (BIP157/BIP158) let wallets discover relevant transactions "
                     "while keeping your addresses private."
                 ),
-                click_url=website_url(self._PRIVACY_INFO_URL),
+                click_url=homepage_url(self._PRIVACY_INFO_URL),
             )
             self.privacy_help_label.setText(self.tr("Why this protects privacy (learn more)"))
             self.network_settings_hint_label.setText(

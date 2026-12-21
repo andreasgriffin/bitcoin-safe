@@ -31,7 +31,7 @@ import pytest
 from PyQt6.QtCore import QLocale
 
 from bitcoin_safe.app_metadata import APP_METADATA
-from bitcoin_safe.gui.qt.website import website_url
+from bitcoin_safe.gui.qt.website import homepage_url
 
 
 @pytest.mark.parametrize(
@@ -48,27 +48,27 @@ from bitcoin_safe.gui.qt.website import website_url
     ],
 )
 def test_website_language_mapping(language: str, prefix: str) -> None:
-    assert website_url("knowledge/example/?a=1#section", language) == (
+    assert homepage_url("knowledge/example/?a=1#section", language) == (
         f"{APP_METADATA.homepage}/{prefix}/knowledge/example/?a=1#section"
     )
 
 
-def test_website_url_handles_unprefixed_and_external_links() -> None:
-    assert website_url("https://www.bitcoin-safe.org/download/", "it_IT") == (
+def test_homepage_url_handles_unprefixed_and_external_links() -> None:
+    assert homepage_url("https://www.bitcoin-safe.org/download/", "it_IT") == (
         "https://www.bitcoin-safe.org/it/download/"
     )
-    assert website_url("https://bitcoin-safe.org/pt-br/", "de_DE") == "https://bitcoin-safe.org/de/"
-    assert website_url("https://example.org/en/page", "de_DE") == "https://example.org/en/page"
-    assert website_url("download/", "it_IT") == f"{APP_METADATA.homepage}/it/download/"
+    assert homepage_url("https://bitcoin-safe.org/pt-br/", "de_DE") == "https://bitcoin-safe.org/de/"
+    assert homepage_url("https://example.org/en/page", "de_DE") == "https://example.org/en/page"
+    assert homepage_url("download/", "it_IT") == f"{APP_METADATA.homepage}/it/download/"
 
 
-def test_website_url_uses_current_application_locale() -> None:
+def test_homepage_url_uses_current_application_locale() -> None:
     previous = QLocale()
     try:
         QLocale.setDefault(QLocale("it_IT"))
-        assert website_url("") == f"{APP_METADATA.homepage}/it/"
+        assert homepage_url("") == f"{APP_METADATA.homepage}/it/"
         QLocale.setDefault(QLocale("pt_BR"))
-        assert website_url("") == f"{APP_METADATA.homepage}/pt-br/"
+        assert homepage_url("") == f"{APP_METADATA.homepage}/pt-br/"
     finally:
         QLocale.setDefault(previous)
 
@@ -99,7 +99,7 @@ def test_homepage_address_is_centralized() -> None:
     from bitcoin_safe.gui.qt import website
 
     with patch.object(website, "APP_METADATA", replace(APP_METADATA, homepage="https://example.org")):
-        assert website.website_url("knowledge/", "it_IT") == "https://example.org/it/knowledge/"
+        assert website.homepage_url("knowledge/", "it_IT") == "https://example.org/it/knowledge/"
         assert (
-            website.website_url("https://example.org/en/guide/", "de_DE") == "https://example.org/de/guide/"
+            website.homepage_url("https://example.org/en/guide/", "de_DE") == "https://example.org/de/guide/"
         )

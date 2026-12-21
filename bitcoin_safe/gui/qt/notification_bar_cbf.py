@@ -36,7 +36,7 @@ from PyQt6.QtWidgets import QPushButton, QWidget
 
 from bitcoin_safe.gui.qt.icon_label import IconLabel
 from bitcoin_safe.gui.qt.notification_bar import NotificationBar
-from bitcoin_safe.gui.qt.website import website_url
+from bitcoin_safe.gui.qt.website import homepage_url
 from bitcoin_safe.i18n import translate
 from bitcoin_safe.network_config import NetworkConfig
 from bitcoin_safe.pythonbdk_types import BlockchainType
@@ -122,5 +122,5 @@ class NotificationBarCBF(NotificationBar):
 
         self.learn_more_button.set_icon_as_help(
             tooltip=tooltip,
-            click_url=website_url("knowledge/compact-block-filters/"),
+            click_url=homepage_url("knowledge/compact-block-filters/"),
         )

@@ -49,7 +49,7 @@ from bitcoin_safe.gui.qt.descriptor_ui import KeyStoreUIs
 from bitcoin_safe.gui.qt.icon_label import IconLabel
 from bitcoin_safe.gui.qt.invisible_scroll_area import InvisibleScrollArea
 from bitcoin_safe.gui.qt.step_progress_bar import TutorialWidget
-from bitcoin_safe.gui.qt.website import website_url
+from bitcoin_safe.gui.qt.website import homepage_url
 from bitcoin_safe.hardware_signers import HardwareSigner, HardwareSigners
 from bitcoin_safe.html_utils import html_f, link
 from bitcoin_safe.keystore import KeyStore
@@ -584,7 +584,7 @@ class DistributeSeeds(BaseTab):
 
     def _view_seed_instruction_url(self, hardware_signer: HardwareSigner) -> str:
         base_url = hardware_signer.info_url or HardwareSigners.generic.info_url or ""
-        return website_url(f"{base_url}#instruction-view-seed")
+        return homepage_url(f"{base_url}#instruction-view-seed")
 
     def _create_view_seed_label(self, row: DistributionPlanRow) -> QWidget:
         if not row.device_signer or not row.show_seed_link:

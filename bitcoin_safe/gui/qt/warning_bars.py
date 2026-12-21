@@ -40,7 +40,7 @@ from PyQt6.QtWidgets import QSizePolicy, QWidget
 
 from bitcoin_safe.address_comparer import FuzzyMatch
 from bitcoin_safe.gui.qt.notification_bar import NotificationBar
-from bitcoin_safe.gui.qt.website import website_url
+from bitcoin_safe.gui.qt.website import homepage_url
 from bitcoin_safe.html_utils import html_f
 from bitcoin_safe.util_os import webopen
 
@@ -72,7 +72,7 @@ class ColdcardSeedWarningBar(NotificationBar):
 
     def open_learn_more(self) -> None:
         """Open Bitcoin Safe's Coldcard seed guidance."""
-        webopen(website_url(self.LEARN_MORE_URL))
+        webopen(homepage_url(self.LEARN_MORE_URL))
 
     def updateUi(self) -> None:
         """Refresh translated warning text and button labels."""
