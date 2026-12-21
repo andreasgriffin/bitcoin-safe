@@ -305,6 +305,7 @@ class QuickReceive(QWidget):
         # Content Widget for the Scroll Area
         self.scroll_area = InvisibleScrollArea(self)
         self.scroll_area.setWidgetResizable(True)
+        self.scroll_area.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.content_widget = self.scroll_area.content_widget
         self.content_widget.setAutoFillBackground(True)
         self.content_widget_layout = QHBoxLayout(self.content_widget)
