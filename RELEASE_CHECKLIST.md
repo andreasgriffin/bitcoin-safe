@@ -13,7 +13,7 @@
 * Build for all platforms
 * Sign all binaries
 
-* Create release notes for github, nostr, substr, X
+* Create release notes for github, nostr, signal, X
 
 
 ## Prepare Plugins

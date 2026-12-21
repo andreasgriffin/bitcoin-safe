@@ -1214,7 +1214,7 @@ class MainWindow(UnlockableMainWindow):
             "",
             partial(
                 webopen,
-                "https://substr.network/s/bitcoin-safe",
+                "https://signal.group/#CjQKIDPsmxN0ganTjU0_lvTxQHfz4-9MiQMbDY6B5wBb4nOHEhAHMbP9FlVtGIgwbbb4caem",
             ),
         )
         self.action_mail_feedback = self.menu_feedback.add_action("", mail_feedback)
@@ -1416,7 +1416,7 @@ class MainWindow(UnlockableMainWindow):
 
         self.menu_feedback.setTitle(self.tr("&Feedback"))
         self.menu_contact.setTitle(self.tr("&Contact"))
-        self.action_community.setText(self.tr("&Community forum"))
+        self.action_community.setText(self.tr("&Signal community"))
         self.action_help_contact_email.setText(self.tr("&Send Email"))
         self.action_contact_via_nostr.setText(self.tr("&Nostr DM"))
         self.action_contact_via_X.setText(self.tr("&X/Twitter DM"))
