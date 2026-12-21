@@ -29,11 +29,12 @@
 
 import bdkpython as bdk
 import pytest
-from PyQt6.QtCore import QEvent, Qt
+from PyQt6.QtCore import QEvent, QLocale, Qt
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QApplication, QLabel
 from pytestqt.qtbot import QtBot
 
+from bitcoin_safe.app_metadata import APP_METADATA
 from bitcoin_safe.gui.qt.notification_bar import NotificationBar
 from bitcoin_safe.gui.qt.notification_bar_regtest import NotificationBarRegtest
 from bitcoin_safe.gui.qt.sync_tab import BackupNsecNotificationBar
@@ -180,8 +181,18 @@ def test_coldcard_seed_warning_opens_learn_more_page(qtbot: QtBot, monkeypatch) 
     bar = ColdcardSeedWarningBar(signals_min=SignalsMin())
     qtbot.addWidget(bar)
 
-    bar.optionalButton.click()
+    previous_locale = QLocale()
+    try:
+        QLocale.setDefault(QLocale("en_US"))
+        bar.optionalButton.click()
+        QLocale.setDefault(QLocale("de_DE"))
+        bar.optionalButton.click()
+    finally:
+        QLocale.setDefault(previous_locale)
 
-    assert opened_urls == [bar.LEARN_MORE_URL]
+    assert opened_urls == [
+        f"{APP_METADATA.homepage}/en/news/coldcard-insecure-seed/",
+        f"{APP_METADATA.homepage}/de/news/coldcard-insecure-seed/",
+    ]
     assert "Urgent security warning" in bar.icon_label.textLabel.text()
     assert "All Coldcard device models" in bar.icon_label.textLabel.text()
