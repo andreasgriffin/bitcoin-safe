@@ -555,9 +555,6 @@ class MainWindow(UnlockableMainWindow):
         )
         self.sidebar_help_links = SidebarHelpLinks(self.sidebar_search_tree.bottom_controls_container)
         self.sidebar_search_tree.bottom_controls_layout.insertWidget(0, self.sidebar_help_links)
-        self.sidebar_help_links.consulting_clicked.connect(
-            partial(webopen, "https://bitcoin-safe.org/en/consulting/")
-        )
         self.sidebar_network_combobox = NetworkComboBox(
             network=self.config.network, parent=self.sidebar_search_tree.bottom_controls_container
         )
@@ -671,6 +668,7 @@ class MainWindow(UnlockableMainWindow):
 
         self._init_tray()
         self.init_menubar()
+        self.sidebar_help_links.consulting_clicked.connect(self.action_book_call.trigger)
         self.sidebar_help_links.community_clicked.connect(self.action_community.trigger)
         self.sidebar_help_links.donate_clicked.connect(self.menu_action_donate.trigger)
         self.set_title()
@@ -1231,6 +1229,9 @@ class MainWindow(UnlockableMainWindow):
         )
 
         self.menu_contact = self.menu_help.add_menu("")
+        self.action_book_call = self.menu_contact.add_action(
+            "", partial(webopen, "https://bitcoin-safe.org/en/consulting/")
+        )
         self.action_help_contact_email = self.menu_contact.add_action(
             "",
             mail_help_contact,
@@ -1425,6 +1426,7 @@ class MainWindow(UnlockableMainWindow):
         self.menu_feedback.setTitle(self.tr("&Feedback"))
         self.menu_contact.setTitle(self.tr("&Contact"))
         self.action_community.setText(self.tr("&Signal community"))
+        self.action_book_call.setText(self.tr("&Book a call"))
         self.action_help_contact_email.setText(self.tr("&Send Email"))
         self.action_contact_via_nostr.setText(self.tr("&Nostr DM"))
         self.action_contact_via_X.setText(self.tr("&X/Twitter DM"))
