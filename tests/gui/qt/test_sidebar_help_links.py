@@ -28,6 +28,7 @@
 #
 
 from PyQt6.QtCore import QSize, Qt
+from PyQt6.QtGui import QPalette
 from PyQt6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 
@@ -73,6 +74,8 @@ def test_sidebar_help_icons_follow_app_theme(qtbot: QtBot, qapp: QApplication) -
         for palette, expected in ((create_light_palette(), 0), (create_dark_palette(), 255)):
             qapp.setPalette(palette)
             qapp.processEvents()
+            for button in (links.consulting_button, links.community_button, links.donate_button):
+                assert button.palette().color(QPalette.ColorRole.ButtonText).red() == expected
             for button in (
                 links.consulting_button,
                 links.consulting_link_button,

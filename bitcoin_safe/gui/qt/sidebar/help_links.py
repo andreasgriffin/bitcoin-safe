@@ -30,10 +30,10 @@
 from __future__ import annotations
 
 from PyQt6.QtCore import QEvent, Qt, pyqtSignal
-from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QToolButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from bitcoin_safe.gui.qt.qr_components.square_buttons import FlatSquareButton
-from bitcoin_safe.gui.qt.util import should_process_theme_change, svg_tools
+from bitcoin_safe.gui.qt.util import set_translucent, should_process_theme_change, svg_tools
 
 
 class SidebarHelpLinks(QWidget):
@@ -50,7 +50,7 @@ class SidebarHelpLinks(QWidget):
         self.help_label = QLabel(self)
         layout.addWidget(self.help_label)
 
-        self.consulting_button = QToolButton(self)
+        self.consulting_button = QPushButton(self)
         font = self.consulting_button.font()
         font.setUnderline(True)
         self.consulting_button.setFont(font)
@@ -73,12 +73,12 @@ class SidebarHelpLinks(QWidget):
 
         buttons = QHBoxLayout()
         buttons.setContentsMargins(0, 0, 0, 0)
-        self.community_button = QToolButton(self)
-        self.donate_button = QToolButton(self)
+        self.community_button = QPushButton(self)
+        self.donate_button = QPushButton(self)
         for button in (self.consulting_button, self.community_button, self.donate_button):
-            button.setAutoRaise(True)
+            button.setFlat(True)
+            set_translucent(button)
             button.setCursor(Qt.CursorShape.PointingHandCursor)
-            button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         for button in (self.community_button, self.donate_button):
             buttons.addWidget(button)
         buttons.addStretch()
@@ -86,10 +86,12 @@ class SidebarHelpLinks(QWidget):
 
         self.community_button.clicked.connect(self.community_clicked.emit)
         self.donate_button.clicked.connect(self.donate_clicked.emit)
-        self.refresh_icons()
+        self.refresh_theme()
         self.updateUi()
 
-    def refresh_icons(self) -> None:
+    def refresh_theme(self) -> None:
+        for button in (self.consulting_button, self.community_button, self.donate_button):
+            button.setPalette(self.palette())
         self.consulting_button.setIcon(svg_tools.get_QIcon("consulting-person.svg"))
         self.consulting_link_button.setIcon(svg_tools.get_QIcon("lucide--external-link.svg"))
         self.community_button.setIcon(svg_tools.get_QIcon("bi--recipients.svg"))
@@ -98,7 +100,7 @@ class SidebarHelpLinks(QWidget):
     def changeEvent(self, a0: QEvent | None) -> None:
         super().changeEvent(a0)
         if should_process_theme_change(self, a0):
-            self.refresh_icons()
+            self.refresh_theme()
 
     def updateUi(self) -> None:
         self.help_label.setText(self.tr("Need help?"))
