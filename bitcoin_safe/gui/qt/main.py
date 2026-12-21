@@ -110,6 +110,7 @@ from bitcoin_safe.gui.qt.notification_bar_regtest import NotificationBarRegtest
 from bitcoin_safe.gui.qt.packaged_tx_like import PackagedTxLike, UiElements
 from bitcoin_safe.gui.qt.password_cache import PasswordCache
 from bitcoin_safe.gui.qt.settings import Settings
+from bitcoin_safe.gui.qt.sidebar.help_links import SidebarHelpLinks
 from bitcoin_safe.gui.qt.sidebar.search_sidebar_tree import SearchSidebarTree
 from bitcoin_safe.gui.qt.sidebar.search_wallets import SearchWallets
 from bitcoin_safe.gui.qt.sidebar.sidebar_tree import TT, SidebarNode, SidebarTree
@@ -552,6 +553,11 @@ class MainWindow(UnlockableMainWindow):
         self.sidebar_search_tree = SearchSidebarTree(
             sidebar_tree=self.tab_wallets, search_view=self.search_box, parent=self
         )
+        self.sidebar_help_links = SidebarHelpLinks(self.sidebar_search_tree.bottom_controls_container)
+        self.sidebar_search_tree.bottom_controls_layout.insertWidget(0, self.sidebar_help_links)
+        self.sidebar_help_links.consulting_clicked.connect(
+            partial(webopen, "https://bitcoin-safe.org/en/consulting/")
+        )
         self.sidebar_network_combobox = NetworkComboBox(
             network=self.config.network, parent=self.sidebar_search_tree.bottom_controls_container
         )
@@ -665,6 +671,8 @@ class MainWindow(UnlockableMainWindow):
 
         self._init_tray()
         self.init_menubar()
+        self.sidebar_help_links.community_clicked.connect(self.action_community.trigger)
+        self.sidebar_help_links.donate_clicked.connect(self.menu_action_donate.trigger)
         self.set_title()
         logger.debug("done setupUi")
 
@@ -1435,6 +1443,7 @@ class MainWindow(UnlockableMainWindow):
         self.plugin_update_notification_bar.updateUi()
 
         self.search_box.updateUi()
+        self.sidebar_help_links.updateUi()
 
     def focus_search_box(self):
         """Focus search box."""
