@@ -102,7 +102,7 @@ class SidebarHelpLinks(QWidget):
 
     def updateUi(self) -> None:
         self.help_label.setText(self.tr("Need help?"))
-        self.consulting_button.setText(self.tr("Expert consulting"))
-        self.consulting_link_button.setToolTip(self.tr("Expert consulting"))
+        self.consulting_button.setText(self.tr("Book a call"))
+        self.consulting_link_button.setToolTip(self.tr("Book a call"))
         self.community_button.setText(self.tr("Community"))
         self.donate_button.setText(self.tr("Donate"))
