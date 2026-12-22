@@ -2,7 +2,7 @@
 
 set -eo pipefail
 
-PROJECT_ROOT="$(readlink -e "$(dirname "$(readlink -e "$0")")/../../..")"
+PROJECT_ROOT="$(readlink -f "$(dirname "$(readlink -f "$0")")/../../..")"
 CONTRIB="$PROJECT_ROOT/tools"
 CONTRIB_FLATPAK="$PROJECT_ROOT/tools/build_linux/flathub_flatpak"
 DISTDIR="$CONTRIB_FLATPAK/dist"

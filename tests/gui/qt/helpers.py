@@ -42,7 +42,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from functools import partial
 from pathlib import Path
-from time import sleep
+from time import monotonic, sleep
 from typing import Any
 from unittest.mock import patch
 
@@ -338,9 +338,15 @@ def get_widget_top_level[T: QWidget](
     Returns:
     QWidget or False: The widget if found, otherwise False.
     """
-    QApplication.processEvents()
-    qtbot.waitUntil(lambda: bool(_get_widget_top_level(cls=cls)), timeout=timeout)
-    return _get_widget_top_level(cls=cls)
+    deadline = monotonic() + timeout / 1000.0
+    while True:
+        QApplication.processEvents()
+        widget = _get_widget_top_level(cls=cls)
+        if widget:
+            return widget
+        if monotonic() >= deadline:
+            raise TimeoutError(f"Timed out waiting for top-level widget {cls.__name__}")
+        sleep(0.01)
 
 
 def do_modal_click[T: QWidget](
@@ -381,8 +387,14 @@ def do_modal_click[T: QWidget](
     else:
         qtbot.mouseClick(click_pushbutton, button)
 
-    QApplication.processEvents()
-    qtbot.waitUntil(lambda: dialog_was_opened, timeout=10_000)
+    deadline = monotonic() + 10.0
+    while not dialog_was_opened:
+        QApplication.processEvents()
+        if dialog_was_opened:
+            break
+        if monotonic() >= deadline:
+            raise TimeoutError(f"Timed out waiting for modal dialog {cls.__name__}")
+        sleep(0.01)
 
 
 def get_called_args_message_box(
@@ -606,6 +618,8 @@ class CheckedDeletionContext:
                 self.save_referrers_to_json(self.check_for_destruction, self.graph_directory)
 
             self.check_for_destruction.clear()
+            QApplication.sendPostedEvents(None, QtCore.QEvent.Type.DeferredDelete)
+            QApplication.processEvents()
             gc.collect()
 
         ##### for_debug_only

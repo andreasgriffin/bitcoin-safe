@@ -631,12 +631,13 @@ def test_wallet_features_multisig(
                     shutter.save(dialog)
                     dialog.close()
 
-                do_modal_click(
-                    main_window.menu_action_load_tx_from_qr,
-                    callback,
-                    qtbot,
-                    cls=BitcoinVideoWidget,
-                )
+                with patch("bitcoin_qr_tools.gui.video_widget.CameraManager.start"):
+                    do_modal_click(
+                        main_window.menu_action_load_tx_from_qr,
+                        callback,
+                        qtbot,
+                        cls=BitcoinVideoWidget,
+                    )
 
             menu_action_load_tx_from_qr()
 

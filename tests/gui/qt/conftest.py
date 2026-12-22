@@ -140,6 +140,10 @@ def disable_startup_network_fetches(monkeypatch: pytest.MonkeyPatch) -> None:
         "bitcoin_safe.mempool_manager.MempoolManager.set_data_from_mempoolspace",
         _disable_mempool_fetch,
     )
+    monkeypatch.setattr(
+        "bitcoin_safe.plugin_framework.plugin_manager.PluginManager._schedule_startup_source_refresh",
+        lambda self: None,
+    )
     current_test = os.environ.get("PYTEST_CURRENT_TEST", "")
     if "tests/gui/qt/test_update_notification_bar.py" not in current_test:
         monkeypatch.setattr(
@@ -162,6 +166,24 @@ def mock__ask_if_full_scan(monkeypatch):
     # Patch the bound method on MainWindow so calls bypass the UI prompt
     monkeypatch.setattr("bitcoin_safe.gui.qt.main.MainWindow._ask_if_full_scan", lambda self: True)
     yield
+
+
+@pytest.fixture(autouse=True)
+def disable_camera_permission_probe(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Avoid invoking macOS TCC camera permission subprocesses in headless GUI tests."""
+    from bitcoin_qr_tools.gui.camera_permission import (
+        CameraPermissionProbeResult,
+        CameraPermissionStatus,
+    )
+
+    authorized = CameraPermissionProbeResult(
+        status_before=CameraPermissionStatus.AUTHORIZED,
+        status_after=CameraPermissionStatus.AUTHORIZED,
+    )
+    monkeypatch.setattr(
+        "bitcoin_qr_tools.gui.camera_permission.probe_camera_permission",
+        lambda request_access=False: authorized,
+    )
 
 
 _GLOBAL_PALETTE_GUI_TEST_MODULES = {

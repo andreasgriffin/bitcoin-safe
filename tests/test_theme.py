@@ -45,15 +45,19 @@ def test_apply_theme_mode_system_clears_app_palette_override(qtbot) -> None:
     app = QApplication.instance()
     assert isinstance(app, QApplication)
     original_palette = QPalette(app.palette())
-    custom_palette = QPalette(original_palette)
-    custom_palette.setColor(QPalette.ColorRole.Window, QColor("#123456"))
-    app.setPalette(custom_palette)
 
     try:
         theme.apply_theme_mode(app, theme.ThemeMode.SYSTEM)
-        assert app.palette().color(QPalette.ColorRole.Window) == original_palette.color(
+        system_palette = QPalette(app.palette())
+        custom_palette = QPalette(system_palette)
+        custom_palette.setColor(QPalette.ColorRole.Window, QColor("#123456"))
+        app.setPalette(custom_palette)
+
+        theme.apply_theme_mode(app, theme.ThemeMode.SYSTEM)
+        assert app.palette().color(QPalette.ColorRole.Window) == system_palette.color(
             QPalette.ColorRole.Window
         )
+        assert app.palette().color(QPalette.ColorRole.Window) != QColor("#123456")
     finally:
         app.setPalette(original_palette)
 

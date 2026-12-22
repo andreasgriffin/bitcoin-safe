@@ -343,6 +343,8 @@ class WalletFileImportScreen(QWidget):
                 return
         try:
             path = Path(selected_path).expanduser()
+            if path.is_dir():
+                raise IsADirectoryError(str(path))
             with path.open("rb") as stream:
                 header = stream.read(1024)
             electrum_encrypted = is_electrum_encrypted(header)

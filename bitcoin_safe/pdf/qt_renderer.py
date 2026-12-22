@@ -40,12 +40,13 @@ from __future__ import annotations
 import html
 import logging
 import re
+import sys
 import unicodedata
 from io import BytesIO
 from pathlib import Path
 
 from PyQt6.QtCore import QByteArray, QLocale, QRectF, QSizeF, Qt, QUrl
-from PyQt6.QtGui import QFontMetricsF, QImage, QPainter, QTextDocument
+from PyQt6.QtGui import QFontMetricsF, QImage, QPaintDevice, QPainter, QTextDocument
 from PyQt6.QtPrintSupport import QPrinter
 from reportlab.lib.enums import TA_CENTER, TA_RIGHT
 from reportlab.platypus import Flowable, KeepInFrame, PageBreak, Paragraph, Spacer, Table
@@ -72,15 +73,16 @@ def _latin_runs(markup: str) -> str:
     )
 
 
-# Qt's HTML dimensions use 96 pixels per inch; ReportLab uses 72 points.
-_CSS_PIXELS_PER_POINT = 96 / 72
+# Qt's HTML px scaling uses qt_defaultDpi() (72 on macOS, 96 on Linux/Windows); ReportLab uses 72 points.
+_CSS_PIXELS_PER_POINT = (72 if sys.platform == "darwin" else 96) / 72
 
 
 class FlowableHTML:
     """Convert the application’s Platypus flowables to Qt HTML."""
 
-    def __init__(self, language: str = "en_US") -> None:
+    def __init__(self, language: str = "en_US", paint_device: QPaintDevice | None = None) -> None:
         self.language = language
+        self.paint_device = paint_device
         self.images: dict[str, bytes] = {}
         self.rtl = False
 
@@ -196,14 +198,22 @@ class FlowableHTML:
             if len(items) == 1 and isinstance(items[0], Paragraph):
                 paragraph = items[0]
                 size = float(paragraph.style.fontSize)
-                width = QFontMetricsF(PDFFontManager.font(self.language, size)).horizontalAdvance(
-                    paragraph.getPlainText()
+                font = PDFFontManager.font(self.language, size)
+                metrics = (
+                    QFontMetricsF(font, self.paint_device)
+                    if self.paint_device is not None
+                    else QFontMetricsF(font)
                 )
-                available = max(1, value.maxWidth * _CSS_PIXELS_PER_POINT - 12)
+                width = metrics.horizontalAdvance(paragraph.getPlainText())
+                available = (
+                    max(1, value.maxWidth - 9)
+                    if self.paint_device is not None
+                    else max(1, value.maxWidth * _CSS_PIXELS_PER_POINT - 12)
+                )
                 adjusted_size = size * min(1, available / max(width, 1))
                 content = content.replace(f"font-size:{size:.2f}pt", f"font-size:{adjusted_size:.2f}pt", 1)
             # Leave room for the table cell padding and paragraph margins.
-            line_height = max(1, value.maxHeight * _CSS_PIXELS_PER_POINT - 9)
+            line_height = max(1, (value.maxHeight - 6.75) * _CSS_PIXELS_PER_POINT)
             return content.replace('style="', f'style="line-height:{line_height:.1f}px; ', 1)
         if isinstance(value, str):
             escaped = html.escape(value).replace("\n", "<br/>")
@@ -313,7 +323,7 @@ class QtPDFRenderer:
         printer.setPageSize(QPageSize(QPageSize.PageSizeId.Letter))
         printer.setFontEmbeddingEnabled(True)
 
-        converter = FlowableHTML(self.lang_code)
+        converter = FlowableHTML(self.lang_code, paint_device=printer)
         locale = QLocale(self.lang_code)
         rtl = locale.textDirection() == Qt.LayoutDirection.RightToLeft
         markup = converter.convert(elements, rtl=rtl)

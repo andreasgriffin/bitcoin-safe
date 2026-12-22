@@ -454,7 +454,7 @@ class PluginManager(BaseSaveableClass):
             self._register_client(client=client)
 
         self.widget = PluginManagerWidget(parent=parent)
-        self.widget.signal_sources_requested.connect(self.show_plugin_sources_dialog)
+        self.signal_tracker.connect(self.widget.signal_sources_requested, self.show_plugin_sources_dialog)
         self._rebuild_source_catalog_items()
         for client in self.clients:
             self._sync_external_client_state(client)
@@ -1730,6 +1730,7 @@ class PluginManager(BaseSaveableClass):
             self.business_plan.close()
         self.subscription_price_lookup.close()
         self.widget.close()
+        self.parent = None
 
     def updateUi(self) -> None:
         if self.business_plan:

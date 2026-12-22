@@ -33,6 +33,7 @@ import datetime
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -356,6 +357,7 @@ def test_release_date_resolver_falls_back_to_clock_without_git_metadata(tmp_path
     )
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="requires POSIX bash")
 def test_macos_scripts_use_repo_root_bound_metadata_helper(tmp_path: Path) -> None:
     helper_path = PROJECT_ROOT / "tools" / "build_mac" / "app_metadata.sh"
     helper_content = helper_path.read_text(encoding="utf-8")
@@ -472,6 +474,7 @@ def test_checked_in_metainfo_release_history_is_moved_to_local_markdown_files() 
     assert "Compact Block Filters by default" in checked_in_metainfo
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="requires POSIX bash")
 def test_flatpak_container_trusts_only_canonical_checkout(tmp_path: Path) -> None:
     repository = tmp_path / "mounted checkout"
     script_dir = repository / "tools/build_linux/flathub_flatpak"
