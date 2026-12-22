@@ -345,6 +345,7 @@ def test_signed_ui_is_shown_on_matching_device_card(qtbot: QtBot, loop_in_thread
     step_widget = widget.stacked_widget.widget(0)
     assert isinstance(step_widget, TxSigningDeviceList)
     assert len(step_widget.cards) == 2
+    assert all(not card.is_expanded for card in step_widget.cards)
 
     signed_card = next(
         card for card in step_widget.cards if card.device.fingerprint == keystores[0].fingerprint
@@ -553,10 +554,10 @@ def test_non_seed_wallet_importer_keeps_hardware_signer_device_identity(qtbot: Q
     card = step_widget.cards[0]
     assert card.header_title.text() == HardwareSigners.jade.display_name
     assert card.device.hardware_signer == HardwareSigners.jade
-
-    card.expand()
-
+    assert card.is_expanded
     assert {button.text() for button in card.body.findChildren(QPushButton)} == {"Show QR Code"}
+    card.button_close.click()
+    assert not card.is_expanded
 
 
 def test_shared_signer_does_not_add_devices_from_uninvolved_wallet(qtbot: QtBot, loop_in_thread) -> None:
