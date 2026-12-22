@@ -73,15 +73,17 @@ def _stub_wallet_balance_queries(monkeypatch) -> None:
 def test_full_window_theme_screenshots(
     qapp: QApplication,
     qtbot: QtBot,
+    monkeypatch: pytest.MonkeyPatch,
     mytest_start_time: datetime,
     test_config_main_chain: TestConfig,
     tmp_path: Path,
     theme_mode: ThemeMode,
 ) -> None:
     """Capture the normal application appearance, not an in-place palette change."""
-    test_config_main_chain.config_dir = tmp_path
-    test_config_main_chain.config_file = tmp_path / "config.conf"
-    test_config_main_chain.window_properties_config_file = tmp_path / "window.conf"
+    # Config paths are class attributes; instance attributes are serialized by UserConfig.dump().
+    monkeypatch.setattr(TestConfig, "config_dir", tmp_path)
+    monkeypatch.setattr(TestConfig, "config_file", tmp_path / "config.conf")
+    monkeypatch.setattr(TestConfig, "window_properties_config_file", tmp_path / "window.conf")
     test_config_main_chain.theme_mode = theme_mode
     is_dark = theme_mode == ThemeMode.DARK
     mode_name = theme_mode.name.lower()
@@ -130,6 +132,7 @@ def test_full_window_theme_screenshots(
                 capture(main_window.settings, "Settings-Network.png")
             finally:
                 main_window.settings.close()
+        assert test_config_main_chain.config_file.is_file()
     finally:
         apply_theme_mode(qapp, ThemeMode.SYSTEM)
         qtbot.wait(10)
