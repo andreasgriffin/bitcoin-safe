@@ -30,12 +30,13 @@
 from __future__ import annotations
 
 import enum
+import sys
 from pathlib import Path
 
 import pytest
-from PyQt6.QtCore import QEvent, QModelIndex
+from PyQt6.QtCore import QEvent, QModelIndex, Qt
 from PyQt6.QtGui import QColor, QPalette, QStandardItem
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication, QStyle, QStyleOptionViewItem
 from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.config import UserConfig
@@ -103,6 +104,34 @@ def test_selection_restoration_keeps_the_model_update_guard(qtbot: QtBot, test_c
     tree_view._currently_updating = False
     with qtbot.waitSignal(tree_view.signal_selection_changed, timeout=1_000):
         tree_view.select_rows(["key"], tree_view.key_column, role=MyItemDataRole.ROLE_CLIPBOARD_DATA)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows native style regression")
+@pytest.mark.parametrize("text,highlighted_text", [("#000000", "#ffffff"), ("#ffffff", "#000000")])
+def test_selected_text_uses_palette_without_overriding_custom_colors(
+    qtbot: QtBot, test_config: UserConfig, text: str, highlighted_text: str
+) -> None:
+    tree_view = DummyTreeView(config=test_config)
+    qtbot.addWidget(tree_view)
+    tree_view.append_row("Text", "key")
+    index = tree_view.proxy.index(0, 0)
+    item = tree_view._source_model.item(0, 0)
+    assert item is not None
+
+    def text_color(selected: bool) -> QColor:
+        option = QStyleOptionViewItem()
+        option.palette.setColor(QPalette.ColorRole.Text, QColor(text))
+        option.palette.setColor(QPalette.ColorRole.HighlightedText, QColor(highlighted_text))
+        option.state = QStyle.StateFlag.State_Enabled | QStyle.StateFlag.State_MouseOver
+        if selected:
+            option.state |= QStyle.StateFlag.State_Selected
+        tree_view.itemDelegate().initStyleOption(option, index)
+        return option.palette.color(QPalette.ColorRole.Text)
+
+    assert text_color(False) == QColor(text)
+    assert text_color(True) == QColor("#ffffff")
+    item.setData(QColor("red"), Qt.ItemDataRole.ForegroundRole)
+    assert text_color(True) == QColor("red")
 
 
 def test_treeview_with_toolbar_re_renders_theme_icon_on_palette_change(

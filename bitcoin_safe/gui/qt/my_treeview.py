@@ -102,6 +102,7 @@ from PyQt6.QtGui import (
     QKeyEvent,
     QMouseEvent,
     QPainter,
+    QPalette,
     QPixmap,
     QRegion,
     QShowEvent,
@@ -116,6 +117,7 @@ from PyQt6.QtWidgets import (
     QLabel,
     QLineEdit,
     QMenu,
+    QStyle,
     QStyledItemDelegate,
     QStyleOptionViewItem,
     QToolButton,
@@ -496,6 +498,17 @@ class MyItemDelegate(QStyledItemDelegate):
         if not option:
             return
         option.displayAlignment = self.tv.column_alignment(index.column())
+        # Windows may draw normal dark text on the dark selection background.
+        if (
+            sys.platform == "win32"
+            and option.state & QStyle.StateFlag.State_Selected
+            and index.data(Qt.ItemDataRole.ForegroundRole) is None
+            and option.palette.color(QPalette.ColorRole.Text).lightness()
+            < option.palette.color(QPalette.ColorRole.HighlightedText).lightness()
+        ):
+            option.palette.setColor(
+                QPalette.ColorRole.Text, option.palette.color(QPalette.ColorRole.HighlightedText)
+            )
 
     def createEditor(
         self, parent: QWidget | None, option: QStyleOptionViewItem, index: QtCore.QModelIndex
