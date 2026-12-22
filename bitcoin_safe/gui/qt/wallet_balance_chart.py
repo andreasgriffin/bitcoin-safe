@@ -78,6 +78,7 @@ from bitcoin_safe.gui.qt.pan_zoom_mixin import PanZoomInputMixin
 from bitcoin_safe.gui.qt.util import (
     ColorScheme,
     blend_qcolors,
+    datetime_to_qdatetime,
     set_translucent,
     should_process_theme_change,
     svg_tools,
@@ -663,7 +664,7 @@ class BalanceChart(QWidget):
     def _on_time_axis_range_changed(self, start: QDateTime, end: QDateTime) -> None:
         start_dt = self._qdatetime_to_datetime(start)
         end_dt = self._qdatetime_to_datetime(end)
-        self.set_time_axis_label_format([start_dt.timestamp(), end_dt.timestamp()])
+        self.set_time_axis_label_format([float(start.toSecsSinceEpoch()), float(end.toSecsSinceEpoch())])
         if self._suppress_range_signal:
             return
         self.signal_time_range_changed.emit(start_dt, end_dt)
@@ -687,13 +688,14 @@ class BalanceChart(QWidget):
     def set_time_range(self, start: datetime.datetime, end: datetime.datetime) -> None:
         """Set time range."""
         start, end = self._normalize_date_range(start, end)
+        start_qdt = self._datetime_to_qdatetime(start)
+        end_qdt = self._datetime_to_qdatetime(end)
         self._suppress_range_signal = True
-        self.datetime_axis.setRange(
-            QDateTime.fromSecsSinceEpoch(int(start.timestamp())),
-            QDateTime.fromSecsSinceEpoch(int(end.timestamp())),
-        )
+        self.datetime_axis.setRange(start_qdt, end_qdt)
         self._suppress_range_signal = False
-        self.set_time_axis_label_format([start.timestamp(), end.timestamp()])
+        self.set_time_axis_label_format(
+            [float(start_qdt.toSecsSinceEpoch()), float(end_qdt.toSecsSinceEpoch())]
+        )
         self.signal_zoom_state_changed.emit(self.is_zoomed())
 
     def reset_zoom(self) -> None:
@@ -702,14 +704,15 @@ class BalanceChart(QWidget):
             return
         full_start, full_end = self._full_time_range
         full_min, full_max = self._full_value_range
+        full_start_qdt = self._datetime_to_qdatetime(full_start)
+        full_end_qdt = self._datetime_to_qdatetime(full_end)
         self._suppress_range_signal = True
-        self.datetime_axis.setRange(
-            QDateTime.fromSecsSinceEpoch(int(full_start.timestamp())),
-            QDateTime.fromSecsSinceEpoch(int(full_end.timestamp())),
-        )
+        self.datetime_axis.setRange(full_start_qdt, full_end_qdt)
         self.value_axis.setRange(full_min, full_max)
         self._suppress_range_signal = False
-        self.set_time_axis_label_format([full_start.timestamp(), full_end.timestamp()])
+        self.set_time_axis_label_format(
+            [float(full_start_qdt.toSecsSinceEpoch()), float(full_end_qdt.toSecsSinceEpoch())]
+        )
         self.signal_zoom_state_changed.emit(self.is_zoomed())
         self.signal_zoom_reset.emit(full_start, full_end)
 
@@ -740,8 +743,24 @@ class BalanceChart(QWidget):
         return end, start
 
     @staticmethod
+    def _datetime_to_qdatetime(value: datetime.datetime) -> QDateTime:
+        return datetime_to_qdatetime(value)
+
+    @staticmethod
     def _qdatetime_to_datetime(value: QDateTime) -> datetime.datetime:
-        return datetime.datetime.fromtimestamp(value.toSecsSinceEpoch())
+        # Avoid datetime.fromtimestamp(), which raises OSError pre-1970 on Windows.
+        local = value.toLocalTime()
+        date = local.date()
+        time = local.time()
+        return datetime.datetime(
+            date.year(),
+            date.month(),
+            date.day(),
+            time.hour(),
+            time.minute(),
+            time.second(),
+            time.msec() * 1000,
+        )
 
     def update_chart(self, points: list[ChartPoint]) -> None:
         """Update chart."""

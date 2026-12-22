@@ -29,10 +29,13 @@
 
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 import yaml
+
+pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="requires POSIX bash")
 
 
 @pytest.mark.parametrize(

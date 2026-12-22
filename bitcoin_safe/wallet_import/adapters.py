@@ -662,6 +662,8 @@ def load_file(
     # applying the JSON size limit or decoding the file as text.
     from .sparrow_h2 import is_sparrow_h2, load_sparrow_h2
 
+    if file.is_dir():
+        raise IsADirectoryError(str(file))
     with file.open("rb") as fp:
         head = fp.read(64)
     if is_sparrow_h2(file, head):

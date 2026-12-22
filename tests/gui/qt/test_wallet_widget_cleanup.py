@@ -116,11 +116,12 @@ def test_category_manager_can_reopen_after_shortcut(
     core = CategoryCore(wallet=wallet, signals=signals, wallet_signals=wallet_signals)
     manager = CategoryManager(config=config, fx=fx, category_core=core, wallet_id=wallet.id)
     qtbot.addWidget(manager)
-    manager.show()
-    qtbot.waitUntil(manager.isVisible)
+    with qtbot.waitExposed(manager):
+        manager.show()
     manager.activateWindow()
     qtbot.waitUntil(manager.isActiveWindow)
-    qtbot.keyClick(manager, key, modifier=modifiers)
+    manager.category_list.setFocus()
+    qtbot.keyClick(manager.focusWidget() or manager, key, modifier=modifiers)
     qtbot.waitUntil(manager.isHidden)
 
     manager.show()

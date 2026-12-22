@@ -164,6 +164,24 @@ def mock__ask_if_full_scan(monkeypatch):
     yield
 
 
+@pytest.fixture(autouse=True)
+def disable_camera_permission_probe(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Avoid invoking macOS TCC camera permission subprocesses in headless GUI tests."""
+    from bitcoin_qr_tools.gui.camera_permission import (
+        CameraPermissionProbeResult,
+        CameraPermissionStatus,
+    )
+
+    authorized = CameraPermissionProbeResult(
+        status_before=CameraPermissionStatus.AUTHORIZED,
+        status_after=CameraPermissionStatus.AUTHORIZED,
+    )
+    monkeypatch.setattr(
+        "bitcoin_qr_tools.gui.camera_permission.probe_camera_permission",
+        lambda request_access=False: authorized,
+    )
+
+
 _GLOBAL_PALETTE_GUI_TEST_MODULES = {
     "test_button_edit.py",
     "test_card_base.py",

@@ -27,10 +27,12 @@
 # SOFTWARE.
 #
 
+import datetime
+
 import bdkpython as bdk
 from pytestqt.qtbot import QtBot
 
-from bitcoin_safe.gui.qt.wallet_balance_chart import BalanceChart
+from bitcoin_safe.gui.qt.wallet_balance_chart import BalanceChart, ChartPoint
 
 
 def test_balance_chart_keeps_value_axis_non_negative(qtbot: QtBot) -> None:
@@ -41,3 +43,23 @@ def test_balance_chart_keeps_value_axis_non_negative(qtbot: QtBot) -> None:
 
     assert chart.value_axis.min() == 0
     assert chart.value_axis.max() == 3
+
+
+def test_balance_chart_handles_pre_epoch_dates(qtbot: QtBot) -> None:
+    chart = BalanceChart(network=bdk.Network.REGTEST, btc_symbol="tBTC")
+    qtbot.addWidget(chart)
+
+    chart.update_chart([ChartPoint(x=0.0, y=1.0, id="genesis")])
+    start = datetime.datetime(1969, 12, 31, 12, 0, 0)
+    end = datetime.datetime(1970, 1, 2, 12, 0, 0)
+    chart.set_time_range(start, end)
+    chart._on_time_axis_range_changed(chart.datetime_axis.min(), chart.datetime_axis.max())
+    assert chart._qdatetime_to_datetime(chart.datetime_axis.min()) == start
+    assert chart._qdatetime_to_datetime(chart.datetime_axis.max()) == end
+
+    chart.reset_zoom()
+    full_range = chart.get_full_range()
+    assert full_range is not None
+    full_start, full_end = full_range
+    assert chart._datetime_to_qdatetime(full_start).toSecsSinceEpoch() <= 0
+    assert chart._datetime_to_qdatetime(full_end).toSecsSinceEpoch() >= 0

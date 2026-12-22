@@ -121,3 +121,36 @@ def test_history_range_all_time_without_available_range_keeps_selected_dates(qtb
 
     assert date_range_picker.start_edit.date().toPyDate() == initial_start
     assert date_range_picker.end_edit.date().toPyDate() == initial_end
+
+
+def test_hist_list_filters_pre_epoch_date_range() -> None:
+    from types import SimpleNamespace
+
+    from PyQt6.QtGui import QStandardItem, QStandardItemModel
+
+    from bitcoin_safe.gui.qt.my_treeview import MyItemDataRole
+    from bitcoin_safe.gui.qt.util import datetime_to_timestamp
+
+    model = QStandardItemModel(2, HistList.Columns.NLOCKTIME_TIME + 1)
+    inside_item = QStandardItem()
+    inside_item.setData(
+        datetime_to_timestamp(datetime.datetime(1969, 12, 31, 18, 0, 0)),
+        MyItemDataRole.ROLE_CLIPBOARD_DATA,
+    )
+    outside_item = QStandardItem()
+    outside_item.setData(
+        datetime_to_timestamp(datetime.datetime(1970, 1, 5, 0, 0, 0)),
+        MyItemDataRole.ROLE_CLIPBOARD_DATA,
+    )
+    model.setItem(0, HistList.Columns.NLOCKTIME_TIME, inside_item)
+    model.setItem(1, HistList.Columns.NLOCKTIME_TIME, outside_item)
+    hist_list = SimpleNamespace(
+        _source_model=model,
+        _date_range=(
+            datetime.datetime(1969, 12, 31, 0, 0, 0),
+            datetime.datetime(1970, 1, 1, 0, 0, 0),
+        ),
+        Columns=HistList.Columns,
+    )
+
+    assert HistList._compute_base_hidden_rows(cast(HistList, hist_list)) == {1}

@@ -40,12 +40,13 @@ from __future__ import annotations
 import html
 import logging
 import re
+import sys
 import unicodedata
 from io import BytesIO
 from pathlib import Path
 
 from PyQt6.QtCore import QByteArray, QLocale, QRectF, QSizeF, Qt, QUrl
-from PyQt6.QtGui import QFontMetricsF, QImage, QPainter, QTextDocument
+from PyQt6.QtGui import QFontMetricsF, QGuiApplication, QImage, QPainter, QTextDocument
 from PyQt6.QtPrintSupport import QPrinter
 from reportlab.lib.enums import TA_CENTER, TA_RIGHT
 from reportlab.platypus import Flowable, KeepInFrame, PageBreak, Paragraph, Spacer, Table
@@ -72,8 +73,15 @@ def _latin_runs(markup: str) -> str:
     )
 
 
-# Qt's HTML dimensions use 96 pixels per inch; ReportLab uses 72 points.
-_CSS_PIXELS_PER_POINT = 96 / 72
+def _css_pixels_per_point() -> float:
+    """Match Qt's HTML px scaling (qt_defaultDpi()) against ReportLab's 72 pt/inch."""
+    app = QGuiApplication.instance()
+    screen = app.primaryScreen() if isinstance(app, QGuiApplication) else None
+    if screen is not None:
+        dpi = screen.logicalDotsPerInchY()
+        if dpi > 0:
+            return dpi / 72
+    return (72 if sys.platform == "darwin" else 96) / 72
 
 
 class FlowableHTML:
@@ -83,6 +91,7 @@ class FlowableHTML:
         self.language = language
         self.images: dict[str, bytes] = {}
         self.rtl = False
+        self._css_pixels_per_point = _css_pixels_per_point()
 
     def _image(self, element: RLImage) -> str:
         source = element._file  # type: ignore[attr-defined]
@@ -95,8 +104,8 @@ class FlowableHTML:
             content = image.fp.getvalue()
         key = f"pdf-internal-image-{len(self.images)}.png"
         self.images[key] = content
-        width = max(1, round(element.drawWidth * _CSS_PIXELS_PER_POINT))
-        height = max(1, round(element.drawHeight * _CSS_PIXELS_PER_POINT))
+        width = max(1, round(element.drawWidth * self._css_pixels_per_point))
+        height = max(1, round(element.drawHeight * self._css_pixels_per_point))
         return f'<img src="{key}" width="{width}" height="{height}" />'
 
     def _paragraph(self, element: Paragraph) -> str:
@@ -144,7 +153,7 @@ class FlowableHTML:
         grid = "1" if has_grid else "0"
         is_label_table = any(isinstance(cell, KeepInFrame) for row in values for cell in row)
         table_width = (
-            str(round(width_sum * _CSS_PIXELS_PER_POINT)) if is_label_table and width_sum else "100%"
+            str(round(width_sum * self._css_pixels_per_point)) if is_label_table and width_sum else "100%"
         )
         parts = [
             f'<table width="{table_width}" align="center" border="{grid}" cellspacing="0" cellpadding="3">'
@@ -199,11 +208,11 @@ class FlowableHTML:
                 width = QFontMetricsF(PDFFontManager.font(self.language, size)).horizontalAdvance(
                     paragraph.getPlainText()
                 )
-                available = max(1, value.maxWidth * _CSS_PIXELS_PER_POINT - 12)
+                available = max(1, (value.maxWidth - 9) * self._css_pixels_per_point)
                 adjusted_size = size * min(1, available / max(width, 1))
                 content = content.replace(f"font-size:{size:.2f}pt", f"font-size:{adjusted_size:.2f}pt", 1)
             # Leave room for the table cell padding and paragraph margins.
-            line_height = max(1, value.maxHeight * _CSS_PIXELS_PER_POINT - 9)
+            line_height = max(1, (value.maxHeight - 6.75) * self._css_pixels_per_point)
             return content.replace('style="', f'style="line-height:{line_height:.1f}px; ', 1)
         if isinstance(value, str):
             escaped = html.escape(value).replace("\n", "<br/>")

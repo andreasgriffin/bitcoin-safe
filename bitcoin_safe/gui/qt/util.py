@@ -51,11 +51,14 @@ from bitcoin_safe_lib.util import hash_string
 from PyQt6.QtCore import (
     QByteArray,
     QCoreApplication,
+    QDate,
+    QDateTime,
     QEvent,
     QObject,
     QRectF,
     QSize,
     Qt,
+    QTime,
     QTimer,
     QUrl,
 )
@@ -1673,3 +1676,18 @@ def get_neutral_surface_colors() -> NeutralSurfaceColors:
         row_hover=color_with_alpha(palette.color(QPalette.ColorRole.Mid), 55),
         muted_text=color_with_alpha(palette.color(QPalette.ColorRole.WindowText), 170),
     )
+
+
+def datetime_to_qdatetime(value: datetime) -> QDateTime:
+    """Convert a datetime to QDateTime without calling Windows' pre-1970 C mktime."""
+    if value.tzinfo is not None:
+        return QDateTime.fromSecsSinceEpoch(int(value.timestamp()))
+    return QDateTime(
+        QDate(value.year, value.month, value.day),
+        QTime(value.hour, value.minute, value.second, value.microsecond // 1000),
+    )
+
+
+def datetime_to_timestamp(value: datetime) -> float:
+    """Return epoch seconds without calling Windows' pre-1970 C mktime for naive datetimes."""
+    return float(datetime_to_qdatetime(value).toSecsSinceEpoch())

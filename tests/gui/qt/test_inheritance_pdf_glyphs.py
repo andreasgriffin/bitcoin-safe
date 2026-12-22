@@ -76,10 +76,32 @@ def test_inheritance_pdf_has_no_missing_glyphs(qapp: QApplication, tmp_path: Pat
     try:
         wallets = [wallet("Savings", ["AABBCCDD", "11223344"]), wallet("Family", ["AABBCCDD"])]
         wallets[0].keystores[0].description = "Home safe"
-        output = tmp_path / f"inheritance-{language}.pdf"
+        output_dir = Path("tests") / "output" if language == "en_US" else tmp_path
+        output_dir.mkdir(parents=True, exist_ok=True)
+        output = output_dir / f"inheritance-{language}.pdf"
         InheritanceOverviewPDF(wallets, language).save_pdf(str(output))
         errors = missing_glyphs(output)
         assert not errors, f"Missing glyphs in {language}:\n" + "\n".join(errors)
+        if language == "en_US":
+            import struct
+
+            reader = PdfReader(output)
+            weights: list[int] = []
+            for page in reader.pages:
+                for font_ref in page["/Resources"]["/Font"].values():
+                    font = font_ref.get_object()
+                    for desc_ref in font.get("/DescendantFonts", []):
+                        descriptor = desc_ref.get_object().get("/FontDescriptor")
+                        font_file = descriptor.get_object().get("/FontFile2") if descriptor else None
+                        if font_file is None:
+                            continue
+                        ttf = font_file.get_object().get_data()
+                        num_tables = struct.unpack_from(">H", ttf, 4)[0]
+                        for index in range(num_tables):
+                            tag, _, offset, _ = struct.unpack_from(">4sIII", ttf, 12 + index * 16)
+                            if tag == b"OS/2":
+                                weights.append(struct.unpack_from(">H", ttf, offset + 4)[0])
+            assert weights and all(weight == 400 for weight in weights), weights
     finally:
         QLocale.setDefault(previous_locale)
         qapp.removeTranslator(translator)
