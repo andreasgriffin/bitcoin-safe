@@ -189,5 +189,6 @@ class PDFFontManager:
     @classmethod
     def font(cls, locale_code: str, size: float = 10.0) -> QFont:
         font = QFont(cls.family(locale_code))
+        font.setWeight(QFont.Weight.Normal)
         font.setPointSizeF(size)
         return font
