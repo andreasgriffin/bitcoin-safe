@@ -150,7 +150,6 @@ def test_long_table_text_uses_qt_pagination(qapp: object, tmp_path: Path) -> Non
         assert pages > 1
 
 
-@pytest.mark.xfail(strict=True, reason="Qt bidi layout splits a leading digit from mixed RTL protocol data")
 def test_digit_leading_transaction_id_in_rtl_text(qapp: object, tmp_path: Path) -> None:
     from pypdf import PdfReader
 

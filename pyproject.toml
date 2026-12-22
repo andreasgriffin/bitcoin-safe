@@ -59,7 +59,7 @@ cryptography = [
 ]
 btclib = "^2026.11.13"
 networkx = ">=3.4,<4"
-pypdf = ">=5,<7"
+pypdf = ">=7.4.2,<8"
 btclib-wallet = { git = "https://github.com/btclib-org/btclib-wallet.git", rev = "main" }
 
 
