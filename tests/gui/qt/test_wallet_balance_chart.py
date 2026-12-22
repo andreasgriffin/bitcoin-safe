@@ -58,4 +58,8 @@ def test_balance_chart_handles_pre_epoch_dates(qtbot: QtBot) -> None:
     assert chart._qdatetime_to_datetime(chart.datetime_axis.max()) == end
 
     chart.reset_zoom()
-    assert chart.get_full_range() is not None
+    full_range = chart.get_full_range()
+    assert full_range is not None
+    full_start, full_end = full_range
+    assert chart._datetime_to_qdatetime(full_start).toSecsSinceEpoch() <= 0
+    assert chart._datetime_to_qdatetime(full_end).toSecsSinceEpoch() >= 0

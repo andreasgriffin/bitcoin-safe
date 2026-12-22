@@ -52,7 +52,7 @@ from PyQt6.QtCharts import (
     QScatterSeries,
     QValueAxis,
 )
-from PyQt6.QtCore import QDate, QDateTime, QEvent, QMargins, QPointF, Qt, QTime, QTimer, pyqtSignal
+from PyQt6.QtCore import QDateTime, QEvent, QMargins, QPointF, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import (
     QAction,
     QBrush,
@@ -78,6 +78,7 @@ from bitcoin_safe.gui.qt.pan_zoom_mixin import PanZoomInputMixin
 from bitcoin_safe.gui.qt.util import (
     ColorScheme,
     blend_qcolors,
+    datetime_to_qdatetime,
     set_translucent,
     should_process_theme_change,
     svg_tools,
@@ -91,8 +92,6 @@ logger = logging.getLogger(__name__)
 
 
 Point = tuple[float, float]
-# Windows C runtime rejects local timestamps before 1970-01-01; 86400s (Jan 2, 1970 UTC) is safe in all timezones.
-MIN_WINDOWS_SAFE_TIMESTAMP = 86400
 
 
 def find_nearest_point(
@@ -745,13 +744,7 @@ class BalanceChart(QWidget):
 
     @staticmethod
     def _datetime_to_qdatetime(value: datetime.datetime) -> QDateTime:
-        if value.tzinfo is not None:
-            return QDateTime.fromSecsSinceEpoch(int(value.timestamp()))
-        # Avoid Python's naive datetime.timestamp() C mktime call, which raises OSError pre-1970 on Windows.
-        return QDateTime(
-            QDate(value.year, value.month, value.day),
-            QTime(value.hour, value.minute, value.second, value.microsecond // 1000),
-        )
+        return datetime_to_qdatetime(value)
 
     @staticmethod
     def _qdatetime_to_datetime(value: QDateTime) -> datetime.datetime:
@@ -825,8 +818,8 @@ class BalanceChart(QWidget):
             else self.default_buffer_time_in_sec
         )
         min_x, max_x = (
-            QDateTime.fromSecsSinceEpoch(max(MIN_WINDOWS_SAFE_TIMESTAMP, int(min_timestamp - buffer_time))),
-            QDateTime.fromSecsSinceEpoch(max(MIN_WINDOWS_SAFE_TIMESTAMP, int(max_timestamp + buffer_time))),
+            QDateTime.fromSecsSinceEpoch(int(min_timestamp - buffer_time)),
+            QDateTime.fromSecsSinceEpoch(int(max_timestamp + buffer_time)),
         )
         self._suppress_range_signal = True
         self.datetime_axis.setRange(min_x, max_x)

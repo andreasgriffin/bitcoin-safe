@@ -81,7 +81,7 @@ from bitcoin_safe.config import UserConfig
 from bitcoin_safe.constants import LOCAL_TX_LAST_SEEN, MIN_RELAY_FEE
 from bitcoin_safe.fx import FX
 from bitcoin_safe.gui.qt.tx_tools import TxTools
-from bitcoin_safe.gui.qt.util import svg_tools
+from bitcoin_safe.gui.qt.util import datetime_to_timestamp, svg_tools
 from bitcoin_safe.gui.qt.wrappers import Menu
 from bitcoin_safe.mempool_manager import MempoolManager
 from bitcoin_safe.psbt_util import FeeInfo
@@ -406,8 +406,8 @@ class HistList(MyTreeView[str]):
         if not self._date_range:
             return set()
         start, end = self._date_range
-        start_ts = start.timestamp()
-        end_ts = end.timestamp()
+        start_ts = datetime_to_timestamp(start)
+        end_ts = datetime_to_timestamp(end)
         hidden_rows: set[int] = set()
         model = self._source_model
         for row in range(model.rowCount()):
