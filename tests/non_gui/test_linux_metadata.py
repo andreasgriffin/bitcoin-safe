@@ -474,7 +474,7 @@ def test_checked_in_metainfo_release_history_is_moved_to_local_markdown_files() 
     assert "Compact Block Filters by default" in checked_in_metainfo
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="requires POSIX bash")
+@pytest.mark.skipif(sys.platform != "linux", reason="Flathub Docker script is Linux-only")
 def test_flatpak_container_trusts_only_canonical_checkout(tmp_path: Path) -> None:
     repository = tmp_path / "mounted checkout"
     script_dir = repository / "tools/build_linux/flathub_flatpak"
