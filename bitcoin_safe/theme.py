@@ -98,7 +98,10 @@ def apply_theme_mode(app: QApplication, theme_mode: ThemeMode) -> None:
     """Apply the configured theme mode to the application palette."""
     if sys.platform in ("win32", "darwin"):
         # Native Windows and macOS controls use the color scheme as well as the palette.
-        app.styleHints().setColorScheme(
+        hints = app.styleHints()
+        if hints is None:
+            return
+        hints.setColorScheme(
             {
                 ThemeMode.SYSTEM: Qt.ColorScheme.Unknown,
                 ThemeMode.LIGHT: Qt.ColorScheme.Light,
