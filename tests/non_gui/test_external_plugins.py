@@ -2970,7 +2970,7 @@ def test_settings_combo_boxes_follow_theme_selection(qapp: QApplication, tmp_pat
         combos = settings.findChildren(QComboBox)
         assert len(combos) >= 7
 
-        for theme_mode in (ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.LIGHT):
+        for theme_mode in (ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.SYSTEM, ThemeMode.LIGHT):
             theme_combo.setCurrentIndex(theme_combo.findData(theme_mode))
             qapp.processEvents()
             for combo in combos:

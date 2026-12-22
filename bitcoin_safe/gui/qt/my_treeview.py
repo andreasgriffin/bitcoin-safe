@@ -102,6 +102,7 @@ from PyQt6.QtGui import (
     QKeyEvent,
     QMouseEvent,
     QPainter,
+    QPalette,
     QPixmap,
     QRegion,
     QShowEvent,
@@ -116,6 +117,7 @@ from PyQt6.QtWidgets import (
     QLabel,
     QLineEdit,
     QMenu,
+    QStyle,
     QStyledItemDelegate,
     QStyleOptionViewItem,
     QToolButton,
@@ -134,7 +136,6 @@ from bitcoin_safe.wallet import TxStatus
 
 from ...config import UserConfig
 from ...i18n import translate
-from .color_corrected_treeview import ColorCorrectedTreeView
 from .util import do_copy, set_no_margins, should_process_theme_change
 
 logger = logging.getLogger(__name__)
@@ -497,6 +498,16 @@ class MyItemDelegate(QStyledItemDelegate):
         if not option:
             return
         option.displayAlignment = self.tv.column_alignment(index.column())
+        # Use the palette's lighter selected text for selected rows with dark text.
+        if (
+            option.state & QStyle.StateFlag.State_Selected
+            and index.data(Qt.ItemDataRole.ForegroundRole) is None
+            and option.palette.color(QPalette.ColorRole.Text).lightness()
+            < option.palette.color(QPalette.ColorRole.HighlightedText).lightness()
+        ):
+            option.palette.setColor(
+                QPalette.ColorRole.Text, option.palette.color(QPalette.ColorRole.HighlightedText)
+            )
 
     def createEditor(
         self, parent: QWidget | None, option: QStyleOptionViewItem, index: QtCore.QModelIndex
@@ -554,7 +565,7 @@ class DropRule(NamedTuple):
     handler: Callable[[QTreeView, QDropEvent, QModelIndex], None]
 
 
-class MyTreeView[T](ColorCorrectedTreeView, BaseSaveableClass):
+class MyTreeView[T](QTreeView, BaseSaveableClass):
     signal_selection_changed = cast(SignalProtocol[[]], pyqtSignal())
     signal_update = cast(SignalProtocol[[]], pyqtSignal())
     signal_finished_update = cast(SignalProtocol[[]], pyqtSignal())

@@ -29,7 +29,7 @@
 
 import bdkpython as bdk
 import pytest
-from PyQt6.QtCore import QEvent, QLocale, Qt
+from PyQt6.QtCore import QEvent, QLocale, QSize, Qt
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QApplication, QLabel
 from pytestqt.qtbot import QtBot
@@ -122,6 +122,42 @@ def test_notification_bar_reapplies_base_background_on_palette_change(qtbot: QtB
 
     assert light_name == base_color.name()
     assert dark_name == adjust_brightness(base_color, -0.4).name()
+
+
+def test_optional_button_icon_follows_theme_when_hidden_and_visible(qtbot: QtBot) -> None:
+    app = QApplication.instance()
+    assert app is not None
+    original_palette = QPalette(app.palette())
+    bar = NotificationBar("Plugin updates are available.", "Show Plugin updates")
+    bar.set_background_base_color(QColor("lightblue"))
+    bar.set_optional_button_icon("bi--arrow-clockwise.svg")
+    qtbot.addWidget(bar)
+
+    def icon_brightness(window: str, text: str) -> float:
+        palette = QPalette(original_palette)
+        palette.setColor(QPalette.ColorRole.Window, QColor(window))
+        for role in (QPalette.ColorRole.WindowText, QPalette.ColorRole.Text, QPalette.ColorRole.ButtonText):
+            palette.setColor(role, QColor(text))
+        app.setPalette(palette)
+        qtbot.wait(10)
+        image = bar.optionalButton.icon().pixmap(QSize(24, 24)).toImage()
+        colors = [
+            image.pixelColor(x, y)
+            for x in range(image.width())
+            for y in range(image.height())
+            if image.pixelColor(x, y).alpha() > 128
+        ]
+        assert colors
+        return sum(color.lightness() for color in colors) / len(colors)
+
+    try:
+        assert icon_brightness("#101010", "#f5f5f5") > 200
+        bar.show()
+        qtbot.waitExposed(bar)
+        assert icon_brightness("#ffffff", "#101010") < 50
+        assert icon_brightness("#101010", "#f5f5f5") > 200
+    finally:
+        app.setPalette(original_palette)
 
 
 def test_regtest_notification_bar_reacts_to_application_palette_change(qtbot: QtBot) -> None:

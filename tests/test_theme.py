@@ -29,10 +29,15 @@
 
 from __future__ import annotations
 
+import sys
+
+import pytest
+from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor, QPalette
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication, QComboBox, QLineEdit, QMenuBar, QPushButton, QStyle
 
 import bitcoin_safe.theme as theme
+from bitcoin_safe.gui.qt.util import configure_combobox_popup
 
 
 def test_apply_theme_mode_system_clears_app_palette_override(qtbot) -> None:
@@ -72,4 +77,94 @@ def test_apply_theme_mode_light_overrides_dark_app_palette(qtbot) -> None:
         assert app.palette().color(QPalette.ColorRole.Base).name() == "#ffffff"
         assert app.palette().color(QPalette.ColorRole.Text).name() == "#000000"
     finally:
+        theme.apply_theme_mode(app, theme.ThemeMode.SYSTEM)
+        app.setPalette(original_palette)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows native style regression")
+def test_windows_native_widgets_follow_theme_changes(qtbot) -> None:
+    app = QApplication.instance()
+    assert isinstance(app, QApplication)
+    if app.style().objectName().lower() != "windows11":
+        pytest.skip("Windows 11 style is required")
+
+    original_palette = QPalette(app.palette())
+    original_scheme = app.styleHints().colorScheme()
+    style_name = app.style().objectName()
+    button = QPushButton("Button")
+    edit = QLineEdit()
+    menu = QMenuBar()
+    action = menu.addMenu("File").menuAction()
+    for widget in (button, edit, menu):
+        qtbot.addWidget(widget)
+        widget.resize(160, 32)
+        widget.show()
+
+    try:
+        theme.apply_theme_mode(app, theme.ThemeMode.DARK)
+        app.processEvents()
+        assert app.style().objectName() == style_name
+        assert app.styleHints().colorScheme() == Qt.ColorScheme.Dark
+        assert app.palette().color(QPalette.ColorRole.PlaceholderText).lightness() > 200
+        for widget in (button, edit):
+            assert widget.grab().toImage().pixelColor(8, 16).lightness() < 128
+
+        image = menu.grab().toImage()
+        rect = menu.actionGeometry(action)
+        assert any(
+            image.pixelColor(x, y).lightness() > 180
+            for x in range(rect.left(), rect.right() + 1)
+            for y in range(rect.top(), rect.bottom() + 1)
+        )
+
+        theme.apply_theme_mode(app, theme.ThemeMode.LIGHT)
+        app.processEvents()
+        assert app.style().objectName() == style_name
+        assert app.styleHints().colorScheme() == Qt.ColorScheme.Light
+        assert app.palette().color(QPalette.ColorRole.PlaceholderText).lightness() < 50
+        for widget in (button, edit):
+            assert widget.grab().toImage().pixelColor(8, 16).lightness() > 128
+
+        theme.apply_theme_mode(app, theme.ThemeMode.SYSTEM)
+        assert app.style().objectName() == style_name
+        assert app.styleHints().colorScheme() == original_scheme
+    finally:
+        app.styleHints().setColorScheme(Qt.ColorScheme.Unknown)
+        app.setPalette(original_palette)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows native style regression")
+def test_windows_combobox_popup_style_follows_color_scheme(qtbot) -> None:
+    app = QApplication.instance()
+    assert isinstance(app, QApplication)
+    if app.style().objectName().lower() != "windows11":
+        pytest.skip("Windows 11 style is required")
+
+    original_palette = QPalette(app.palette())
+    native_combo = QComboBox()
+    popup_combo = QComboBox()
+    configure_combobox_popup(popup_combo)
+    for combo in (native_combo, popup_combo):
+        qtbot.addWidget(combo)
+        combo.addItem("Test")
+        combo.resize(160, 32)
+        combo.show()
+
+    try:
+        for mode in (
+            theme.ThemeMode.DARK,
+            theme.ThemeMode.SYSTEM,
+            theme.ThemeMode.DARK,
+            theme.ThemeMode.LIGHT,
+        ):
+            theme.apply_theme_mode(app, mode)
+            app.processEvents()
+            native_color = native_combo.grab().toImage().pixelColor(120, 16)
+            popup_color = popup_combo.grab().toImage().pixelColor(120, 16)
+            assert abs(native_color.lightness() - popup_color.lightness()) < 20
+            if mode == theme.ThemeMode.DARK:
+                assert popup_color.lightness() < 128
+            assert popup_combo.style().styleHint(QStyle.StyleHint.SH_ComboBox_Popup) == 0
+    finally:
+        theme.apply_theme_mode(app, theme.ThemeMode.SYSTEM)
         app.setPalette(original_palette)
