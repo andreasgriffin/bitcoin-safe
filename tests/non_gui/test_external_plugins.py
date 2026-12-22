@@ -2975,9 +2975,25 @@ def test_settings_combo_boxes_follow_theme_selection(qapp: QApplication, tmp_pat
             qapp.processEvents()
             for combo in combos:
                 for role in (QPalette.ColorRole.Button, QPalette.ColorRole.ButtonText):
-                    assert combo.palette().color(role) == qapp.palette(combo).color(role)
+                    actual = combo.palette().color(role)
+                    expected = qapp.palette(combo).color(role)
+                    assert actual == expected, (
+                        theme_mode,
+                        type(combo).__name__,
+                        role,
+                        actual.name(QColor.NameFormat.HexArgb),
+                        expected.name(QColor.NameFormat.HexArgb),
+                    )
                 for role in (QPalette.ColorRole.Base, QPalette.ColorRole.Text):
-                    assert combo.view().palette().color(role) == qapp.palette(combo.view()).color(role)
+                    actual = combo.view().palette().color(role)
+                    expected = qapp.palette(combo.view()).color(role)
+                    assert actual == expected, (
+                        theme_mode,
+                        type(combo).__name__,
+                        role,
+                        actual.name(QColor.NameFormat.HexArgb),
+                        expected.name(QColor.NameFormat.HexArgb),
+                    )
                 assert combo.style().styleHint(QStyle.StyleHint.SH_ComboBox_Popup) == 0
     finally:
         settings.close()
