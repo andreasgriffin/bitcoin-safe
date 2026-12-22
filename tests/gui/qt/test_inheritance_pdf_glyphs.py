@@ -76,7 +76,9 @@ def test_inheritance_pdf_has_no_missing_glyphs(qapp: QApplication, tmp_path: Pat
     try:
         wallets = [wallet("Savings", ["AABBCCDD", "11223344"]), wallet("Family", ["AABBCCDD"])]
         wallets[0].keystores[0].description = "Home safe"
-        output = tmp_path / f"inheritance-{language}.pdf"
+        output_dir = Path("tests") / "output" if language == "en_US" else tmp_path
+        output_dir.mkdir(parents=True, exist_ok=True)
+        output = output_dir / f"inheritance-{language}.pdf"
         InheritanceOverviewPDF(wallets, language).save_pdf(str(output))
         errors = missing_glyphs(output)
         assert not errors, f"Missing glyphs in {language}:\n" + "\n".join(errors)
