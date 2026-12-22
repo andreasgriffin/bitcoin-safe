@@ -2970,6 +2970,10 @@ def test_settings_combo_boxes_follow_theme_selection(qapp: QApplication, tmp_pat
         combos = settings.findChildren(QComboBox)
         assert len(combos) >= 7
 
+        from bitcoin_safe.theme import apply_theme_mode
+
+        apply_theme_mode(qapp, ThemeMode.SYSTEM)
+        qapp.processEvents()
         button_roles = (QPalette.ColorRole.Button, QPalette.ColorRole.ButtonText)
         view_roles = (QPalette.ColorRole.Base, QPalette.ColorRole.Text)
         system_palettes = [
