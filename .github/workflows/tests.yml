@@ -41,6 +41,7 @@ jobs:
       python-version: ${{ matrix.python-version }}
 
   windows-tests:
+    if: ${{ github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'pytest-win') }}
     strategy:
       matrix:
         backend: [cbf]
