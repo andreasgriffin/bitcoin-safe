@@ -2999,6 +2999,7 @@ def test_settings_combo_boxes_follow_theme_selection(qapp: QApplication, tmp_pat
                 assert combo.style().styleHint(QStyle.StyleHint.SH_ComboBox_Popup) == 0
     finally:
         settings.close()
+        apply_theme_mode(qapp, ThemeMode.SYSTEM)
         qapp.setPalette(original_palette)
 
 

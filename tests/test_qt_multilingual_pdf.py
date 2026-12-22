@@ -208,3 +208,18 @@ def test_font_bundle_errors_are_clear(qapp: object, tmp_path: Path, corrupt: boo
         pytest.raises(RuntimeError, match="Unable to read bundled PDF fonts"),
     ):
         PDFFontManager.ensure_loaded()
+
+
+@pytest.mark.parametrize("dpi", [72.0, 96.0, 144.0])
+def test_css_pixels_per_point_uses_primary_screen_dpi(qapp: object, dpi: float) -> None:
+    from unittest.mock import Mock, patch
+
+    from bitcoin_safe.pdf.qt_renderer import _css_pixels_per_point
+
+    screen = Mock()
+    screen.logicalDotsPerInchY.return_value = dpi
+    with (
+        patch("bitcoin_safe.pdf.qt_renderer.QGuiApplication.instance", return_value=qapp),
+        patch.object(qapp, "primaryScreen", return_value=screen),
+    ):
+        assert _css_pixels_per_point() == pytest.approx(dpi / 72)
