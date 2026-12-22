@@ -142,6 +142,10 @@ class PDFFontManager:
                     raise RuntimeError(f"PDF font bundle has missing or unexpected files: {FONT_ARCHIVE}")
                 families: dict[str, list[str]] = {}
                 for filename in FONT_FILES:
+                    # On Windows, registering NotoSans-Bold.ttf alongside Regular causes Qt/DirectWrite
+                    # to resolve "Noto Sans" to weight 700 even when QFont.Weight.Normal is set.
+                    if filename == "NotoSans-Bold.ttf":
+                        continue
                     source = archive.extractfile(filename)
                     if source is None:
                         raise RuntimeError(f"Invalid PDF font in {FONT_ARCHIVE}: {filename}")
