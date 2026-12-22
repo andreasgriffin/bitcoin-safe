@@ -2970,30 +2970,28 @@ def test_settings_combo_boxes_follow_theme_selection(qapp: QApplication, tmp_pat
         combos = settings.findChildren(QComboBox)
         assert len(combos) >= 7
 
+        button_roles = (QPalette.ColorRole.Button, QPalette.ColorRole.ButtonText)
+        view_roles = (QPalette.ColorRole.Base, QPalette.ColorRole.Text)
+        system_palettes = [
+            (
+                {role: combo.palette().color(role) for role in button_roles},
+                {role: combo.view().palette().color(role) for role in view_roles},
+            )
+            for combo in combos
+        ]
+
         for theme_mode in (ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.SYSTEM, ThemeMode.LIGHT):
             theme_combo.setCurrentIndex(theme_combo.findData(theme_mode))
             qapp.processEvents()
-            for combo in combos:
-                for role in (QPalette.ColorRole.Button, QPalette.ColorRole.ButtonText):
-                    actual = combo.palette().color(role)
-                    expected = qapp.palette(combo).color(role)
-                    assert actual == expected, (
-                        theme_mode,
-                        type(combo).__name__,
-                        role,
-                        actual.name(QColor.NameFormat.HexArgb),
-                        expected.name(QColor.NameFormat.HexArgb),
+            for combo, (sys_btn, sys_view) in zip(combos, system_palettes, strict=True):
+                for role in button_roles:
+                    expected = sys_btn[role] if theme_mode == ThemeMode.SYSTEM else qapp.palette().color(role)
+                    assert combo.palette().color(role) == expected
+                for role in view_roles:
+                    expected = (
+                        sys_view[role] if theme_mode == ThemeMode.SYSTEM else qapp.palette().color(role)
                     )
-                for role in (QPalette.ColorRole.Base, QPalette.ColorRole.Text):
-                    actual = combo.view().palette().color(role)
-                    expected = qapp.palette(combo.view()).color(role)
-                    assert actual == expected, (
-                        theme_mode,
-                        type(combo).__name__,
-                        role,
-                        actual.name(QColor.NameFormat.HexArgb),
-                        expected.name(QColor.NameFormat.HexArgb),
-                    )
+                    assert combo.view().palette().color(role) == expected
                 assert combo.style().styleHint(QStyle.StyleHint.SH_ComboBox_Popup) == 0
     finally:
         settings.close()
