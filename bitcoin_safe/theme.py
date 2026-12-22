@@ -31,7 +31,9 @@ from __future__ import annotations
 
 import enum
 import logging
+import sys
 
+from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QApplication
 
@@ -61,6 +63,7 @@ def create_dark_palette(base_palette: QPalette | None = None) -> QPalette:
     dark_palette.setColor(QPalette.ColorRole.ToolTipBase, QColor(0, 0, 0))
     dark_palette.setColor(QPalette.ColorRole.ToolTipText, QColor(255, 255, 255))
     dark_palette.setColor(QPalette.ColorRole.Text, QColor(255, 255, 255))
+    dark_palette.setColor(QPalette.ColorRole.PlaceholderText, QColor(255, 255, 255, 128))
     dark_palette.setColor(QPalette.ColorRole.Button, QColor(53, 53, 53))
     dark_palette.setColor(QPalette.ColorRole.ButtonText, QColor(255, 255, 255))
     dark_palette.setColor(QPalette.ColorRole.Midlight, QColor(66, 66, 66))
@@ -82,6 +85,7 @@ def create_light_palette(base_palette: QPalette | None = None) -> QPalette:
     light_palette.setColor(QPalette.ColorRole.ToolTipBase, QColor("#ffffdc"))
     light_palette.setColor(QPalette.ColorRole.ToolTipText, QColor("#000000"))
     light_palette.setColor(QPalette.ColorRole.Text, QColor("#000000"))
+    light_palette.setColor(QPalette.ColorRole.PlaceholderText, QColor(0, 0, 0, 128))
     light_palette.setColor(QPalette.ColorRole.Button, QColor("#efefef"))
     light_palette.setColor(QPalette.ColorRole.ButtonText, QColor("#000000"))
     light_palette.setColor(QPalette.ColorRole.Midlight, QColor("#f7f7f7"))
@@ -92,6 +96,16 @@ def create_light_palette(base_palette: QPalette | None = None) -> QPalette:
 
 def apply_theme_mode(app: QApplication, theme_mode: ThemeMode) -> None:
     """Apply the configured theme mode to the application palette."""
+    if sys.platform == "win32":
+        # Windows' native style uses the color scheme as well as the palette.
+        app.styleHints().setColorScheme(
+            {
+                ThemeMode.SYSTEM: Qt.ColorScheme.Unknown,
+                ThemeMode.LIGHT: Qt.ColorScheme.Light,
+                ThemeMode.DARK: Qt.ColorScheme.Dark,
+            }[theme_mode]
+        )
+
     if theme_mode == ThemeMode.SYSTEM:
         # Clear any app-level override so Qt can follow the desktop palette again.
         app.setPalette(QPalette())

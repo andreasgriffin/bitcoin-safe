@@ -91,6 +91,7 @@ from PyQt6.QtWidgets import (
     QScrollArea,
     QSizePolicy,
     QStyle,
+    QStyleFactory,
     QStyleHintReturn,
     QStyleOption,
     QSystemTrayIcon,
@@ -114,6 +115,12 @@ if TYPE_CHECKING:
 
 
 class ComboBoxPopupStyle(QProxyStyle):
+    def refresh_color_scheme(self, _scheme: Qt.ColorScheme) -> None:
+        # A Windows proxy style keeps its own native style, which caches the old scheme.
+        if base_style := self.baseStyle():
+            if style := QStyleFactory.create(base_style.objectName()):
+                self.setBaseStyle(style)
+
     def styleHint(
         self,
         hint: QStyle.StyleHint,
@@ -130,6 +137,8 @@ def configure_combobox_popup(combo: QComboBox) -> None:
     # A widget stylesheet freezes the combo's palette when the app theme changes.
     style = ComboBoxPopupStyle()
     style.setParent(combo)
+    if style_hints := QApplication.styleHints():
+        style_hints.colorSchemeChanged.connect(style.refresh_color_scheme)
     combo.setStyle(style)
     combo.setMaxVisibleItems(20)
 

@@ -634,9 +634,7 @@ class MainWindow(UnlockableMainWindow):
         )
         self.plugin_update_notification_bar.set_background_base_color(QColor("lightblue"))
         self.plugin_update_notification_bar.set_icon("bi--gear.svg")
-        self.plugin_update_notification_bar.optionalButton.setIcon(
-            svg_tools.get_QIcon("bi--arrow-clockwise.svg")
-        )
+        self.plugin_update_notification_bar.set_optional_button_icon("bi--arrow-clockwise.svg")
         self.plugin_update_notification_bar.hide()
         self.main_notification_bars_layout.addWidget(self.plugin_update_notification_bar)
 

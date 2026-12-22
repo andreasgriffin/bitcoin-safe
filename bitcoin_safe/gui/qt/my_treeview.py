@@ -134,7 +134,6 @@ from bitcoin_safe.wallet import TxStatus
 
 from ...config import UserConfig
 from ...i18n import translate
-from .color_corrected_treeview import ColorCorrectedTreeView
 from .util import do_copy, set_no_margins, should_process_theme_change
 
 logger = logging.getLogger(__name__)
@@ -554,7 +553,7 @@ class DropRule(NamedTuple):
     handler: Callable[[QTreeView, QDropEvent, QModelIndex], None]
 
 
-class MyTreeView[T](ColorCorrectedTreeView, BaseSaveableClass):
+class MyTreeView[T](QTreeView, BaseSaveableClass):
     signal_selection_changed = cast(SignalProtocol[[]], pyqtSignal())
     signal_update = cast(SignalProtocol[[]], pyqtSignal())
     signal_finished_update = cast(SignalProtocol[[]], pyqtSignal())

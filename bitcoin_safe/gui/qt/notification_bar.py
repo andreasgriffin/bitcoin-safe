@@ -56,6 +56,7 @@ from .util import (
     is_dark_mode,
     set_margins,
     should_process_theme_change,
+    svg_tools,
 )
 
 logger = logging.getLogger(__name__)
@@ -76,6 +77,7 @@ class NotificationBar(QWidget):
         self.color: QColor | None = None
         self._base_background_color: QColor | None = None
         self._styled_widgets: list[QWidget] = []
+        self._optional_button_icon: str | None = None
         self._layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         set_margins(
@@ -161,6 +163,10 @@ class NotificationBar(QWidget):
         """Set icon."""
         self.icon_label.set_icon(icon=icon, sizes=sizes)
 
+    def set_optional_button_icon(self, icon: str) -> None:
+        self._optional_button_icon = icon
+        self.optionalButton.setIcon(svg_tools.get_QIcon(icon))
+
     def updateUi(self) -> None:
         """UpdateUi."""
         self.closeButton.setAccessibleName(self.tr("Close notification"))
@@ -176,6 +182,8 @@ class NotificationBar(QWidget):
         super().changeEvent(a0)
         if should_process_theme_change(self, a0):
             self._refresh_theme_background()
+            if self._optional_button_icon:
+                self.set_optional_button_icon(self._optional_button_icon)
 
 
 if __name__ == "__main__":
