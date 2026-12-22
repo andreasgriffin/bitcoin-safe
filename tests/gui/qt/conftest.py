@@ -140,10 +140,6 @@ def disable_startup_network_fetches(monkeypatch: pytest.MonkeyPatch) -> None:
         "bitcoin_safe.mempool_manager.MempoolManager.set_data_from_mempoolspace",
         _disable_mempool_fetch,
     )
-    monkeypatch.setattr(
-        "bitcoin_safe.plugin_framework.plugin_manager.PluginManager._schedule_startup_source_refresh",
-        lambda self: None,
-    )
     current_test = os.environ.get("PYTEST_CURRENT_TEST", "")
     if "tests/gui/qt/test_update_notification_bar.py" not in current_test:
         monkeypatch.setattr(

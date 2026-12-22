@@ -1716,14 +1716,20 @@ class PluginManager(BaseSaveableClass):
     def close(self) -> None:
         if self._deferred_subscription_refresh_timer is not None:
             self._deferred_subscription_refresh_timer.stop()
+            self._deferred_subscription_refresh_timer.timeout.disconnect()
+            self._deferred_subscription_refresh_timer = None
         self._deferred_subscription_refresh_clients.clear()
         self._client_registered_callbacks.clear()
         self.client_signal_tracker.disconnect_all()
         self.signal_tracker.disconnect_all()
         if self._startup_source_refresh_timer is not None:
             self._startup_source_refresh_timer.stop()
-        if self._startup_source_refresh_future is not None and self.loop_in_thread:
-            self.loop_in_thread.cancel_task(self._startup_source_refresh_future)
+            self._startup_source_refresh_timer.timeout.disconnect()
+            self._startup_source_refresh_timer = None
+        if self._startup_source_refresh_future is not None:
+            if self.loop_in_thread:
+                self.loop_in_thread.cancel_task(self._startup_source_refresh_future)
+            self._startup_source_refresh_future = None
         for client in self.clients:
             client.close()
         if self.business_plan:
