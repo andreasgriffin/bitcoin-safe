@@ -31,15 +31,17 @@ from __future__ import annotations
 
 import inspect
 import shutil
+import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
 from unittest.mock import Mock
 
-from PyQt6.QtCore import QEvent
+import pytest
+from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtGui import QImage, QPalette
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication, QWidget
 from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.pythonbdk_types import Balance
@@ -65,6 +67,72 @@ def _images_differ(left: QImage, right: QImage) -> bool:
 def _stub_wallet_balance_queries(monkeypatch) -> None:
     """Keep palette-switch tests focused on UI refresh instead of backend balance calls."""
     monkeypatch.setattr(Wallet, "get_balance", lambda self: Balance())
+
+
+@pytest.mark.parametrize("theme_mode", [ThemeMode.LIGHT, ThemeMode.DARK], ids=["light", "dark"])
+def test_full_window_theme_screenshots(
+    qapp: QApplication,
+    qtbot: QtBot,
+    mytest_start_time: datetime,
+    test_config_main_chain: TestConfig,
+    tmp_path: Path,
+    theme_mode: ThemeMode,
+) -> None:
+    """Capture the normal application appearance, not an in-place palette change."""
+    test_config_main_chain.config_dir = tmp_path
+    test_config_main_chain.config_file = tmp_path / "config.conf"
+    test_config_main_chain.window_properties_config_file = tmp_path / "window.conf"
+    test_config_main_chain.theme_mode = theme_mode
+    is_dark = theme_mode == ThemeMode.DARK
+    mode_name = theme_mode.name.lower()
+    directory = Shutter.directory(
+        f"{mytest_start_time.timestamp()}_test_full_window_theme_screenshots_{mode_name}"
+    )
+    style_name = qapp.style().objectName()
+
+    def capture(widget: QWidget, filename: str) -> None:
+        QTest.qWaitForWindowExposed(widget, timeout=10000)  # type: ignore[arg-type]
+        qtbot.wait(200)
+        assert widget.isVisible()
+        for role in (QPalette.ColorRole.Window, QPalette.ColorRole.Base):
+            color = widget.palette().color(role)
+            assert (color.lightness() < 128) == is_dark, (filename, mode_name, role, color.name())
+        screenshot = widget.grab()
+        assert not screenshot.isNull()
+        assert screenshot.save(str(directory / filename))
+
+    try:
+        # The application entry point applies the saved mode before constructing MainWindow.
+        apply_theme_mode(qapp, theme_mode)
+        with main_window_context(test_config=test_config_main_chain) as main_window:
+            main_window.resize(1200, 800)
+            wallet_path = tmp_path / "bacon.wallet"
+            shutil.copy(Path("tests") / "data" / wallet_path.name, wallet_path)
+            qt_wallet = main_window.open_wallet(str(wallet_path))
+            assert qt_wallet is not None
+            qt_wallet.hist_node.select()
+
+            assert qapp.style().objectName() == style_name
+            if sys.platform in ("win32", "darwin"):
+                expected_scheme = Qt.ColorScheme.Dark if is_dark else Qt.ColorScheme.Light
+                qtbot.waitUntil(lambda: qapp.styleHints().colorScheme() == expected_scheme, timeout=5000)
+
+            capture(main_window, "MainWindow.png")
+
+            main_window.open_settings_ui()
+            try:
+                theme_combo = main_window.settings.langauge_ui.theme_combo
+                assert theme_combo is not None
+                assert theme_combo.currentData() == theme_mode
+                capture(main_window.settings, "Settings-General.png")
+
+                main_window.open_network_settings()
+                capture(main_window.settings, "Settings-Network.png")
+            finally:
+                main_window.settings.close()
+    finally:
+        apply_theme_mode(qapp, ThemeMode.SYSTEM)
+        qtbot.wait(10)
 
 
 def test_wallet_details_screen_rethemes_keystore_card_on_palette_change(
