@@ -30,7 +30,6 @@
 from __future__ import annotations
 
 import enum
-import sys
 from pathlib import Path
 
 import pytest
@@ -106,7 +105,6 @@ def test_selection_restoration_keeps_the_model_update_guard(qtbot: QtBot, test_c
         tree_view.select_rows(["key"], tree_view.key_column, role=MyItemDataRole.ROLE_CLIPBOARD_DATA)
 
 
-@pytest.mark.skipif(sys.platform != "win32", reason="Windows native style regression")
 @pytest.mark.parametrize("text,highlighted_text", [("#000000", "#ffffff"), ("#ffffff", "#000000")])
 def test_selected_text_uses_palette_without_overriding_custom_colors(
     qtbot: QtBot, test_config: UserConfig, text: str, highlighted_text: str

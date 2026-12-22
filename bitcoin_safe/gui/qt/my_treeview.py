@@ -498,10 +498,9 @@ class MyItemDelegate(QStyledItemDelegate):
         if not option:
             return
         option.displayAlignment = self.tv.column_alignment(index.column())
-        # Windows may draw normal dark text on the dark selection background.
+        # Use the palette's lighter selected text for selected rows with dark text.
         if (
-            sys.platform == "win32"
-            and option.state & QStyle.StateFlag.State_Selected
+            option.state & QStyle.StateFlag.State_Selected
             and index.data(Qt.ItemDataRole.ForegroundRole) is None
             and option.palette.color(QPalette.ColorRole.Text).lightness()
             < option.palette.color(QPalette.ColorRole.HighlightedText).lightness()
