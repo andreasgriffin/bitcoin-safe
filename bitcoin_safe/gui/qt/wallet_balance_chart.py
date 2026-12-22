@@ -91,6 +91,8 @@ logger = logging.getLogger(__name__)
 
 
 Point = tuple[float, float]
+# Windows C runtime rejects local timestamps before 1970-01-01; 86400s (Jan 2, 1970 UTC) is safe in all timezones.
+MIN_WINDOWS_SAFE_TIMESTAMP = 86400
 
 
 def find_nearest_point(
@@ -799,8 +801,8 @@ class BalanceChart(QWidget):
             else self.default_buffer_time_in_sec
         )
         min_x, max_x = (
-            QDateTime.fromSecsSinceEpoch(max(86400, int(min_timestamp - buffer_time))),
-            QDateTime.fromSecsSinceEpoch(max(86400, int(max_timestamp + buffer_time))),
+            QDateTime.fromSecsSinceEpoch(max(MIN_WINDOWS_SAFE_TIMESTAMP, int(min_timestamp - buffer_time))),
+            QDateTime.fromSecsSinceEpoch(max(MIN_WINDOWS_SAFE_TIMESTAMP, int(max_timestamp + buffer_time))),
         )
         self._suppress_range_signal = True
         self.datetime_axis.setRange(min_x, max_x)
