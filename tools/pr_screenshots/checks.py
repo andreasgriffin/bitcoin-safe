@@ -194,6 +194,12 @@ class GalleryTests(unittest.TestCase):
             "source": None,
         }
         self.assertEqual(cloudflare_project(project, "test-gallery", "pr-7"), "test-gallery.pages.dev")
+        self.assertEqual(
+            cloudflare_project(
+                {**project, "subdomain": "test-gallery-123.pages.dev"}, "test-gallery", "pr-7"
+            ),
+            "test-gallery-123.pages.dev",
+        )
         for unsafe in (
             {**project, "domains": ["bitcoin-safe.org"]},
             {**project, "source": {"type": "github"}},

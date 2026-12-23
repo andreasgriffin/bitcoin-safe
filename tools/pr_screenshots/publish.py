@@ -31,6 +31,7 @@
 
 import json
 import os
+import re
 import tempfile
 import urllib.parse
 import urllib.request
@@ -161,7 +162,8 @@ def cloudflare_project(project: dict, name: str, branch: str) -> str:
     subdomain = project.get("subdomain", "")
     if (
         project.get("name") != name
-        or subdomain != f"{name}.pages.dev"
+        or not isinstance(subdomain, str)
+        or not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.pages\.dev", subdomain)
         or project.get("production_branch") != "main"
         or branch == project.get("production_branch")
         or project.get("source")
@@ -175,8 +177,6 @@ def cloudflare_project(project: dict, name: str, branch: str) -> str:
 
 
 def verify_project(name: str, branch: str) -> str:
-    import re
-
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,57}[a-z0-9]", name):
         raise RuntimeError("Invalid Cloudflare Pages project name")
     account = os.environ["CLOUDFLARE_ACCOUNT_ID"]
