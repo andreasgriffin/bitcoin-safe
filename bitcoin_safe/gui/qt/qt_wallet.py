@@ -1846,7 +1846,7 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         self.fiat_value_label_title = QLabel()
         self.fiat_value_label = QLabel()
         font = self.fiat_value_label.font()
-        font.setPixelSize(15)
+        font.setPixelSize(18)
         self.fiat_value_label.setFont(font)
         self.balance_label.setFont(font)
         label_layout = QGridLayout(balance_group)

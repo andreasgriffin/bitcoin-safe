@@ -30,9 +30,10 @@
 from __future__ import annotations
 
 import logging
+from typing import cast
 
-from bitcoin_safe_lib.gui.qt.signal_tracker import SignalTracker
-from PyQt6.QtCore import QSignalBlocker
+from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTracker
+from PyQt6.QtCore import QSignalBlocker, pyqtSignal
 from PyQt6.QtWidgets import QComboBox
 
 from bitcoin_safe.category_info import CategoryInfo
@@ -53,6 +54,8 @@ logger = logging.getLogger(__name__)
 
 class CategoryComboBox(QComboBox):
     ADD_CATEGORY_DATA = object()
+    MANAGE_CATEGORIES_DATA = object()
+    manage_categories_requested = cast(SignalProtocol[[]], pyqtSignal())
 
     def __init__(self, category_core: CategoryCore | None = None, parent=None):
         """Initialize instance."""
@@ -116,13 +119,29 @@ class CategoryComboBox(QComboBox):
                 self.addItem(icon, info.category, info)
 
             self.addItem(
-                svg_tools.get_QIcon("bi--plus-lg.svg"), self.tr("Add category"), self.ADD_CATEGORY_DATA
+                svg_tools.get_QIcon("bi--plus-lg.svg"),
+                self.tr("Add category"),
+                self.ADD_CATEGORY_DATA,
+            )
+            self.addItem(
+                svg_tools.get_QIcon("bi--gear-padded.svg"),
+                self.tr("Manage Categories"),
+                self.MANAGE_CATEGORIES_DATA,
             )
 
             if len(infos) == 1:
                 first_category_index = 1  # "All" is at index 0
                 super().setCurrentIndex(first_category_index)
-                self._last_valid_index = first_category_index
+            self._last_valid_index = self.currentIndex()
+
+    def updateUi(self) -> None:
+        """Refresh translated action labels."""
+        for index in range(self.count()):
+            data = self.itemData(index)
+            if data is self.ADD_CATEGORY_DATA:
+                self.setItemText(index, self.tr("Add category"))
+            elif data is self.MANAGE_CATEGORIES_DATA:
+                self.setItemText(index, self.tr("Manage Categories"))
 
     def _on_activated(self, index: int):
         """On activated."""
@@ -132,6 +151,9 @@ class CategoryComboBox(QComboBox):
             self._on_add_category()
             # revert to last real category
             super().setCurrentIndex(self._last_valid_index)
+        elif data is self.MANAGE_CATEGORIES_DATA:
+            super().setCurrentIndex(self._last_valid_index)
+            self.manage_categories_requested.emit()
         else:
             # valid category chosen → remember it
             self._last_valid_index = index
