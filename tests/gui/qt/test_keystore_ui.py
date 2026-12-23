@@ -217,7 +217,7 @@ def test_model_selection_displays_signer_icons(qtbot: QtBot, loop_in_thread: Loo
 def test_brand_selection_displays_latest_device_icons(qtbot: QtBot, loop_in_thread: LoopInThread) -> None:
     widget = _make_widget(qtbot, loop_in_thread)
 
-    for signer in (HardwareSigners.coldcard_mk5, HardwareSigners.jade_plus, HardwareSigners.passport_prime):
+    for signer in (HardwareSigners.coldcard_mk5, HardwareSigners.jade_core, HardwareSigners.passport_prime):
         index = widget.combo_brand.findText(signer.brand_name)
         assert index >= 0
         icon = widget.combo_brand.itemIcon(index)
@@ -515,6 +515,12 @@ def test_keystore_ui_connect_buttons_follow_capabilities(qtbot: QtBot, loop_in_t
 
     _select_signer(widget, HardwareSigners.jade.id)
     assert widget.button_connect_qr.isVisible()
+    assert widget.button_connect_usb.isVisible()
+    assert widget.button_connect_bluetooth.isVisible()
+    assert widget.button_connect_import.isVisible()
+
+    _select_signer(widget, HardwareSigners.jade_core.id)
+    assert not widget.button_connect_qr.isVisible()
     assert widget.button_connect_usb.isVisible()
     assert widget.button_connect_bluetooth.isVisible()
     assert widget.button_connect_import.isVisible()

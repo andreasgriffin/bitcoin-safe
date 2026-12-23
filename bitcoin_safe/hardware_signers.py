@@ -266,6 +266,18 @@ class HardwareSigners:
         screenshot_name="jade",
         release_date=date(2025, 1, 3),
     )
+    jade_core = HardwareSigner(
+        id=SignerModels.jade_core.id,
+        brand_name=SignerModels.jade_core.brand_name,
+        display_name=SignerModels.jade_core.display_name,
+        qr_types=[],
+        descriptor_export_types=[],
+        usb=FeatureLevel.supported,
+        bluetooth=FeatureLevel.supported,
+        info_url=_signer_info_url("jade-core"),
+        icon_filename="jade-plus-icon.svg",
+        release_date=date(2026, 4, 28),
+    )
     metrovault = HardwareSigner(
         id=SignerModels.metrovault.id,
         brand_name=SignerModels.metrovault.brand_name,
@@ -547,28 +559,37 @@ class HardwareSigners:
             return cls.generic
 
         lowered = text.casefold()
-        for candidates in (
-            cls._match_by_token(lowered, [signer.id for signer in cls.as_list(include_generic=False)]),
-            cls._match_by_token(
-                lowered, [signer.display_name for signer in cls.as_list(include_generic=False)]
-            ),
-            cls._match_by_brand(lowered),
-        ):
-            if len(candidates) == 1:
-                return candidates[0]
-
-        return cls.generic
+        signers = cls.as_list(include_generic=False)
+        candidates = cls._match_by_token(
+            lowered, [signer.id for signer in signers] + [signer.display_name for signer in signers]
+        )
+        if not candidates:
+            candidates = cls._match_by_brand(lowered)
+        return candidates[0] if len(candidates) == 1 else cls.generic
 
     @classmethod
     def _match_by_token(cls, lowered_text: str, values: list[str]) -> list[HardwareSigner]:
-        matches: list[HardwareSigner] = []
+        matches: list[tuple[HardwareSigner, int, int]] = []
         for value in values:
             signer = cls.from_id(value) or cls._find_by_display_name(value)
             if not signer:
                 continue
-            if cls._contains_token(lowered_text, value):
-                matches.append(signer)
-        return matches
+            pattern = r"(?<!\w)" + re.escape(value.casefold()) + r"(?!\w)"
+            matches.extend(
+                (signer, match.start(), match.end()) for match in re.finditer(pattern, lowered_text)
+            )
+
+        # "Jade" within "Jade Core" identifies the model, not a second signer.
+        signers: list[HardwareSigner] = []
+        for signer, start, end in matches:
+            if any(
+                other_start <= start and end <= other_end and (other_start, other_end) != (start, end)
+                for _, other_start, other_end in matches
+            ):
+                continue
+            if signer not in signers:
+                signers.append(signer)
+        return signers
 
     @classmethod
     def _match_by_brand(cls, lowered_text: str) -> list[HardwareSigner]:
