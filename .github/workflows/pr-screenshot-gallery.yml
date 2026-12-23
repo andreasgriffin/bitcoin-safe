@@ -8,10 +8,9 @@ on:
 permissions:
   actions: read
   contents: read
-  pages: read
   pull-requests: write
 
-# Serialize updates for the same PR branch. Different PRs use optimistic git pushes.
+# Serialize publishers for the same PR branch, including out-of-order completions.
 concurrency:
   group: screenshot-gallery-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: false
@@ -26,18 +25,41 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/checkout@v7.0.1
-        with:
-          ref: gh-pages
-          path: site
-          token: ${{ secrets.SCREENSHOT_PAGES_TOKEN }}
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.12'
       - run: python -m pip install Pillow==13.0.0
       - name: Check gallery logic
         run: python -m unittest discover -s tools/pr_screenshots -p checks.py -v
-      - name: Validate, publish, and update PR comment
+      - name: Prepare gallery from untrusted artifacts
+        id: prepare
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python tools/pr_screenshots/publish.py
+        run: python tools/pr_screenshots/publish.py prepare
+      - name: Verify isolated Cloudflare project and latest run
+        id: verify
+        if: ${{ steps.prepare.outputs.ready == 'true' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ steps.prepare.outputs.pr }}
+          CLOUDFLARE_SCREENSHOT_PROJECT: ${{ vars.CLOUDFLARE_SCREENSHOT_PROJECT }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python tools/pr_screenshots/publish.py verify
+      - name: Deploy preview to Cloudflare
+        id: deploy
+        if: ${{ steps.verify.outputs.ready == 'true' }}
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: gallery-work
+          command: pages deploy public --project-name=${{ steps.verify.outputs.project }} --branch=pr-${{ steps.prepare.outputs.pr }} --commit-hash=${{ steps.prepare.outputs.sha }}
+      - name: Update PR gallery comment
+        if: ${{ steps.verify.outputs.ready == 'true' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ steps.prepare.outputs.pr }}
+          PAGES_SUBDOMAIN: ${{ steps.verify.outputs.subdomain }}
+          PREVIEW_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+        run: python tools/pr_screenshots/publish.py comment

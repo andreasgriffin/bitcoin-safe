@@ -43,7 +43,15 @@ from collect import collect
 from gallery import render, screenshots
 
 with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_TOKEN": "test"}):
-    from publish import MARKER, current_run, eligible, platform_status, update_comment
+    from publish import (
+        MARKER,
+        cloudflare_project,
+        current_run,
+        eligible,
+        platform_status,
+        update_comment,
+        verify_alias,
+    )
 
 
 def png(color: str, size: tuple[int, int] = (5, 5)) -> bytes:
@@ -176,6 +184,38 @@ class GalleryTests(unittest.TestCase):
         with patch("publish.pages", return_value=[bot]), patch("publish.request") as request:
             update_comment(7, bot["body"])
             request.assert_not_called()
+
+    def test_cloudflare_project_and_alias_are_isolated(self) -> None:
+        project: dict[str, object] = {
+            "name": "test-gallery",
+            "subdomain": "test-gallery.pages.dev",
+            "production_branch": "main",
+            "domains": [],
+            "source": None,
+        }
+        self.assertEqual(cloudflare_project(project, "test-gallery", "pr-7"), "test-gallery.pages.dev")
+        for unsafe in (
+            {**project, "domains": ["bitcoin-safe.org"]},
+            {**project, "source": {"type": "github"}},
+            {**project, "production_branch": "pr-7"},
+            {**project, "name": "website"},
+            {**project, "subdomain": "bitcoin-safe.org"},
+            {**project, "domains": None},
+        ):
+            with self.subTest(project=unsafe), self.assertRaises(RuntimeError):
+                cloudflare_project(unsafe, "test-gallery", "pr-7")
+        self.assertEqual(
+            verify_alias("https://pr-7.test-gallery.pages.dev", 7, "test-gallery.pages.dev"),
+            "https://pr-7.test-gallery.pages.dev/",
+        )
+        for url in (
+            "https://bitcoin-safe.org/",
+            "https://pr-8.test-gallery.pages.dev",
+            "http://pr-7.test-gallery.pages.dev",
+            "https://pr-7.test-gallery.pages.dev/?next=1",
+        ):
+            with self.subTest(url=url), self.assertRaises(RuntimeError):
+                verify_alias(url, 7, "test-gallery.pages.dev")
 
 
 if __name__ == "__main__":
