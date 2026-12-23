@@ -63,7 +63,6 @@ if __name__ == "__main__":
     custom_widget.add_box(
         ReceiveGroup(
             color,
-            generate_random_hex_color(),
             AddressInfoMin(color * 10, 0, bdk.KeychainKind.EXTERNAL),
             color * 10,
         )
@@ -72,7 +71,6 @@ if __name__ == "__main__":
     custom_widget.add_box(
         ReceiveGroup(
             color,
-            generate_random_hex_color(),
             AddressInfoMin(color * 10, 0, bdk.KeychainKind.EXTERNAL),
             color * 10,
         )
@@ -81,7 +79,6 @@ if __name__ == "__main__":
     custom_widget.add_box(
         ReceiveGroup(
             color,
-            generate_random_hex_color(),
             AddressInfoMin(color * 10, 0, bdk.KeychainKind.EXTERNAL),
             color * 10,
         )
