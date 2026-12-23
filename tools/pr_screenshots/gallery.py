@@ -80,7 +80,11 @@ def screenshots(archive: Path, output: Path) -> dict[str, list[tuple[str, str]]]
                         raise ValueError("Image exceeds pixel limit")
                     image.load()
                     clean = io.BytesIO()
-                    image.convert("RGBA").save(clean, format="PNG")
+                    decoded = image.convert("RGBA")
+                    decoded.save(clean, format="PNG")
+                    decoded.thumbnail((480, 320))
+                    thumbnail = io.BytesIO()
+                    decoded.save(thumbnail, format="PNG")
                 data = clean.getvalue()
             except (ValueError, OSError, Image.DecompressionBombError, BadZipFile):
                 print(f"Rejected invalid image: {name}")
@@ -88,6 +92,9 @@ def screenshots(archive: Path, output: Path) -> dict[str, list[tuple[str, str]]]
             digest = hashlib.sha256(data).hexdigest()
             output.mkdir(parents=True, exist_ok=True)
             (output / f"{digest}.png").write_bytes(data)
+            thumbnails = output.parent / "thumbnails"
+            thumbnails.mkdir(parents=True, exist_ok=True)
+            (thumbnails / f"{digest}.png").write_bytes(thumbnail.getvalue())
             scenario = re.sub(r"^screenshots_(?:\d+(?:\.\d+)?_)?", "", path.parts[0])
             match = re.match(r"^\d+(?:\.\d+)?_(test_.*?)_screenshot_", path.name)
             test = match.group(1) if match else scenario
@@ -110,7 +117,7 @@ def render(
             images.sort(key=lambda item: item[0].split(" / ", 1)[-1])
             cards = "".join(
                 f'<a class="card" href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">'
-                f'<img src="{html.escape(url, quote=True)}" loading="lazy" alt="{html.escape(test, quote=True)}">'
+                f'<img src="{html.escape(url.replace("images/", "thumbnails/"), quote=True)}" loading="lazy" alt="{html.escape(test, quote=True)}">'
                 f"<span>{html.escape(name)}</span></a>"
                 for name, url in images
             )

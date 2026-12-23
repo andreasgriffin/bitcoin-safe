@@ -46,9 +46,9 @@ with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_TOKEN": 
     from publish import MARKER, current_run, eligible, platform_status, update_comment
 
 
-def png(color: str) -> bytes:
+def png(color: str, size: tuple[int, int] = (5, 5)) -> bytes:
     data = io.BytesIO()
-    Image.new("RGB", (5, 5), color).save(data, format="PNG")
+    Image.new("RGB", size, color).save(data, format="PNG")
     return data.getvalue()
 
 
@@ -81,7 +81,9 @@ class GalleryTests(unittest.TestCase):
             link.create_system = 3
             link.external_attr = 0o120777 << 16
             with ZipFile(archive, "w") as z:
-                z.writestr("screenshots_1_test_wallet/2.0_test_wallet_screenshot_Window.png", png("red"))
+                z.writestr(
+                    "screenshots_1_test_wallet/2.0_test_wallet_screenshot_Window.png", png("red", (700, 500))
+                )
                 z.writestr("screenshots_1_test_wallet/3.0_test_wallet_screenshot_Window.png", png("blue"))
                 z.writestr("screenshots_1_test_wallet/config_dir/wallet.png", png("red"))
                 z.writestr("screenshots_1_test_wallet/../escape.png", png("red"))
@@ -93,6 +95,12 @@ class GalleryTests(unittest.TestCase):
             self.assertEqual(list(groups), ["test_wallet"])
             self.assertEqual(len(groups["test_wallet"]), 2)
             self.assertEqual(len(list((root / "images").iterdir())), 2)
+            thumbnails = list((root / "thumbnails").iterdir())
+            self.assertEqual(len(thumbnails), 2)
+            for thumbnail in thumbnails:
+                with Image.open(thumbnail) as image:
+                    self.assertLessEqual(image.width, 480)
+                    self.assertLessEqual(image.height, 320)
             render(
                 root / "page",
                 7,
@@ -107,6 +115,8 @@ class GalleryTests(unittest.TestCase):
             )
             page = (root / "page/index.html").read_text()
             self.assertIn("2 screenshots", page)
+            self.assertIn('src="thumbnails/', page)
+            self.assertIn('href="images/', page)
             self.assertIn("Not run.", page)
             self.assertIn("No screenshots were produced.", page)
             self.assertNotIn("wallet.png", page)
