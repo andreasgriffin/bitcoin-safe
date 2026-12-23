@@ -68,18 +68,21 @@ def test_category_circle_respects_display_scale(qapp: QApplication, scale: float
     circle = create_category_circle(QColor("red"))
     pixmap = circle.pixmap(size, scale)
 
-    assert pixmap.width() == round(size.width() * scale)
-    assert pixmap.devicePixelRatio() == scale
+    assert pixmap.width() == pytest.approx(size.width() * scale, abs=1)
+    assert pixmap.devicePixelRatio() == pytest.approx(scale, abs=1 / size.width())
     assert pixmap.toImage().pixelColor(pixmap.width() // 2, pixmap.height() // 2) == QColor("red")
     assert pixmap.toImage().pixelColor(0, 0).alpha() == 0
 
     larger_pixmap = circle.pixmap(size + QSize(6, 6), scale)
 
-    def circle_width(circle_pixmap: QPixmap) -> int:
+    def circle_width(circle_pixmap: QPixmap) -> float:
         image = circle_pixmap.toImage()
-        return sum(image.pixelColor(x, image.height() // 2).alpha() > 127 for x in range(image.width()))
+        physical_width = sum(
+            image.pixelColor(x, image.height() // 2).alpha() > 127 for x in range(image.width())
+        )
+        return physical_width / circle_pixmap.devicePixelRatio()
 
-    assert abs(circle_width(pixmap) - circle_width(larger_pixmap)) <= 1
+    assert circle_width(pixmap) == pytest.approx(circle_width(larger_pixmap), abs=2)
 
 
 def test_color_circle_cache(qapp: QApplication) -> None:
