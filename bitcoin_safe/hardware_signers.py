@@ -266,6 +266,18 @@ class HardwareSigners:
         screenshot_name="jade",
         release_date=date(2025, 1, 3),
     )
+    jade_core = HardwareSigner(
+        id=SignerModels.jade_core.id,
+        brand_name=SignerModels.jade_core.brand_name,
+        display_name=SignerModels.jade_core.display_name,
+        qr_types=[],
+        descriptor_export_types=[],
+        usb=FeatureLevel.supported,
+        bluetooth=FeatureLevel.supported,
+        info_url=_signer_info_url("jade-core"),
+        icon_filename="jade-core-icon.svg",
+        release_date=date(2026, 4, 28),
+    )
     metrovault = HardwareSigner(
         id=SignerModels.metrovault.id,
         brand_name=SignerModels.metrovault.brand_name,

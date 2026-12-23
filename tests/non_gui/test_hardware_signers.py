@@ -45,6 +45,7 @@ def test_models_for_brand_returns_expected_signers() -> None:
 
 def test_latest_for_brand_uses_release_date() -> None:
     assert HardwareSigners.latest_for_brand("Coinkite") == HardwareSigners.coldcard_mk5
+    assert HardwareSigners.latest_for_brand("Blockstream") == HardwareSigners.jade_core
     assert HardwareSigners.latest_for_brand("Ledger") == HardwareSigners.ledger_flex
     assert HardwareSigners.latest_for_brand("Trezor") == HardwareSigners.trezor7
     assert HardwareSigners.latest_for_brand("Generic") == HardwareSigners.generic
@@ -132,6 +133,7 @@ def test_persisted_signer_ids_remain_stable() -> None:
         "bitbox02_nova",
         "jade",
         "jade_plus",
+        "jade_core",
         "metrovault",
         "passport",
         "passport_prime",
@@ -149,3 +151,13 @@ def test_persisted_signer_ids_remain_stable() -> None:
         "krux",
         "keycard_shell",
     }
+
+
+def test_jade_core_capabilities_and_identity() -> None:
+    core = HardwareSigners.jade_core
+    assert HardwareSigners.from_id("jade_core") == core
+    assert core.usb == FeatureLevel.supported
+    assert core.bluetooth == FeatureLevel.supported
+    assert not core.supports_qr
+    assert core.descriptor_export_types == []
+    assert core.info_url and core.info_url.endswith("/jade-core/")
