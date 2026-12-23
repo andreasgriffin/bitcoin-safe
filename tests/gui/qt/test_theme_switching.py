@@ -480,21 +480,24 @@ def test_hist_list_category_colors_retheme_on_palette_change(
 
             assert target_row is not None
 
-            def current_category_background() -> str:
+            def current_category_color() -> str:
                 item = hist_list._source_model.item(target_row, hist_list.Columns.CATEGORIES)
                 assert item is not None
-                return item.background().color().name()
+                assert item.background().style() == Qt.BrushStyle.NoBrush
+                assert not item.icon().isNull()
+                image = item.icon().pixmap(24, 24).toImage()
+                return image.pixelColor(image.width() // 2, image.height() // 2).name()
 
-            light_category_background = current_category_background()
+            light_category_color = current_category_color()
 
             apply_theme_mode(qapp, ThemeMode.DARK)
             qtbot.waitUntil(
-                lambda: current_category_background() != light_category_background,
+                lambda: current_category_color() != light_category_color,
                 timeout=5000,
             )
-            dark_category_background = current_category_background()
+            dark_category_color = current_category_color()
         finally:
             apply_theme_mode(qapp, ThemeMode.SYSTEM)
             qtbot.wait(10)
 
-        assert dark_category_background != light_category_background
+        assert dark_category_color != light_category_color

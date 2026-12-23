@@ -56,7 +56,7 @@ from bitcoin_safe.gui.qt.my_treeview import (
     TreeViewWithToolbar,
     header_item,
 )
-from bitcoin_safe.gui.qt.util import category_color, create_color_circle
+from bitcoin_safe.gui.qt.util import category_color, create_category_circle
 
 from ....signals import Signals, UpdateFilter, UpdateFilterReason
 
@@ -326,7 +326,7 @@ class CategoryList(MyTreeView[CategoryInfo]):
         items[self.Columns.COLOR].setText(color.name())
         items[self.Columns.COLOR].setData(color.name(), MyItemDataRole.ROLE_CLIPBOARD_DATA)
 
-        items[self.Columns.CATEGORY].setIcon(create_color_circle(color, size=18))
+        items[self.Columns.CATEGORY].setIcon(create_category_circle(color))
 
     def get_selected_category_infos(self) -> list[CategoryInfo]:
         """Get selected category infos."""

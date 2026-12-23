@@ -69,7 +69,7 @@ from bitcoin_safe_lib.storage import BaseSaveableClass
 from bitcoin_safe_lib.util import clean_list, fast_version, time_logger
 from bitcoin_safe_lib.util_os import webopen
 from PyQt6.QtCore import QModelIndex, QPoint, Qt, pyqtSignal
-from PyQt6.QtGui import QBrush, QStandardItem
+from PyQt6.QtGui import QBrush, QIcon, QStandardItem
 from PyQt6.QtWidgets import QAbstractItemView, QHeaderView, QWidget
 
 from bitcoin_safe.fx import FX
@@ -92,7 +92,7 @@ from .my_treeview import (
     header_item,
     needs_frequent_flag,
 )
-from .util import ColorScheme, block_explorer_URL, category_color, sort_id_to_icon
+from .util import ColorScheme, block_explorer_URL, category_color, create_category_circle, sort_id_to_icon
 
 logger = logging.getLogger(__name__)
 
@@ -594,15 +594,15 @@ class UTXOList(MyTreeView[OutPoint]):
 
             items[self.Columns.CATEGORY].setText(category if category else "")
             items[self.Columns.CATEGORY].setData(category, MyItemDataRole.ROLE_CLIPBOARD_DATA)
+            items[self.Columns.CATEGORY].setIcon(
+                create_category_circle(category_color(category)) if category else QIcon()
+            )
             label = wallet.get_label_for_txid(txid) or "" if wallet else ""
             items[self.Columns.LABEL].setText(label)
             items[self.Columns.LABEL].setData(label, MyItemDataRole.ROLE_CLIPBOARD_DATA)
             color = self._default_bg_brush
             for col in items:
                 col.setBackground(color)
-
-            if category:
-                items[self.Columns.CATEGORY].setBackground(category_color(category))
 
             if python_utxo.txout and wallet and address and wallet.is_my_address(python_utxo.address):
                 color = (

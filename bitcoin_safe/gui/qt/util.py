@@ -37,7 +37,7 @@ import traceback
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
-from functools import partial
+from functools import lru_cache, partial
 from typing import TYPE_CHECKING, Any, Literal, cast
 from urllib.parse import urlparse
 
@@ -1374,18 +1374,34 @@ def category_color(text: str) -> QColor:
     return adjust_bg_color_for_darkmode(hash_color(text))
 
 
-def create_color_circle(color: QColor, size=24, margin=1) -> QIcon:
+def create_color_circle(color: QColor, size: int = 24, margin: int = 1) -> QIcon:
     """Create color circle."""
-    pixmap = QPixmap(size, size)
-    pixmap.fill(Qt.GlobalColor.transparent)  # use a transparent background
-    painter = QPainter(pixmap)
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    painter.setBrush(color)
-    painter.setPen(Qt.PenStyle.NoPen)
-    # Draw the circle centered in the pixmap
-    painter.drawEllipse(margin, margin, size - 2 * margin, size - 2 * margin)
-    painter.end()
-    return QIcon(pixmap)
+    rgba = color.rgba64()
+    return QIcon(_cached_color_circle(rgba.red(), rgba.green(), rgba.blue(), rgba.alpha(), size, margin))
+
+
+def create_category_circle(color: QColor) -> QIcon:
+    """Create a category circle with space around it for list and menu icons."""
+    size = 24
+    return create_color_circle(color, size=size, margin=size // 5)
+
+
+@lru_cache(maxsize=512)
+def _cached_color_circle(red: int, green: int, blue: int, alpha: int, size: int, margin: int) -> QIcon:
+    icon = QIcon()
+    for scale in (1, 2, 3):
+        pixmap = QPixmap(size * scale, size * scale)
+        pixmap.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(pixmap)
+        painter.scale(scale, scale)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setBrush(QColor.fromRgba64(red, green, blue, alpha))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.drawEllipse(margin, margin, size - 2 * margin, size - 2 * margin)
+        painter.end()
+        pixmap.setDevicePixelRatio(scale)
+        icon.addPixmap(pixmap)
+    return icon
 
 
 def blend_qcolors(c1: QColor, c2: QColor, t: float = 0.5) -> QColor:

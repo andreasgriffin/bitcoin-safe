@@ -111,6 +111,7 @@ from .util import (
     block_explorer_URL,
     button_info,
     category_color,
+    create_category_circle,
     sort_id_to_icon,
 )
 from .utxo_copy_menu import add_utxo_copy_menus
@@ -668,7 +669,9 @@ class HistList(MyTreeView[str]):
         item[self.Columns.LABEL].setData(label, MyItemDataRole.ROLE_CLIPBOARD_DATA)
         item[self.Columns.CATEGORIES].setText(category)
         item[self.Columns.CATEGORIES].setData(categories, MyItemDataRole.ROLE_CLIPBOARD_DATA)
-        item[self.Columns.CATEGORIES].setBackground(category_color(category))
+        item[self.Columns.CATEGORIES].setIcon(
+            create_category_circle(category_color(category)) if category else QIcon()
+        )
         self._set_locktime_items(item, tx, wallet)
 
     def create_menu(self, position: QPoint) -> Menu:

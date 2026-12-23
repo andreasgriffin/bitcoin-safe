@@ -40,7 +40,12 @@ from bitcoin_safe.gui.qt.category_manager.category_core import (
     CategoryCore,
     prompt_new_category,
 )
-from bitcoin_safe.gui.qt.util import category_color, configure_combobox_popup, create_color_circle, svg_tools
+from bitcoin_safe.gui.qt.util import (
+    category_color,
+    configure_combobox_popup,
+    create_category_circle,
+    svg_tools,
+)
 from bitcoin_safe.signals import UpdateFilter, UpdateFilterReason
 
 logger = logging.getLogger(__name__)
@@ -107,7 +112,7 @@ class CategoryComboBox(QComboBox):
 
             infos = self.category_core.wallet_signals.get_category_infos.emit() or []
             for info in infos:
-                icon = create_color_circle(category_color(info.category))
+                icon = create_category_circle(category_color(info.category))
                 self.addItem(icon, info.category, info)
 
             self.addItem(
