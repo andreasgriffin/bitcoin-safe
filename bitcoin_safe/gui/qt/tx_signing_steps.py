@@ -653,7 +653,10 @@ class TxSigningDeviceList(QWidget):
             self.cards.append(card)
             self.card_list.add_card(card)
 
-        self.card_list.collapse_all()
+        if len(self.cards) == 1:
+            self.cards[0].expand()
+        else:
+            self.card_list.collapse_all()
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
 
     def _guidance_for_device(
