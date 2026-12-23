@@ -35,6 +35,7 @@ import io
 import re
 import stat
 from collections import defaultdict
+from decimal import Decimal
 from pathlib import Path, PurePosixPath
 from typing import TypedDict
 from zipfile import BadZipFile, ZipFile
@@ -119,6 +120,20 @@ def screenshots(
     return groups
 
 
+def screenshot_order(item: tuple[str, str]) -> tuple[bool, Decimal, tuple[tuple[int, int | str], ...], str]:
+    name = item[0].split(" / ", 1)[-1]
+    timestamp, separator, suffix = name.partition("_")
+    has_timestamp = bool(separator and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", timestamp))
+    # Shutter timestamps are decimal seconds: 2.10 precedes 2.9, even though 10 > 9.
+    time = Decimal(timestamp) if has_timestamp else Decimal(0)
+    remainder = suffix if has_timestamp else name
+    natural = tuple(
+        (0, int(part)) if index % 2 else (1, part.casefold())
+        for index, part in enumerate(re.split(r"([0-9]+)", remainder))
+    )
+    return not has_timestamp, time, natural, item[0]
+
+
 def render(
     destination: Path,
     pr: int,
@@ -138,7 +153,7 @@ def render(
         note = "" if count else ("No screenshots were produced." if status != "not run" else "Not run.")
         tests = []
         for test, images in sorted(groups.items()):
-            images.sort(key=lambda item: item[0].split(" / ", 1)[-1])
+            images.sort(key=screenshot_order)
             cards = "".join(
                 f'<a class="card" href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">'
                 f'<img src="{html.escape(url.replace("images/", "thumbnails/"), quote=True)}" loading="lazy" alt="{html.escape(test, quote=True)}">'

@@ -143,6 +143,35 @@ class GalleryTests(unittest.TestCase):
             self.assertNotIn("wallet.png", page)
             self.assertLess(page.index("2.0_test_wallet"), page.index("3.0_test_wallet"))
 
+    def test_gallery_orders_timestamps_and_numbered_screenshots_numerically(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive = root / "input.zip"
+            names = [
+                "10.0_test_order_screenshot_1.png",
+                "2.9_test_order_screenshot_1.png",
+                "2.1_test_order_screenshot_1.png",
+                "2.01_test_order_screenshot_10.png",
+                "2.010_test_order_screenshot_2.png",
+                "screenshot_10.png",
+                "screenshot_2.png",
+            ]
+            with ZipFile(archive, "w") as zipped:
+                for name in names:
+                    zipped.writestr(f"screenshots_test_order/{name}", png("red"))
+            render(
+                root / "page",
+                7,
+                "abcdef",
+                "https://example.org/run/1",
+                1,
+                [{"name": "Linux", "status": "success", "archive": str(archive)}],
+            )
+            page = (root / "page/index.html").read_text()
+            expected = [names[4], names[3], names[2], names[1], names[0], names[6], names[5]]
+            positions = [page.index(f" / {name}</span>") for name in expected]
+            self.assertEqual(positions, sorted(positions))
+
     def test_status_and_out_of_order_runs(self) -> None:
         jobs = [
             {
