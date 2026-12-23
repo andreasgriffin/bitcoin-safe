@@ -27,7 +27,9 @@
 # SOFTWARE.
 #
 
-from PyQt6.QtGui import QColor
+import pytest
+from PyQt6.QtCore import QSize
+from PyQt6.QtGui import QColor, QPixmap
 from PyQt6.QtWidgets import QApplication, QComboBox
 
 from bitcoin_safe.gui.qt.util import create_category_circle, create_color_circle
@@ -37,7 +39,27 @@ def test_category_circle_matches_combobox_icon_size(qapp: QApplication) -> None:
     combo = QComboBox()
     circle = create_category_circle(QColor("red"))
 
-    assert circle.pixmap(24, 24).size() == combo.iconSize()
+    assert circle.actualSize(QSize(24, 24)) == combo.iconSize()
+
+
+@pytest.mark.parametrize("scale", [1.0, 1.25, 2.0, 3.0])
+def test_category_circle_respects_display_scale(qapp: QApplication, scale: float) -> None:
+    size = QComboBox().iconSize()
+    circle = create_category_circle(QColor("red"))
+    pixmap = circle.pixmap(size, scale)
+
+    assert pixmap.width() == round(size.width() * scale)
+    assert pixmap.devicePixelRatio() == scale
+    assert pixmap.toImage().pixelColor(pixmap.width() // 2, pixmap.height() // 2) == QColor("red")
+    assert pixmap.toImage().pixelColor(0, 0).alpha() == 0
+
+    larger_pixmap = circle.pixmap(size + QSize(6, 6), scale)
+
+    def circle_width(circle_pixmap: QPixmap) -> int:
+        image = circle_pixmap.toImage()
+        return sum(image.pixelColor(x, image.height() // 2).alpha() > 127 for x in range(image.width()))
+
+    assert abs(circle_width(pixmap) - circle_width(larger_pixmap)) <= 1
 
 
 def test_color_circle_cache(qapp: QApplication) -> None:
@@ -49,3 +71,6 @@ def test_color_circle_cache(qapp: QApplication) -> None:
     assert circle.cacheKey() != create_color_circle(color, size=18).cacheKey()
     assert circle.cacheKey() != create_color_circle(color, margin=2).cacheKey()
     assert circle.pixmap(24, 24).toImage().pixelColor(12, 12) == color
+
+    circle.setIsMask(True)
+    assert not create_color_circle(color).isMask()

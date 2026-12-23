@@ -55,6 +55,7 @@ from PyQt6.QtCore import (
     QDateTime,
     QEvent,
     QObject,
+    QRect,
     QRectF,
     QSize,
     Qt,
@@ -69,6 +70,7 @@ from PyQt6.QtGui import (
     QFontMetrics,
     QGuiApplication,
     QIcon,
+    QIconEngine,
     QImage,
     QPainter,
     QPaintEvent,
@@ -1377,7 +1379,7 @@ def category_color(text: str) -> QColor:
 def create_color_circle(color: QColor, size: int = 24, margin: int = 1) -> QIcon:
     """Create color circle."""
     rgba = color.rgba64()
-    return _cached_color_circle(rgba.red(), rgba.green(), rgba.blue(), rgba.alpha(), size, margin)
+    return QIcon(_cached_color_circle(rgba.red(), rgba.green(), rgba.blue(), rgba.alpha(), size, margin))
 
 
 def create_category_circle(color: QColor) -> QIcon:
@@ -1389,16 +1391,50 @@ def create_category_circle(color: QColor) -> QIcon:
 
 @lru_cache(maxsize=512)
 def _cached_color_circle(red: int, green: int, blue: int, alpha: int, size: int, margin: int) -> QIcon:
-    pixmap = QPixmap(size, size)
-    pixmap.fill(Qt.GlobalColor.transparent)  # use a transparent background
+    return QIcon(_ColorCircleIconEngine(red, green, blue, alpha, size, margin))
+
+
+class _ColorCircleIconEngine(QIconEngine):
+    def __init__(self, red: int, green: int, blue: int, alpha: int, size: int, margin: int) -> None:
+        super().__init__()
+        self.color = (red, green, blue, alpha)
+        self.size = size
+        self.margin = margin
+
+    def clone(self) -> _ColorCircleIconEngine:
+        return _ColorCircleIconEngine(*self.color, self.size, self.margin)
+
+    def actualSize(self, size: QSize, mode: QIcon.Mode, state: QIcon.State) -> QSize:
+        return size.boundedTo(QSize(self.size, self.size))
+
+    def paint(self, painter: QPainter | None, rect: QRect, mode: QIcon.Mode, state: QIcon.State) -> None:
+        if painter is None or (device := painter.device()) is None:
+            return
+        pixmap = self.scaledPixmap(rect.size(), mode, state, device.devicePixelRatioF())
+        painter.drawPixmap(rect, pixmap)
+
+    def pixmap(self, size: QSize, mode: QIcon.Mode, state: QIcon.State) -> QPixmap:
+        return self.scaledPixmap(size, mode, state, 1.0)
+
+    def scaledPixmap(self, size: QSize, mode: QIcon.Mode, state: QIcon.State, scale: float) -> QPixmap:
+        return _cached_circle_pixmap(*self.color, self.size, self.margin, size.width(), size.height(), scale)
+
+
+@lru_cache(maxsize=512)
+def _cached_circle_pixmap(
+    red: int, green: int, blue: int, alpha: int, size: int, margin: int, width: int, height: int, scale: float
+) -> QPixmap:
+    pixmap = QPixmap(round(width * scale), round(height * scale))
+    pixmap.setDevicePixelRatio(scale)
+    pixmap.fill(Qt.GlobalColor.transparent)
     painter = QPainter(pixmap)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     painter.setBrush(QColor.fromRgba64(red, green, blue, alpha))
     painter.setPen(Qt.PenStyle.NoPen)
-    # Draw the circle centered in the pixmap
-    painter.drawEllipse(margin, margin, size - 2 * margin, size - 2 * margin)
+    diameter = min(size, width, height) * (size - 2 * margin) / size
+    painter.drawEllipse(QRectF((width - diameter) / 2, (height - diameter) / 2, diameter, diameter))
     painter.end()
-    return QIcon(pixmap)
+    return pixmap
 
 
 def blend_qcolors(c1: QColor, c2: QColor, t: float = 0.5) -> QColor:
