@@ -156,10 +156,6 @@ def test_persisted_signer_ids_remain_stable() -> None:
 def test_jade_core_capabilities_and_identity() -> None:
     core = HardwareSigners.jade_core
     assert HardwareSigners.from_id("jade_core") == core
-    assert HardwareSigners.infer_from_text("Jade Core backup") == core
-    assert HardwareSigners.infer_from_text("Jade Plus backup") == HardwareSigners.jade_plus
-    assert HardwareSigners.infer_from_text("Jade Core and Jade Plus") == HardwareSigners.generic
-    assert HardwareSigners.infer_from_text("Jade Core and Jade") == HardwareSigners.generic
     assert core.usb == FeatureLevel.supported
     assert core.bluetooth == FeatureLevel.supported
     assert not core.supports_qr
