@@ -485,7 +485,8 @@ def test_hist_list_category_colors_retheme_on_palette_change(
                 assert item is not None
                 assert item.background().style() == Qt.BrushStyle.NoBrush
                 assert not item.icon().isNull()
-                return item.icon().pixmap(24, 24).toImage().pixelColor(12, 12).name()
+                image = item.icon().pixmap(24, 24).toImage()
+                return image.pixelColor(image.width() // 2, image.height() // 2).name()
 
             light_category_color = current_category_color()
 

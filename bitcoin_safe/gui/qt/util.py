@@ -1380,6 +1380,13 @@ def create_color_circle(color: QColor, size: int = 24, margin: int = 1) -> QIcon
     return _cached_color_circle(rgba.red(), rgba.green(), rgba.blue(), rgba.alpha(), size, margin)
 
 
+def create_category_circle(color: QColor) -> QIcon:
+    """Create a category circle at the standard combobox icon size."""
+    style = QApplication.style()
+    assert style is not None
+    return create_color_circle(color, size=style.pixelMetric(QStyle.PixelMetric.PM_SmallIconSize))
+
+
 @lru_cache(maxsize=512)
 def _cached_color_circle(red: int, green: int, blue: int, alpha: int, size: int, margin: int) -> QIcon:
     pixmap = QPixmap(size, size)

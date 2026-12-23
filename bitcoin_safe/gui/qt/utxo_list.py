@@ -92,7 +92,7 @@ from .my_treeview import (
     header_item,
     needs_frequent_flag,
 )
-from .util import ColorScheme, block_explorer_URL, category_color, create_color_circle, sort_id_to_icon
+from .util import ColorScheme, block_explorer_URL, category_color, create_category_circle, sort_id_to_icon
 
 logger = logging.getLogger(__name__)
 
@@ -595,7 +595,7 @@ class UTXOList(MyTreeView[OutPoint]):
             items[self.Columns.CATEGORY].setText(category if category else "")
             items[self.Columns.CATEGORY].setData(category, MyItemDataRole.ROLE_CLIPBOARD_DATA)
             items[self.Columns.CATEGORY].setIcon(
-                create_color_circle(category_color(category)) if category else QIcon()
+                create_category_circle(category_color(category)) if category else QIcon()
             )
             label = wallet.get_label_for_txid(txid) or "" if wallet else ""
             items[self.Columns.LABEL].setText(label)

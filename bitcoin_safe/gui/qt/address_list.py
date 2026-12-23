@@ -120,7 +120,7 @@ from .util import (
     block_explorer_URL,
     category_color,
     configure_combobox_popup,
-    create_color_circle,
+    create_category_circle,
     do_copy,
     sort_id_to_icon,
 )
@@ -784,7 +784,7 @@ class AddressList(MyTreeView[str]):
         items[self.Columns.CATEGORY].setText(category if category else "")
         items[self.Columns.CATEGORY].setData(category, MyItemDataRole.ROLE_CLIPBOARD_DATA)
         items[self.Columns.CATEGORY].setIcon(
-            create_color_circle(category_color(category)) if category else QIcon()
+            create_category_circle(category_color(category)) if category else QIcon()
         )
         items[self.Columns.COIN_BALANCE].setText(balance_text)
         color = (
@@ -940,7 +940,7 @@ class AddressList(MyTreeView[str]):
             category_menu.add_action(
                 category,
                 action,
-                icon=create_color_circle(category_color(category)),
+                icon=create_category_circle(category_color(category)),
             )
 
         return menu

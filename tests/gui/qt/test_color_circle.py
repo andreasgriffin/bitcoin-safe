@@ -28,9 +28,16 @@
 #
 
 from PyQt6.QtGui import QColor
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication, QComboBox
 
-from bitcoin_safe.gui.qt.util import create_color_circle
+from bitcoin_safe.gui.qt.util import create_category_circle, create_color_circle
+
+
+def test_category_circle_matches_combobox_icon_size(qapp: QApplication) -> None:
+    combo = QComboBox()
+    circle = create_category_circle(QColor("red"))
+
+    assert circle.pixmap(24, 24).size() == combo.iconSize()
 
 
 def test_color_circle_cache(qapp: QApplication) -> None:
