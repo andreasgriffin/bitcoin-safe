@@ -37,7 +37,7 @@ import traceback
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
-from functools import partial
+from functools import lru_cache, partial
 from typing import TYPE_CHECKING, Any, Literal, cast
 from urllib.parse import urlparse
 
@@ -1374,13 +1374,19 @@ def category_color(text: str) -> QColor:
     return adjust_bg_color_for_darkmode(hash_color(text))
 
 
-def create_color_circle(color: QColor, size=24, margin=1) -> QIcon:
+def create_color_circle(color: QColor, size: int = 24, margin: int = 1) -> QIcon:
     """Create color circle."""
+    rgba = color.rgba64()
+    return _cached_color_circle(rgba.red(), rgba.green(), rgba.blue(), rgba.alpha(), size, margin)
+
+
+@lru_cache(maxsize=512)
+def _cached_color_circle(red: int, green: int, blue: int, alpha: int, size: int, margin: int) -> QIcon:
     pixmap = QPixmap(size, size)
     pixmap.fill(Qt.GlobalColor.transparent)  # use a transparent background
     painter = QPainter(pixmap)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    painter.setBrush(color)
+    painter.setBrush(QColor.fromRgba64(red, green, blue, alpha))
     painter.setPen(Qt.PenStyle.NoPen)
     # Draw the circle centered in the pixmap
     painter.drawEllipse(margin, margin, size - 2 * margin, size - 2 * margin)

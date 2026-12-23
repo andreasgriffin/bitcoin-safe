@@ -67,7 +67,7 @@ from bitcoin_safe_lib.storage import BaseSaveableClass
 from bitcoin_safe_lib.util import fast_version, time_logger
 from bitcoin_safe_lib.util_os import webopen
 from PyQt6.QtCore import QMimeData, QModelIndex, QPoint, Qt, pyqtSignal
-from PyQt6.QtGui import QBrush, QColor, QDropEvent, QFont, QStandardItem
+from PyQt6.QtGui import QBrush, QColor, QDropEvent, QFont, QIcon, QStandardItem
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
@@ -783,7 +783,9 @@ class AddressList(MyTreeView[str]):
         items[self.Columns.LABEL].setData(label, MyItemDataRole.ROLE_CLIPBOARD_DATA)
         items[self.Columns.CATEGORY].setText(category if category else "")
         items[self.Columns.CATEGORY].setData(category, MyItemDataRole.ROLE_CLIPBOARD_DATA)
-        items[self.Columns.CATEGORY].setBackground(category_color(category))
+        items[self.Columns.CATEGORY].setIcon(
+            create_color_circle(category_color(category)) if category else QIcon()
+        )
         items[self.Columns.COIN_BALANCE].setText(balance_text)
         color = (
             self.palette().color(self.foregroundRole()) if balance else QColor(255 // 2, 255 // 2, 255 // 2)
