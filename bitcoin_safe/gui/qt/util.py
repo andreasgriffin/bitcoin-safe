@@ -55,7 +55,6 @@ from PyQt6.QtCore import (
     QDateTime,
     QEvent,
     QObject,
-    QRect,
     QRectF,
     QSize,
     Qt,
@@ -70,7 +69,6 @@ from PyQt6.QtGui import (
     QFontMetrics,
     QGuiApplication,
     QIcon,
-    QIconEngine,
     QImage,
     QPainter,
     QPaintEvent,
@@ -1383,89 +1381,27 @@ def create_color_circle(color: QColor, size: int = 24, margin: int = 1) -> QIcon
 
 
 def create_category_circle(color: QColor) -> QIcon:
-    """Create a category circle at the standard combobox icon size."""
-    style = QApplication.style()
-    if style is None:
-        return create_color_circle(color)
-    return create_color_circle(color, size=style.pixelMetric(QStyle.PixelMetric.PM_SmallIconSize))
+    """Create a category circle with space around it for list and menu icons."""
+    size = 24
+    return create_color_circle(color, size=size, margin=size // 5)
 
 
 @lru_cache(maxsize=512)
 def _cached_color_circle(red: int, green: int, blue: int, alpha: int, size: int, margin: int) -> QIcon:
-    return QIcon(_ColorCircleIconEngine(red, green, blue, alpha, size, margin))
-
-
-class _ColorCircleIconEngine(QIconEngine):
-    def __init__(self, red: int, green: int, blue: int, alpha: int, size: int, margin: int) -> None:
-        super().__init__()
-        self.color = (red, green, blue, alpha)
-        self.size = size
-        self.margin = margin
-
-    def clone(self) -> _ColorCircleIconEngine:
-        return _ColorCircleIconEngine(*self.color, self.size, self.margin)
-
-    def actualSize(self, size: QSize, mode: QIcon.Mode, state: QIcon.State) -> QSize:
-        return size.boundedTo(QSize(self.size, self.size))
-
-    def paint(self, painter: QPainter | None, rect: QRect, mode: QIcon.Mode, state: QIcon.State) -> None:
-        if painter is None or (device := painter.device()) is None:
-            return
-        pixmap = self.scaledPixmap(rect.size(), mode, state, device.devicePixelRatioF())
-        painter.drawPixmap(rect, pixmap)
-
-    def pixmap(self, size: QSize, mode: QIcon.Mode, state: QIcon.State) -> QPixmap:
-        return self.scaledPixmap(size, mode, state, 1.0)
-
-    def scaledPixmap(self, size: QSize, mode: QIcon.Mode, state: QIcon.State, scale: float) -> QPixmap:
-        pixmap = _cached_circle_pixmap(
-            *self.color, self.size, self.margin, size.width(), size.height(), scale
-        )
-        if mode == QIcon.Mode.Normal:
-            return pixmap
-        style = QApplication.style()
-        if style is None:
-            return pixmap
-        option = QStyleOption()
-        option.palette = QApplication.palette()
-        # Categories have the same circle for on and off states; the style handles the icon mode.
-        return style.generatedIconPixmap(mode, pixmap, option)
-
-
-@lru_cache(maxsize=512)
-def _cached_circle_pixmap(
-    red: int,
-    green: int,
-    blue: int,
-    alpha: int,
-    size: int,
-    margin: int,
-    width: int,
-    height: int,
-    scale: float,
-) -> QPixmap:
-    pixmap = QPixmap(round(width * scale), round(height * scale))
-    pixmap.fill(Qt.GlobalColor.transparent)
-
-    painter = QPainter(pixmap)
-    painter.scale(scale, scale)
-    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    painter.setBrush(QColor.fromRgba64(red, green, blue, alpha))
-    painter.setPen(Qt.PenStyle.NoPen)
-
-    diameter = min(size, width, height) * (size - 2 * margin) / size
-    painter.drawEllipse(
-        QRectF(
-            (width - diameter) / 2,
-            (height - diameter) / 2,
-            diameter,
-            diameter,
-        )
-    )
-    painter.end()
-
-    pixmap.setDevicePixelRatio(scale)
-    return pixmap
+    icon = QIcon()
+    for scale in (1, 2, 3):
+        pixmap = QPixmap(size * scale, size * scale)
+        pixmap.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(pixmap)
+        painter.scale(scale, scale)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setBrush(QColor.fromRgba64(red, green, blue, alpha))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.drawEllipse(margin, margin, size - 2 * margin, size - 2 * margin)
+        painter.end()
+        pixmap.setDevicePixelRatio(scale)
+        icon.addPixmap(pixmap)
+    return icon
 
 
 def blend_qcolors(c1: QColor, c2: QColor, t: float = 0.5) -> QColor:
