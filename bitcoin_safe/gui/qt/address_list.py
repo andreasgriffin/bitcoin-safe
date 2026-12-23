@@ -156,8 +156,7 @@ class ImportLabelMenu(Menu):
     def import_nostr_labels(self):
         """Import nostr labels."""
         Message(
-            translate(
-                "import",
+            self.tr(
                 "Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.",
             ),
             parent=self,
@@ -1082,6 +1081,9 @@ class AddressListWithToolbar(TreeViewWithToolbar):
         self.snapshot_menu: LabelSnapshotMenu | None = None
 
         self.create_layout()
+        self._external_signal_tracker.connect(
+            self.category_combobox.manage_categories_requested, self.action_manage_categories.trigger
+        )
         self.updateUi()
 
         self._external_signal_tracker.connect(self.address_list.signals.language_switch, self.updateUi)
@@ -1152,6 +1154,7 @@ class AddressListWithToolbar(TreeViewWithToolbar):
 
         self.set_visibilities()
         self._update_filter_combobox_texts()
+        self.category_combobox.updateUi()
 
         for action in list(self.menu.actions()):
             sub = action.menu()

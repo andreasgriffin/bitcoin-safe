@@ -142,6 +142,16 @@ def test_address_list_label_filter_and_utxo_selection(
         address_list = qt_wallet.address_list
         address_toolbar = qt_wallet.address_list_with_toolbar
 
+        # The combo-box action opens the same manager without changing the filter.
+        combo = address_toolbar.category_combobox
+        selected_index = combo.currentIndex()
+        manage_index = combo.count() - 1
+        combo.setCurrentIndex(manage_index)
+        combo.activated[int].emit(manage_index)
+        qtbot.waitUntil(qt_wallet.category_manager.isVisible)
+        assert combo.currentIndex() == selected_index
+        qt_wallet.category_manager.close()
+
         # Wait until the address model has rows before interacting.
         qtbot.waitUntil(lambda: address_list._source_model.rowCount() > 0, timeout=10_000)
         shutter.save(main_window)
