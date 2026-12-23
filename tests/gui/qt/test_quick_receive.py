@@ -36,16 +36,19 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
+import bdkpython as bdk
 import pytest
-from PyQt6.QtCore import QEvent
-from PyQt6.QtGui import QPalette
+from PyQt6.QtCore import QEvent, QPoint, QTimer
+from PyQt6.QtGui import QContextMenuEvent, QPalette
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 
+from bitcoin_safe.gui.qt.address_dialog import AddressDialog
 from bitcoin_safe.gui.qt.invisible_scroll_area import InvisibleScrollArea
 from bitcoin_safe.gui.qt.qr_components.quick_receive import QuickReceive, ReceiveGroup
 from bitcoin_safe.gui.qt.qt_wallet import QTWallet
+from bitcoin_safe.pythonbdk_types import AddressInfoMin
 from bitcoin_safe.theme import create_dark_palette, create_light_palette
 
 from ...helpers import TestConfig
@@ -69,34 +72,69 @@ def test_quick_receive_uses_invisible_scroll_area(qtbot: QtBot) -> None:
     assert "border: none;" in widget.scroll_area.styleSheet()
 
 
-def test_add_category_button_rethemes_with_application_palette(qapp: QApplication, qtbot: QtBot) -> None:
+def test_quick_receive_category_menu_and_rows(qtbot: QtBot) -> None:
+    widget = QuickReceive()
+    qtbot.addWidget(widget)
+    groups = [
+        ReceiveGroup(category, AddressInfoMin(address, 0, bdk.KeychainKind.EXTERNAL), address)
+        for category, address in (
+            ("Default", "bcrt1qdleexg0p4f0v88a4f5sdcw36xuqet"),
+            ("Business", "bcrt1q3uhy5wf5p0f4a4k8dnv2gh06qct0"),
+        )
+    ]
+    for group in groups:
+        widget.add_box(group)
+    widget.resize(250, 200)
+    widget.show()
+    qtbot.waitExposed(widget)
+
+    assert groups[0].geometry().bottom() < groups[1].geometry().top()
+    assert all(group.details_button.isVisible() and group.label.width() > 0 for group in groups)
+    assert all(group.label.text() == group.address for group in groups)
+    qtbot.waitUntil(lambda: groups[0].actions_widget.y() > groups[0].title.mapTo(groups[0], QPoint()).y())
+    widget.resize(460, 200)
+    qtbot.waitUntil(lambda: groups[0].actions_widget.y() < groups[0].label.mapTo(groups[0], QPoint()).y())
+    assert groups[0].qr_code.svg_renderers[0].isValid()
+
+    def close_qr_dialog() -> None:
+        assert groups[0].qr_code.enlarged_image.isVisible()
+        groups[0].qr_code.enlarged_image.accept()
+
+    QTimer.singleShot(0, close_qr_dialog)
+    groups[0].qr_button.click()
+
+    for target in (groups[0].category_icon, groups[0].title):
+        point = target.rect().center()
+        event = QContextMenuEvent(QContextMenuEvent.Reason.Mouse, point, target.mapToGlobal(point))
+        QApplication.sendEvent(target, event)
+        assert widget.category_menu.isVisible()
+        widget.category_menu.hide()
+
+    with qtbot.waitSignal(widget.signal_add_category_requested):
+        widget.add_category_action.trigger()
+    with qtbot.waitSignal(widget.signal_manage_categories_requested):
+        widget.manage_categories_action.trigger()
+
+    widget.set_manage_categories_visible(False)
+    widget.show_category_menu(QPoint(0, 0))
+    assert not widget.category_menu.isVisible()
+    assert not widget.manage_categories_button.isVisible()
+
+
+def test_quick_receive_rethemes_with_application_palette(qapp: QApplication, qtbot: QtBot) -> None:
     original_palette = QPalette(qapp.palette())
-    light_palette = create_light_palette(original_palette)
-    dark_palette = create_dark_palette(original_palette)
     widget = QuickReceive()
     qtbot.addWidget(widget)
     widget.show()
-
+    styles = []
     try:
-        for palette in (light_palette, dark_palette):
+        for palette in (create_light_palette(original_palette), create_dark_palette(original_palette)):
             qapp.setPalette(palette)
             QApplication.sendEvent(widget, QEvent(QEvent.Type.ApplicationPaletteChange))
-
-            background = palette.color(QPalette.ColorRole.Midlight).name()
-            border = palette.color(QPalette.ColorRole.Mid).name()
-            stylesheet = widget.add_category_button.styleSheet()
-            assert background in stylesheet
-            assert border in stylesheet
-
-            if palette is light_palette:
-                light_background, light_border = background, border
-            else:
-                dark_background, dark_border = background, border
+            styles.append(widget.styleSheet())
     finally:
         qapp.setPalette(original_palette)
-
-    assert dark_background != light_background
-    assert dark_border != light_border
+    assert styles[0] != styles[1]
 
 
 @pytest.mark.marker_qt_3
@@ -175,6 +213,14 @@ def test_quick_receive_copy_and_next_address(
 
         # Sync updates can replace the box while the event loop is running.
         group_box = quick_receive.group_boxes[0]
+
+        # Address details use the same dialog as the address list.
+        with qtbot.waitSignal(qt_wallet.wallet_signals.show_address) as details_signal:
+            group_box.details_button.click()
+        assert details_signal.args == [group_box.address, qt_wallet.wallet.id]
+        dialogs = [window for window in QApplication.topLevelWidgets() if isinstance(window, AddressDialog)]
+        assert any(dialog.isVisible() for dialog in dialogs)
+        main_window.close_address_dialogs_of_wallet(qt_wallet.wallet.id)
 
         # Copy button should place the address on the clipboard.
         clipboard = QApplication.clipboard()
