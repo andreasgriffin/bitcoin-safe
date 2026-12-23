@@ -1434,18 +1434,37 @@ class _ColorCircleIconEngine(QIconEngine):
 
 @lru_cache(maxsize=512)
 def _cached_circle_pixmap(
-    red: int, green: int, blue: int, alpha: int, size: int, margin: int, width: int, height: int, scale: float
+    red: int,
+    green: int,
+    blue: int,
+    alpha: int,
+    size: int,
+    margin: int,
+    width: int,
+    height: int,
+    scale: float,
 ) -> QPixmap:
     pixmap = QPixmap(round(width * scale), round(height * scale))
-    pixmap.setDevicePixelRatio(scale)
     pixmap.fill(Qt.GlobalColor.transparent)
+
     painter = QPainter(pixmap)
+    painter.scale(scale, scale)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     painter.setBrush(QColor.fromRgba64(red, green, blue, alpha))
     painter.setPen(Qt.PenStyle.NoPen)
+
     diameter = min(size, width, height) * (size - 2 * margin) / size
-    painter.drawEllipse(QRectF((width - diameter) / 2, (height - diameter) / 2, diameter, diameter))
+    painter.drawEllipse(
+        QRectF(
+            (width - diameter) / 2,
+            (height - diameter) / 2,
+            diameter,
+            diameter,
+        )
+    )
     painter.end()
+
+    pixmap.setDevicePixelRatio(scale)
     return pixmap
 
 
