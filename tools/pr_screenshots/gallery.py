@@ -178,8 +178,21 @@ def render(
 @media(prefers-color-scheme:dark){{:root{{background:#101722;color:#e7ecf5}} .platform,.card{{background:#1e2939!important;border-color:#344258!important}} input{{background:#101722;color:#fff}}}}
 body{{max-width:1400px;margin:auto;padding:clamp(1rem,3vw,2.5rem)}} a{{color:#3677cd}} h1{{margin-bottom:.3rem}} .intro,.meta{{opacity:.8}} input{{box-sizing:border-box;width:100%;max-width:32rem;padding:.8rem;border:1px solid #9ba9bb;border-radius:.6rem;font:inherit;margin:1rem 0}}
 .platform{{background:white;border:1px solid #dbe2eb;border-radius:1rem;padding:clamp(1rem,2vw,1.6rem);margin:1rem 0}} .test{{margin:2rem 0}} h3{{overflow-wrap:anywhere}} .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:1rem}} .card{{background:#f7f9fc;border:1px solid #dbe2eb;border-radius:.7rem;overflow:hidden;color:inherit;text-decoration:none}} .card:hover{{outline:2px solid #5998ee}} .card img{{width:100%;height:160px;object-fit:contain;background:#dce3ed;display:block}} .card span{{display:block;padding:.7rem;font-size:.75rem;overflow-wrap:anywhere}} code{{font-size:.9em}}
-</style></head><body><header><h1>CBF screenshot gallery</h1><p class="intro">Pull request #{pr} · commit <code>{html.escape(commit)}</code> · <a href="{html.escape(run_url, quote=True)}">Actions run, attempt {attempt}</a></p><label for="search">Filter by test name</label><br><input id="search" type="search" placeholder="Search tests…"></header>{"".join(sections)}
-<script>document.querySelector('#search').addEventListener('input', e => {{const q=e.target.value.toLowerCase();document.querySelectorAll('.test').forEach(el=>el.hidden=!el.dataset.test.includes(q))}});</script></body></html>'''
+</style></head><body><header><h1>CBF screenshot gallery</h1><p class="intro">Pull request #{pr} · commit <code>{html.escape(commit)}</code> · <a href="{html.escape(run_url, quote=True)}">Actions run, attempt {attempt}</a></p><label for="search">Filter by test or screenshot name</label><br><input id="search" type="search" placeholder="Search tests and screenshots…"></header>{"".join(sections)}
+<script>
+document.querySelector('#search').addEventListener('input', e => {{
+  const query = e.target.value.toLowerCase();
+  document.querySelectorAll('.test').forEach(test => {{
+    const testMatches = test.dataset.test.includes(query);
+    let visible = false;
+    test.querySelectorAll('.card').forEach(card => {{
+      card.hidden = !testMatches && !('screenshots_' + card.textContent.toLowerCase()).includes(query);
+      visible ||= !card.hidden;
+    }});
+    test.hidden = !visible;
+  }});
+}});
+</script></body></html>'''
     if len(page.encode("utf-8")) > MAX_PAGES_FILE_BYTES:
         raise RuntimeError("Gallery index exceeds Cloudflare Pages limit")
     budget.add_output(len(page.encode("utf-8")))

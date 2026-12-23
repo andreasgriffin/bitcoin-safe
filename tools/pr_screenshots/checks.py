@@ -74,6 +74,32 @@ def png(color: str, size: tuple[int, int] = (5, 5)) -> bytes:
 
 
 class GalleryTests(unittest.TestCase):
+    def test_packaging_screenshots_are_collected_and_rendered(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for method in ("flatpak", "deb", "appimage"):
+                directory = root / "output" / f"screenshots_update_light_full-window-{method}"
+                directory.mkdir(parents=True)
+                (directory / "1.0_test_update_screenshots_screenshot_Window.png").write_bytes(png("red"))
+            collect(root / "output", root / "collected")
+            archive = root / "screenshots.zip"
+            with ZipFile(archive, "w") as zipped:
+                for image in (root / "collected").rglob("*.png"):
+                    zipped.write(image, image.relative_to(root / "collected"))
+            render(
+                root / "page",
+                7,
+                "abcdef",
+                "https://example.org/run/1",
+                1,
+                [{"name": "Linux", "status": "success", "archive": str(archive)}],
+            )
+            page = (root / "page/index.html").read_text()
+            self.assertIn("3 screenshots", page)
+            self.assertIn('data-test="test_update_screenshots"', page)
+            for method in ("flatpak", "deb", "appimage"):
+                self.assertIn(f"update_light_full-window-{method} /", page)
+
     def test_collection_ignores_links_and_non_images(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
