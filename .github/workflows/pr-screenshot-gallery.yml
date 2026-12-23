@@ -5,10 +5,7 @@ on:
     workflows: [PR merge gate]
     types: [completed]
 
-permissions:
-  actions: read
-  contents: read
-  pull-requests: write
+permissions: {}
 
 # Serialize publishers for the same PR branch, including out-of-order completions.
 concurrency:
@@ -17,9 +14,16 @@ concurrency:
   queue: max
 
 jobs:
-  publish:
+  prepare:
     if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled' }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      ready: ${{ steps.prepare.outputs.ready }}
     steps:
       # workflow_run checks out the trusted default branch, never the PR head.
       - uses: actions/checkout@v7.0.1
@@ -36,12 +40,45 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python tools/pr_screenshots/publish.py prepare
-      - name: Verify isolated Cloudflare project and latest run
-        id: verify
+      - name: Upload prepared gallery
         if: ${{ steps.prepare.outputs.ready == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: prepared-cbf-gallery
+          path: gallery-work/public
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  deploy:
+    needs: prepare
+    if: ${{ needs.prepare.outputs.ready == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      ready: ${{ steps.verify.outputs.ready }}
+      subdomain: ${{ steps.verify.outputs.subdomain }}
+      url: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Download prepared gallery
+        uses: actions/download-artifact@v8
+        with:
+          name: prepared-cbf-gallery
+          path: gallery-work/public
+      - name: Verify bundle, isolated Cloudflare project and latest run
+        id: verify
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ steps.prepare.outputs.pr }}
           CLOUDFLARE_SCREENSHOT_PROJECT: ${{ vars.CLOUDFLARE_SCREENSHOT_PROJECT }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -54,12 +91,24 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: gallery-work
-          command: pages deploy public --project-name=${{ steps.verify.outputs.project }} --branch=pr-${{ steps.prepare.outputs.pr }} --commit-hash=${{ steps.prepare.outputs.sha }}
+          command: pages deploy public --project-name=${{ steps.verify.outputs.project }} --branch=pr-${{ steps.verify.outputs.pr }} --commit-hash=${{ steps.verify.outputs.sha }}
+
+  comment:
+    needs: deploy
+    if: ${{ needs.deploy.outputs.ready == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - name: Update PR gallery comment
-        if: ${{ steps.verify.outputs.ready == 'true' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ steps.prepare.outputs.pr }}
-          PAGES_SUBDOMAIN: ${{ steps.verify.outputs.subdomain }}
-          PREVIEW_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+          PAGES_SUBDOMAIN: ${{ needs.deploy.outputs.subdomain }}
+          PREVIEW_URL: ${{ needs.deploy.outputs.url }}
         run: python tools/pr_screenshots/publish.py comment

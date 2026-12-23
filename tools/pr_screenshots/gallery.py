@@ -41,6 +41,9 @@ from zipfile import BadZipFile, ZipFile
 
 from PIL import Image
 
+from archive import check_archive
+from limits import MAX_PAGES_FILE_BYTES, GalleryBudget, GalleryLimits
+
 MAX_IMAGE_PIXELS = 40_000_000
 Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
 MAX_IMAGE_BYTES = 30_000_000
@@ -52,10 +55,14 @@ class Platform(TypedDict):
     archive: str
 
 
-def screenshots(archive: Path, output: Path) -> dict[str, list[tuple[str, str]]]:
+def screenshots(
+    archive: Path, output: Path, budget: GalleryBudget | None = None
+) -> dict[str, list[tuple[str, str]]]:
     groups: dict[str, list[tuple[str, str]]] = defaultdict(list)
+    budget = budget or GalleryBudget(GalleryLimits.from_environment())
     if not archive.exists():
         return groups
+    check_archive(archive, budget)
     with ZipFile(archive) as zipped:
         for entry in sorted(zipped.infolist(), key=lambda item: item.filename):
             name = entry.filename
@@ -64,20 +71,24 @@ def screenshots(archive: Path, output: Path) -> dict[str, list[tuple[str, str]]]
             # Only Shutter's direct children are eligible, never config_dir descendants.
             if (
                 "\\" in name
+                or len(name) > 1024
                 or len(path.parts) != 2
                 or not path.parts[0].startswith("screenshots_")
                 or any(part in (".", "..") for part in name.split("/"))
                 or not path.name.lower().endswith(".png")
                 or entry.is_dir()
                 or (stat.S_IFMT(mode) not in (0, stat.S_IFREG))
-                or entry.file_size > MAX_IMAGE_BYTES
             ):
                 continue
+            if entry.file_size > MAX_IMAGE_BYTES:
+                raise RuntimeError("Screenshot input size limit exceeded")
+            budget.add_input(entry.file_size)
             try:
                 data = zipped.read(entry)
                 with Image.open(io.BytesIO(data), formats=["PNG"]) as image:
                     if image.width * image.height > MAX_IMAGE_PIXELS:
-                        raise ValueError("Image exceeds pixel limit")
+                        raise RuntimeError("Screenshot pixel limit exceeded")
+                    budget.add_pixels(image.width * image.height)
                     image.load()
                     clean = io.BytesIO()
                     decoded = image.convert("RGBA")
@@ -86,9 +97,15 @@ def screenshots(archive: Path, output: Path) -> dict[str, list[tuple[str, str]]]
                     thumbnail = io.BytesIO()
                     decoded.save(thumbnail, format="PNG")
                 data = clean.getvalue()
-            except (ValueError, OSError, Image.DecompressionBombError, BadZipFile):
+            except Image.DecompressionBombError as error:
+                raise RuntimeError("Screenshot pixel limit exceeded") from error
+            except (ValueError, OSError, BadZipFile):
                 print(f"Rejected invalid image: {name}")
                 continue
+            if len(data) > MAX_PAGES_FILE_BYTES or len(thumbnail.getvalue()) > MAX_PAGES_FILE_BYTES:
+                raise RuntimeError("Gallery file exceeds Cloudflare Pages limit")
+            budget.add_screenshot()
+            budget.add_output(len(data) + len(thumbnail.getvalue()))
             digest = hashlib.sha256(data).hexdigest()
             output.mkdir(parents=True, exist_ok=True)
             (output / f"{digest}.png").write_bytes(data)
@@ -103,12 +120,19 @@ def screenshots(archive: Path, output: Path) -> dict[str, list[tuple[str, str]]]
 
 
 def render(
-    destination: Path, pr: int, commit: str, run_url: str, attempt: int, platforms: list[Platform]
+    destination: Path,
+    pr: int,
+    commit: str,
+    run_url: str,
+    attempt: int,
+    platforms: list[Platform],
+    limits: GalleryLimits | None = None,
 ) -> None:
     destination.mkdir(parents=True, exist_ok=True)
     sections = []
+    budget = GalleryBudget(limits or GalleryLimits.from_environment())
     for platform in platforms:
-        groups = screenshots(Path(platform["archive"]), destination / "images")
+        groups = screenshots(Path(platform["archive"]), destination / "images", budget)
         count = sum(map(len, groups.values()))
         status = platform["status"]
         note = "" if count else ("No screenshots were produced." if status != "not run" else "Not run.")
@@ -141,4 +165,7 @@ body{{max-width:1400px;margin:auto;padding:clamp(1rem,3vw,2.5rem)}} a{{color:#36
 .platform{{background:white;border:1px solid #dbe2eb;border-radius:1rem;padding:clamp(1rem,2vw,1.6rem);margin:1rem 0}} .test{{margin:2rem 0}} h3{{overflow-wrap:anywhere}} .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:1rem}} .card{{background:#f7f9fc;border:1px solid #dbe2eb;border-radius:.7rem;overflow:hidden;color:inherit;text-decoration:none}} .card:hover{{outline:2px solid #5998ee}} .card img{{width:100%;height:160px;object-fit:contain;background:#dce3ed;display:block}} .card span{{display:block;padding:.7rem;font-size:.75rem;overflow-wrap:anywhere}} code{{font-size:.9em}}
 </style></head><body><header><h1>CBF screenshot gallery</h1><p class="intro">Pull request #{pr} · commit <code>{html.escape(commit)}</code> · <a href="{html.escape(run_url, quote=True)}">Actions run, attempt {attempt}</a></p><label for="search">Filter by test name</label><br><input id="search" type="search" placeholder="Search tests…"></header>{"".join(sections)}
 <script>document.querySelector('#search').addEventListener('input', e => {{const q=e.target.value.toLowerCase();document.querySelectorAll('.test').forEach(el=>el.hidden=!el.dataset.test.includes(q))}});</script></body></html>'''
+    if len(page.encode("utf-8")) > MAX_PAGES_FILE_BYTES:
+        raise RuntimeError("Gallery index exceeds Cloudflare Pages limit")
+    budget.add_output(len(page.encode("utf-8")))
     (destination / "index.html").write_text(page, encoding="utf-8")

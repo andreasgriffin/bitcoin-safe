@@ -38,15 +38,26 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from gallery import Platform, render
-
 REPO = os.environ["GITHUB_REPOSITORY"]
 TOKEN = os.environ["GITHUB_TOKEN"]
 API = f"https://api.github.com/repos/{REPO}"
 MARKER = "<!-- cbf-screenshot-gallery -->"
 
 
-def request(path: str, method: str = "GET", data: dict | None = None) -> Any:
+class SafeRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(
+        self, req: urllib.request.Request, fp: Any, code: int, msg: str, headers: Any, newurl: str
+    ) -> urllib.request.Request | None:
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        old = urllib.parse.urlsplit(req.full_url)
+        new = urllib.parse.urlsplit(newurl)
+        # A signed artifact URL does not need the GitHub bearer token.
+        if redirected and (old.scheme, old.hostname, old.port) != (new.scheme, new.hostname, new.port):
+            redirected.remove_header("Authorization")
+        return redirected
+
+
+def request(path: str, method: str = "GET", data: dict | None = None, max_bytes: int | None = None) -> Any:
     payload = json.dumps(data).encode() if data is not None else None
     req = urllib.request.Request(
         API + path,
@@ -58,10 +69,13 @@ def request(path: str, method: str = "GET", data: dict | None = None) -> Any:
             "X-GitHub-Api-Version": "2022-11-28",
         },
     )
-    with urllib.request.urlopen(req, timeout=60) as response:
+    with urllib.request.build_opener(SafeRedirect()).open(req, timeout=60) as response:
         if "application/json" in response.headers.get("Content-Type", ""):
             return json.load(response)
-        return response.read()
+        data_bytes = response.read(max_bytes + 1 if max_bytes is not None else -1)
+        if max_bytes is not None and len(data_bytes) > max_bytes:
+            raise RuntimeError("Gallery artifact download limit exceeded")
+        return data_bytes
 
 
 def pages(path: str, key: str | None = None) -> list[dict]:
@@ -133,6 +147,11 @@ def platform_status(jobs: list[dict], platform: str) -> str:
 
 
 def prepare(run: dict, pr: dict, destination: Path) -> None:
+    from gallery import Platform, render
+    from limits import GalleryLimits
+
+    limits = GalleryLimits.from_environment()
+    downloaded = 0
     jobs = pages(f"/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs", "jobs")
     artifacts = pages(f"/actions/runs/{run['id']}/artifacts", "artifacts")
     names = [
@@ -150,11 +169,16 @@ def prepare(run: dict, pr: dict, destination: Path) -> None:
                 raise RuntimeError(f"Duplicate artifact: {name}")
             archive = root / f"{key}.zip"
             if matches:
-                if matches[0]["size_in_bytes"] > 500_000_000:
-                    raise RuntimeError(f"Artifact too large: {name}")
-                archive.write_bytes(request(f"/actions/artifacts/{matches[0]['id']}/zip"))
+                remaining = limits.max_download_bytes - downloaded
+                if matches[0]["size_in_bytes"] > remaining:
+                    raise RuntimeError("Gallery artifact download limit exceeded")
+                data = request(f"/actions/artifacts/{matches[0]['id']}/zip", max_bytes=remaining)
+                downloaded += len(data)
+                archive.write_bytes(data)
             platforms.append({"name": title, "status": platform_status(jobs, key), "archive": str(archive)})
-        render(destination, pr["number"], run["head_sha"], run["html_url"], run["run_attempt"], platforms)
+        render(
+            destination, pr["number"], run["head_sha"], run["html_url"], run["run_attempt"], platforms, limits
+        )
 
 
 def cloudflare_project(project: dict, name: str, branch: str) -> str:
@@ -186,7 +210,7 @@ def verify_project(name: str, branch: str) -> str:
         f"https://api.cloudflare.com/client/v4/accounts/{account}/pages/projects/{name}",
         headers={"Authorization": f"Bearer {os.environ['CLOUDFLARE_API_TOKEN']}"},
     )
-    with urllib.request.urlopen(req, timeout=60) as response:
+    with urllib.request.build_opener(SafeRedirect()).open(req, timeout=60) as response:
         result = json.load(response)
     if not result.get("success"):
         raise RuntimeError("Could not verify Cloudflare project")
@@ -235,18 +259,34 @@ def main() -> None:
             print("Run is not the latest eligible PR run")
             return
         prepare(run, pr, Path("gallery-work/public"))
-        output(pr=str(pr["number"]), sha=run["head_sha"], ready="true")
+        output(ready="true")
     elif action == "verify":
-        number = int(os.environ["PR_NUMBER"])
+        from bundle import validate_workspace
+
+        pr = find_pr(run)
+        if not pr or not eligible(run, pr["number"]):
+            print("Run became stale before publication")
+            return
+        validate_workspace(Path("gallery-work"))
+        number = pr["number"]
         subdomain = verify_project(os.environ["CLOUDFLARE_SCREENSHOT_PROJECT"], f"pr-{number}")
         if eligible(run, number):
-            output(ready="true", project=os.environ["CLOUDFLARE_SCREENSHOT_PROJECT"], subdomain=subdomain)
+            if not re.fullmatch(r"[0-9a-f]{40}", run["head_sha"]):
+                raise RuntimeError("Invalid commit SHA")
+            output(
+                ready="true",
+                pr=str(number),
+                sha=run["head_sha"],
+                project=os.environ["CLOUDFLARE_SCREENSHOT_PROJECT"],
+                subdomain=subdomain,
+            )
         else:
             print("Run became stale before publication")
     elif action == "comment":
-        number = int(os.environ["PR_NUMBER"])
-        if not eligible(run, number):
+        pr = find_pr(run)
+        if not pr or not eligible(run, pr["number"]):
             return
+        number = pr["number"]
         url = verify_alias(os.environ["PREVIEW_URL"], number, os.environ["PAGES_SUBDOMAIN"])
         body = f"{MARKER}\n### CBF GUI screenshots\n\n[Browse the screenshot gallery]({url}) for commit `{run['head_sha'][:12]}` ([Actions run]({run['html_url']}), attempt {run['run_attempt']})."
         update_comment(number, body)
