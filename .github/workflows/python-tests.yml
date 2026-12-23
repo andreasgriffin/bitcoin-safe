@@ -141,3 +141,17 @@ jobs:
       with:
         name: pytest-output-${{ inputs.python-version }}-${{ inputs.os }}-${{ inputs.backend }}
         path: tests/output
+
+    - name: Collect CBF screenshots
+      continue-on-error: true
+      if: ${{ always() && inputs.backend == 'cbf' }}
+      run: python tools/pr_screenshots/collect.py
+
+    - name: Upload CBF screenshots
+      continue-on-error: true
+      if: ${{ always() && inputs.backend == 'cbf' }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: cbf-screenshots-${{ inputs.python-version }}-${{ inputs.os }}-${{ github.run_attempt }}
+        path: screenshot-artifact
+        if-no-files-found: ignore

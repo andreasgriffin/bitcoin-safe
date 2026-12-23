@@ -1,0 +1,43 @@
+name: Publish PR screenshot gallery
+
+on:
+  workflow_run:
+    workflows: [PR merge gate]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  pages: read
+  pull-requests: write
+
+# Serialize updates for the same PR branch. Different PRs use optimistic git pushes.
+concurrency:
+  group: screenshot-gallery-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  publish:
+    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled' }}
+    runs-on: ubuntu-24.04
+    steps:
+      # workflow_run checks out the trusted default branch, never the PR head.
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: gh-pages
+          path: site
+          token: ${{ secrets.SCREENSHOT_PAGES_TOKEN }}
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==13.0.0
+      - name: Check gallery logic
+        run: python -m unittest discover -s tools/pr_screenshots -p checks.py -v
+      - name: Validate, publish, and update PR comment
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/pr_screenshots/publish.py
