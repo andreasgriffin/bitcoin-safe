@@ -1385,7 +1385,8 @@ def create_color_circle(color: QColor, size: int = 24, margin: int = 1) -> QIcon
 def create_category_circle(color: QColor) -> QIcon:
     """Create a category circle at the standard combobox icon size."""
     style = QApplication.style()
-    assert style is not None
+    if style is None:
+        return create_color_circle(color)
     return create_color_circle(color, size=style.pixelMetric(QStyle.PixelMetric.PM_SmallIconSize))
 
 
@@ -1423,7 +1424,8 @@ class _ColorCircleIconEngine(QIconEngine):
         if mode == QIcon.Mode.Normal:
             return pixmap
         style = QApplication.style()
-        assert style is not None
+        if style is None:
+            return pixmap
         option = QStyleOption()
         option.palette = QApplication.palette()
         # Categories have the same circle for on and off states; the style handles the icon mode.
