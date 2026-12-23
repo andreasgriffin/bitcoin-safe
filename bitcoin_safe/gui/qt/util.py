@@ -1417,7 +1417,17 @@ class _ColorCircleIconEngine(QIconEngine):
         return self.scaledPixmap(size, mode, state, 1.0)
 
     def scaledPixmap(self, size: QSize, mode: QIcon.Mode, state: QIcon.State, scale: float) -> QPixmap:
-        return _cached_circle_pixmap(*self.color, self.size, self.margin, size.width(), size.height(), scale)
+        pixmap = _cached_circle_pixmap(
+            *self.color, self.size, self.margin, size.width(), size.height(), scale
+        )
+        if mode == QIcon.Mode.Normal:
+            return pixmap
+        style = QApplication.style()
+        assert style is not None
+        option = QStyleOption()
+        option.palette = QApplication.palette()
+        # Categories have the same circle for on and off states; the style handles the icon mode.
+        return style.generatedIconPixmap(mode, pixmap, option)
 
 
 @lru_cache(maxsize=512)

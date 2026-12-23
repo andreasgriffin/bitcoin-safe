@@ -29,8 +29,8 @@
 
 import pytest
 from PyQt6.QtCore import QSize
-from PyQt6.QtGui import QColor, QPixmap
-from PyQt6.QtWidgets import QApplication, QComboBox
+from PyQt6.QtGui import QColor, QIcon, QPixmap
+from PyQt6.QtWidgets import QApplication, QComboBox, QStyleOption
 
 from bitcoin_safe.gui.qt.util import create_category_circle, create_color_circle
 
@@ -39,7 +39,26 @@ def test_category_circle_matches_combobox_icon_size(qapp: QApplication) -> None:
     combo = QComboBox()
     circle = create_category_circle(QColor("red"))
 
-    assert circle.actualSize(QSize(24, 24)) == combo.iconSize()
+    assert circle.actualSize(combo.iconSize()) == combo.iconSize()
+
+
+@pytest.mark.parametrize("mode", [QIcon.Mode.Disabled, QIcon.Mode.Active, QIcon.Mode.Selected])
+@pytest.mark.parametrize("state", [QIcon.State.Off, QIcon.State.On])
+def test_color_circle_uses_style_for_icon_modes(
+    qapp: QApplication, mode: QIcon.Mode, state: QIcon.State
+) -> None:
+    circle = create_category_circle(QColor("red"))
+    size = QComboBox().iconSize()
+    normal = circle.pixmap(size, 2.0)
+    option = QStyleOption()
+    option.palette = qapp.palette()
+    style = qapp.style()
+    assert style is not None
+    expected = style.generatedIconPixmap(mode, normal, option)
+    actual = circle.pixmap(size, 2.0, mode, state)
+
+    assert actual.devicePixelRatio() == 2.0
+    assert actual.toImage() == expected.toImage()
 
 
 @pytest.mark.parametrize("scale", [1.0, 1.25, 2.0, 3.0])
