@@ -1,0 +1,121 @@
+# Requires a dedicated Cloudflare Pages Direct Upload project with production branch
+# main and no custom domain. Use a separate account: Pages Edit is account-wide.
+# Configure repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, and
+# variable CLOUDFLARE_SCREENSHOT_PROJECT. No GitHub Pages or DNS changes are needed.
+# This workflow must be on the default branch before workflow_run can trigger it.
+# Gallery resource limits can be adjusted with workflow-wide SCREENSHOT_MAX_* env
+# variables; their defaults and exact names are in tools/pr_screenshots/limits.py.
+name: Publish PR screenshot gallery
+
+on:
+  workflow_run:
+    workflows: [PR merge gate]
+    types: [completed]
+
+permissions: {}
+
+# Serialize publishers for the same PR branch, including out-of-order completions.
+concurrency:
+  group: screenshot-gallery-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  prepare:
+    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      ready: ${{ steps.prepare.outputs.ready }}
+    steps:
+      # workflow_run checks out the trusted default branch, never the PR head.
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==13.0.0
+      - name: Check gallery logic
+        run: python -m unittest discover -s tools/pr_screenshots -p checks.py -v
+      - name: Prepare gallery from untrusted artifacts
+        id: prepare
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/pr_screenshots/publish.py prepare
+      - name: Upload prepared gallery
+        if: ${{ steps.prepare.outputs.ready == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: prepared-cbf-gallery
+          path: gallery-work/public
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+
+  deploy:
+    needs: prepare
+    if: ${{ needs.prepare.outputs.ready == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      ready: ${{ steps.verify.outputs.ready }}
+      subdomain: ${{ steps.verify.outputs.subdomain }}
+      url: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Download prepared gallery
+        uses: actions/download-artifact@v8
+        with:
+          name: prepared-cbf-gallery
+          path: gallery-work/public
+      - name: Verify bundle, isolated Cloudflare project and latest run
+        id: verify
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CLOUDFLARE_SCREENSHOT_PROJECT: ${{ vars.CLOUDFLARE_SCREENSHOT_PROJECT }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python tools/pr_screenshots/publish.py verify
+      - name: Deploy preview to Cloudflare
+        id: deploy
+        if: ${{ steps.verify.outputs.ready == 'true' }}
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: gallery-work
+          command: pages deploy public --project-name=${{ steps.verify.outputs.project }} --branch=pr-${{ steps.verify.outputs.pr }} --commit-hash=${{ steps.verify.outputs.sha }}
+
+  comment:
+    needs: deploy
+    if: ${{ needs.deploy.outputs.ready == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Update PR gallery comment
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PAGES_SUBDOMAIN: ${{ needs.deploy.outputs.subdomain }}
+          PREVIEW_URL: ${{ needs.deploy.outputs.url }}
+        run: python tools/pr_screenshots/publish.py comment
