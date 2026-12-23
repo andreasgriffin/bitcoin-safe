@@ -1,3 +1,10 @@
+# Requires a dedicated Cloudflare Pages Direct Upload project with production branch
+# main and no custom domain. Use a separate account: Pages Edit is account-wide.
+# Configure repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, and
+# variable CLOUDFLARE_SCREENSHOT_PROJECT. No GitHub Pages or DNS changes are needed.
+# This workflow must be on the default branch before workflow_run can trigger it.
+# Gallery resource limits can be adjusted with workflow-wide SCREENSHOT_MAX_* env
+# variables; their defaults and exact names are in tools/pr_screenshots/limits.py.
 name: Publish PR screenshot gallery
 
 on:

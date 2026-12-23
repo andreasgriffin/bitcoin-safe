@@ -172,14 +172,6 @@ poetry run pre-commit run --all-files
 Python file headers are updated automatically by `add-license-header` during pre-commit.
 If the hook rewrites a file, re-stage it and re-run the commit.
 
-#### CBF PR screenshot galleries
-
-The merge gate collects CBF screenshots from its existing test jobs. After it completes, a read-only preparation job decodes images on a separate runner; a deployment job uploads only the prepared gallery to a dedicated Cloudflare Pages preview, and a separate job updates one bot comment. The publisher workflow must be merged into `main` before GitHub can trigger it. The gallery URL is public, and older completed galleries remain visible when a newer run is cancelled or unfinished, identified by their commit and run.
-
-To enable it, create a new Cloudflare Pages Direct Upload project with production branch `main` and no custom domain, for example `npx wrangler pages project create bitcoin-safe-pr-screenshots --production-branch=main`. Do not reuse the website's project or change its DNS. For isolation, use a separate Cloudflare account: the required **Account → Cloudflare Pages → Edit** token can modify other Pages projects in that account. In this GitHub repository, add Actions secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, and an Actions variable `CLOUDFLARE_SCREENSHOT_PROJECT` with the exact project name. The jobs use read-only GitHub permissions except for the commenting job, which needs `pull-requests: write`. GitHub's automatically supplied `GITHUB_TOKEN` needs no separate secret.
-
-Resource limits are shared across all platforms. Defaults are 500 MB downloaded, 20,000 ZIP entries, 4,000 screenshots, 500 MB decompressed input, 2 billion decoded pixels, and 500 MB generated output. Maintainers can set `SCREENSHOT_MAX_DOWNLOAD_BYTES`, `SCREENSHOT_MAX_ENTRIES`, `SCREENSHOT_MAX_SCREENSHOTS`, `SCREENSHOT_MAX_INPUT_BYTES`, `SCREENSHOT_MAX_PIXELS`, and `SCREENSHOT_MAX_OUTPUT_BYTES` as workflow-wide environment variables. Cloudflare's per-file and file-count limits still apply. Exceeding a limit fails publication rather than publishing a partial gallery. A run may become stale during deployment; the next eligible run corrects the preview alias.
-
 #### Regtest docker environement with electrs and mempool
 
 * install docker
