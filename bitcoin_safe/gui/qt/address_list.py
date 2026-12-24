@@ -67,7 +67,7 @@ from bitcoin_safe_lib.storage import BaseSaveableClass
 from bitcoin_safe_lib.util import fast_version, time_logger
 from bitcoin_safe_lib.util_os import webopen
 from PyQt6.QtCore import QMimeData, QModelIndex, QPoint, Qt, pyqtSignal
-from PyQt6.QtGui import QBrush, QColor, QDropEvent, QFont, QIcon, QStandardItem
+from PyQt6.QtGui import QBrush, QColor, QDropEvent, QFont, QIcon, QPixmap, QStandardItem
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
@@ -302,6 +302,13 @@ class AddressTypeFilter(IntEnum):
             self.ALL: translate("address_list", "All types"),
             self.RECEIVING: translate("address_list", "Receiving"),
             self.CHANGE: translate("address_list", "Change"),
+        }[self]
+
+    def background_color(self) -> QColor | None:
+        return {
+            self.ALL: None,
+            self.RECEIVING: ColorScheme.GREEN.as_color(background=True),
+            self.CHANGE: ColorScheme.YELLOW.as_color(background=True),
         }[self]
 
 
@@ -735,13 +742,13 @@ class AddressList(MyTreeView[str]):
             item[self.Columns.INDEX].setData(address_info_min.index, MyItemDataRole.ROLE_CLIPBOARD_DATA)
             item[self.Columns.INDEX].setData(sort_tuple, MyItemDataRole.ROLE_SORT_ORDER)
             if address_info_min.is_change():
-                item[self.Columns.TYPE].setText(self.tr("change"))
-                item[self.Columns.TYPE].setData(self.tr("change"), MyItemDataRole.ROLE_CLIPBOARD_DATA)
-                item[self.Columns.TYPE].setBackground(ColorScheme.YELLOW.as_color(True))
+                address_type, type_text = AddressTypeFilter.CHANGE, self.tr("change")
             else:
-                item[self.Columns.TYPE].setText(self.tr("receiving"))
-                item[self.Columns.TYPE].setData(self.tr("receiving"), MyItemDataRole.ROLE_CLIPBOARD_DATA)
-                item[self.Columns.TYPE].setBackground(ColorScheme.GREEN.as_color(True))
+                address_type, type_text = AddressTypeFilter.RECEIVING, self.tr("receiving")
+            item[self.Columns.TYPE].setText(type_text)
+            item[self.Columns.TYPE].setData(type_text, MyItemDataRole.ROLE_CLIPBOARD_DATA)
+            if color := address_type.background_color():
+                item[self.Columns.TYPE].setBackground(color)
             item[self.key_column].setData(address, MyItemDataRole.ROLE_KEY)
             item[self.Columns.TYPE].setData(
                 sort_tuple,
@@ -1162,9 +1169,14 @@ class AddressListWithToolbar(TreeViewWithToolbar):
         )
 
     def _update_filter_combobox_texts(self) -> None:
-        """Refresh translated filter labels after a language switch."""
+        """Refresh translated filter labels and theme-colored type icons."""
+        ColorScheme.update_from_widget(self)
         for index, addr_type in enumerate(AddressTypeFilter):
             self.change_button.setItemText(index, addr_type.ui_text())
+            if color := addr_type.background_color():
+                square = QPixmap(12, 12)
+                square.fill(color)
+                self.change_button.setItemIcon(index, QIcon(square))
         for index, addr_usage_state in enumerate(AddressUsageStateFilter):
             self.used_button.setItemText(index, addr_usage_state.ui_text())
 
