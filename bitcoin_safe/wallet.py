@@ -1609,7 +1609,10 @@ class Wallet(BaseSaveableClass, CacheManager):
                 address_info = address_dict.get(python_utxo.address)
                 if not address_info:
                     continue
-                self.advance_tip_if_necessary(is_change=address_info.is_change(), target=address_info.index)
+                if self.advance_tip_if_necessary(
+                    is_change=address_info.is_change(), target=address_info.index
+                ):
+                    address_dict = self.get_address_dict_with_peek()
                 if address_info.is_change():
                     has_change_output = True
                     break
