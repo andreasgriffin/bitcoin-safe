@@ -35,6 +35,7 @@ import bdkpython as bdk
 import pytest
 from PyQt6 import sip
 from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QColor, QPalette
 from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.category_info import CategoryInfo
@@ -42,8 +43,11 @@ from bitcoin_safe.fx import FX
 from bitcoin_safe.gui.qt.category_manager.category_core import CategoryCore
 from bitcoin_safe.gui.qt.category_manager.category_list import CategoryList, CategoryListWithToolbar
 from bitcoin_safe.gui.qt.category_manager.category_manager import CategoryManager
+from bitcoin_safe.gui.qt.my_treeview import MyItemDataRole
+from bitcoin_safe.gui.qt.ui_tx.columns import CollapsedSourceButton
 from bitcoin_safe.gui.qt.ui_tx.header_widget import HeaderWidget
 from bitcoin_safe.gui.qt.ui_tx.recipients import Recipients, RecipientWidget
+from bitcoin_safe.gui.qt.util import category_color
 from bitcoin_safe.gui.qt.utxo_list import UTXOList, UtxoListWithToolbar
 from bitcoin_safe.signals import Signals, UpdateFilter, WalletFunctions, WalletSignals
 from bitcoin_safe.wallet import Wallet
@@ -213,6 +217,8 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
     creator.show()
     qtbot.waitUntil(creator.column_inputs.isVisible)
     qtbot.waitUntil(lambda: creator._ui_well_defined)
+    assert creator.button_toggle_source.parent() is creator.column_inputs.header_widget
+    assert creator.button_expand_source.isHidden()
 
     outpoint = OutPoint.from_str(f"{'01' * 32}:0")
     creator.selected_outpoints.add(outpoint)
@@ -224,9 +230,9 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
     qtbot.screenshot(creator, suffix="source_collapsed")
     assert creator.selected_outpoints == {outpoint}
     assert creator.column_inputs.checkBox_manual_coin_select.isChecked()
-    assert creator.button_toggle_source.arrowType() == Qt.ArrowType.RightArrow
+    assert creator.button_expand_source.isVisible()
 
-    creator.button_toggle_source.click()
+    creator.button_expand_source.click()
     qtbot.waitUntil(creator.column_inputs.isVisible)
     qtbot.waitUntil(
         lambda: creator.column_inputs.geometry().right() < creator.column_recipients.geometry().left()
@@ -239,18 +245,80 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
     creator.button_toggle_source.click()
     creator.set_ui(TxUiInfos())
     assert creator.column_inputs.isHidden()
-    assert not creator.button_toggle_source.isHidden()
+    assert not creator.button_expand_source.isHidden()
     creator.set_ui(TxUiInfos(hide_entire_input_column=True))
-    assert creator.button_toggle_source.isHidden()
+    assert creator.button_expand_source.isHidden()
     assert creator.column_inputs.isHidden()
     creator.set_ui(TxUiInfos())
-    assert not creator.button_toggle_source.isHidden()
+    assert not creator.button_expand_source.isHidden()
     assert creator.column_inputs.isHidden()
-    creator.button_toggle_source.click()
+    creator.button_expand_source.click()
     assert not creator.column_inputs.isHidden()
 
     creator.close()
     mempool.close()
+    fx.close()
+
+
+def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
+    config = ConfigForTest()
+    signals = Signals()
+    wallet_signals = WalletSignals()
+    wallet = Mock(spec=Wallet)
+    wallet.network = bdk.Network.REGTEST
+    categories = [CategoryInfo(name, 0, 0, 0, 0, 0) for name in ("Savings", "Spending")]
+    wallet_signals.get_category_infos.connect(lambda: categories)
+    fx = FX(config=config, loop_in_thread=None, update_rates=False)
+    core = CategoryCore(wallet=wallet, signals=signals, wallet_signals=wallet_signals)
+    category_list = CategoryList(config=config, fx=fx, category_core=core, signals=signals)
+    button = CollapsedSourceButton(category_list)
+    qtbot.addWidget(category_list)
+    qtbot.addWidget(button)
+    button.resize(button.sizeHint().width(), 300)
+    button.show()
+    category_list.force_full_ui_creation()
+
+    category_list.select_rows(
+        [info.category for info in categories],
+        category_list.key_column,
+        role=MyItemDataRole.ROLE_CLIPBOARD_DATA,
+    )
+    qtbot.waitUntil(lambda: len(button.categories()) == 2)
+    assert all(info.category in button.accessibleName() for info in categories)
+    image = button.grab().toImage()
+    pixels = [image.pixelColor(x, y) for x in range(image.width()) for y in range(image.height())]
+    for info in categories:
+        color = category_color(info.category)
+        assert (
+            min(
+                abs(pixel.red() - color.red())
+                + abs(pixel.green() - color.green())
+                + abs(pixel.blue() - color.blue())
+                for pixel in pixels
+            )
+            < 10
+        )
+
+    palette = button.palette()
+    text_color = QColor(224, 42, 228)
+    palette.setColor(QPalette.ColorRole.ButtonText, text_color)
+    button.setPalette(palette)
+    image = button.grab().toImage()
+    assert any(
+        abs(image.pixelColor(x, y).red() - text_color.red())
+        + abs(image.pixelColor(x, y).green() - text_color.green())
+        + abs(image.pixelColor(x, y).blue() - text_color.blue())
+        < 100
+        for x in range(image.width())
+        for y in range(image.height())
+    )
+
+    category_list.select_rows([], category_list.key_column, role=MyItemDataRole.ROLE_CLIPBOARD_DATA)
+    qtbot.waitUntil(lambda: not button.categories())
+    assert button.accessibleName() == button.tr("Show sending source")
+
+    button.close()
+    category_list.close()
     fx.close()
 
 

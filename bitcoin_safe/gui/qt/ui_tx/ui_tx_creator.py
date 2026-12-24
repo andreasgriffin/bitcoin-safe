@@ -68,7 +68,7 @@ from bitcoin_safe.gui.qt.block_change_signals import BlockChangesSignals
 from bitcoin_safe.gui.qt.category_manager.category_core import CategoryCore
 from bitcoin_safe.gui.qt.category_manager.category_list import CategoryList
 from bitcoin_safe.gui.qt.tx_tools import TxTools
-from bitcoin_safe.gui.qt.ui_tx.columns import ColumnFee, ColumnInputs, ColumnRecipients
+from bitcoin_safe.gui.qt.ui_tx.columns import CollapsedSourceButton, ColumnFee, ColumnInputs, ColumnRecipients
 from bitcoin_safe.gui.qt.ui_tx.ui_tx_base import UITx_Base
 from bitcoin_safe.gui.qt.util import approve_previous_transaction_download, svg_tools
 from bitcoin_safe.gui.qt.warning_bars import LinkingWarningBar
@@ -257,10 +257,10 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         self._layout.addWidget(self.outer_widget_sub, stretch=1)
 
         self._source_collapsed = False
-        self.button_toggle_source = QToolButton(self)
-        self.button_toggle_source.setArrowType(Qt.ArrowType.LeftArrow)
-        self.button_toggle_source.clicked.connect(self.toggle_source)
-        self.outer_widget_sub_layout.addWidget(self.button_toggle_source, alignment=Qt.AlignmentFlag.AlignTop)
+        self.button_expand_source = CollapsedSourceButton(self.category_list, self)
+        self.button_expand_source.clicked.connect(self.toggle_source)
+        self.button_expand_source.hide()
+        self.outer_widget_sub_layout.addWidget(self.button_expand_source)
 
         self.splitter = QSplitter()
         self.splitter.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
@@ -274,6 +274,10 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
             parent=self,
             allow_add_utxos=True,
         )
+        self.button_toggle_source = QToolButton(self.column_inputs.header_widget)
+        self.button_toggle_source.setArrowType(Qt.ArrowType.LeftArrow)
+        self.button_toggle_source.clicked.connect(self.toggle_source)
+        self.column_inputs.header_widget.h_laylout.insertWidget(0, self.button_toggle_source)
         self.column_inputs.checkBox_auto_opportunistic_coin_select.clicked.connect(
             self.on_checkBox_opportunistic_coin_select
         )
@@ -400,15 +404,14 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
     def toggle_source(self) -> None:
         self._source_collapsed = not self._source_collapsed
         self.column_inputs.setVisible(not self._source_collapsed)
-        self.button_toggle_source.setArrowType(
-            Qt.ArrowType.RightArrow if self._source_collapsed else Qt.ArrowType.LeftArrow
-        )
+        self.button_expand_source.setVisible(self._source_collapsed)
         self.update_source_toggle_text()
 
     def update_source_toggle_text(self) -> None:
-        text = self.tr("Show sending source") if self._source_collapsed else self.tr("Hide sending source")
+        text = self.tr("Hide sending source")
         self.button_toggle_source.setToolTip(text)
         self.button_toggle_source.setAccessibleName(text)
+        self.button_expand_source.update_description()
 
     def dump(self) -> dict[str, Any]:
         """Dump."""
@@ -1687,7 +1690,9 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         )
         self.refresh_inputs()
 
-        self.button_toggle_source.setVisible(not tx_ui_infos.hide_entire_input_column)
+        self.button_expand_source.setVisible(
+            not tx_ui_infos.hide_entire_input_column and self._source_collapsed
+        )
         self.column_inputs.setVisible(not tx_ui_infos.hide_entire_input_column and not self._source_collapsed)
         if tx_ui_infos.hide_entire_input_column:
             self.splitter.setSizes([0, 1, 1])
