@@ -3153,7 +3153,6 @@ class MainWindow(UnlockableMainWindow):
                 return
 
             logger.info(f"Closing wallet {tab_data.wallet.id}")
-            self.save_qt_wallet(tab_data)
             self._remove_qt_wallet(tab_data)
         elif isinstance(tab_data, QTProtoWallet):
             tab_data.close()

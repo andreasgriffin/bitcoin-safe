@@ -1636,9 +1636,9 @@ class Wallet(BaseSaveableClass, CacheManager):
 
     def transaction_related_to_my_addresses(self, transaction: bdk.Transaction) -> bool:
         """Return True if the transaction involves wallet addresses."""
-        addresses = self.get_addresses()
+        addresses = set(self.get_addresses())
         for tx_addresses in self.list_tx_addresses(transaction).values():
-            if set(addresses).intersection(set([a for a in tx_addresses if a])):
+            if any(a in addresses for a in tx_addresses if a):
                 return True
 
         return False
@@ -1891,18 +1891,19 @@ class Wallet(BaseSaveableClass, CacheManager):
     def get_all_txos_dict(self, include_not_mine=False) -> dict[str, PythonUtxo]:
         "Returns {str(outpoint) : python_utxo}"
         dict_fulltxdetail = self.get_dict_fulltxdetail()
-        my_addresses = self.get_addresses()
+        my_addresses = set() if include_not_mine else set(self.get_addresses())
 
         txos: dict[str, PythonUtxo] = {}
         for fulltxdetail in dict_fulltxdetail.values():
             for python_utxo in fulltxdetail.outputs.values():
                 if include_not_mine or (python_utxo.address in my_addresses):
-                    if str(python_utxo.outpoint) in txos:
+                    outpoint_str = str(python_utxo.outpoint)
+                    if outpoint_str in txos:
                         logger.error(
-                            f"{str(python_utxo.outpoint)} already present in txos, "
+                            f"{outpoint_str} already present in txos, "
                             "meaning dict_fulltxdetail has outpoints occuring multiple times"
                         )
-                    txos[str(python_utxo.outpoint)] = python_utxo
+                    txos[outpoint_str] = python_utxo
         return txos
 
     def get_all_utxos(self, include_not_mine=False) -> list[PythonUtxo]:

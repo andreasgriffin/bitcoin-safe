@@ -67,7 +67,6 @@ class CategoryComboBox(QComboBox):
 
         # catch only user‐driven changes
         self.activated[int].connect(self._on_activated)
-        self.update_content()
 
         # signals
 

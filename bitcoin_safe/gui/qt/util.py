@@ -307,6 +307,7 @@ def center_on_screen(widget: QWidget, min_height: int = 0, min_width: int = 0) -
     widget.move(x, y)
 
 
+@lru_cache(maxsize=512)
 def get_icon_path(icon_basename: str) -> str:
     """Get icon path."""
     return resource_path("gui", "icons", icon_basename)
@@ -315,6 +316,7 @@ def get_icon_path(icon_basename: str) -> str:
 svg_tools = SvgTools(get_icon_path=get_icon_path, theme_file=get_icon_path("theme.csv"))
 
 
+@lru_cache(maxsize=512)
 def get_hardware_signer_path(signer_basename: str) -> str:
     """Get hardware signer path."""
     return resource_path("gui", "icons", "hardware_signers", signer_basename)

@@ -695,14 +695,27 @@ class AddressList(MyTreeView[str]):
 
         self._source_model.clear()
         self.update_headers(self.get_headers())
+        icon_cache: dict[str | None, QIcon] = {}
         for wallet in self.wallets.values():
+            dict_fulltxdetail = wallet.get_dict_fulltxdetail()
             for address in wallet.get_addresses():
-                self.append_address(wallet, address)
+                self.append_address(
+                    wallet,
+                    address,
+                    dict_fulltxdetail=dict_fulltxdetail,
+                    icon_cache=icon_cache,
+                )
 
         self._after_update_content()
         super().update_content()
 
-    def append_address(self, wallet: Wallet, address: str) -> None:
+    def append_address(
+        self,
+        wallet: Wallet,
+        address: str,
+        dict_fulltxdetail: dict[str, Any] | None = None,
+        icon_cache: dict[str | None, QIcon] | None = None,
+    ) -> None:
         """Append address."""
         labels = [""] * len(self.Columns)
         labels[self.Columns.ADDRESS] = address
@@ -743,13 +756,26 @@ class AddressList(MyTreeView[str]):
         # add item
         count = self._source_model.rowCount()
         self._source_model.insertRow(count, item)
-        self.refresh_row(address, count)
+        self.refresh_row(
+            address,
+            count,
+            wallet=wallet,
+            dict_fulltxdetail=dict_fulltxdetail,
+            icon_cache=icon_cache,
+        )
 
-    def refresh_row(self, key: str, row: int) -> None:
+    def refresh_row(
+        self,
+        key: str,
+        row: int,
+        wallet: Wallet | None = None,
+        dict_fulltxdetail: dict[str, Any] | None = None,
+        icon_cache: dict[str | None, QIcon] | None = None,
+    ) -> None:
         """Refresh row."""
         assert row is not None
         address = key
-        wallet = self.get_wallet(row)
+        wallet = wallet if wallet is not None else self.get_wallet(row)
         if not wallet:
             return
 
@@ -757,12 +783,22 @@ class AddressList(MyTreeView[str]):
         category = wallet.labels.get_category(address)
 
         txids = wallet.get_involved_txids(address)
-        fulltxdetails = [wallet.get_dict_fulltxdetail().get(txid) for txid in txids]
+        fulltxdetails_dict = (
+            dict_fulltxdetail if dict_fulltxdetail is not None else wallet.get_dict_fulltxdetail()
+        )
+        fulltxdetails = [fulltxdetails_dict.get(txid) for txid in txids]
         txs_involed = [fulltxdetail.tx for fulltxdetail in fulltxdetails if fulltxdetail]
 
         statuses = [TxStatus.from_wallet(tx.txid, wallet) for tx in txs_involed]
-        min_status = sorted(statuses, key=lambda status: status.sort_id())[0] if statuses else None
+        min_status = min(statuses, key=lambda status: status.sort_id(), default=None)
         icon_path = sort_id_to_icon(min_status.sort_id()) if min_status else None
+        if icon_cache is not None:
+            status_icon = icon_cache.get(icon_path)
+            if status_icon is None:
+                status_icon = svg_tools.get_QIcon(icon_path)
+                icon_cache[icon_path] = status_icon
+        else:
+            status_icon = svg_tools.get_QIcon(icon_path)
         num = len(txs_involed)
 
         balance = wallet.get_addr_balance(address).total
@@ -802,7 +838,7 @@ class AddressList(MyTreeView[str]):
         items[self.Columns.NUM_TXS].setData(
             min_status.sort_id() if min_status else -1, MyItemDataRole.ROLE_SORT_ORDER
         )
-        items[self.Columns.NUM_TXS].setIcon(svg_tools.get_QIcon(icon_path))
+        items[self.Columns.NUM_TXS].setIcon(status_icon)
 
         # calculated_width = QFontMetrics(self.font()).horizontalAdvance(balance_text)
         # current_width = self.header().sectionSize(self.Columns.ADDRESS)
