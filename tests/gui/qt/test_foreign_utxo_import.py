@@ -162,6 +162,8 @@ def test_unconfirmed_receiving_output_keeps_owning_wallet_category(
         creator = qt_wallet.uitx_creator
         qt_wallet.tabs.setCurrentWidget(creator)
         qtbot.waitUntil(creator.isVisible, timeout=10_000)
+        creator.button_expand_source.click()
+        qtbot.waitUntil(creator.column_inputs.isVisible)
         address = wallet.bdkwallet.peek_address(bdk.KeychainKind.EXTERNAL, 0).address
         category = "Savings" if custom_category else wallet.labels.get_default_category()
         if custom_category:
@@ -235,6 +237,8 @@ def test_spent_selection_stays_visible_and_can_be_deselected(
         creator = qt_wallet.uitx_creator
         qt_wallet.tabs.setCurrentWidget(creator)
         qtbot.waitUntil(creator.isVisible, timeout=10_000)
+        creator.button_expand_source.click()
+        qtbot.waitUntil(creator.column_inputs.isVisible)
         address = wallet.bdkwallet.reveal_next_address(bdk.KeychainKind.EXTERNAL).address
         tx = transaction([bytes(address.script_pubkey().to_bytes())] * 2)
         wallet.bdkwallet.apply_unconfirmed_txs([bdk.UnconfirmedTx(tx=tx, last_seen=1)])
@@ -325,7 +329,10 @@ def test_spent_selection_stays_visible_and_can_be_deselected(
         restored.set_category_core(qt_wallet.category_core)
         restored.show()
         try:
-            qtbot.wait(300)
+            qtbot.waitUntil(restored.button_expand_source.isVisible)
+            restored.button_expand_source.click()
+            qtbot.waitUntil(restored.column_inputs.isVisible)
+            qtbot.waitUntil(lambda: set(restored.utxo_list.get_selected_outpoints()) == {first, spent})
             assert set(restored.utxo_list.get_selected_outpoints()) == {first, spent}, (
                 restored.selected_outpoints,
                 restored.utxo_list.outpoints,
@@ -547,6 +554,8 @@ def test_import_outpoints_selects_local_and_resolved_foreign_inputs(
         creator = qt_wallet.uitx_creator
         qt_wallet.tabs.setCurrentWidget(creator)
         qtbot.waitUntil(creator.isVisible, timeout=10_000)
+        creator.button_expand_source.click()
+        qtbot.waitUntil(creator.column_inputs.isVisible)
         address = wallet.bdkwallet.reveal_next_address(bdk.KeychainKind.EXTERNAL).address
         local_tx = transaction([bytes(address.script_pubkey().to_bytes())] * 2)
         wallet.bdkwallet.apply_unconfirmed_txs([bdk.UnconfirmedTx(tx=local_tx, last_seen=1)])
@@ -622,6 +631,8 @@ def test_import_mixed_psbt_resolves_and_rebuilds_outputs(
         creator = qt_wallet.uitx_creator
         qt_wallet.tabs.setCurrentWidget(creator)
         qtbot.waitUntil(creator.isVisible, timeout=10_000)
+        creator.button_expand_source.click()
+        qtbot.waitUntil(creator.column_inputs.isVisible)
         address = wallet.bdkwallet.reveal_next_address(bdk.KeychainKind.EXTERNAL).address
         change = wallet.bdkwallet.reveal_next_address(bdk.KeychainKind.INTERNAL).address
         local_tx = transaction([bytes(address.script_pubkey().to_bytes())])
@@ -676,6 +687,8 @@ def test_import_mixed_psbt_resolves_and_rebuilds_outputs(
         edited.show()
         try:
             qtbot.waitUntil(lambda: edited._ui_well_defined and not edited._import_busy, timeout=10_000)
+            edited.button_expand_source.click()
+            qtbot.waitUntil(edited.column_inputs.isVisible)
             assert edited.selected_outpoints == {local_op, foreign_op, missing}
             assert foreign_op in edited.get_outpoints()
             assert missing not in edited.get_outpoints()
@@ -720,8 +733,12 @@ def test_import_mixed_psbt_resolves_and_rebuilds_outputs(
             assert readonly.column_inputs.checkBox_manual_coin_select.isChecked()
             assert not readonly.column_inputs.checkBox_auto_opportunistic_coin_select.isChecked()
             assert readonly.column_inputs.upper_widget_category_selection.isHidden()
-            assert not readonly.column_inputs.isEnabled()
+            assert not readonly.column_inputs.inputs_enabled()
             assert not readonly.utxo_list.allow_edit
+            readonly.button_expand_source.click()
+            assert readonly.column_inputs.isVisible()
+            readonly.button_toggle_source.click()
+            assert readonly.column_inputs.isHidden()
         finally:
             readonly.close()
         errors.clear()
@@ -845,6 +862,8 @@ def test_import_mixed_psbt_resolves_and_rebuilds_outputs(
         restored.set_category_core(qt_wallet.category_core)
         restored.show()
         try:
+            qtbot.waitUntil(restored.button_expand_source.isVisible)
+            restored.button_expand_source.click()
             qtbot.waitUntil(lambda: foreign_op in restored.utxo_list.get_selected_outpoints(), timeout=10_000)
             assert set(restored.utxo_list.get_selected_outpoints()) == {local_op, foreign_op}
             assert restored.foreign_inputs[foreign_op].psbt_input.non_witness_utxo
@@ -1037,6 +1056,9 @@ def test_import_unconfirmed_payment_from_another_wallet(
             "bitcoin_safe.gui.qt.ui_tx.ui_tx_creator.Message", lambda text, **kwargs: messages.append(text)
         )
         sender.tabs.setCurrentWidget(creator)
+        qtbot.waitUntil(creator.button_expand_source.isVisible)
+        creator.button_expand_source.click()
+        qtbot.waitUntil(creator.column_inputs.isVisible)
         creator.import_wallet_utxos(receiver.wallet)
         qtbot.waitUntil(lambda: not creator._import_busy, timeout=10_000)
         assert not messages
@@ -1391,7 +1413,7 @@ def test_reset_discards_late_foreign_import(
         try:
             qtbot.waitUntil(started.is_set, timeout=10_000)
             assert not creator.button_ok.isEnabled()
-            assert not creator.column_inputs.isEnabled()
+            assert not creator.column_inputs.inputs_enabled()
             with qtbot.assertNotEmitted(creator.signal_create_tx):
                 creator.create_tx()
             if replace_draft:
@@ -1404,7 +1426,7 @@ def test_reset_discards_late_foreign_import(
         assert not creator.foreign_inputs
         assert not creator.selected_outpoints
         assert creator.button_ok.isEnabled()
-        assert creator.column_inputs.isEnabled()
+        assert creator.column_inputs.inputs_enabled()
         edited = TxUiInfos(hide_UTXO_selection=False)
         edited.source_tx_inputs[op] = None
         creator.set_ui(edited)
@@ -1627,6 +1649,8 @@ def test_psbt_merge_rechecks_selection_after_resolution(
         wallet = qt_wallet.wallet
         qt_wallet.tabs.setCurrentWidget(creator)
         qtbot.waitUntil(creator.isVisible, timeout=10_000)
+        creator.button_expand_source.click()
+        qtbot.waitUntil(creator.column_inputs.isVisible)
         tx = transaction([b"\x00\x14" + b"\x42" * 20])
         op = OutPoint(txid=tx.compute_txid(), vout=0)
         item = ForeignUtxo.from_outpoint(op, tx.output()[0], tx, [], wallet.network)
@@ -1652,6 +1676,9 @@ def test_psbt_merge_rechecks_selection_after_resolution(
         monkeypatch.setattr(
             "bitcoin_safe.gui.qt.ui_tx.ui_tx_creator.Message", lambda text, **kwargs: errors.append(text)
         )
+        # The resolver deliberately blocks the async loop; peer-status polling must not block the GUI too.
+        assert wallet.client is not None
+        monkeypatch.setattr(wallet.client, "get_connected_cbf_peer_hosts", lambda: [])
         creator.recipients.recipients = [Recipient(str(destination), 10_000)]
         creator.merge_psbt(psbt)
         try:
