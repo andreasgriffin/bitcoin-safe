@@ -329,7 +329,7 @@ class QuickReceive(QWidget):
         self.manage_categories_button.setIcon(svg_tools.get_QIcon("bi--gear.svg"))
         self.manage_categories_button.setToolTip(translate("QuickReceive", "Manage Categories"))
         self.add_category_action.setText(translate("category", "Add Category"))
-        self.add_category_action.setIcon(svg_tools.get_QIcon("bi--plus-lg.svg", size=(16, 16)))
+        self.add_category_action.setIcon(svg_tools.get_QIcon("bi--plus-lg.svg"))
         self.manage_categories_action.setText(translate("QuickReceive", "Manage Categories"))
         self.manage_categories_action.setIcon(svg_tools.get_QIcon("bi--gear.svg", size=(12, 12)))
         for button, label, text in (
