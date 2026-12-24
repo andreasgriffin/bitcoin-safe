@@ -32,13 +32,16 @@ from __future__ import annotations
 import logging
 
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
-from PyQt6.QtCore import QEvent, QSignalBlocker, Qt
-from PyQt6.QtGui import QAction
+from PyQt6.QtCore import QEvent, QRect, QSignalBlocker, QSize, Qt
+from PyQt6.QtGui import QAction, QPainter, QPaintEvent, QPalette
 from PyQt6.QtWidgets import (
     QCheckBox,
     QGroupBox,
+    QPushButton,
     QSizePolicy,
     QSplitter,
+    QStyle,
+    QStyleOption,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -51,6 +54,8 @@ from bitcoin_safe.gui.qt.nlocktime_group_box import NLocktimeGroupBox
 from bitcoin_safe.gui.qt.sankey_bitcoin import SankeyBitcoin
 from bitcoin_safe.gui.qt.ui_tx.fee_group import FeeGroup
 from bitcoin_safe.gui.qt.util import (
+    category_color,
+    create_category_circle,
     set_margins,
     set_no_margins,
     should_process_theme_change,
@@ -68,6 +73,68 @@ from .base_column import BaseColumn
 from .recipients import Recipients
 
 logger = logging.getLogger(__name__)
+
+
+class CollapsedSourceButton(QPushButton):
+    def __init__(self, category_list: CategoryList, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.category_list = category_list
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Expanding)
+        self.category_list.signal_selection_changed.connect(self.update_description)
+        self.update_description()
+
+    def categories(self) -> list[str]:
+        return [info.category for info in self.category_list.get_selected_category_infos()]
+
+    def update_description(self) -> None:
+        categories = self.categories()
+        description = self.tr("Show sending source")
+        if categories:
+            description += ": " + ", ".join(categories)
+        self.setToolTip(description)
+        self.setAccessibleName(description)
+        self.update()
+
+    def sizeHint(self) -> QSize:
+        return QSize(max(36, self.fontMetrics().height() + 16), super().sizeHint().height())
+
+    def paintEvent(self, a0: QPaintEvent | None) -> None:
+        super().paintEvent(a0)
+        painter = QPainter(self)
+        arrow = QStyleOption()
+        arrow.initFrom(self)
+        arrow.rect = QRect((self.width() - 16) // 2, 8, 16, 16)
+        if style := self.style():
+            style.drawPrimitive(QStyle.PrimitiveElement.PE_IndicatorArrowRight, arrow, painter, self)
+
+        # Rotate the entire label so the category icon precedes its name from bottom to top.
+        painter.translate(0, self.height())
+        painter.rotate(-90)
+        painter.setPen(self.palette().color(QPalette.ColorRole.ButtonText))
+        categories = self.categories()
+        labels = categories or [self.tr("Sending source")]
+        icon_size = 20
+        metrics = painter.fontMetrics()
+        total_width = sum(
+            metrics.horizontalAdvance(label) + (icon_size if categories else 0) for label in labels
+        )
+        total_width += max(0, len(labels) - 1) * 8
+        available_width = max(0, self.height() - 40)
+        x = max(8, (available_width - total_width) // 2)
+        end = self.height() - 32
+        for label in labels:
+            if categories:
+                if x + icon_size >= end:
+                    break
+                icon = create_category_circle(category_color(label))
+                painter.drawPixmap(x, (self.width() - icon_size) // 2, icon.pixmap(icon_size, icon_size))
+                x += icon_size
+            width = max(0, end - x)
+            text = metrics.elidedText(label, Qt.TextElideMode.ElideRight, width)
+            painter.drawText(QRect(x, 0, width, self.width()), Qt.AlignmentFlag.AlignVCenter, text)
+            x += metrics.horizontalAdvance(text) + 8
+            if text != label:
+                break
 
 
 class ColumnInputs(BaseColumn):

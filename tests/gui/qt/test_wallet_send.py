@@ -564,9 +564,12 @@ def test_send_tab_complex_interactions(
         uitx_creator.button_toggle_source.click()
         qtbot.waitUntil(uitx_creator.column_inputs.isHidden)
         shutter.save(main_window)
+        assert uitx_creator.button_expand_source.categories() == [
+            info.category for info in selected_categories
+        ]
         assert set(uitx_creator.utxo_list.get_selected_outpoints()) == {selected_outpoint}
         assert uitx_creator.category_list.get_selected_category_infos() == selected_categories
-        uitx_creator.button_toggle_source.click()
+        uitx_creator.button_expand_source.click()
         qtbot.waitUntil(uitx_creator.column_inputs.isVisible)
         shutter.save(main_window)
         assert set(uitx_creator.utxo_list.get_selected_outpoints()) == {selected_outpoint}
