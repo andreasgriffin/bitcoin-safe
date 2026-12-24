@@ -503,23 +503,29 @@ class CardList(QWidget):
         self.signal_current_index_changed.emit(index)
 
     def _preferred_list_size(self) -> QSize:
-        """Preferred list size with room for one expanded card."""
+        """Preferred list size with room for all collapsed cards and one expanded card."""
         if not self._cards:
             return super().sizeHint()
 
-        base_size = super().sizeHint()
+        collapsed_sizes = [card.preferred_size_hint(expanded=False) for card in self._cards]
+
+        base_height = sum(size.height() for size in collapsed_sizes)
+        base_height += self.content_layout.spacing() * (len(self._cards) - 1)
 
         max_extra_height = max(
-            card.preferred_size_hint(expanded=True).height()
-            - card.preferred_size_hint(expanded=False).height()
+            (
+                card.preferred_size_hint(expanded=True).height()
+                - card.preferred_size_hint(expanded=False).height()
+            )
             for card in self._cards
         )
 
         scroll_fudge = 10
+        frame = 2 * self.scroll_area.frameWidth()
 
         return QSize(
-            base_size.width(),
-            base_size.height() + max(0, max_extra_height) + scroll_fudge,
+            max(size.width() for size in collapsed_sizes) + frame,
+            base_height + max(0, max_extra_height) + scroll_fudge + frame,
         )
 
     def _preferred_expanded_index(self) -> int:
