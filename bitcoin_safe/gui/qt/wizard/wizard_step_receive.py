@@ -54,7 +54,6 @@ from bitcoin_safe.network_config import get_testnet_faucet
 from bitcoin_safe.pythonbdk_types import PythonUtxo
 from bitcoin_safe.signals import UpdateFilter
 
-from ..cbf_progress_bar import CBFProgressBar
 from ..util import (
     Message,
     MessageType,
@@ -66,6 +65,7 @@ from ..util import (
 from .wizard_step_cards import (
     TUTORIAL_TX_ICON_RECOGNIZED,
     TUTORIAL_TX_ICON_WAITING,
+    TutorialSyncCard,
     TutorialTxCard,
     TutorialTxCardState,
     completed_tx_subtitle,
@@ -83,7 +83,7 @@ class ReceiveTest(BaseTab):
         )
         self.next_button = self.button_next
         self.quick_receive: BitcoinQuickReceive | None = None
-        self.cbf_progress_bar: CBFProgressBar | None = None
+        self.sync_card: TutorialSyncCard | None = None
         self.instructions_section: QGroupBox | None = None
         self.tx_section: QGroupBox | None = None
         self.tx_card_list: CardList | None = None
@@ -231,16 +231,6 @@ class ReceiveTest(BaseTab):
             self.quick_receive.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
             left_widget_layout.addWidget(self.quick_receive)
 
-            self.cbf_progress_bar = CBFProgressBar(config=self.refs.qt_wallet.config, parent=widget)
-            self.cbf_progress_bar.enable_network_map_menu()
-            self.signal_tracker.connect(
-                self.cbf_progress_bar.signal_request_open_network_map,
-                self.refs.qt_wallet.signal_request_open_network_map.emit,
-            )
-            left_widget_layout.addWidget(self.cbf_progress_bar)
-            self.signal_tracker.connect(
-                self.refs.qt_wallet.signal_progress_info, self.cbf_progress_bar._set_progress_info
-            )
         else:
             add_centered_icons(["ic--baseline-call-received.svg"], instructions_layout, max_sizes=[(50, 80)])
             if (_layout_item := instructions_layout.itemAt(0)) and (_widget := _layout_item.widget()):
@@ -280,6 +270,21 @@ class ReceiveTest(BaseTab):
         self.tx_card = TutorialTxCard(self.tx_card_list.scroll_area.content_widget)
         self.tx_card.signal_header_activated.connect(self.open_received_tx)
         self.tx_card_list.add_card(self.tx_card)
+
+        if self.refs.qt_wallet:
+            self.sync_card = TutorialSyncCard(
+                self.refs.qt_wallet.config, parent=self.tx_card_list.scroll_area.content_widget
+            )
+            self.tx_card_list.add_card(self.sync_card)
+            self.signal_tracker.connect(
+                self.sync_card.progress_bar.signal_request_open_network_map,
+                self.refs.qt_wallet.signal_request_open_network_map.emit,
+            )
+            self.signal_tracker.connect(
+                self.refs.qt_wallet.signal_progress_info, self.sync_card.update_progress
+            )
+            if client := self.refs.qt_wallet.wallet.client:
+                self.sync_card.update_progress(client.progress_info)
 
         self.check_button = SpinningButton("", timeout=20, svg_tools=svg_tools)
         self.check_button.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -339,6 +344,8 @@ class ReceiveTest(BaseTab):
             self.instructions_section.setTitle(self.tr("Receive instructions"))
         if self.tx_section:
             self.tx_section.setTitle(self.tr("Recognized Transaction"))
+        if self.sync_card:
+            self.sync_card.set_title(self.tr("Synchronizing"))
         if self.check_button:
             self.check_button.setText(self.tr("Check if received"))
         if self.quick_receive:
