@@ -65,6 +65,7 @@ from bitcoin_safe.gui.qt.util import (
 from bitcoin_safe.gui.qt.utxo_list import UtxoListWithToolbar
 from bitcoin_safe.gui.qt.wrappers import Menu
 from bitcoin_safe.psbt_util import FeeInfo
+from bitcoin_safe.pythonbdk_types import OutPoint
 from bitcoin_safe.wallet import TxConfirmationStatus, TxStatus
 
 from ....mempool_manager import MempoolManager
@@ -76,21 +77,39 @@ logger = logging.getLogger(__name__)
 
 
 class CollapsedSourceButton(QPushButton):
-    def __init__(self, category_list: CategoryList, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        category_list: CategoryList,
+        manual_coin_select: QCheckBox,
+        selected_outpoints: set[OutPoint],
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
         self.category_list = category_list
+        self.manual_coin_select = manual_coin_select
+        self.selected_outpoints = selected_outpoints
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Expanding)
         self.category_list.signal_selection_changed.connect(self.update_description)
+        self.manual_coin_select.toggled.connect(self.update_description)
         self.update_description()
 
     def categories(self) -> list[str]:
         return [info.category for info in self.category_list.get_selected_category_infos()]
+
+    def selection_text(self) -> str:
+        count = len(self.selected_outpoints) if self.manual_coin_select.isChecked() else 0
+        if not count:
+            return ""
+        text = self.tr("({count} UTXO selected)") if count == 1 else self.tr("({count} UTXOs selected)")
+        return text.format(count=count)
 
     def update_description(self) -> None:
         categories = self.categories()
         description = self.tr("Show sending source")
         if categories:
             description += ": " + ", ".join(categories)
+        if selection := self.selection_text():
+            description += " " + selection
         self.setToolTip(description)
         self.setAccessibleName(description)
         self.update()
@@ -113,12 +132,15 @@ class CollapsedSourceButton(QPushButton):
         painter.setPen(self.palette().color(QPalette.ColorRole.ButtonText))
         categories = self.categories()
         labels = categories or [self.tr("Sending source")]
+        selection = self.selection_text()
         icon_size = 20
         metrics = painter.fontMetrics()
         total_width = sum(
             metrics.horizontalAdvance(label) + (icon_size if categories else 0) for label in labels
         )
         total_width += max(0, len(labels) - 1) * 8
+        selection_width = metrics.horizontalAdvance(selection) + 8 if selection else 0
+        total_width += selection_width
         available_width = max(0, self.height() - 40)
         x = max(8, (available_width - total_width) // 2)
         end = self.height() - 32
@@ -129,12 +151,16 @@ class CollapsedSourceButton(QPushButton):
                 icon = create_category_circle(category_color(label))
                 painter.drawPixmap(x, (self.width() - icon_size) // 2, icon.pixmap(icon_size, icon_size))
                 x += icon_size
-            width = max(0, end - x)
+            width = max(0, end - x - selection_width)
             text = metrics.elidedText(label, Qt.TextElideMode.ElideRight, width)
             painter.drawText(QRect(x, 0, width, self.width()), Qt.AlignmentFlag.AlignVCenter, text)
             x += metrics.horizontalAdvance(text) + 8
             if text != label:
                 break
+        if selection:
+            width = max(0, end - x)
+            text = metrics.elidedText(selection, Qt.TextElideMode.ElideRight, width)
+            painter.drawText(QRect(x, 0, width, self.width()), Qt.AlignmentFlag.AlignVCenter, text)
 
 
 class ColumnInputs(BaseColumn):
@@ -162,9 +188,9 @@ class ColumnInputs(BaseColumn):
 
         self.header_widget.set_icon("bi--inputs.svg")
 
-        groupbox = QGroupBox(self)
-        groupbox_layout = QVBoxLayout(groupbox)
-        self.insert_middle_widget(groupbox)
+        self.groupbox = QGroupBox(self)
+        groupbox_layout = QVBoxLayout(self.groupbox)
+        self.insert_middle_widget(self.groupbox)
 
         self.v_splitter = QSplitter(Qt.Orientation.Vertical)
         groupbox_layout.addWidget(self.v_splitter)
@@ -212,6 +238,13 @@ class ColumnInputs(BaseColumn):
         self.button_add_source.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         self.button_add_source.setVisible(allow_add_utxos)
         self.header_widget.h_laylout.addWidget(self.button_add_source)
+
+    def set_inputs_enabled(self, enabled: bool) -> None:
+        self.groupbox.setEnabled(enabled)
+        self.button_add_source.setEnabled(enabled)
+
+    def inputs_enabled(self) -> bool:
+        return self.groupbox.isEnabled()
 
     def updateUi(self) -> None:
         """UpdateUi."""

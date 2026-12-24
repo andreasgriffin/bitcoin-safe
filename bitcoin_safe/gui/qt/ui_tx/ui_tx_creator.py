@@ -256,12 +256,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         self.outer_widget_sub.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self._layout.addWidget(self.outer_widget_sub, stretch=1)
 
-        self._source_collapsed = False
-        self.button_expand_source = CollapsedSourceButton(self.category_list, self)
-        self.button_expand_source.clicked.connect(self.toggle_source)
-        self.button_expand_source.hide()
-        self.outer_widget_sub_layout.addWidget(self.button_expand_source)
-
+        self._source_collapsed = True
         self.splitter = QSplitter()
         self.splitter.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.outer_widget_sub_layout.addWidget(self.splitter)
@@ -274,6 +269,11 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
             parent=self,
             allow_add_utxos=True,
         )
+        self.button_expand_source = CollapsedSourceButton(
+            self.category_list, self.column_inputs.checkBox_manual_coin_select, self.selected_outpoints, self
+        )
+        self.button_expand_source.clicked.connect(self.toggle_source)
+        self.outer_widget_sub_layout.insertWidget(0, self.button_expand_source)
         self.button_toggle_source = QToolButton(self.column_inputs.header_widget)
         self.button_toggle_source.setArrowType(Qt.ArrowType.LeftArrow)
         self.button_toggle_source.clicked.connect(self.toggle_source)
@@ -287,6 +287,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         )
         self.column_inputs.button_add_source.setMenu(self.menu_add_source)
         self.splitter.addWidget(self.column_inputs)
+        self.column_inputs.hide()
 
         self.column_recipients = ColumnRecipients(
             fx=fx,
@@ -402,9 +403,12 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         self.splitter.setStretchFactor(self.splitter.indexOf(self.column_fee), 0)
 
     def toggle_source(self) -> None:
-        self._source_collapsed = not self._source_collapsed
-        self.column_inputs.setVisible(not self._source_collapsed)
-        self.button_expand_source.setVisible(self._source_collapsed)
+        self.set_source_collapsed(not self._source_collapsed)
+
+    def set_source_collapsed(self, collapsed: bool) -> None:
+        self._source_collapsed = collapsed
+        self.column_inputs.setVisible(not collapsed)
+        self.button_expand_source.setVisible(collapsed)
         self.update_source_toggle_text()
 
     def update_source_toggle_text(self) -> None:
@@ -483,6 +487,8 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
 
     def on_input_changed(self, reason: RefreshCounterKey = RefreshCounterKey.UTXO_SELECTION) -> None:
         """On input changed."""
+        if reason == RefreshCounterKey.UTXO_SELECTION:
+            self.button_expand_source.update_description()
         if not self._input_change_timer.isActive():
             self._input_change_timer.start(50)
         self._input_changes_pending.add(reason)
@@ -789,6 +795,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
 
     def clear_ui(self) -> None:
         """Clear ui."""
+        self.set_source_collapsed(True)
         if not self.wallet:
             return
         with BlockChangesSignals([self.category_list]):
@@ -1034,8 +1041,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
     def _set_import_busy(self, busy: bool) -> None:
         self._import_busy = busy
         self.button_ok.setEnabled(not busy)
-        self.column_inputs.button_add_source.setEnabled(not busy)
-        self.column_inputs.setEnabled(
+        self.column_inputs.set_inputs_enabled(
             not busy and not (self.initial_tx_ui_infos and self.initial_tx_ui_infos.utxos_read_only)
         )
 
@@ -1372,7 +1378,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
 
         infos.recipient_read_only = not self.recipients.allow_edit
         infos.utxos_read_only = not self.utxo_list.allow_edit or (
-            not self._import_busy and not self.column_inputs.isEnabled()
+            not self._import_busy and not self.column_inputs.inputs_enabled()
         )
         infos.nlocktime = self.column_fee.nlocktime()
         return infos
@@ -1705,7 +1711,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
             self.recipients.add_recipient()
 
         self.utxo_list.set_allow_edit(not tx_ui_infos.utxos_read_only)
-        self.column_inputs.setEnabled(not tx_ui_infos.utxos_read_only)
+        self.column_inputs.set_inputs_enabled(not tx_ui_infos.utxos_read_only)
         source_tx_inputs = {
             op: item for op, item in tx_ui_infos.source_tx_inputs.items() if op in self.selected_outpoints
         }

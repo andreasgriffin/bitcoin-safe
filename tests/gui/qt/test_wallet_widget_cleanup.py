@@ -36,6 +36,7 @@ import pytest
 from PyQt6 import sip
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor, QPalette
+from PyQt6.QtWidgets import QCheckBox
 from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.category_info import CategoryInfo
@@ -49,6 +50,7 @@ from bitcoin_safe.gui.qt.ui_tx.header_widget import HeaderWidget
 from bitcoin_safe.gui.qt.ui_tx.recipients import Recipients, RecipientWidget
 from bitcoin_safe.gui.qt.util import category_color
 from bitcoin_safe.gui.qt.utxo_list import UTXOList, UtxoListWithToolbar
+from bitcoin_safe.pythonbdk_types import OutPoint
 from bitcoin_safe.signals import Signals, UpdateFilter, WalletFunctions, WalletSignals
 from bitcoin_safe.wallet import Wallet
 from tests.helpers import TestConfig as ConfigForTest
@@ -203,7 +205,6 @@ def test_transaction_widget_disconnects_updates_on_close(
 def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> None:
     from bitcoin_safe.gui.qt.ui_tx.ui_tx_creator import UITx_Creator
     from bitcoin_safe.mempool_manager import MempoolManager
-    from bitcoin_safe.pythonbdk_types import OutPoint
     from bitcoin_safe.tx import TxUiInfos
 
     config = ConfigForTest()
@@ -215,14 +216,19 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
     qtbot.addWidget(creator)
     creator.resize(1200, 600)
     creator.show()
-    qtbot.waitUntil(creator.column_inputs.isVisible)
     qtbot.waitUntil(lambda: creator._ui_well_defined)
     assert creator.button_toggle_source.parent() is creator.column_inputs.header_widget
-    assert creator.button_expand_source.isHidden()
+    assert creator.column_inputs.isHidden()
+    assert creator.button_expand_source.isVisible()
+    creator.button_expand_source.click()
+    qtbot.waitUntil(creator.column_inputs.isVisible)
+    qtbot.waitUntil(
+        lambda: creator.column_inputs.geometry().right() < creator.column_recipients.geometry().left()
+    )
 
     outpoint = OutPoint.from_str(f"{'01' * 32}:0")
-    creator.selected_outpoints.add(outpoint)
     creator.column_inputs.checkBox_manual_coin_select.setChecked(True)
+    creator.set_selected_outpoints({outpoint})
     recipients_width = creator.column_recipients.width()
     creator.button_toggle_source.click()
     qtbot.waitUntil(creator.column_inputs.isHidden)
@@ -231,6 +237,14 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
     assert creator.selected_outpoints == {outpoint}
     assert creator.column_inputs.checkBox_manual_coin_select.isChecked()
     assert creator.button_expand_source.isVisible()
+    assert "(1 UTXO selected)" in creator.button_expand_source.accessibleName()
+    creator.set_selected_outpoints({OutPoint.from_str(f"{i:064x}:0") for i in range(1, 6)})
+    assert "(5 UTXOs selected)" in creator.button_expand_source.accessibleName()
+    qtbot.screenshot(creator, suffix="source_five_utxos")
+    creator.column_inputs.checkBox_manual_coin_select.setChecked(False)
+    assert "UTXOs selected" not in creator.button_expand_source.accessibleName()
+    creator.column_inputs.checkBox_manual_coin_select.setChecked(True)
+    creator.set_selected_outpoints({outpoint})
 
     creator.button_expand_source.click()
     qtbot.waitUntil(creator.column_inputs.isVisible)
@@ -254,6 +268,9 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
     assert creator.column_inputs.isHidden()
     creator.button_expand_source.click()
     assert not creator.column_inputs.isHidden()
+    creator.button_clear.click()
+    assert creator.column_inputs.isHidden()
+    assert creator.button_expand_source.isVisible()
 
     creator.close()
     mempool.close()
@@ -271,7 +288,9 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
     fx = FX(config=config, loop_in_thread=None, update_rates=False)
     core = CategoryCore(wallet=wallet, signals=signals, wallet_signals=wallet_signals)
     category_list = CategoryList(config=config, fx=fx, category_core=core, signals=signals)
-    button = CollapsedSourceButton(category_list)
+    manual_coin_select = QCheckBox()
+    selected_outpoints: set[OutPoint] = set()
+    button = CollapsedSourceButton(category_list, manual_coin_select, selected_outpoints)
     qtbot.addWidget(category_list)
     qtbot.addWidget(button)
     button.resize(button.sizeHint().width(), 300)
@@ -284,6 +303,10 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
         role=MyItemDataRole.ROLE_CLIPBOARD_DATA,
     )
     qtbot.waitUntil(lambda: len(button.categories()) == 2)
+    assert all(info.category in button.accessibleName() for info in categories)
+    selected_outpoints.update(OutPoint.from_str(f"{i:064x}:0") for i in range(1, 6))
+    manual_coin_select.setChecked(True)
+    assert "(5 UTXOs selected)" in button.accessibleName()
     assert all(info.category in button.accessibleName() for info in categories)
     image = button.grab().toImage()
     pixels = [image.pixelColor(x, y) for x in range(image.width()) for y in range(image.height())]
@@ -313,8 +336,16 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
         for y in range(image.height())
     )
 
+    category_list.select_rows(
+        [categories[0].category], category_list.key_column, role=MyItemDataRole.ROLE_CLIPBOARD_DATA
+    )
+    assert button.categories() == [categories[0].category]
+    assert categories[0].category in button.accessibleName()
+    assert "(5 UTXOs selected)" in button.accessibleName()
     category_list.select_rows([], category_list.key_column, role=MyItemDataRole.ROLE_CLIPBOARD_DATA)
     qtbot.waitUntil(lambda: not button.categories())
+    assert button.accessibleName() == "Show sending source (5 UTXOs selected)"
+    manual_coin_select.setChecked(False)
     assert button.accessibleName() == button.tr("Show sending source")
 
     button.close()
