@@ -1599,15 +1599,14 @@ class Wallet(BaseSaveableClass, CacheManager):
         """Return txids where change outputs exist without wallet-controlled inputs."""
 
         suspicious_txids: list[str] = []
+        address_dict = self.get_address_dict_with_peek()
 
         for fulltxdetail in self.get_dict_fulltxdetail().values():
             has_change_output = False
             for python_utxo in fulltxdetail.outputs.values():
-                if not python_utxo:
+                if not python_utxo or not python_utxo.address:
                     continue
-                if not python_utxo.address:
-                    continue
-                address_info = self.is_my_address_with_peek(python_utxo.address)
+                address_info = address_dict.get(python_utxo.address)
                 if not address_info:
                     continue
                 self.advance_tip_if_necessary(is_change=address_info.is_change(), target=address_info.index)
@@ -1620,12 +1619,9 @@ class Wallet(BaseSaveableClass, CacheManager):
 
             has_wallet_input = False
             for python_utxo in fulltxdetail.inputs.values():
-                if not python_utxo:
+                if not python_utxo or not python_utxo.address:
                     continue
-                if not python_utxo.address:
-                    continue
-                address_info = self.is_my_address_with_peek(python_utxo.address)
-                if address_info:
+                if python_utxo.address in address_dict:
                     has_wallet_input = True
                     break
 
@@ -2163,6 +2159,15 @@ class Wallet(BaseSaveableClass, CacheManager):
             for keychain, index in address_derivations(simple_input)
         )
 
+    @instance_lru_cache(always_keep=True)
+    def _peek_address_info_min(self, is_change: bool, index: int) -> AddressInfoMin:
+        address_info = self.bdkwallet.peek_address(
+            keychain=AddressInfoMin.is_change_to_keychain(is_change=is_change), index=index
+        )
+        return AddressInfoMin(
+            address=str(address_info.address), index=address_info.index, keychain=address_info.keychain
+        )
+
     @instance_lru_cache()
     def get_address_dict_with_peek(
         self, peek_receive_ahead: int = 1000, peek_change_ahead: int = 1000
@@ -2176,13 +2181,8 @@ class Wallet(BaseSaveableClass, CacheManager):
             tip = address_infos[-1].index if address_infos else 0
 
             for index in range(tip + 1, tip + 1 + _peek_ahead):
-                address_info = self.bdkwallet.peek_address(
-                    keychain=AddressInfoMin.is_change_to_keychain(is_change=_is_change), index=index
-                )
-                address = str(address_info.address)
-                addresses[address] = AddressInfoMin(
-                    address=address, index=address_info.index, keychain=address_info.keychain
-                )
+                address_info = self._peek_address_info_min(is_change=_is_change, index=index)
+                addresses[address_info.address] = address_info
         logger.debug(f"{self.id} get_address_dict_with_peek  in {time() - start_time}s")
         return addresses
 
