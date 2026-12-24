@@ -250,24 +250,41 @@ def test_category_click_filters_saved_local_utxos(
         creator.set_ui(TxUiInfos(inputs={op: TxInputInfo(txos[str(op)]) for op in points}))
         creator.column_inputs.checkBox_manual_coin_select.setChecked(True)
         creator.category_list.force_full_ui_creation()
+        category_view = creator.category_list
+        viewport = category_view.viewport()
+        assert viewport is not None
+        qtbot.waitUntil(lambda: viewport.width() > 0)
+        # The category column can extend past the viewport on narrower windows.
+        category_view.setColumnWidth(category_view.key_column, viewport.width() * 2)
 
         def click_category(
             category: str, modifiers: Qt.KeyboardModifier = Qt.KeyboardModifier.NoModifier
         ) -> None:
             view = creator.category_list
-            for row in range(view.proxy.rowCount()):
-                index = view.proxy.index(row, view.key_column)
-                if index.data(MyItemDataRole.ROLE_CLIPBOARD_DATA) == category:
-                    viewport = view.viewport()
-                    assert viewport is not None
-                    qtbot.mouseClick(
-                        viewport,
-                        Qt.MouseButton.LeftButton,
-                        modifier=modifiers,
-                        pos=view.visualRect(index).center(),
-                    )
-                    return
-            pytest.fail(f"Category {category!r} not found")
+            indexes = [
+                view.proxy.index(row, view.key_column)
+                for row in range(view.proxy.rowCount())
+                if view.proxy.index(row, view.key_column).data(MyItemDataRole.ROLE_CLIPBOARD_DATA) == category
+            ]
+            assert indexes, f"Category {category!r} not found"
+            index = indexes[0]
+            viewport = view.viewport()
+            assert viewport is not None
+            view.scrollTo(index)
+            qtbot.waitUntil(
+                lambda: (
+                    view.visualRect(index).intersects(viewport.rect())
+                    and view.indexAt(view.visualRect(index).intersected(viewport.rect()).center()) == index
+                ),
+                timeout=10_000,
+            )
+            visible_rect = view.visualRect(index).intersected(viewport.rect())
+            qtbot.mouseClick(
+                viewport,
+                Qt.MouseButton.LeftButton,
+                modifier=modifiers,
+                pos=visible_rect.center(),
+            )
 
         def is_visible(outpoint: OutPoint) -> bool:
             view = creator.utxo_list
@@ -276,8 +293,17 @@ def test_category_click_filters_saved_local_utxos(
             index = view.proxy.mapFromSource(view._source_model.index(row, view.key_column))
             return not view.isRowHidden(index.row(), index.parent())
 
+        def wait_for_filter(categories: set[str]) -> None:
+            def check_filter() -> None:
+                assert creator.utxo_list.current_categories_filter == categories, (
+                    creator.utxo_list.current_categories_filter,
+                    [info.category for info in category_view.get_selected_category_infos()],
+                )
+
+            qtbot.waitUntil(check_filter, timeout=10_000)
+
         click_category("Savings")
-        qtbot.waitUntil(lambda: creator.utxo_list.current_categories_filter == {"Savings"})
+        wait_for_filter({"Savings"})
         default_row = creator.utxo_list.find_row_by_key(points[0])
         assert default_row is not None
         assert not is_visible(points[0]), (
@@ -293,12 +319,12 @@ def test_category_click_filters_saved_local_utxos(
         assert is_visible(points[1])
 
         click_category(default_category)
-        qtbot.waitUntil(lambda: creator.utxo_list.current_categories_filter == {default_category})
+        wait_for_filter({default_category})
         assert is_visible(points[0])
         assert not is_visible(points[1])
 
         click_category("Savings", Qt.KeyboardModifier.ControlModifier)
-        qtbot.waitUntil(lambda: creator.utxo_list.current_categories_filter == {default_category, "Savings"})
+        wait_for_filter({default_category, "Savings"})
         assert all(is_visible(point) for point in points)
 
 
