@@ -221,12 +221,17 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
     creator.button_toggle_source.click()
     qtbot.waitUntil(creator.column_inputs.isHidden)
     qtbot.waitUntil(lambda: creator.column_recipients.width() > recipients_width)
+    qtbot.screenshot(creator, suffix="source_collapsed")
     assert creator.selected_outpoints == {outpoint}
     assert creator.column_inputs.checkBox_manual_coin_select.isChecked()
     assert creator.button_toggle_source.arrowType() == Qt.ArrowType.RightArrow
 
     creator.button_toggle_source.click()
     qtbot.waitUntil(creator.column_inputs.isVisible)
+    qtbot.waitUntil(
+        lambda: creator.column_inputs.geometry().right() < creator.column_recipients.geometry().left()
+    )
+    qtbot.screenshot(creator, suffix="source_expanded")
     assert creator.selected_outpoints == {outpoint}
     assert creator.column_inputs.checkBox_manual_coin_select.isChecked()
     assert creator.button_toggle_source.arrowType() == Qt.ArrowType.LeftArrow

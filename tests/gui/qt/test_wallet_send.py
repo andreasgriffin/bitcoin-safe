@@ -560,7 +560,16 @@ def test_send_tab_complex_interactions(
         )
 
         qtbot.waitUntil(lambda: set(uitx_creator.utxo_list.get_selected_outpoints()) == {selected_outpoint})
+        selected_categories = uitx_creator.category_list.get_selected_category_infos()
+        uitx_creator.button_toggle_source.click()
+        qtbot.waitUntil(uitx_creator.column_inputs.isHidden)
         shutter.save(main_window)
+        assert set(uitx_creator.utxo_list.get_selected_outpoints()) == {selected_outpoint}
+        assert uitx_creator.category_list.get_selected_category_infos() == selected_categories
+        uitx_creator.button_toggle_source.click()
+        qtbot.waitUntil(uitx_creator.column_inputs.isVisible)
+        shutter.save(main_window)
+        assert set(uitx_creator.utxo_list.get_selected_outpoints()) == {selected_outpoint}
 
         # App restore stores `get_tx_ui_infos()` and later calls `set_ui(...)` with it again.
         # This checks the same path without needing a full process restart.
