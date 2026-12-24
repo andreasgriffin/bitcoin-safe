@@ -61,6 +61,9 @@ from bitcoin_safe.gui.qt.util import (
 from bitcoin_safe.i18n import translate
 from bitcoin_safe.pythonbdk_types import AddressInfoMin
 
+CATEGORY_ICON_SIZE = 24
+CATEGORY_TEXT_SPACING = 6
+
 
 class ReceiveGroup(QWidget):
     signal_set_address_as_used = cast(SignalProtocol[[AddressInfoMin]], pyqtSignal(AddressInfoMin))
@@ -83,11 +86,11 @@ class ReceiveGroup(QWidget):
         identity = QWidget(self)
         identity_layout = QHBoxLayout(identity)
         identity_layout.setContentsMargins(0, 0, 0, 0)
-        identity_layout.setSpacing(6)
+        identity_layout.setSpacing(CATEGORY_TEXT_SPACING)
         self.row_layout.addWidget(identity, 0, 0)
 
         self.category_icon = QLabel(self)
-        self.category_icon.setFixedSize(24, 24)
+        self.category_icon.setFixedSize(CATEGORY_ICON_SIZE, CATEGORY_ICON_SIZE)
         identity_layout.addWidget(self.category_icon)
 
         text_layout = QVBoxLayout()
@@ -175,7 +178,7 @@ class ReceiveGroup(QWidget):
         set_pixmap_if_changed(
             self.category_icon,
             create_category_circle(category_color(self.category)).pixmap(
-                QSize(24, 24), self.devicePixelRatioF()
+                QSize(CATEGORY_ICON_SIZE, CATEGORY_ICON_SIZE), self.devicePixelRatioF()
             ),
         )
         self.force_new_button.setIcon(svg_tools.get_QIcon("reset-update.svg"))
@@ -258,7 +261,7 @@ class QuickReceive(QWidget):
         button.setCursor(Qt.CursorShape.PointingHandCursor)
         button.clicked.connect(partial(self.signal_funded_addresses_requested.emit, is_change))
         row = QHBoxLayout(button)
-        row.setContentsMargins(4, 4, 4, 4)
+        row.setContentsMargins(CATEGORY_ICON_SIZE + CATEGORY_TEXT_SPACING, 4, 4, 4)
         title = ElidedLabel()
         count = QLabel("0", button)
         for label in (title, count):
