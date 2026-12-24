@@ -1,6 +1,6 @@
 #
 # Bitcoin-Safe
-# Copyright (C) 2025-2026 Andreas Griffin
+# Copyright (C) 2026 Andreas Griffin
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of version 3 of the GNU General Public License as
@@ -58,11 +58,17 @@ class CategoryComboBox(QComboBox):
     MANAGE_CATEGORIES_DATA = object()
     manage_categories_requested = cast(SignalProtocol[[]], pyqtSignal())
 
-    def __init__(self, category_core: CategoryCore | None = None, parent=None):
+    def __init__(
+        self,
+        category_core: CategoryCore | None = None,
+        parent=None,
+        defer_when_hidden: bool = False,
+    ):
         """Initialize instance."""
         super().__init__(parent=parent)
         configure_combobox_popup(self)
         self._last_valid_index = -1
+        self._defer_when_hidden = defer_when_hidden
         self._pending_update = False
         self.signnal_tracker = SignalTracker()
         self.set_category_core(category_core=category_core)
@@ -115,7 +121,7 @@ class CategoryComboBox(QComboBox):
         """Rebuild the list and reset to first real category."""
         if not self.category_core:
             return
-        if not self.isVisible():
+        if self._defer_when_hidden and not self.isVisible():
             self._pending_update = True
             return
         self._pending_update = False

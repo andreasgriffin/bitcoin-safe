@@ -1,6 +1,6 @@
 #
 # Bitcoin-Safe
-# Copyright (C) 2023-2026 Andreas Griffin
+# Copyright (C) 2026 Andreas Griffin
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of version 3 of the GNU General Public License as
@@ -1113,7 +1113,7 @@ class AddressListWithToolbar(TreeViewWithToolbar):
         self.button_create_address.clicked.connect(self.on_create_address)
         self.button_create_address_label = QLabel()
 
-        self.category_combobox = CategoryComboBox(category_core=self.category_core)
+        self.category_combobox = CategoryComboBox(category_core=self.category_core, defer_when_hidden=True)
         self.snapshot_menu: LabelSnapshotMenu | None = None
 
         self.create_layout()
