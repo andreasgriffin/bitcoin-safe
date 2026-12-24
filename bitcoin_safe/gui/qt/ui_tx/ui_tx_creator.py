@@ -55,7 +55,6 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QSizePolicy,
     QSplitter,
-    QToolButton,
     QWidget,
 )
 
@@ -68,7 +67,13 @@ from bitcoin_safe.gui.qt.block_change_signals import BlockChangesSignals
 from bitcoin_safe.gui.qt.category_manager.category_core import CategoryCore
 from bitcoin_safe.gui.qt.category_manager.category_list import CategoryList
 from bitcoin_safe.gui.qt.tx_tools import TxTools
-from bitcoin_safe.gui.qt.ui_tx.columns import CollapsedSourceButton, ColumnFee, ColumnInputs, ColumnRecipients
+from bitcoin_safe.gui.qt.ui_tx.columns import (
+    CollapsedSourceButton,
+    CollapseSourceButton,
+    ColumnFee,
+    ColumnInputs,
+    ColumnRecipients,
+)
 from bitcoin_safe.gui.qt.ui_tx.ui_tx_base import UITx_Base
 from bitcoin_safe.gui.qt.util import approve_previous_transaction_download, svg_tools
 from bitcoin_safe.gui.qt.warning_bars import LinkingWarningBar
@@ -274,8 +279,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         )
         self.button_expand_source.clicked.connect(self.toggle_source)
         self.outer_widget_sub_layout.insertWidget(0, self.button_expand_source)
-        self.button_toggle_source = QToolButton(self.column_inputs.header_widget)
-        self.button_toggle_source.setArrowType(Qt.ArrowType.LeftArrow)
+        self.button_toggle_source = CollapseSourceButton(self.column_inputs.header_widget)
         self.button_toggle_source.clicked.connect(self.toggle_source)
         self.column_inputs.header_widget.h_laylout.insertWidget(0, self.button_toggle_source)
         self.column_inputs.checkBox_auto_opportunistic_coin_select.clicked.connect(

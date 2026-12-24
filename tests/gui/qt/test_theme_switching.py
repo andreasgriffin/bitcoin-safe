@@ -44,6 +44,7 @@ from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QWidget
 from pytestqt.qtbot import QtBot
 
+from bitcoin_safe.gui.qt.ui_tx.columns import CollapseSourceButton
 from bitcoin_safe.pythonbdk_types import Balance
 from bitcoin_safe.signals import UpdateFilter, UpdateFilterReason
 from bitcoin_safe.theme import ThemeMode, apply_theme_mode, create_dark_palette
@@ -67,6 +68,22 @@ def _images_differ(left: QImage, right: QImage) -> bool:
 def _stub_wallet_balance_queries(monkeypatch) -> None:
     """Keep palette-switch tests focused on UI refresh instead of backend balance calls."""
     monkeypatch.setattr(Wallet, "get_balance", lambda self: Balance())
+
+
+def test_send_source_arrow_rethemes(qapp: QApplication, qtbot: QtBot) -> None:
+    button = CollapseSourceButton()
+    qtbot.addWidget(button)
+    button.show()
+    try:
+        apply_theme_mode(qapp, ThemeMode.LIGHT)
+        qtbot.wait(50)
+        light = button.icon().pixmap(16, 16).toImage()
+        apply_theme_mode(qapp, ThemeMode.DARK)
+        qtbot.wait(50)
+        dark = button.icon().pixmap(16, 16).toImage()
+        assert _images_differ(light, dark)
+    finally:
+        apply_theme_mode(qapp, ThemeMode.SYSTEM)
 
 
 @pytest.mark.parametrize("theme_mode", [ThemeMode.LIGHT, ThemeMode.DARK], ids=["light", "dark"])

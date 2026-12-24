@@ -34,7 +34,7 @@ from unittest.mock import Mock
 import bdkpython as bdk
 import pytest
 from PyQt6 import sip
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QSize, Qt
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QCheckBox
 from pytestqt.qtbot import QtBot
@@ -254,7 +254,9 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
     qtbot.screenshot(creator, suffix="source_expanded")
     assert creator.selected_outpoints == {outpoint}
     assert creator.column_inputs.checkBox_manual_coin_select.isChecked()
-    assert creator.button_toggle_source.arrowType() == Qt.ArrowType.LeftArrow
+    assert creator.button_toggle_source.arrowType() == Qt.ArrowType.NoArrow
+    assert creator.button_toggle_source.iconSize() == QSize(16, 16)
+    assert not creator.button_toggle_source.icon().isNull()
 
     creator.button_toggle_source.click()
     creator.set_ui(TxUiInfos())

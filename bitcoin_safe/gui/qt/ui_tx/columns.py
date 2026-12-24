@@ -40,8 +40,6 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QSizePolicy,
     QSplitter,
-    QStyle,
-    QStyleOption,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -74,6 +72,23 @@ from .base_column import BaseColumn
 from .recipients import Recipients
 
 logger = logging.getLogger(__name__)
+
+SOURCE_ARROW_SIZE = QSize(16, 16)
+
+
+class CollapseSourceButton(QToolButton):
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setIconSize(SOURCE_ARROW_SIZE)
+        self.update_icon()
+
+    def update_icon(self) -> None:
+        self.setIcon(svg_tools.get_QIcon("bi--arrow-left-short.svg"))
+
+    def changeEvent(self, a0: QEvent | None) -> None:
+        super().changeEvent(a0)
+        if should_process_theme_change(self, a0, include_style_change=True):
+            self.update_icon()
 
 
 class CollapsedSourceButton(QPushButton):
@@ -120,11 +135,13 @@ class CollapsedSourceButton(QPushButton):
     def paintEvent(self, a0: QPaintEvent | None) -> None:
         super().paintEvent(a0)
         painter = QPainter(self)
-        arrow = QStyleOption()
-        arrow.initFrom(self)
-        arrow.rect = QRect((self.width() - 16) // 2, 8, 16, 16)
-        if style := self.style():
-            style.drawPrimitive(QStyle.PrimitiveElement.PE_IndicatorArrowRight, arrow, painter, self)
+        arrow_rect = QRect(
+            (self.width() - SOURCE_ARROW_SIZE.width()) // 2,
+            8,
+            SOURCE_ARROW_SIZE.width(),
+            SOURCE_ARROW_SIZE.height(),
+        )
+        svg_tools.get_QIcon("bi--arrow-right-short.svg").paint(painter, arrow_rect)
 
         # Rotate the entire label so the category icon precedes its name from bottom to top.
         painter.translate(0, self.height())
