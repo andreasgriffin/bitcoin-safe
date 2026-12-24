@@ -36,17 +36,24 @@ from bitcoin_qr_tools.gui.qr_widgets import QRCodeWidgetSVG
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTools, SignalTracker
 from PyQt6.QtCore import QEvent, QPoint, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QAction, QResizeEvent
-from PyQt6.QtWidgets import QGridLayout, QHBoxLayout, QLabel, QMenu, QSizePolicy, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import (
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QMenu,
+    QPushButton,
+    QSizePolicy,
+    QVBoxLayout,
+    QWidget,
+)
 
 from bitcoin_safe.gui.qt.analyzer_indicator import ElidedLabel
 from bitcoin_safe.gui.qt.invisible_scroll_area import InvisibleScrollArea
 from bitcoin_safe.gui.qt.qr_components.square_buttons import FlatSquareButton
-from bitcoin_safe.gui.qt.styled_card_frame import BaseBorderCardFrame
 from bitcoin_safe.gui.qt.util import (
     category_color,
     create_category_circle,
     do_copy,
-    get_neutral_surface_colors,
     set_pixmap_if_changed,
     should_process_theme_change,
     svg_tools,
@@ -181,9 +188,10 @@ class ReceiveGroup(QWidget):
         self.details_button.setToolTip(translate("utxo_list", "Open Address Details"))
 
 
-class QuickReceive(BaseBorderCardFrame):
+class QuickReceive(QWidget):
     signal_manage_categories_requested = cast(SignalProtocol[[]], pyqtSignal())
     signal_add_category_requested = cast(SignalProtocol[[]], pyqtSignal())
+    signal_funded_addresses_requested = cast(SignalProtocol[[bool]], pyqtSignal(bool))
 
     def __init__(self, title: str = "Quick Receive", parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -227,10 +235,43 @@ class QuickReceive(BaseBorderCardFrame):
         self.content_widget_layout = QVBoxLayout(self.content_widget)
         self.content_widget_layout.setContentsMargins(0, 0, 0, 0)
         self.content_widget_layout.setSpacing(0)
+        self.funded_summary = QWidget(self.content_widget)
+        summary_layout = QVBoxLayout(self.funded_summary)
+        summary_layout.setContentsMargins(0, 8, 0, 0)
+        summary_layout.setSpacing(2)
+        self.funded_receive_button, self.funded_receive_title, self.funded_receive_count = (
+            self._add_funded_row(summary_layout, False)
+        )
+        self.funded_change_button, self.funded_change_title, self.funded_change_count = self._add_funded_row(
+            summary_layout, True
+        )
+        self.funded_summary.hide()
+        self.content_widget_layout.addWidget(self.funded_summary)
         self.content_widget_layout.addStretch(1)
         main_layout.addWidget(self.scroll_area, 1)
         self.group_boxes: list[ReceiveGroup] = []
         self.updateUi()
+
+    def _add_funded_row(self, layout: QVBoxLayout, is_change: bool) -> tuple[QPushButton, QLabel, QLabel]:
+        button = QPushButton(self.funded_summary)
+        button.setFlat(True)
+        button.setCursor(Qt.CursorShape.PointingHandCursor)
+        button.clicked.connect(partial(self.signal_funded_addresses_requested.emit, is_change))
+        row = QHBoxLayout(button)
+        row.setContentsMargins(4, 4, 4, 4)
+        title = ElidedLabel()
+        count = QLabel("0", button)
+        for label in (title, count):
+            label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        row.addWidget(title, 1)
+        row.addWidget(count)
+        layout.addWidget(button)
+        return button, title, count
+
+    def set_funded_address_counts(self, receive: int, change: int, visible: bool) -> None:
+        self.funded_receive_count.setText(str(receive))
+        self.funded_change_count.setText(str(change))
+        self.funded_summary.setVisible(visible)
 
     def show_category_menu_below_button(self) -> None:
         self.show_category_menu(
@@ -244,7 +285,9 @@ class QuickReceive(BaseBorderCardFrame):
     def add_box(self, receive_group: ReceiveGroup) -> None:
         self.group_boxes.append(receive_group)
         receive_group.signal_category_menu_requested.connect(self.show_category_menu)
-        self.content_widget_layout.insertWidget(self.content_widget_layout.count() - 1, receive_group)
+        self.content_widget_layout.insertWidget(
+            self.content_widget_layout.indexOf(self.funded_summary), receive_group
+        )
 
     def remove_box(self, group_box: ReceiveGroup) -> None:
         self.content_widget_layout.removeWidget(group_box)
@@ -272,8 +315,6 @@ class QuickReceive(BaseBorderCardFrame):
         return super().close()
 
     def updateUi(self) -> None:
-        self.background_color = get_neutral_surface_colors().panel_background
-        self.refresh_style()
         set_pixmap_if_changed(
             self.header_icon,
             svg_tools.get_QIcon("ic--baseline-call-received.svg").pixmap(
@@ -285,6 +326,13 @@ class QuickReceive(BaseBorderCardFrame):
         self.manage_categories_button.setToolTip(translate("QuickReceive", "Manage Categories"))
         self.add_category_action.setText(translate("category", "Add Category"))
         self.manage_categories_action.setText(translate("QuickReceive", "Manage Categories"))
+        for button, label, text in (
+            (self.funded_receive_button, self.funded_receive_title, self.tr("Funded receiving addresses")),
+            (self.funded_change_button, self.funded_change_title, self.tr("Funded change addresses")),
+        ):
+            label.setText(text)
+            button.setAccessibleName(text)
+            button.setToolTip(text)
         for group_box in self.group_boxes:
             group_box.updateUi()
 

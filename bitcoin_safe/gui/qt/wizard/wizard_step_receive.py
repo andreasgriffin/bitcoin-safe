@@ -218,6 +218,9 @@ class ReceiveTest(BaseTab):
                 signals_min=self.refs.qt_wallet.signals,
             )
             self.quick_receive.set_manage_categories_visible(False)
+            self.quick_receive.signal_funded_addresses_requested.connect(
+                self.refs.qt_wallet.show_funded_addresses
+            )
             self.quick_receive.signal_manage_categories_requested.connect(
                 self.refs.qt_wallet.category_manager.show
             )
