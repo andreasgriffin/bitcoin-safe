@@ -55,6 +55,7 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QSizePolicy,
     QSplitter,
+    QToolButton,
     QWidget,
 )
 
@@ -255,6 +256,12 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         self.outer_widget_sub.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self._layout.addWidget(self.outer_widget_sub, stretch=1)
 
+        self._source_collapsed = False
+        self.button_toggle_source = QToolButton(self)
+        self.button_toggle_source.setArrowType(Qt.ArrowType.LeftArrow)
+        self.button_toggle_source.clicked.connect(self.toggle_source)
+        self.outer_widget_sub_layout.addWidget(self.button_toggle_source, alignment=Qt.AlignmentFlag.AlignTop)
+
         self.splitter = QSplitter()
         self.splitter.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.outer_widget_sub_layout.addWidget(self.splitter)
@@ -382,13 +389,26 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
     def reset_splitter_sizes(self):
         """Reset splitter sizes."""
         self.splitter.setSizes([1, 10, 1])
-        self.splitter.setCollapsible(self.splitter.indexOf(self.column_inputs), True)
+        self.splitter.setCollapsible(self.splitter.indexOf(self.column_inputs), False)
         self.splitter.setCollapsible(self.splitter.indexOf(self.column_recipients), False)
         self.splitter.setCollapsible(self.splitter.indexOf(self.column_fee), False)
         # # No stretch: this pane won't grow or shrink
         self.splitter.setStretchFactor(self.splitter.indexOf(self.column_inputs), 2)
         self.splitter.setStretchFactor(self.splitter.indexOf(self.column_recipients), 1)
         self.splitter.setStretchFactor(self.splitter.indexOf(self.column_fee), 0)
+
+    def toggle_source(self) -> None:
+        self._source_collapsed = not self._source_collapsed
+        self.column_inputs.setVisible(not self._source_collapsed)
+        self.button_toggle_source.setArrowType(
+            Qt.ArrowType.RightArrow if self._source_collapsed else Qt.ArrowType.LeftArrow
+        )
+        self.update_source_toggle_text()
+
+    def update_source_toggle_text(self) -> None:
+        text = self.tr("Show sending source") if self._source_collapsed else self.tr("Hide sending source")
+        self.button_toggle_source.setToolTip(text)
+        self.button_toggle_source.setAccessibleName(text)
 
     def dump(self) -> dict[str, Any]:
         """Dump."""
@@ -599,6 +619,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         super().updateUi()
         # translations
         self.column_inputs.updateUi()
+        self.update_source_toggle_text()
         self.column_recipients.updateUi()
         self.column_fee.updateUi()
         self.button_ok.setText(self.tr("Create"))
@@ -1666,7 +1687,8 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         )
         self.refresh_inputs()
 
-        self.column_inputs.setVisible(not tx_ui_infos.hide_entire_input_column)
+        self.button_toggle_source.setVisible(not tx_ui_infos.hide_entire_input_column)
+        self.column_inputs.setVisible(not tx_ui_infos.hide_entire_input_column and not self._source_collapsed)
         if tx_ui_infos.hide_entire_input_column:
             self.splitter.setSizes([0, 1, 1])
 

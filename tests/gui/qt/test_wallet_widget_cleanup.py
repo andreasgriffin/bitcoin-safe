@@ -196,6 +196,59 @@ def test_transaction_widget_disconnects_updates_on_close(
     fx.close()
 
 
+def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> None:
+    from bitcoin_safe.gui.qt.ui_tx.ui_tx_creator import UITx_Creator
+    from bitcoin_safe.mempool_manager import MempoolManager
+    from bitcoin_safe.pythonbdk_types import OutPoint
+    from bitcoin_safe.tx import TxUiInfos
+
+    config = ConfigForTest()
+    config.network = bdk.Network.REGTEST
+    signals = Signals()
+    fx = FX(config=config, loop_in_thread=None, update_rates=False)
+    mempool = MempoolManager(config.network_config, signals, None)
+    creator = UITx_Creator(mempool, fx, config, WalletFunctions(signals))
+    qtbot.addWidget(creator)
+    creator.resize(1200, 600)
+    creator.show()
+    qtbot.waitUntil(creator.column_inputs.isVisible)
+    qtbot.waitUntil(lambda: creator._ui_well_defined)
+
+    outpoint = OutPoint.from_str(f"{'01' * 32}:0")
+    creator.selected_outpoints.add(outpoint)
+    creator.column_inputs.checkBox_manual_coin_select.setChecked(True)
+    recipients_width = creator.column_recipients.width()
+    creator.button_toggle_source.click()
+    qtbot.waitUntil(creator.column_inputs.isHidden)
+    qtbot.waitUntil(lambda: creator.column_recipients.width() > recipients_width)
+    assert creator.selected_outpoints == {outpoint}
+    assert creator.column_inputs.checkBox_manual_coin_select.isChecked()
+    assert creator.button_toggle_source.arrowType() == Qt.ArrowType.RightArrow
+
+    creator.button_toggle_source.click()
+    qtbot.waitUntil(creator.column_inputs.isVisible)
+    assert creator.selected_outpoints == {outpoint}
+    assert creator.column_inputs.checkBox_manual_coin_select.isChecked()
+    assert creator.button_toggle_source.arrowType() == Qt.ArrowType.LeftArrow
+
+    creator.button_toggle_source.click()
+    creator.set_ui(TxUiInfos())
+    assert creator.column_inputs.isHidden()
+    assert not creator.button_toggle_source.isHidden()
+    creator.set_ui(TxUiInfos(hide_entire_input_column=True))
+    assert creator.button_toggle_source.isHidden()
+    assert creator.column_inputs.isHidden()
+    creator.set_ui(TxUiInfos())
+    assert not creator.button_toggle_source.isHidden()
+    assert creator.column_inputs.isHidden()
+    creator.button_toggle_source.click()
+    assert not creator.column_inputs.isHidden()
+
+    creator.close()
+    mempool.close()
+    fx.close()
+
+
 def test_recipients_disconnect_language_before_closing_boxes(
     qtbot: QtBot, monkeypatch: pytest.MonkeyPatch
 ) -> None:
