@@ -66,7 +66,7 @@ from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTracker
 from bitcoin_safe_lib.storage import BaseSaveableClass
 from bitcoin_safe_lib.util import fast_version, time_logger
 from bitcoin_safe_lib.util_os import webopen
-from PyQt6.QtCore import QMimeData, QModelIndex, QPoint, Qt, pyqtSignal
+from PyQt6.QtCore import QMimeData, QModelIndex, QPoint, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QBrush, QColor, QDropEvent, QFont, QIcon, QPixmap, QStandardItem
 from PyQt6.QtWidgets import (
     QAbstractItemView,
@@ -288,6 +288,15 @@ class AddressUsageStateFilter(IntEnum):
             self.FUNDED: translate("address_list", "Funded"),
             self.USED_AND_EMPTY: translate("address_list", "Used and empty"),
             self.FUNDED_OR_UNUSED: translate("address_list", "Funded or Unused"),
+        }[self]
+
+    def icon_name(self) -> str:
+        return {
+            self.ALL: "bi--funnel.svg",
+            self.UNUSED: "bi--circle.svg",
+            self.FUNDED: "bi--wallet2.svg",
+            self.USED_AND_EMPTY: "bi--dash-circle.svg",
+            self.FUNDED_OR_UNUSED: "bi--check-circle.svg",
         }[self]
 
 
@@ -1098,6 +1107,7 @@ class AddressListWithToolbar(TreeViewWithToolbar):
             self.change_button.addItem(addr_type.ui_text(), addr_type)
 
         self.used_button = QComboBox(self)
+        self.used_button.setIconSize(QSize(12, 12))
         configure_combobox_popup(self.used_button)
         self.used_button.currentIndexChanged.connect(self.address_list.set_filter_used)
         for addr_usage_state in AddressUsageStateFilter:
@@ -1169,7 +1179,7 @@ class AddressListWithToolbar(TreeViewWithToolbar):
         )
 
     def _update_filter_combobox_texts(self) -> None:
-        """Refresh translated filter labels and theme-colored type icons."""
+        """Refresh translated filter labels and theme-colored icons."""
         ColorScheme.update_from_widget(self)
         for index, addr_type in enumerate(AddressTypeFilter):
             self.change_button.setItemText(index, addr_type.ui_text())
@@ -1179,6 +1189,7 @@ class AddressListWithToolbar(TreeViewWithToolbar):
                 self.change_button.setItemIcon(index, QIcon(square))
         for index, addr_usage_state in enumerate(AddressUsageStateFilter):
             self.used_button.setItemText(index, addr_usage_state.ui_text())
+            self.used_button.setItemIcon(index, svg_tools.get_QIcon(addr_usage_state.icon_name()))
 
     def update_with_filter(self, update_filter: UpdateFilter):
         """Update with filter."""
