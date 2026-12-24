@@ -37,8 +37,11 @@ from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QWidget
 
+from bitcoin_safe.client import ProgressInfo, SyncStatus
+from bitcoin_safe.config import UserConfig
 from bitcoin_safe.gui.qt.card_base import CardBase, CardExpansionMode
-from bitcoin_safe.gui.qt.util import to_color_name
+from bitcoin_safe.gui.qt.cbf_progress_bar import CBFProgressBar
+from bitcoin_safe.gui.qt.util import get_neutral_surface_colors, to_color_name
 from bitcoin_safe.tx import short_tx_id
 
 TUTORIAL_TX_ICON_RECOGNIZED = "confirmed.svg"
@@ -89,6 +92,10 @@ class TutorialTxCard(CardBase):
         s += f"\nborder: 1px solid {to_color_name(border_color)};"
         return s
 
+    def _on_theme_change(self) -> None:
+        self.background_color = get_neutral_surface_colors().panel_background
+        super()._on_theme_change()
+
     def set_expanded(self, expanded: bool) -> None:
         super().set_expanded(expanded)
         self.refresh_style()
@@ -110,3 +117,21 @@ class TutorialTxCard(CardBase):
         self.set_clickable_header(state.clickable)
         self.set_expanded(state.expanded)
         self.setHidden(state.hidden)
+
+
+class TutorialSyncCard(TutorialTxCard):
+    def __init__(self, config: UserConfig, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.set_expansion_mode(CardExpansionMode.FIXED_COLLAPSED)
+        self.set_expanded(False)
+        self.set_icon("bi--arrow-clockwise.svg", size=(24, 24))
+        self.header_subtitle.hide()
+        self.progress_bar = CBFProgressBar(config, parent=self.header_text_widget)
+        self.progress_bar.setMinimumWidth(0)
+        self.progress_bar.enable_network_map_menu()
+        self.header_text_layout.addWidget(self.progress_bar)
+        self.hide()
+
+    def update_progress(self, progress_info: ProgressInfo) -> None:
+        self.progress_bar._set_progress_info(progress_info)
+        self.setVisible(progress_info.sync_status != SyncStatus.synced and not self.progress_bar.isHidden())
