@@ -215,4 +215,4 @@ class BitcoinQuickReceive(
 
     def updateUi(self):
         super().updateUi()
-        self.label_title.setText(self.tr("Receive addresses"))
+        self.label_title.setText(self.tr("Receive"))
