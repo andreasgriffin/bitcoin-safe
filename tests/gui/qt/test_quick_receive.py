@@ -160,12 +160,31 @@ def test_funded_address_summary_updates_for_single_category(qtbot: QtBot) -> Non
     assert widget.funded_summary.isVisible()
     assert widget.funded_receive_count.text() == "1"
     assert widget.funded_change_count.text() == "1"
+    assert widget.funded_receive_button.isVisible()
+    assert widget.funded_change_button.isVisible()
     assert widget.funded_summary.width() <= widget.scroll_area.viewport().width()
 
     wallet.get_address_balances.return_value = {"change": Balance(confirmed=50)}
     signals.updated.emit(UpdateFilter(addresses=["receive"]))
     assert widget.funded_receive_count.text() == "0"
     assert widget.funded_change_count.text() == "1"
+    assert not widget.funded_receive_button.isVisible()
+    assert widget.funded_change_button.isVisible()
+
+    wallet.get_address_balances.return_value = {"receive": Balance(confirmed=100)}
+    signals.updated.emit(UpdateFilter(addresses=["change"]))
+    assert widget.funded_receive_button.isVisible()
+    assert not widget.funded_change_button.isVisible()
+
+    wallet.get_address_balances.return_value = {}
+    signals.updated.emit(UpdateFilter(addresses=["receive"]))
+    assert not widget.funded_summary.isVisible()
+
+    wallet.get_address_balances.return_value = {"receive": Balance(confirmed=100)}
+    signals.updated.emit(UpdateFilter(addresses=["receive"]))
+    assert widget.funded_summary.isVisible()
+    assert widget.funded_receive_button.isVisible()
+    assert not widget.funded_change_button.isVisible()
 
     wallet.labels.categories.append("Business")
     signals.updated.emit(UpdateFilter())
