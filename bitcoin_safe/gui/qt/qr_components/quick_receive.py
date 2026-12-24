@@ -143,8 +143,9 @@ class ReceiveGroup(QWidget):
         self.details_button = FlatSquareButton(svg_tools.get_QIcon("bi--info-circle.svg"), button_size, self)
         self.details_button.clicked.connect(partial(self.signal_address_details_requested.emit, self.address))
         actions_layout.addWidget(self.details_button)
-        for button in (self.force_new_button, self.copy_button, self.qr_button, self.details_button):
+        for button in (self.force_new_button, self.copy_button, self.qr_button):
             button.setIconSize(QSize(20, 20))
+        self.details_button.setIconSize(QSize(16, 16))
         self.updateUi()
 
     def resizeEvent(self, a0: QResizeEvent | None) -> None:
