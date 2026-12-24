@@ -729,10 +729,11 @@ class UTXOList(MyTreeView[OutPoint]):
             category = model.data(model.index(row, self.Columns.CATEGORY))
 
             outpoint = model.data(model.index(row, self.Columns.OUTPOINT), role=MyItemDataRole.ROLE_KEY)
+            # Saved local outputs have txout data too; keep imported and unavailable inputs visible.
             if (
                 self.current_categories_filter is not None
                 and category not in self.current_categories_filter
-                and outpoint not in self.txout_dict
+                and outpoint not in self.removable_outpoints
                 and (self.spendable_outpoints is None or outpoint in self.spendable_outpoints)
             ):
                 hidden_rows.add(row)

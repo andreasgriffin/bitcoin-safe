@@ -41,7 +41,7 @@ import bdkpython as bdk
 import pytest
 from bitcoin_safe_lib.gui.qt.satoshis import Satoshis
 from bitcoin_usb.software_signer import SoftwareSigner
-from PyQt6.QtCore import QItemSelectionModel, QSignalBlocker
+from PyQt6.QtCore import QItemSelectionModel, QSignalBlocker, Qt
 from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.foreign_utxo import ForeignUtxo
@@ -54,7 +54,7 @@ from bitcoin_safe.gui.qt.ui_tx.ui_tx_viewer import UITx_Viewer
 from bitcoin_safe.gui.qt.util import ColorScheme
 from bitcoin_safe.gui.qt.utxo_list import UTXOList, UtxoListWithToolbar
 from bitcoin_safe.psbt_util import FeeInfo, InputWeight, TxWeight, read_psbt, weight_to_vsize
-from bitcoin_safe.pythonbdk_types import OutPoint, PythonUtxo, Recipient, TxOut
+from bitcoin_safe.pythonbdk_types import OutPoint, PythonUtxo, Recipient, TxInputInfo, TxOut
 from bitcoin_safe.signals import UpdateFilter, UpdateFilterReason
 from bitcoin_safe.tx import TxUiInfos
 from tests.gui.qt.helpers import Shutter, main_window_context, setup_single_sig_wallet
@@ -188,6 +188,8 @@ def test_unconfirmed_receiving_output_keeps_owning_wallet_category(
         creator.wallet_functions.get_wallets.connect(get_other, slot_name=other.id)
         try:
             creator.column_inputs.checkBox_manual_coin_select.setChecked(True)
+            # Restored drafts can include a saved output for a wallet-owned UTXO.
+            creator.initial_tx_ui_infos = TxUiInfos(inputs={outpoint: TxInputInfo(utxo)})
             creator.refresh_inputs()
             view = creator.utxo_list
             row = view.find_row_by_key(outpoint)
@@ -212,6 +214,92 @@ def test_unconfirmed_receiving_output_keeps_owning_wallet_category(
             assert model.item(row, UTXOList.Columns.WALLET_ID).text() == wallet.id
         finally:
             creator.wallet_functions.get_wallets.disconnect(get_other)
+
+
+@pytest.mark.marker_qt_2
+def test_category_click_filters_saved_local_utxos(
+    qtbot: QtBot, mytest_start_time: datetime, test_config: ConfigForTest
+) -> None:
+    shutter = Shutter(qtbot, name=f"{mytest_start_time.timestamp()}_saved_local_category_filter")
+    shutter.create_symlink(test_config=test_config)
+    with main_window_context(test_config=test_config) as main_window:
+        qt_wallet = setup_single_sig_wallet(
+            main_window, qtbot, shutter, test_config, "saved_local_category_filter", test_seeds[0]
+        )
+        wallet = qt_wallet.wallet
+        addresses = [
+            wallet.bdkwallet.reveal_next_address(bdk.KeychainKind.EXTERNAL).address for _ in range(2)
+        ]
+        assert str(addresses[0]) != str(addresses[1])
+        default_category = wallet.labels.get_default_category()
+        wallet.labels.set_addr_category(ref=str(addresses[0]), category=default_category)
+        wallet.labels.set_addr_category(ref=str(addresses[1]), category="Savings")
+        tx = transaction([bytes(address.script_pubkey().to_bytes()) for address in addresses])
+        wallet.bdkwallet.apply_unconfirmed_txs([bdk.UnconfirmedTx(tx=tx, last_seen=1)])
+        wallet.clear_cache()
+        points = [OutPoint(txid=tx.compute_txid(), vout=i) for i in range(2)]
+        txos = wallet.get_all_txos_dict()
+        assert [txos[str(point)].address for point in points] == [str(address) for address in addresses]
+        assert wallet.labels.get_category(str(addresses[0])) == default_category
+
+        creator = qt_wallet.uitx_creator
+        qt_wallet.tabs.setCurrentWidget(creator)
+        qtbot.waitUntil(creator.button_expand_source.isVisible)
+        creator.button_expand_source.click()
+        qtbot.waitUntil(creator.column_inputs.isVisible)
+        creator.set_ui(TxUiInfos(inputs={op: TxInputInfo(txos[str(op)]) for op in points}))
+        creator.column_inputs.checkBox_manual_coin_select.setChecked(True)
+        creator.category_list.force_full_ui_creation()
+
+        def click_category(
+            category: str, modifiers: Qt.KeyboardModifier = Qt.KeyboardModifier.NoModifier
+        ) -> None:
+            view = creator.category_list
+            for row in range(view.proxy.rowCount()):
+                index = view.proxy.index(row, view.key_column)
+                if index.data(MyItemDataRole.ROLE_CLIPBOARD_DATA) == category:
+                    viewport = view.viewport()
+                    assert viewport is not None
+                    qtbot.mouseClick(
+                        viewport,
+                        Qt.MouseButton.LeftButton,
+                        modifier=modifiers,
+                        pos=view.visualRect(index).center(),
+                    )
+                    return
+            pytest.fail(f"Category {category!r} not found")
+
+        def is_visible(outpoint: OutPoint) -> bool:
+            view = creator.utxo_list
+            row = view.find_row_by_key(outpoint)
+            assert row is not None
+            index = view.proxy.mapFromSource(view._source_model.index(row, view.key_column))
+            return not view.isRowHidden(index.row(), index.parent())
+
+        click_category("Savings")
+        qtbot.waitUntil(lambda: creator.utxo_list.current_categories_filter == {"Savings"})
+        default_row = creator.utxo_list.find_row_by_key(points[0])
+        assert default_row is not None
+        assert not is_visible(points[0]), (
+            creator.utxo_list._source_model.item(default_row, UTXOList.Columns.CATEGORY).text(),
+            points[0] in creator.utxo_list.spendable_outpoints,
+            points[0] in creator.utxo_list.removable_outpoints,
+            creator.utxo_list.base_hidden_rows,
+            creator.utxo_list.current_categories_filter,
+        )
+        assert is_visible(points[1])
+        creator.refresh_inputs()
+        assert not is_visible(points[0])
+        assert is_visible(points[1])
+
+        click_category(default_category)
+        qtbot.waitUntil(lambda: creator.utxo_list.current_categories_filter == {default_category})
+        assert is_visible(points[0])
+        assert not is_visible(points[1])
+
+        click_category("Savings", Qt.KeyboardModifier.ControlModifier)
+        qtbot.waitUntil(lambda: creator.utxo_list.current_categories_filter == {default_category, "Savings"})
+        assert all(is_visible(point) for point in points)
 
 
 @pytest.mark.marker_qt_2
@@ -1069,6 +1157,9 @@ def test_import_unconfirmed_payment_from_another_wallet(
             creator.utxo_list._source_model.index(row, UTXOList.Columns.OUTPOINT)
         )
         assert not creator.utxo_list.isRowHidden(index.row(), index.parent())
+        creator.utxo_list.set_filter_categories({"another category"})
+        assert not creator.utxo_list.isRowHidden(index.row(), index.parent())
+        creator.utxo_list.set_filter_categories(None)
 
         # The receiving wallet spends the unconfirmed payment and gets unconfirmed change.
         child_psbt = (
