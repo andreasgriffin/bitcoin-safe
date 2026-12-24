@@ -275,7 +275,9 @@ class QuickReceive(QWidget):
     def set_funded_address_counts(self, receive: int, change: int, visible: bool) -> None:
         self.funded_receive_count.setText(str(receive))
         self.funded_change_count.setText(str(change))
-        self.funded_summary.setVisible(visible)
+        self.funded_receive_button.setVisible(receive > 0)
+        self.funded_change_button.setVisible(change > 0)
+        self.funded_summary.setVisible(visible and (receive > 0 or change > 0))
 
     def show_category_menu_below_button(self) -> None:
         self.show_category_menu(
