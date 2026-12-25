@@ -561,6 +561,11 @@ class BdkWallet(bdk.Wallet, CacheManager):
         return super().peek_address(keychain=keychain, index=index)
 
     @instance_lru_cache(always_keep=True)
+    def peek_address_info_min(self, keychain: bdk.KeychainKind, index: int) -> AddressInfoMin:
+        """Return cached address metadata with the address converted to a string."""
+        return AddressInfoMin.from_bdk_address_info(self.peek_address(keychain=keychain, index=index))
+
+    @instance_lru_cache(always_keep=True)
     def peek_address_str(
         self,
         index: int,
@@ -1599,18 +1604,20 @@ class Wallet(BaseSaveableClass, CacheManager):
         """Return txids where change outputs exist without wallet-controlled inputs."""
 
         suspicious_txids: list[str] = []
+        address_dict = self.get_address_dict_with_peek()
 
         for fulltxdetail in self.get_dict_fulltxdetail().values():
             has_change_output = False
             for python_utxo in fulltxdetail.outputs.values():
-                if not python_utxo:
+                if not python_utxo or not python_utxo.address:
                     continue
-                if not python_utxo.address:
-                    continue
-                address_info = self.is_my_address_with_peek(python_utxo.address)
+                address_info = address_dict.get(python_utxo.address)
                 if not address_info:
                     continue
-                self.advance_tip_if_necessary(is_change=address_info.is_change(), target=address_info.index)
+                if self.advance_tip_if_necessary(
+                    is_change=address_info.is_change(), target=address_info.index
+                ):
+                    address_dict = self.get_address_dict_with_peek()
                 if address_info.is_change():
                     has_change_output = True
                     break
@@ -1620,12 +1627,9 @@ class Wallet(BaseSaveableClass, CacheManager):
 
             has_wallet_input = False
             for python_utxo in fulltxdetail.inputs.values():
-                if not python_utxo:
+                if not python_utxo or not python_utxo.address:
                     continue
-                if not python_utxo.address:
-                    continue
-                address_info = self.is_my_address_with_peek(python_utxo.address)
-                if address_info:
+                if python_utxo.address in address_dict:
                     has_wallet_input = True
                     break
 
@@ -1636,9 +1640,9 @@ class Wallet(BaseSaveableClass, CacheManager):
 
     def transaction_related_to_my_addresses(self, transaction: bdk.Transaction) -> bool:
         """Return True if the transaction involves wallet addresses."""
-        addresses = self.get_addresses()
+        addresses = set(self.get_addresses())
         for tx_addresses in self.list_tx_addresses(transaction).values():
-            if set(addresses).intersection(set([a for a in tx_addresses if a])):
+            if any(a in addresses for a in tx_addresses if a):
                 return True
 
         return False
@@ -1891,18 +1895,19 @@ class Wallet(BaseSaveableClass, CacheManager):
     def get_all_txos_dict(self, include_not_mine=False) -> dict[str, PythonUtxo]:
         "Returns {str(outpoint) : python_utxo}"
         dict_fulltxdetail = self.get_dict_fulltxdetail()
-        my_addresses = self.get_addresses()
+        my_addresses = set() if include_not_mine else set(self.get_addresses())
 
         txos: dict[str, PythonUtxo] = {}
         for fulltxdetail in dict_fulltxdetail.values():
             for python_utxo in fulltxdetail.outputs.values():
                 if include_not_mine or (python_utxo.address in my_addresses):
-                    if str(python_utxo.outpoint) in txos:
+                    outpoint_str = str(python_utxo.outpoint)
+                    if outpoint_str in txos:
                         logger.error(
-                            f"{str(python_utxo.outpoint)} already present in txos, "
+                            f"{outpoint_str} already present in txos, "
                             "meaning dict_fulltxdetail has outpoints occuring multiple times"
                         )
-                    txos[str(python_utxo.outpoint)] = python_utxo
+                    txos[outpoint_str] = python_utxo
         return txos
 
     def get_all_utxos(self, include_not_mine=False) -> list[PythonUtxo]:
@@ -2173,15 +2178,11 @@ class Wallet(BaseSaveableClass, CacheManager):
             address_infos = self._get_addresses_infos(is_change=_is_change)
             addresses.update({address_info.address: address_info for address_info in address_infos})
             tip = address_infos[-1].index if address_infos else 0
+            keychain = AddressInfoMin.is_change_to_keychain(is_change=_is_change)
 
             for index in range(tip + 1, tip + 1 + _peek_ahead):
-                address_info = self.bdkwallet.peek_address(
-                    keychain=AddressInfoMin.is_change_to_keychain(is_change=_is_change), index=index
-                )
-                address = str(address_info.address)
-                addresses[address] = AddressInfoMin(
-                    address=address, index=address_info.index, keychain=address_info.keychain
-                )
+                address_info = self.bdkwallet.peek_address_info_min(keychain=keychain, index=index)
+                addresses[address_info.address] = address_info
         logger.debug(f"{self.id} get_address_dict_with_peek  in {time() - start_time}s")
         return addresses
 

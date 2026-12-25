@@ -3080,6 +3080,8 @@ class MainWindow(UnlockableMainWindow):
         """Remove qt wallet."""
         if not qt_wallet:
             return
+        self.close_address_dialogs_of_wallet(wallet_id=qt_wallet.wallet.id)
+        qt_wallet.save()
         for root in self.tab_wallets.roots:
             if root.data == qt_wallet:
                 root.removeNode()
@@ -3089,8 +3091,6 @@ class MainWindow(UnlockableMainWindow):
 
         if self.last_qtwallet == qt_wallet:
             self.last_qtwallet = None
-        self.close_address_dialogs_of_wallet(wallet_id=qt_wallet.wallet.id)
-        qt_wallet.save()
         qt_wallet.close()
         QTWallet.remove_lockfile(wallet_file_path=Path(qt_wallet.file_path))
         self.p2p_listening_update_lists(UpdateFilter())
@@ -3153,7 +3153,6 @@ class MainWindow(UnlockableMainWindow):
                 return
 
             logger.info(f"Closing wallet {tab_data.wallet.id}")
-            self.save_qt_wallet(tab_data)
             self._remove_qt_wallet(tab_data)
         elif isinstance(tab_data, QTProtoWallet):
             tab_data.close()

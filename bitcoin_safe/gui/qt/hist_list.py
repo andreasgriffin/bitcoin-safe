@@ -493,9 +493,11 @@ class HistList(MyTreeView[str]):
         items: list[QStandardItem],
         tx: TransactionDetails,
         wallet: Wallet,
+        now: datetime | None = None,
+        current_height: int | None = None,
     ) -> None:
-        now = datetime.now()
-        current_height = wallet.get_height()
+        now = now if now is not None else datetime.now()
+        current_height = current_height if current_height is not None else wallet.get_height()
         nlocktime = tx.transaction.lock_time()
         tx_date_time_estimated = tx.get_datetime(
             fallback_timestamp=now.timestamp(),
@@ -517,7 +519,12 @@ class HistList(MyTreeView[str]):
         )
 
     def _init_row(
-        self, wallet: Wallet, tx: TransactionDetails, status_sort_index: int, old_balance: int
+        self,
+        wallet: Wallet,
+        tx: TransactionDetails,
+        status_sort_index: int,
+        old_balance: int,
+        dict_fulltxdetail: dict[str, Any] | None = None,
     ) -> tuple[list[QStandardItem], int]:
         """
 
@@ -532,7 +539,10 @@ class HistList(MyTreeView[str]):
 
         # calculate the amount
         if self.address_domain:
-            fulltxdetail = wallet.get_dict_fulltxdetail().get(tx.txid)
+            fulltxdetails = (
+                dict_fulltxdetail if dict_fulltxdetail is not None else wallet.get_dict_fulltxdetail()
+            )
+            fulltxdetail = fulltxdetails.get(tx.txid)
             assert fulltxdetail, f"Could not find the transaction for {tx.txid}"
             amount = fulltxdetail.sum_outputs(self.address_domain) - fulltxdetail.sum_inputs(
                 self.address_domain
@@ -584,12 +594,17 @@ class HistList(MyTreeView[str]):
 
         num_shown = 0
         self.balance = 0
+        now = datetime.now()
         for wallet in self.wallets:
             txid_domain: set[str] | None = None
+            dict_fulltxdetail: dict[str, Any] | None = None
             if self.address_domain:
                 txid_domain = set()
                 for address in self.address_domain:
                     txid_domain = txid_domain.union(wallet.get_involved_txids(address))
+                dict_fulltxdetail = wallet.get_dict_fulltxdetail()
+            current_height = wallet.get_height()
+            default_category = wallet.labels.get_default_category()
 
             # always take sorted_delta_list_transactions().new as a start because it is correctly sorted
             for i, tx in enumerate(wallet.sorted_delta_list_transactions()):
@@ -597,33 +612,56 @@ class HistList(MyTreeView[str]):
                     if tx.txid not in txid_domain:
                         continue
 
-                items, amount = self._init_row(wallet, tx, i, self.balance)
+                items, amount = self._init_row(
+                    wallet, tx, i, self.balance, dict_fulltxdetail=dict_fulltxdetail
+                )
                 self.balance += amount
 
                 num_shown += 1
                 # add item
                 count = self._source_model.rowCount()
                 self._source_model.insertRow(count, items)
-                self.refresh_row(tx.txid, count)
+                self.refresh_row(
+                    tx.txid,
+                    count,
+                    wallet=wallet,
+                    tx=tx,
+                    current_height=current_height,
+                    now=now,
+                    default_category=default_category,
+                )
 
         super().update_content()
         self._after_update_content()
 
-    def refresh_row(self, key: str, row: int) -> None:
+    def refresh_row(
+        self,
+        key: str,
+        row: int,
+        wallet: Wallet | None = None,
+        tx: TransactionDetails | None = None,
+        current_height: int | None = None,
+        now: datetime | None = None,
+        default_category: str | None = None,
+    ) -> None:
         """Refresh row."""
         assert row is not None
-        wallet = self.get_wallet(txid=key)
+        wallet = wallet if wallet is not None else self.get_wallet(txid=key)
         if not wallet:
             return
-        if not (tx := wallet.get_tx(txid=key)):
+        if tx is None and not (tx := wallet.get_tx(txid=key)):
             return
+        current_height = current_height if current_height is not None else wallet.get_height()
+        default_category = (
+            default_category if default_category is not None else wallet.labels.get_default_category()
+        )
         # STATUS = enum.auto()
         # CATEGORIES = enum.auto()
         # LABEL = enum.auto()
 
         label = wallet.get_label_for_txid(tx.txid)
         categories = wallet.get_categories_for_txid(tx.txid)
-        categories_without_default = set(categories) - set([wallet.labels.get_default_category()])
+        categories_without_default = set(categories) - {default_category}
         category = (
             list(categories_without_default)[0]
             if categories_without_default
@@ -636,7 +674,7 @@ class HistList(MyTreeView[str]):
         status_text = ""
         if tx.chain_position.is_confirmed():
             status_text = (
-                tx.get_datetime(current_height=wallet.get_height()).astimezone().strftime("%Y-%m-%d %H:%M")
+                tx.get_datetime(current_height=current_height).astimezone().strftime("%Y-%m-%d %H:%M")
             )
         else:
             if status.is_in_mempool():
@@ -672,7 +710,7 @@ class HistList(MyTreeView[str]):
         item[self.Columns.CATEGORIES].setIcon(
             create_category_circle(category_color(category)) if category else QIcon()
         )
-        self._set_locktime_items(item, tx, wallet)
+        self._set_locktime_items(item, tx, wallet, now=now, current_height=current_height)
 
     def create_menu(self, position: QPoint) -> Menu:
         """Create menu."""

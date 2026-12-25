@@ -40,6 +40,9 @@ info "downloading some dependencies."
 download_if_not_exist "$BUILD_CACHEDIR/functions.sh" "https://raw.githubusercontent.com/AppImage/pkg2appimage/$PKG2APPIMAGE_COMMIT/functions.sh"
 verify_hash "$BUILD_CACHEDIR/functions.sh" "8f67711a28635b07ce539a9b083b8c12d5488c00003d6d726c7b134e553220ed"
 
+download_if_not_exist "$BUILD_CACHEDIR/excludelist" "https://raw.githubusercontent.com/AppImageCommunity/pkg2appimage/$PKG2APPIMAGE_COMMIT/excludelist"
+verify_hash "$BUILD_CACHEDIR/excludelist" "c083e05af5f82554732bfff5c93023cb403b799152b87d80a493dc5408ce048b"
+
 download_if_not_exist "$BUILD_CACHEDIR/appimagetool" "https://github.com/AppImage/appimagetool/releases/download/1.9.0/appimagetool-x86_64.AppImage"
 verify_hash "$BUILD_CACHEDIR/appimagetool" "46fdd785094c7f6e545b61afcfb0f3d98d8eab243f644b4b17698c01d06083d1"
 
@@ -147,6 +150,8 @@ cp "$CONTRIB_APPIMAGE/apprun.sh" "$APPDIR/AppRun"
 info "finalizing AppDir."
 (
     export PKG2AICOMMIT="$PKG2APPIMAGE_COMMIT"
+    # The upstream helper otherwise fetches this list silently and ignores download errors.
+    export STATIC_FILES="$BUILD_CACHEDIR"
     . "$BUILD_CACHEDIR/functions.sh"
 
     cd "$APPDIR"

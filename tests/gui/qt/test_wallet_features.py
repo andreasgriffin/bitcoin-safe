@@ -431,9 +431,13 @@ def test_wallet_features_multisig(
 
             menu_action_rename_wallet()
 
+            qt_wallet.address_node.select()
             address_list = qt_wallet.address_list
+            qtbot.waitUntil(address_list.isVisible)
             address_count = address_list._source_model.rowCount()
-            qt_wallet.address_list_with_toolbar.on_create_address()
+            create_address_button = qt_wallet.address_list_with_toolbar.button_create_address
+            assert create_address_button.isEnabled()
+            create_address_button.click()
             qtbot.waitUntil(lambda: address_list._source_model.rowCount() == address_count + 1)
             assert wallet_name in qt_wallet.wallet_functions.wallet_signals
             assert old_wallet_name not in qt_wallet.wallet_functions.wallet_signals

@@ -446,10 +446,38 @@ class SidebarNode[TT](QFrame):
         if focus and (node.stack is not None or node._ensure_stack_link()):
             node.select()
 
-    def _detach_from_stack(self) -> None:
-        """Detach this subtree from the current stack without destroying its children."""
+    def _collect_subtree_widgets(self) -> set[QWidget]:
+        widgets: set[QWidget] = set()
+        if self.widget is not None:
+            widgets.add(self.widget)
         for child in self.child_nodes:
-            child._detach_from_stack()
+            widgets.update(child._collect_subtree_widgets())
+        return widgets
+
+    def _detach_from_stack(self, _is_subtree_root: bool = True) -> None:
+        """Detach this subtree from the current stack without destroying its children."""
+        current_widget: QWidget | None = None
+        if _is_subtree_root and self.stack is not None:
+            subtree_widgets = self._collect_subtree_widgets()
+            current_widget = self.stack.currentWidget()
+            if current_widget in subtree_widgets:
+                # Switch away to a widget outside this subtree before removing widgets so
+                # QStackedWidget does not promote (and showEvent-rebuild) a sibling tab
+                # that is about to be detached too.
+                for i in range(self.stack.count()):
+                    candidate = self.stack.widget(i)
+                    if candidate is not None and candidate not in subtree_widgets:
+                        self.stack.setCurrentWidget(candidate)
+                        current_widget = candidate
+                        break
+        deferred_children: list[SidebarNode[TT]] = []
+        for child in self.child_nodes:
+            if current_widget is not None and current_widget in child._collect_subtree_widgets():
+                deferred_children.append(child)
+            else:
+                child._detach_from_stack(_is_subtree_root=False)
+        for child in deferred_children:
+            child._detach_from_stack(_is_subtree_root=False)
         if self.widget and self.stack and self.stack.indexOf(self.widget) != -1:
             self.stack.removeWidget(self.widget)
         self.stack = None

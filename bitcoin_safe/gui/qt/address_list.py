@@ -696,13 +696,23 @@ class AddressList(MyTreeView[str]):
         self._source_model.clear()
         self.update_headers(self.get_headers())
         for wallet in self.wallets.values():
+            dict_fulltxdetail = wallet.get_dict_fulltxdetail()
             for address in wallet.get_addresses():
-                self.append_address(wallet, address)
+                self.append_address(
+                    wallet,
+                    address,
+                    dict_fulltxdetail=dict_fulltxdetail,
+                )
 
         self._after_update_content()
         super().update_content()
 
-    def append_address(self, wallet: Wallet, address: str) -> None:
+    def append_address(
+        self,
+        wallet: Wallet,
+        address: str,
+        dict_fulltxdetail: dict[str, Any] | None = None,
+    ) -> None:
         """Append address."""
         labels = [""] * len(self.Columns)
         labels[self.Columns.ADDRESS] = address
@@ -743,13 +753,24 @@ class AddressList(MyTreeView[str]):
         # add item
         count = self._source_model.rowCount()
         self._source_model.insertRow(count, item)
-        self.refresh_row(address, count)
+        self.refresh_row(
+            address,
+            count,
+            wallet=wallet,
+            dict_fulltxdetail=dict_fulltxdetail,
+        )
 
-    def refresh_row(self, key: str, row: int) -> None:
+    def refresh_row(
+        self,
+        key: str,
+        row: int,
+        wallet: Wallet | None = None,
+        dict_fulltxdetail: dict[str, Any] | None = None,
+    ) -> None:
         """Refresh row."""
         assert row is not None
         address = key
-        wallet = self.get_wallet(row)
+        wallet = wallet if wallet is not None else self.get_wallet(row)
         if not wallet:
             return
 
@@ -757,11 +778,14 @@ class AddressList(MyTreeView[str]):
         category = wallet.labels.get_category(address)
 
         txids = wallet.get_involved_txids(address)
-        fulltxdetails = [wallet.get_dict_fulltxdetail().get(txid) for txid in txids]
+        fulltxdetails_dict = (
+            dict_fulltxdetail if dict_fulltxdetail is not None else wallet.get_dict_fulltxdetail()
+        )
+        fulltxdetails = [fulltxdetails_dict.get(txid) for txid in txids]
         txs_involed = [fulltxdetail.tx for fulltxdetail in fulltxdetails if fulltxdetail]
 
         statuses = [TxStatus.from_wallet(tx.txid, wallet) for tx in txs_involed]
-        min_status = sorted(statuses, key=lambda status: status.sort_id())[0] if statuses else None
+        min_status = min(statuses, key=lambda status: status.sort_id(), default=None)
         icon_path = sort_id_to_icon(min_status.sort_id()) if min_status else None
         num = len(txs_involed)
 

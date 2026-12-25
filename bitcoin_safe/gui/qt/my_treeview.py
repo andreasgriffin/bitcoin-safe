@@ -1557,7 +1557,8 @@ class MyTreeView[T](QTreeView, BaseSaveableClass):
         self._restore_selection()
 
         for hidden_column in self.hidden_columns_enum:
-            self.hideColumn(hidden_column.value)
+            if not self.isColumnHidden(hidden_column.value):
+                self.hideColumn(hidden_column.value)
 
         # this MUST be after the selection,
         # such that on_selection_change is not triggered

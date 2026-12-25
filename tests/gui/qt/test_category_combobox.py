@@ -47,6 +47,10 @@ def test_manage_categories_preserves_filter(qtbot: QtBot, category_count: int) -
     core = CategoryCore(wallet=Mock(spec=Wallet), signals=Signals(), wallet_signals=wallet_signals)
     combo = CategoryComboBox(core)
     qtbot.addWidget(combo)
+    assert combo.count() == 0
+    combo.show()
+    qtbot.waitUntil(combo.isVisible)
+    assert combo.count() == category_count + 3
     if category_count == 2:
         combo.setCurrentIndex(2)
         combo.activated[int].emit(2)

@@ -34,6 +34,7 @@ from typing import cast
 
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTracker
 from PyQt6.QtCore import QSignalBlocker, pyqtSignal
+from PyQt6.QtGui import QShowEvent
 from PyQt6.QtWidgets import QComboBox
 
 from bitcoin_safe.category_info import CategoryInfo
@@ -57,19 +58,29 @@ class CategoryComboBox(QComboBox):
     MANAGE_CATEGORIES_DATA = object()
     manage_categories_requested = cast(SignalProtocol[[]], pyqtSignal())
 
-    def __init__(self, category_core: CategoryCore | None = None, parent=None):
+    def __init__(
+        self,
+        category_core: CategoryCore | None = None,
+        parent=None,
+    ):
         """Initialize instance."""
         super().__init__(parent=parent)
         configure_combobox_popup(self)
         self._last_valid_index = -1
+        self._pending_update = False
         self.signnal_tracker = SignalTracker()
         self.set_category_core(category_core=category_core)
 
         # catch only user‐driven changes
         self.activated[int].connect(self._on_activated)
-        self.update_content()
 
         # signals
+
+    def showEvent(self, e: QShowEvent | None) -> None:
+        """Populate deferred categories when first shown."""
+        super().showEvent(e)
+        if self._pending_update:
+            self.update_content()
 
     def set_category_core(self, category_core: CategoryCore | None):
         """Set category core."""
@@ -91,7 +102,7 @@ class CategoryComboBox(QComboBox):
 
     def on_wallet_updated(self, update_filter: UpdateFilter):
         """On wallet updated."""
-        if not self.category_core:
+        if not self.category_core or self._pending_update:
             return
         my_categories = [info.category for info in self._get_category_infos()]
 
@@ -108,6 +119,10 @@ class CategoryComboBox(QComboBox):
         """Rebuild the list and reset to first real category."""
         if not self.category_core:
             return
+        if not self.isVisible():
+            self._pending_update = True
+            return
+        self._pending_update = False
         with QSignalBlocker(self):
             self.clear()
 
