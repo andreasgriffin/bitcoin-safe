@@ -76,14 +76,7 @@ repos:
     hooks:
       - id: pyright
         name: Pyright Type Check (npm install -g pyright)
-        entry: >-
-          bash -c 'if command -v pyright >/dev/null; then
-          systemd-run --user --scope --quiet
-          -p MemoryHigh=1400M
-          -p MemoryMax=1600M
-          -p MemorySwapMax=0
-          pyright --threads 3 "$@";
-          else echo "pyright not installed, skipping..."; exit 0; fi' --
+        entry: bash tools/run_pyright.sh
         language: system
         types: [python]
         require_serial: true
