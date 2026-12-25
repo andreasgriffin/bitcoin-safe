@@ -235,6 +235,17 @@ jobs:
         run: |
           LOG_PATH="$HOME/Library/Application Support/bitcoin_safe/bitcoin_safe.log"
           echo "Checking startup log at $LOG_PATH..." | tee -a test_dmg.log
+          # The screenshots do not guarantee startup has finished on a busy runner.
+          for i in $(seq 1 120); do
+            if [ -f "$LOG_PATH" ] && grep -q "mainwindow showevent" "$LOG_PATH"; then
+              break
+            fi
+            if ! pgrep -f "run_Bitcoin_Safe" >/dev/null; then
+              echo "Application exited before the main window appeared." | tee -a test_dmg.log
+              break
+            fi
+            sleep 1
+          done
           if ! grep -q "zxingcpp could be loaded successfully" "$LOG_PATH"; then
             echo "Error: 'zxingcpp could be loaded successfully' not found in bitcoin_safe.log" | tee -a test_dmg.log
             exit 1
