@@ -31,11 +31,14 @@ from __future__ import annotations
 
 import logging
 
+import bdkpython as bdk
 import pytest
 from bip32_descriptors.bip32.key_origin import BIP32KeyOrigin
+from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
 from btclib.tx import TxOut as BtclibTxOut
 from btclib_wallet.psbt import PsbtIn
 
+from bitcoin_safe.persister.serialize_persistence import SerializePersistence
 from bitcoin_safe.signals import Signals, WalletFunctions
 from bitcoin_safe.wallet import Wallet, WalletInputsInconsistentError, get_wallet_for_psbt_input
 
@@ -369,6 +372,49 @@ def test_correct_addresses(test_config: TestConfig) -> None:
     wallet.get_address(force_new=True, is_change=True)
     wallet.clear_cache()
     assert wallet.get_change_addresses()[1] == "bcrt1qgdv8n5mnwtat2ffku0m4swmcy7jmpgv4afz7rd"
+
+
+def test_peek_address_cache_follows_bdk_wallet(test_config: TestConfig, loop_in_thread: LoopInThread) -> None:
+    first_proto = create_multisig_protowallet(
+        threshold=1, signers=1, key_origins=["m/84h/1h/0h"], network=test_config.network
+    )
+    second_proto = create_multisig_protowallet(
+        threshold=1, signers=1, key_origins=["m/84h/1h/1h"], network=test_config.network
+    )
+    wallet = Wallet.from_protowallet(first_proto, config=test_config, loop_in_thread=loop_in_thread)
+    other = Wallet.from_protowallet(second_proto, config=test_config, loop_in_thread=loop_in_thread)
+
+    keychain = bdk.KeychainKind.EXTERNAL
+    info = wallet.bdkwallet.peek_address_info_min(keychain=keychain, index=2)
+    bdk_info = wallet.bdkwallet.peek_address(keychain=keychain, index=2)
+    assert isinstance(bdk_info, bdk.AddressInfo)
+    assert (info.address, info.index, info.keychain) == (str(bdk_info.address), 2, keychain)
+    assert wallet.get_address_dict_with_peek(2, 2)[info.address] is info
+    change = wallet.bdkwallet.peek_address_info_min(keychain=bdk.KeychainKind.INTERNAL, index=2)
+    assert change.address != info.address
+    assert wallet.get_address_dict_with_peek(2, 2)[change.address] is change
+
+    wallet.clear_cache()
+    assert wallet.get_address_dict_with_peek(2, 2)[info.address] is info
+    wallet.clear_cache(clear_always_keep=True)
+    refreshed = wallet.bdkwallet.peek_address_info_min(keychain=keychain, index=2)
+    assert refreshed is not info
+    assert refreshed.address == info.address
+
+    restored = Wallet.from_dump(
+        wallet.dump(), class_kwargs={"Wallet": {"config": test_config, "loop_in_thread": loop_in_thread}}
+    )
+    restored_info = restored.bdkwallet.peek_address_info_min(keychain=keychain, index=2)
+    assert restored_info.address == info.address
+    assert restored_info is not refreshed
+    assert restored.bdkwallet.peek_address_info_min(keychain=keychain, index=2) is restored_info
+
+    wallet.serialize_persistence = SerializePersistence()
+    wallet.create_bdkwallet(other.multipath_descriptor)
+    wallet.clear_cache()
+    replacement = wallet.bdkwallet.peek_address_info_min(keychain=keychain, index=2)
+    assert replacement.address != info.address
+    assert wallet.get_address_dict_with_peek(2, 2)[replacement.address] is replacement
 
 
 def test_inconsistent_key_origins(test_config: TestConfig) -> None:

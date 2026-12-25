@@ -561,6 +561,11 @@ class BdkWallet(bdk.Wallet, CacheManager):
         return super().peek_address(keychain=keychain, index=index)
 
     @instance_lru_cache(always_keep=True)
+    def peek_address_info_min(self, keychain: bdk.KeychainKind, index: int) -> AddressInfoMin:
+        """Return cached address metadata with the address converted to a string."""
+        return AddressInfoMin.from_bdk_address_info(self.peek_address(keychain=keychain, index=index))
+
+    @instance_lru_cache(always_keep=True)
     def peek_address_str(
         self,
         index: int,
@@ -2162,15 +2167,6 @@ class Wallet(BaseSaveableClass, CacheManager):
             for keychain, index in address_derivations(simple_input)
         )
 
-    @instance_lru_cache(always_keep=True)
-    def _peek_address_info_min(self, is_change: bool, index: int) -> AddressInfoMin:
-        address_info = self.bdkwallet.peek_address(
-            keychain=AddressInfoMin.is_change_to_keychain(is_change=is_change), index=index
-        )
-        return AddressInfoMin(
-            address=str(address_info.address), index=address_info.index, keychain=address_info.keychain
-        )
-
     @instance_lru_cache()
     def get_address_dict_with_peek(
         self, peek_receive_ahead: int = 1000, peek_change_ahead: int = 1000
@@ -2182,9 +2178,10 @@ class Wallet(BaseSaveableClass, CacheManager):
             address_infos = self._get_addresses_infos(is_change=_is_change)
             addresses.update({address_info.address: address_info for address_info in address_infos})
             tip = address_infos[-1].index if address_infos else 0
+            keychain = AddressInfoMin.is_change_to_keychain(is_change=_is_change)
 
             for index in range(tip + 1, tip + 1 + _peek_ahead):
-                address_info = self._peek_address_info_min(is_change=_is_change, index=index)
+                address_info = self.bdkwallet.peek_address_info_min(keychain=keychain, index=index)
                 addresses[address_info.address] = address_info
         logger.debug(f"{self.id} get_address_dict_with_peek  in {time() - start_time}s")
         return addresses
