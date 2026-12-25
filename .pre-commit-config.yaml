@@ -79,8 +79,8 @@ repos:
         entry: >-
           bash -c 'if command -v pyright >/dev/null; then
           systemd-run --user --scope --quiet
-          -p MemoryHigh=1300M
-          -p MemoryMax=1500M
+          -p MemoryHigh=1400M
+          -p MemoryMax=1600M
           -p MemorySwapMax=0
           pyright --threads 3 "$@";
           else echo "pyright not installed, skipping..."; exit 0; fi' --
