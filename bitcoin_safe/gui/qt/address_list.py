@@ -1113,7 +1113,7 @@ class AddressListWithToolbar(TreeViewWithToolbar):
         self.button_create_address.clicked.connect(self.on_create_address)
         self.button_create_address_label = QLabel()
 
-        self.category_combobox = CategoryComboBox(category_core=self.category_core, defer_when_hidden=True)
+        self.category_combobox = CategoryComboBox(category_core=self.category_core)
         self.snapshot_menu: LabelSnapshotMenu | None = None
 
         self.create_layout()

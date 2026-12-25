@@ -62,13 +62,11 @@ class CategoryComboBox(QComboBox):
         self,
         category_core: CategoryCore | None = None,
         parent=None,
-        defer_when_hidden: bool = False,
     ):
         """Initialize instance."""
         super().__init__(parent=parent)
         configure_combobox_popup(self)
         self._last_valid_index = -1
-        self._defer_when_hidden = defer_when_hidden
         self._pending_update = False
         self.signnal_tracker = SignalTracker()
         self.set_category_core(category_core=category_core)
@@ -121,7 +119,7 @@ class CategoryComboBox(QComboBox):
         """Rebuild the list and reset to first real category."""
         if not self.category_core:
             return
-        if self._defer_when_hidden and not self.isVisible():
+        if not self.isVisible():
             self._pending_update = True
             return
         self._pending_update = False
