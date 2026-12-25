@@ -68,6 +68,21 @@ def test_merge_gate_accepts_success_and_intentional_test_skip(tmp_path: Path) ->
     assert run_gate(tmp_path, {"BASE_REF": "other"}).returncode == 1
 
 
+def test_merge_gate_accepts_reproducibility_skip_without_label(tmp_path: Path) -> None:
+    completed = run_gate(tmp_path, {"REPRO_REQUIRED": "false", "REPRO_RESULT": "skipped"})
+    assert completed.returncode == 0
+    assert "Build-Relevant label is absent" in completed.stdout
+
+
+@pytest.mark.parametrize("result", ["success", "failure", "cancelled", ""])
+def test_merge_gate_blocks_unexpected_reproducibility_result_without_label(
+    tmp_path: Path, result: str
+) -> None:
+    completed = run_gate(tmp_path, {"REPRO_REQUIRED": "false", "REPRO_RESULT": result})
+    assert completed.returncode == 1
+    assert "blocking" in completed.stdout
+
+
 def run_gate(tmp_path: Path, overrides: dict[str, str]) -> subprocess.CompletedProcess[str]:
     workflow = yaml.safe_load(Path(".github/workflows/merge-gate.yml").read_text())
     script = workflow["jobs"]["merge-gate"]["steps"][0]["run"]
@@ -75,6 +90,7 @@ def run_gate(tmp_path: Path, overrides: dict[str, str]) -> subprocess.CompletedP
         "BUILD_RESULT": "success",
         "TEST_RESULT": "success",
         "REPRO_RESULT": "success",
+        "REPRO_REQUIRED": "true",
         "BASE_REF": "main",
         "GITHUB_STEP_SUMMARY": str(tmp_path / "summary"),
     }
