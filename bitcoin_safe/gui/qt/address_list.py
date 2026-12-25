@@ -695,7 +695,6 @@ class AddressList(MyTreeView[str]):
 
         self._source_model.clear()
         self.update_headers(self.get_headers())
-        icon_cache: dict[str | None, QIcon] = {}
         for wallet in self.wallets.values():
             dict_fulltxdetail = wallet.get_dict_fulltxdetail()
             for address in wallet.get_addresses():
@@ -703,7 +702,6 @@ class AddressList(MyTreeView[str]):
                     wallet,
                     address,
                     dict_fulltxdetail=dict_fulltxdetail,
-                    icon_cache=icon_cache,
                 )
 
         self._after_update_content()
@@ -714,7 +712,6 @@ class AddressList(MyTreeView[str]):
         wallet: Wallet,
         address: str,
         dict_fulltxdetail: dict[str, Any] | None = None,
-        icon_cache: dict[str | None, QIcon] | None = None,
     ) -> None:
         """Append address."""
         labels = [""] * len(self.Columns)
@@ -761,7 +758,6 @@ class AddressList(MyTreeView[str]):
             count,
             wallet=wallet,
             dict_fulltxdetail=dict_fulltxdetail,
-            icon_cache=icon_cache,
         )
 
     def refresh_row(
@@ -770,7 +766,6 @@ class AddressList(MyTreeView[str]):
         row: int,
         wallet: Wallet | None = None,
         dict_fulltxdetail: dict[str, Any] | None = None,
-        icon_cache: dict[str | None, QIcon] | None = None,
     ) -> None:
         """Refresh row."""
         assert row is not None
@@ -792,13 +787,6 @@ class AddressList(MyTreeView[str]):
         statuses = [TxStatus.from_wallet(tx.txid, wallet) for tx in txs_involed]
         min_status = min(statuses, key=lambda status: status.sort_id(), default=None)
         icon_path = sort_id_to_icon(min_status.sort_id()) if min_status else None
-        if icon_cache is not None:
-            status_icon = icon_cache.get(icon_path)
-            if status_icon is None:
-                status_icon = svg_tools.get_QIcon(icon_path)
-                icon_cache[icon_path] = status_icon
-        else:
-            status_icon = svg_tools.get_QIcon(icon_path)
         num = len(txs_involed)
 
         balance = wallet.get_addr_balance(address).total
@@ -838,7 +826,7 @@ class AddressList(MyTreeView[str]):
         items[self.Columns.NUM_TXS].setData(
             min_status.sort_id() if min_status else -1, MyItemDataRole.ROLE_SORT_ORDER
         )
-        items[self.Columns.NUM_TXS].setIcon(status_icon)
+        items[self.Columns.NUM_TXS].setIcon(svg_tools.get_QIcon(icon_path))
 
         # calculated_width = QFontMetrics(self.font()).horizontalAdvance(balance_text)
         # current_width = self.header().sectionSize(self.Columns.ADDRESS)

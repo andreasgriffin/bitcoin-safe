@@ -595,7 +595,6 @@ class HistList(MyTreeView[str]):
         num_shown = 0
         self.balance = 0
         now = datetime.now()
-        icon_cache: dict[str, QIcon] = {}
         for wallet in self.wallets:
             txid_domain: set[str] | None = None
             dict_fulltxdetail: dict[str, Any] | None = None
@@ -630,7 +629,6 @@ class HistList(MyTreeView[str]):
                     current_height=current_height,
                     now=now,
                     default_category=default_category,
-                    icon_cache=icon_cache,
                 )
 
         super().update_content()
@@ -645,7 +643,6 @@ class HistList(MyTreeView[str]):
         current_height: int | None = None,
         now: datetime | None = None,
         default_category: str | None = None,
-        icon_cache: dict[str, QIcon] | None = None,
     ) -> None:
         """Refresh row."""
         assert row is not None
@@ -697,15 +694,6 @@ class HistList(MyTreeView[str]):
         else:
             status_tooltip = status_text
 
-        icon_name = sort_id_to_icon(status.sort_id())
-        if icon_cache is not None:
-            status_icon = icon_cache.get(icon_name)
-            if status_icon is None:
-                status_icon = svg_tools.get_QIcon(icon_name)
-                icon_cache[icon_name] = status_icon
-        else:
-            status_icon = svg_tools.get_QIcon(icon_name)
-
         _item = [self._source_model.item(row, col) for col in self.Columns]
         item = [entry for entry in _item if entry]
         item[self.key_column].setData(
@@ -713,7 +701,7 @@ class HistList(MyTreeView[str]):
         )
         item[self.Columns.STATUS].setText(status_text)
         item[self.Columns.STATUS].setData(status_text, MyItemDataRole.ROLE_CLIPBOARD_DATA)
-        item[self.Columns.STATUS].setIcon(status_icon)
+        item[self.Columns.STATUS].setIcon(svg_tools.get_QIcon(sort_id_to_icon(status.sort_id())))
         item[self.Columns.STATUS].setToolTip(status_tooltip)
         item[self.Columns.LABEL].setText(label)
         item[self.Columns.LABEL].setData(label, MyItemDataRole.ROLE_CLIPBOARD_DATA)
