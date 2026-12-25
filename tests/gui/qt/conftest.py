@@ -30,15 +30,62 @@
 from __future__ import annotations
 
 import datetime
+import json
 import os
 import platform
+from collections.abc import Generator
+from unittest.mock import patch
 
 import pytest
+from bitcoin_safe_lib.storage import Storage
 
 from bitcoin_safe.constants import MIN_RELAY_FEE
+from bitcoin_safe.gui.qt.main import MainWindow
+from bitcoin_safe.gui.qt.qt_wallet import QTWallet
 from bitcoin_safe.pythonbdk_types import Balance
 from bitcoin_safe.signature_manager import Asset, GitHubAssetDownloader, GitHubRelease
 from bitcoin_safe.wallet import Wallet
+
+
+@pytest.fixture(autouse=True)
+def verify_wallet_saved_on_close() -> Generator[None, None, None]:
+    """Verify each wallet removal persists its current state, including on window close."""
+    remove_wallet = MainWindow._remove_qt_wallet
+
+    def remove_and_verify(window: MainWindow, qt_wallet: QTWallet | None) -> None:
+        if qt_wallet is None:
+            remove_wallet(window, qt_wallet)
+            return
+
+        expected = json.loads(qt_wallet.dumps())
+        # Plugin serialization includes a fresh sync timestamp on each call.
+        expected.pop("plugin_manager")
+        save_storage = Storage.save
+        saved_path: str | None = None
+        saved_password: str | None = None
+        saved_contents: str | None = None
+
+        def save_and_record(
+            storage: Storage, message: str, filename: str, password: str | None = None
+        ) -> None:
+            nonlocal saved_path, saved_password, saved_contents
+            save_storage(storage, message, filename, password)
+            if filename == qt_wallet.file_path:
+                saved_path, saved_password, saved_contents = filename, password, message
+
+        with patch.object(Storage, "save", save_and_record):
+            remove_wallet(window, qt_wallet)
+
+        assert saved_path and saved_contents, f"Wallet {qt_wallet.wallet.id} was closed without being saved"
+        assert Storage().load(saved_path, saved_password) == saved_contents, (
+            f"Saved wallet file does not match the data written: {saved_path}"
+        )
+        saved = json.loads(saved_contents)
+        saved.pop("plugin_manager")
+        assert saved == expected
+
+    with patch.object(MainWindow, "_remove_qt_wallet", remove_and_verify):
+        yield
 
 
 def _disable_fx_update(self) -> None:

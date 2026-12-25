@@ -30,13 +30,16 @@
 from __future__ import annotations
 
 import inspect
+import json
 import logging
 import shutil
 import tempfile
 from datetime import datetime
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
+from bitcoin_safe_lib.storage import Storage
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
@@ -56,6 +59,42 @@ from .helpers import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+@pytest.mark.marker_qt_2
+@pytest.mark.parametrize("write_succeeds", [True, False])
+def test_close_wallet_saves_selected_tab(
+    qapp: QApplication,
+    test_config: TestConfig,
+    tmp_path: Path,
+    write_succeeds: bool,
+) -> None:
+    wallet_path = tmp_path / "wallet.wallet"
+    shutil.copy(Path("tests/data/0.2.0.wallet"), wallet_path)
+
+    with main_window_context(test_config=test_config) as main_window:
+        qt_wallet = main_window.open_wallet(str(wallet_path))
+        assert qt_wallet is not None
+        address_title = qt_wallet.address_node.title
+        assert (
+            json.loads(Storage().load(str(wallet_path), qt_wallet.password)).get("last_tab_title")
+            != address_title
+        )
+        qt_wallet.address_node.select()
+
+        if write_succeeds:
+            main_window._remove_qt_wallet(qt_wallet)
+            assert (
+                json.loads(Storage().load(str(wallet_path), qt_wallet.password))["last_tab_title"]
+                == address_title
+            )
+            reopened_wallet = main_window.open_wallet(str(wallet_path))
+            assert reopened_wallet is not None
+            assert reopened_wallet.tabs.currentChildNode() == reopened_wallet.address_node
+        else:
+            with patch.object(Storage, "save", return_value=None):
+                with pytest.raises(AssertionError, match="Saved wallet file does not match"):
+                    main_window._remove_qt_wallet(qt_wallet)
 
 
 @pytest.mark.marker_qt_2
