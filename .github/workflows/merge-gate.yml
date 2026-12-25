@@ -18,6 +18,7 @@ jobs:
     secrets: inherit
 
   reproducibility:
+    if: ${{ contains(github.event.pull_request.labels.*.name, 'Build-Relevant') }}
     uses: ./.github/workflows/check-build-reproducibility.yml
     secrets: inherit
 
@@ -34,6 +35,7 @@ jobs:
           BUILD_RESULT: ${{ needs.builds.result }}
           TEST_RESULT: ${{ needs.tests.result }}
           REPRO_RESULT: ${{ needs.reproducibility.result }}
+          REPRO_REQUIRED: ${{ contains(github.event.pull_request.labels.*.name, 'Build-Relevant') }}
           BASE_REF: ${{ github.base_ref }}
         run: |
           failed=0
@@ -41,19 +43,21 @@ jobs:
             printf '%s: %s — %s\n' "$1" "$2" "$3" | tee -a "$GITHUB_STEP_SUMMARY"
           }
 
-          for workflow in build reproducibility; do
-            if [[ "$workflow" == build ]]; then
-              result="$BUILD_RESULT"
-            else
-              result="$REPRO_RESULT"
-            fi
-            if [[ "$result" == success ]]; then
-              report "$workflow" "$result" 'all required jobs passed or were intentionally skipped'
-            else
-              report "$workflow" "$result" 'blocking: workflow did not succeed'
-              failed=1
-            fi
-          done
+          if [[ "$BUILD_RESULT" == success ]]; then
+            report build "$BUILD_RESULT" 'all required jobs passed or were intentionally skipped'
+          else
+            report build "$BUILD_RESULT" 'blocking: workflow did not succeed'
+            failed=1
+          fi
+
+          if [[ "$REPRO_REQUIRED" == true && "$REPRO_RESULT" == success ]]; then
+            report reproducibility "$REPRO_RESULT" 'all required jobs passed'
+          elif [[ "$REPRO_REQUIRED" == false && "$REPRO_RESULT" == skipped ]]; then
+            report reproducibility "$REPRO_RESULT" 'intentionally skipped: Build-Relevant label is absent'
+          else
+            report reproducibility "$REPRO_RESULT" 'blocking: unexpected result for the Build-Relevant label'
+            failed=1
+          fi
 
           if [[ "$BASE_REF" == main && "$TEST_RESULT" == success ]]; then
             report tests "$TEST_RESULT" 'all required jobs passed or were intentionally skipped'

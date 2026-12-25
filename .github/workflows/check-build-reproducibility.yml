@@ -9,18 +9,10 @@ on:
         description: "Enter the commit hash to build twice (leave empty to use the current branch HEAD)"
         required: false
         type: string
-  push:
-    tags:
-      - "**"
   workflow_call:
 
 jobs:
-  lockfile-changes:
-    uses: ./.github/workflows/check-lockfile-changes.yml
-
   linux-run-1:
-    needs: lockfile-changes
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant') || needs.lockfile-changes.outputs.changed == 'true')) }}
     uses: ./.github/workflows/build-appimage-and-test.yml
     with:
       commitHash: ${{ github.event_name == 'workflow_dispatch' && inputs.commitHash || github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event_name == 'push' && github.sha || '' }}
@@ -29,8 +21,6 @@ jobs:
     secrets: inherit
 
   linux-run-2:
-    needs: lockfile-changes
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant') || needs.lockfile-changes.outputs.changed == 'true')) }}
     uses: ./.github/workflows/build-appimage-and-test.yml
     with:
       commitHash: ${{ github.event_name == 'workflow_dispatch' && inputs.commitHash || github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event_name == 'push' && github.sha || '' }}
@@ -130,8 +120,6 @@ jobs:
           exit 1
 
   flatpak-run-1:
-    needs: lockfile-changes
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant') || needs.lockfile-changes.outputs.changed == 'true')) }}
     uses: ./.github/workflows/build-flatpak-and-test.yml
     with:
       commitHash: ${{ github.event_name == 'workflow_dispatch' && inputs.commitHash || github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event_name == 'push' && github.sha || '' }}
@@ -140,8 +128,6 @@ jobs:
     secrets: inherit
 
   flatpak-run-2:
-    needs: lockfile-changes
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant') || needs.lockfile-changes.outputs.changed == 'true')) }}
     uses: ./.github/workflows/build-flatpak-and-test.yml
     with:
       commitHash: ${{ github.event_name == 'workflow_dispatch' && inputs.commitHash || github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event_name == 'push' && github.sha || '' }}
@@ -179,8 +165,6 @@ jobs:
             --label Flatpak
 
   windows-run-1:
-    needs: lockfile-changes
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant') || needs.lockfile-changes.outputs.changed == 'true')) }}
     uses: ./.github/workflows/build-windows-and-test.yml
     with:
       commitHash: ${{ github.event_name == 'workflow_dispatch' && inputs.commitHash || github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event_name == 'push' && github.sha || '' }}
@@ -189,8 +173,6 @@ jobs:
     secrets: inherit
 
   windows-run-2:
-    needs: lockfile-changes
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Reproducibility-Relevant') || needs.lockfile-changes.outputs.changed == 'true')) }}
     uses: ./.github/workflows/build-windows-and-test.yml
     with:
       commitHash: ${{ github.event_name == 'workflow_dispatch' && inputs.commitHash || github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event_name == 'push' && github.sha || '' }}

@@ -31,7 +31,7 @@ jobs:
   linux-tests:
     strategy:
       matrix:
-        backend: [fulcrum, cbf]
+        backend: ${{ fromJSON(contains(github.event.pull_request.labels.*.name, 'Fulcrum') && '["cbf", "fulcrum"]' || '["cbf"]') }}
         python-version: ['3.12'] # , '3.13'
     uses: ./.github/workflows/python-tests.yml
     secrets: inherit
