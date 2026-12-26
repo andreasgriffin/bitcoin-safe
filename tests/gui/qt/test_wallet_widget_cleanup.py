@@ -35,7 +35,7 @@ import bdkpython as bdk
 import pytest
 from PyQt6 import sip
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QColor, QPalette
+from PyQt6.QtGui import QColor, QFontMetrics, QPalette
 from PyQt6.QtWidgets import QCheckBox
 from pytestqt.qtbot import QtBot
 
@@ -316,11 +316,26 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
     assert button.title_parts(button.categories()) == ("Inputs: ", "2 ", "Categories")
     assert all(info.category in button.accessibleName() for info in categories)
     title_width = button.sizeHint().width()
-    selected_outpoints.update(OutPoint.from_str(f"{i:064x}:0") for i in range(1, 6))
+    selected_outpoints.add(OutPoint.from_str(f"{1:064x}:0"))
     manual_coin_select.setChecked(True)
-    assert button.sizeHint().width() == title_width + button.SPACING + button.fontMetrics().horizontalAdvance(
-        button.selection_text()
+    metrics = button.fontMetrics()
+    selection_width = button.sizeHint().width() - title_width - button.SPACING
+    assert (
+        metrics.elidedText(button.selection_text(), Qt.TextElideMode.ElideRight, selection_width)
+        == button.selection_text()
     )
+    bold = button.font()
+    bold.setBold(True)
+    bold_metrics = QFontMetrics(bold)
+    label_width = (
+        title_width
+        - 2 * (button.SPACING + button.ICON_SIZE)
+        - bold_metrics.horizontalAdvance("Inputs: ")
+        - metrics.horizontalAdvance("2 ")
+    )
+    assert bold_metrics.elidedText("Categories", Qt.TextElideMode.ElideRight, label_width) == "Categories"
+    selected_outpoints.update(OutPoint.from_str(f"{i:064x}:0") for i in range(1, 6))
+    button.update_description()
     assert "(5 UTXOs selected)" in button.accessibleName()
     assert all(info.category in button.accessibleName() for info in categories)
     button.adjustSize()

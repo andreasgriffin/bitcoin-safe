@@ -30,10 +30,11 @@
 from __future__ import annotations
 
 import logging
+from math import ceil
 
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
 from PyQt6.QtCore import QEvent, QRect, QSignalBlocker, QSize, Qt
-from PyQt6.QtGui import QAction, QFontMetrics, QPainter, QPaintEvent, QPalette
+from PyQt6.QtGui import QAction, QFontMetricsF, QPainter, QPaintEvent, QPalette
 from PyQt6.QtWidgets import (
     QCheckBox,
     QGroupBox,
@@ -128,26 +129,25 @@ class SourceToggleButton(QPushButton):
         self.update()
 
     def _selection_width(self, selection: str) -> int:
-        return self.fontMetrics().horizontalAdvance(selection) + self.SPACING if selection else 0
+        return (
+            ceil(QFontMetricsF(self.font()).horizontalAdvance(selection)) + self.SPACING if selection else 0
+        )
 
     def sizeHint(self) -> QSize:
-        metrics = self.fontMetrics()
         categories = self.categories()
         prefix, count, label = self.title_parts(categories)
         bold = self.font()
         bold.setBold(True)
-        bold_metrics = QFontMetrics(bold)
+        bold_metrics = QFontMetricsF(bold)
         title_width = (
-            bold_metrics.horizontalAdvance(prefix)
+            ceil(bold_metrics.horizontalAdvance(prefix))
             + max(1, len(categories)) * self.ICON_SIZE
-            + metrics.horizontalAdvance(count)
-            + bold_metrics.horizontalAdvance(label)
+            + self.fontMetrics().horizontalAdvance(count)
+            + ceil(bold_metrics.horizontalAdvance(label))
         )
         return QSize(
-            2 * self.SPACING
-            + min(title_width, metrics.averageCharWidth() * 32)
-            + self._selection_width(self.selection_text()),
-            max(super().sizeHint().height(), self.ICON_SIZE, bold_metrics.height()),
+            2 * self.SPACING + title_width + self._selection_width(self.selection_text()),
+            max(super().sizeHint().height(), self.ICON_SIZE, ceil(bold_metrics.height())),
         )
 
     def minimumSizeHint(self) -> QSize:
@@ -177,7 +177,7 @@ class SourceToggleButton(QPushButton):
             end
             - x
             - selection_width
-            - bold_metrics.horizontalAdvance(label)
+            - ceil(QFontMetricsF(bold).horizontalAdvance(label))
             - metrics.horizontalAdvance(count),
         )
         icons = [
