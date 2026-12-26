@@ -75,6 +75,7 @@ class CbfSync:
     ):
         """Initialize instance."""
         self.client: bdk.CbfClient | None = None
+        self._shutdown_requested = False
         self._height: int = 0
         self.wallet_id = wallet_id
         self.gap = gap
@@ -118,11 +119,16 @@ class CbfSync:
         """Get height."""
         return self._height
 
+    def should_restart_node(self) -> bool:
+        return not self._shutdown_requested and not self.node_running()
+
     async def attempt_restart_node(self):
         """Attempt restart node."""
-        if not self.node_running():
+        if self.should_restart_node():
             logger.info("CBF node was shutdown. Rebuilding")
             await asyncio.sleep(1)
+            if not self.should_restart_node():
+                return
             try:
                 if self.client:
                     self.client.shutdown()
@@ -223,6 +229,7 @@ class CbfSync:
         self,
     ):
         """Build node."""
+        self._shutdown_requested = False
         self._height = self.wallet.latest_checkpoint().height
         if self._height != 0:
             scan_type = bdk.ScanType.SYNC()
@@ -274,12 +281,16 @@ class CbfSync:
 
     def shutdown_node(self):
         """Shutdown node."""
+        if self._shutdown_requested:
+            return
+        self._shutdown_requested = True
         if self.client:
             try:
                 self.client.shutdown()
             except bdk.CbfError.NodeStopped:
                 pass
             except Exception as e:
+                self._shutdown_requested = False
                 logger.error(f"shutdown_node {e}")
 
     def node_running(self) -> bool:
