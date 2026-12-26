@@ -58,7 +58,7 @@ def test_selected_recovery_sheets(qapp: QApplication, tmp_path: Path, threshold:
         pdf.create_pdf(
             title="Family savings",
             wallet_descriptor_string=descriptor,
-            keystore_description="Stored <safely>",
+            keystore_description=f"Vault {index}\nStored <safely>",
             signers=signers,
             signer_index=index,
             threshold=threshold,
@@ -72,7 +72,13 @@ def test_selected_recovery_sheets(qapp: QApplication, tmp_path: Path, threshold:
     for page, index in enumerate([2, 0]):
         size = document.pagePointSize(page)
         assert size.width() > size.height()
-        text = "".join(document.getAllText(page).text().split())
+        raw = document.getAllText(page).text()
+        text = "".join(raw.split())
+        assert text.count(f"Vault{index}Stored<safely>") == 1
+        note = document.getSelectionAtIndex(page, raw.index("Vault"), 5)
+        bounds = note.boundingRectangle()
+        assert 22 < bounds.left() < bounds.right() < 374
+        assert 119 < bounds.top() < bounds.bottom() < 160
         assert f"Sheet{index + 1}of3" in text
         assert f"Any{threshold}ofthe3" in text
         assert descriptor in text

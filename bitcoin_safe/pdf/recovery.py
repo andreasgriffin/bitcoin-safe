@@ -198,14 +198,23 @@ class SheetPainter:
         self.text(65, 25, 168, 34, APP_WEBSITE.removeprefix("www."), 16, True, "white")
         self.text(235, 26, 127, 32, s.title, 11, True, "white", RIGHT)
         signer = s.signers[s.index]
-        self.box(22, 71, 352, 53, CREAM)
+        notes = s.description.strip()
+        notes_height = 36 if notes else 0
+        self.box(22, 71, 352, 53 + notes_height, CREAM)
         offset = self.signer_icon(signer, 32, 97.5, 25)
         self.text(34 + offset, 76, 184 - offset, 15, translate("pdf", "THIS SIGNER"), 9, True, ORANGE)
         self.text(34 + offset, 91, 184 - offset, 28, signer.label, 16, True)
         self.text(228, 76, 134, 15, translate("pdf", "Fingerprint"), 9, True, ORANGE, RIGHT)
         self.text(228, 91, 134, 28, signer.fingerprint, 15, True, INK, RIGHT)
+        if notes:
+            self.text(34, 119, 328, notes_height, notes)
+        # Keep the card at its full size and take space from the signer list instead.
+        self.p.save()
+        self.p.translate(0, notes_height)
         self.card(s)
-        self.policy(s)
+        self.policy(s, 148 - notes_height)
+        self.p.restore()
+        self.warnings()
         self.instructions(s)
         self.descriptor(s)
 
@@ -245,6 +254,8 @@ class SheetPainter:
                 ORANGE,
                 CENTER,
             )
+
+    def warnings(self) -> None:
         self.box(22, 535, 352, 55, "#fff1ed")
         for i, (icon, message) in enumerate(
             [
@@ -259,7 +270,7 @@ class SheetPainter:
             QSvgRenderer(str(svg_tools.get_icon_path(icon))).render(self.p, QRectF(x, 550, 25, 25))
             self.text(x + 31, 540, 119 + i * 26, 45, message, 9, True)
 
-    def policy(self, s: RecoverySheet) -> None:
+    def policy(self, s: RecoverySheet, available_height: int) -> None:
         n = len(s.signers)
         self.text(22, 316, 235, 22, translate("pdf", "Signing policy"), 13, True, ORANGE)
         self.box(278, 316, 96, 22, CREAM)
@@ -283,7 +294,7 @@ class SheetPainter:
         )
         self.text(22, 339, 352, 32, policy, 11, True)
         if n > 1:
-            height = min(29, 148 / n)
+            height = min(29, available_height / n)
             for i, signer in enumerate(s.signers):
                 y = 377 + height * i
                 current = i == s.index
@@ -296,7 +307,7 @@ class SheetPainter:
         else:
             self.text(22, 380, 352, 19, translate("pdf", "Notes for heirs"), 12, True, ORANGE)
             self.p.setPen(QPen(QColor("#ced3d9"), 0.7))
-            for y in range(426, 526, 32):
+            for y in range(426, 377 + available_height, 32):
                 self.p.drawLine(22, y, 374, y)
 
     def instructions(self, s: RecoverySheet) -> None:
@@ -349,7 +360,7 @@ class SheetPainter:
             "pdf",
             "Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.",
         )
-        self.text(431, 505, 326, 76, instructions + ("\n" + s.description if s.description else ""))
+        self.text(431, 505, 326, 76, instructions)
 
     def descriptor(self, s: RecoverySheet) -> None:
         self.text(418, 213, 352, 22, translate("pdf", "Wallet descriptor"), 13, True, ORANGE)
