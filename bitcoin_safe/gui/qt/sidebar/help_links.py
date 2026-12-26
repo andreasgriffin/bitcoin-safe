@@ -32,7 +32,7 @@ from __future__ import annotations
 from PyQt6.QtCore import QEvent, Qt, pyqtSignal
 from PyQt6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
-from bitcoin_safe.gui.qt.util import should_process_theme_change, svg_tools
+from bitcoin_safe.gui.qt.util import set_translucent, should_process_theme_change, svg_tools
 
 
 class SidebarHelpLinks(QWidget):
@@ -45,15 +45,15 @@ class SidebarHelpLinks(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
 
+        self.setStyleSheet(
+            "QPushButton { border: none; }QPushButton:hover, QPushButton:focus { color: palette(link); }"
+        )
         self.consulting_button = QPushButton(self)
         self.community_button = QPushButton(self)
         self.donate_button = QPushButton(self)
         for button in (self.consulting_button, self.community_button, self.donate_button):
             button.setFlat(True)
-            button.setStyleSheet(
-                "QPushButton { border: none; background: transparent; text-align: left; }"
-                "QPushButton:hover, QPushButton:focus { color: palette(link); }"
-            )
+            set_translucent(button, align="left")
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             layout.addWidget(button)
 
