@@ -274,11 +274,6 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
             parent=self,
             allow_add_utxos=True,
         )
-        self.button_expand_source = CollapsedSourceButton(
-            self.category_list, self.column_inputs.checkBox_manual_coin_select, self.selected_outpoints, self
-        )
-        self.button_expand_source.clicked.connect(self.toggle_source)
-        self.outer_widget_sub_layout.insertWidget(0, self.button_expand_source)
         self.button_toggle_source = CollapseSourceButton(self.column_inputs.header_widget)
         self.button_toggle_source.clicked.connect(self.toggle_source)
         self.column_inputs.header_widget.h_laylout.insertWidget(0, self.button_toggle_source)
@@ -300,6 +295,14 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
             config=self.config,
             loop_in_thread=self.loop_in_thread,
         )
+        self.button_expand_source = CollapsedSourceButton(
+            self.category_list,
+            self.column_inputs.checkBox_manual_coin_select,
+            self.selected_outpoints,
+            self.column_recipients.header_widget,
+        )
+        self.button_expand_source.clicked.connect(self.toggle_source)
+        self.column_recipients.header_widget.h_laylout.insertWidget(0, self.button_expand_source)
         self._cache_last_category: str | None = None
         self.recipients = self.column_recipients.recipients
         self.recipients.signal_address_text_changed.connect(self.on_signal_address_text_changed)

@@ -218,6 +218,9 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
     creator.show()
     qtbot.waitUntil(lambda: creator._ui_well_defined)
     assert creator.button_toggle_source.parent() is creator.column_inputs.header_widget
+    assert creator.button_expand_source.parent() is creator.column_recipients.header_widget
+    button = creator.button_expand_source
+    position = button.mapTo(creator, button.rect().topLeft())
     assert creator.column_inputs.isHidden()
     assert creator.button_expand_source.isVisible()
     creator.button_expand_source.click()
@@ -226,6 +229,8 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
         lambda: creator.column_inputs.geometry().right() < creator.column_recipients.geometry().left()
     )
 
+    expanded = creator.button_toggle_source
+    assert (expanded.mapTo(creator, expanded.rect().topLeft()) - position).manhattanLength() <= 2
     outpoint = OutPoint.from_str(f"{'01' * 32}:0")
     creator.column_inputs.checkBox_manual_coin_select.setChecked(True)
     creator.set_selected_outpoints({outpoint})
@@ -295,7 +300,7 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
     button = CollapsedSourceButton(category_list, manual_coin_select, selected_outpoints)
     qtbot.addWidget(category_list)
     qtbot.addWidget(button)
-    button.resize(button.sizeHint().width(), 300)
+    button.resize(button.sizeHint())
     button.show()
     category_list.force_full_ui_creation()
 
@@ -310,6 +315,7 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
     manual_coin_select.setChecked(True)
     assert "(5 UTXOs selected)" in button.accessibleName()
     assert all(info.category in button.accessibleName() for info in categories)
+    button.adjustSize()
     image = button.grab().toImage()
     pixels = [image.pixelColor(x, y) for x in range(image.width()) for y in range(image.height())]
     for info in categories:
@@ -328,6 +334,7 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
     text_color = QColor(224, 42, 228)
     palette.setColor(QPalette.ColorRole.ButtonText, text_color)
     button.setPalette(palette)
+    button.adjustSize()
     image = button.grab().toImage()
     assert any(
         abs(image.pixelColor(x, y).red() - text_color.red())
