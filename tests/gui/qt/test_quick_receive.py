@@ -41,7 +41,7 @@ import pytest
 from PyQt6.QtCore import QEvent, QPoint
 from PyQt6.QtGui import QContextMenuEvent, QPalette
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication, QFrame
 from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.gui.qt.address_dialog import AddressDialog
@@ -67,6 +67,8 @@ def test_quick_receive_uses_invisible_scroll_area(qtbot: QtBot) -> None:
     widget = QuickReceive()
     qtbot.addWidget(widget)
 
+    assert widget.category_frame.frameShape() == QFrame.Shape.StyledPanel
+    assert not widget.category_frame.styleSheet()
     assert isinstance(widget.scroll_area, InvisibleScrollArea)
     assert widget.content_widget is widget.scroll_area.content_widget
     assert "border: none;" in widget.scroll_area.styleSheet()
@@ -127,18 +129,24 @@ def test_quick_receive_rethemes_with_application_palette(qapp: QApplication, qtb
     original_palette = QPalette(qapp.palette())
     widget = QuickReceive()
     qtbot.addWidget(widget)
+    group = ReceiveGroup("Default", AddressInfoMin("bcrt1test", 0, bdk.KeychainKind.EXTERNAL))
+    widget.add_box(group)
     widget.show()
-    styles = []
     try:
         for palette in (create_light_palette(original_palette), create_dark_palette(original_palette)):
             qapp.setPalette(palette)
             QApplication.sendEvent(widget, QEvent(QEvent.Type.ApplicationPaletteChange))
             assert not widget.styleSheet()
             assert not widget.header_icon.pixmap().isNull()
-            styles.append(widget.category_frame.styleSheet())
+            assert not widget.category_frame.styleSheet()
+            assert group.title.palette().color(QPalette.ColorRole.WindowText) == palette.color(
+                QPalette.ColorRole.WindowText
+            )
+            assert group.label.palette().color(QPalette.ColorRole.WindowText) == palette.color(
+                QPalette.ColorRole.WindowText
+            )
     finally:
         qapp.setPalette(original_palette)
-    assert styles[0] != styles[1]
 
 
 @pytest.mark.marker_qt_3

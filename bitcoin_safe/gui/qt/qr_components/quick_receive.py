@@ -36,6 +36,7 @@ from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTools, 
 from PyQt6.QtCore import QEvent, QPoint, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QAction, QResizeEvent
 from PyQt6.QtWidgets import (
+    QApplication,
     QFrame,
     QGridLayout,
     QHBoxLayout,
@@ -49,7 +50,6 @@ from PyQt6.QtWidgets import (
 from bitcoin_safe.gui.qt.analyzer_indicator import ElidedLabel
 from bitcoin_safe.gui.qt.invisible_scroll_area import InvisibleScrollArea
 from bitcoin_safe.gui.qt.qr_components.square_buttons import FlatSquareButton
-from bitcoin_safe.gui.qt.styled_card_frame import BaseBorderCardFrame
 from bitcoin_safe.gui.qt.util import (
     category_color,
     create_category_circle,
@@ -173,6 +173,8 @@ class ReceiveGroup(QWidget):
         return self.title.text()
 
     def updateUi(self) -> None:
+        self.title.setPalette(QApplication.palette())
+        self.label.setPalette(QApplication.palette())
         set_pixmap_if_changed(
             self.category_icon,
             create_category_circle(category_color(self.category)).pixmap(
@@ -230,8 +232,8 @@ class QuickReceive(QWidget):
         header_layout.addWidget(self.manage_categories_button)
         main_layout.addLayout(header_layout)
 
-        self.category_frame = BaseBorderCardFrame(self)
-        self.category_frame.background_color = None
+        self.category_frame = QFrame(self)
+        self.category_frame.setFrameShape(QFrame.Shape.StyledPanel)
         category_layout = QVBoxLayout(self.category_frame)
         category_layout.setContentsMargins(8, 4, 8, 4)
         self.scroll_area = InvisibleScrollArea(self.category_frame)
@@ -291,7 +293,6 @@ class QuickReceive(QWidget):
         return super().close()
 
     def updateUi(self) -> None:
-        self.category_frame.refresh_style()
         set_pixmap_if_changed(
             self.header_icon,
             svg_tools.get_QIcon("ic--baseline-call-received.svg").pixmap(
