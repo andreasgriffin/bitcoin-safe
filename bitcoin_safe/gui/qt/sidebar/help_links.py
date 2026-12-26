@@ -29,8 +29,8 @@
 
 from __future__ import annotations
 
-from PyQt6.QtCore import QEvent, Qt, pyqtSignal
-from PyQt6.QtWidgets import QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtCore import QEvent, QSize, Qt, pyqtSignal
+from PyQt6.QtWidgets import QPushButton, QStyle, QVBoxLayout, QWidget
 
 from bitcoin_safe.gui.qt.util import set_translucent, should_process_theme_change, svg_tools
 
@@ -43,16 +43,22 @@ class SidebarHelpLinks(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
+        # A line edit reserves a margin on both sides of its leading action.
+        # Split that space between the inset and icon so both columns line up.
+        style = self.style()
+        assert style is not None
+        margin = style.pixelMetric(QStyle.PixelMetric.PM_LineEditIconMargin)
+        icon_size = style.pixelMetric(QStyle.PixelMetric.PM_LineEditIconSize)
+        inset = margin + margin // 2
+        layout.setContentsMargins(inset, 0, 0, 0)
+        button_icon_size = icon_size + 2 * margin - inset
 
-        self.setStyleSheet(
-            "QPushButton { border: none; }QPushButton:hover, QPushButton:focus { color: palette(link); }"
-        )
         self.consulting_button = QPushButton(self)
         self.community_button = QPushButton(self)
         self.donate_button = QPushButton(self)
         for button in (self.consulting_button, self.community_button, self.donate_button):
             button.setFlat(True)
+            button.setIconSize(QSize(button_icon_size, button_icon_size))
             set_translucent(button, align="left")
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             layout.addWidget(button)
