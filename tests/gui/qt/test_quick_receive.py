@@ -99,9 +99,26 @@ def test_quick_receive_category_menu_and_rows(qtbot: QtBot) -> None:
     assert groups[0].geometry().bottom() < groups[1].geometry().top()
     assert all(group.details_button.isVisible() and group.label.width() > 0 for group in groups)
     assert all(group.label.text() == group.address for group in groups)
+
+    def assert_equal_row_padding() -> None:
+        first, second = groups
+        content_bottom = max(
+            child.mapTo(widget, QPoint(0, child.height())).y()
+            for child in (first.title, first.label, first.category_icon, first.actions_widget)
+        )
+        next_content_top = min(
+            child.mapTo(widget, QPoint()).y()
+            for child in (second.title, second.label, second.category_icon, second.actions_widget)
+        )
+        separator_top = first.separator.mapTo(widget, QPoint()).y()
+        assert separator_top - content_bottom == next_content_top - separator_top - first.separator.height()
+        assert first.height() == second.height()
+
     qtbot.waitUntil(lambda: groups[0].actions_widget.y() > groups[0].title.mapTo(groups[0], QPoint()).y())
+    assert_equal_row_padding()
     widget.resize(460, 200)
     qtbot.waitUntil(lambda: groups[0].actions_widget.y() < groups[0].label.mapTo(groups[0], QPoint()).y())
+    assert_equal_row_padding()
     assert groups[0].separator.isVisible()
     assert not groups[1].separator.isVisible()
     widget.remove_last_box()
