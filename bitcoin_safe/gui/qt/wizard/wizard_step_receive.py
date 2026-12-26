@@ -36,7 +36,6 @@ from bitcoin_safe_lib.gui.qt.spinning_button import SpinningButton
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QGroupBox,
-    QHBoxLayout,
     QLabel,
     QPushButton,
     QSizePolicy,
@@ -54,18 +53,17 @@ from bitcoin_safe.network_config import get_testnet_faucet
 from bitcoin_safe.pythonbdk_types import PythonUtxo
 from bitcoin_safe.signals import UpdateFilter
 
-from ..cbf_progress_bar import CBFProgressBar
 from ..util import (
     Message,
     MessageType,
     add_centered_icons,
     one_time_signal_connection,
-    set_no_margins,
     svg_tools,
 )
 from .wizard_step_cards import (
     TUTORIAL_TX_ICON_RECOGNIZED,
     TUTORIAL_TX_ICON_WAITING,
+    TutorialSyncCard,
     TutorialTxCard,
     TutorialTxCardState,
     completed_tx_subtitle,
@@ -83,7 +81,7 @@ class ReceiveTest(BaseTab):
         )
         self.next_button = self.button_next
         self.quick_receive: BitcoinQuickReceive | None = None
-        self.cbf_progress_bar: CBFProgressBar | None = None
+        self.sync_card: TutorialSyncCard | None = None
         self.instructions_section: QGroupBox | None = None
         self.tx_section: QGroupBox | None = None
         self.tx_card_list: CardList | None = None
@@ -200,15 +198,13 @@ class ReceiveTest(BaseTab):
         widget_layout.setSpacing(16)
 
         self.instructions_section = QGroupBox(widget)
-        self.instructions_section.setMaximumHeight(350)
         self.instructions_section.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
-        instructions_layout = QHBoxLayout(self.instructions_section)
-        instructions_layout.setSpacing(20)
+        instructions_layout = QVBoxLayout(self.instructions_section)
         widget_layout.addWidget(self.instructions_section, stretch=1)
 
-        left_widget_layout = QVBoxLayout()
-        set_no_margins(left_widget_layout)
-        instructions_layout.addLayout(left_widget_layout)
+        self.label_receive_intro = QLabel(widget)
+        self.label_receive_intro.setWordWrap(True)
+        instructions_layout.addWidget(self.label_receive_intro)
 
         if self.refs.qt_wallet:
             self.quick_receive = BitcoinQuickReceive(
@@ -224,32 +220,11 @@ class ReceiveTest(BaseTab):
             self.quick_receive.signal_add_category_requested.connect(
                 self.refs.qt_wallet.category_manager.add_category
             )
-            self.quick_receive.setMaximumWidth(250)
             self.quick_receive.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
-            left_widget_layout.addWidget(self.quick_receive)
+            instructions_layout.addWidget(self.quick_receive)
 
-            self.cbf_progress_bar = CBFProgressBar(config=self.refs.qt_wallet.config, parent=widget)
-            self.cbf_progress_bar.enable_network_map_menu()
-            self.signal_tracker.connect(
-                self.cbf_progress_bar.signal_request_open_network_map,
-                self.refs.qt_wallet.signal_request_open_network_map.emit,
-            )
-            left_widget_layout.addWidget(self.cbf_progress_bar)
-            self.signal_tracker.connect(
-                self.refs.qt_wallet.signal_progress_info, self.cbf_progress_bar._set_progress_info
-            )
         else:
             add_centered_icons(["ic--baseline-call-received.svg"], instructions_layout, max_sizes=[(50, 80)])
-            if (_layout_item := instructions_layout.itemAt(0)) and (_widget := _layout_item.widget()):
-                _widget.setMaximumWidth(150)
-
-        right_widget = QWidget(self.instructions_section)
-        right_widget_layout = QVBoxLayout(right_widget)
-        set_no_margins(right_widget_layout)
-        instructions_layout.addWidget(right_widget, stretch=1)
-
-        self.label_receive_intro = QLabel(widget)
-        self.label_receive_intro.setWordWrap(True)
         self.faucet_button = QPushButton(widget)
         self.faucet_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.faucet_button.clicked.connect(self.open_faucet)
@@ -257,11 +232,8 @@ class ReceiveTest(BaseTab):
         self.label_receive_why = QLabel(widget)
         self.label_receive_why.setWordWrap(True)
 
-        right_widget_layout.addStretch(1)
-        right_widget_layout.addWidget(self.label_receive_intro)
-        right_widget_layout.addWidget(self.faucet_button, alignment=Qt.AlignmentFlag.AlignLeft)
-        right_widget_layout.addWidget(self.label_receive_why)
-        right_widget_layout.addStretch(1)
+        instructions_layout.addWidget(self.faucet_button, alignment=Qt.AlignmentFlag.AlignLeft)
+        instructions_layout.addWidget(self.label_receive_why)
 
         self.tx_section = QGroupBox(widget)
         self.tx_section.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
@@ -277,6 +249,21 @@ class ReceiveTest(BaseTab):
         self.tx_card = TutorialTxCard(self.tx_card_list.scroll_area.content_widget)
         self.tx_card.signal_header_activated.connect(self.open_received_tx)
         self.tx_card_list.add_card(self.tx_card)
+
+        if self.refs.qt_wallet:
+            self.sync_card = TutorialSyncCard(
+                self.refs.qt_wallet.config, parent=self.tx_card_list.scroll_area.content_widget
+            )
+            self.tx_card_list.add_card(self.sync_card)
+            self.signal_tracker.connect(
+                self.sync_card.progress_bar.signal_request_open_network_map,
+                self.refs.qt_wallet.signal_request_open_network_map.emit,
+            )
+            self.signal_tracker.connect(
+                self.refs.qt_wallet.signal_progress_info, self.sync_card.update_progress
+            )
+            if client := self.refs.qt_wallet.wallet.client:
+                self.sync_card.update_progress(client.progress_info)
 
         self.check_button = SpinningButton("", timeout=20, svg_tools=svg_tools)
         self.check_button.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -306,9 +293,9 @@ class ReceiveTest(BaseTab):
         if self.label_receive_intro:
             self.label_receive_intro.setText(
                 html_f(
-                    self.tr(
-                        """Receive a <b>small</b> amount (less than {test_amount}) to 1 address of this wallet.<br>"""
-                    ).format(test_amount=test_amount),
+                    self.tr("""Receive a <b>small</b> amount (less than {test_amount})<br>""").format(
+                        test_amount=test_amount
+                    ),
                     add_html_and_body=True,
                     p=True,
                     size=12,
@@ -319,9 +306,7 @@ class ReceiveTest(BaseTab):
                 html_f(
                     self.tr(
                         """<br><b>Why?</b> <br>
-                        To know if you control the funds, you have to test spending from the wallet.
-                        <br>
-                        So before you send a substantial amount of Bitcoin into the wallet, it is <b>crucial</b> to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         """  # noqa: E501
                     ),
                     add_html_and_body=True,
@@ -336,6 +321,8 @@ class ReceiveTest(BaseTab):
             self.instructions_section.setTitle(self.tr("Receive instructions"))
         if self.tx_section:
             self.tx_section.setTitle(self.tr("Recognized Transaction"))
+        if self.sync_card:
+            self.sync_card.set_title(self.tr("Synchronizing"))
         if self.check_button:
             self.check_button.setText(self.tr("Check if received"))
         if self.quick_receive:

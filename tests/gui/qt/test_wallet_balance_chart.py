@@ -30,6 +30,7 @@
 import datetime
 
 import bdkpython as bdk
+from PyQt6.QtCore import QPointF
 from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.gui.qt.wallet_balance_chart import BalanceChart, ChartPoint
@@ -63,3 +64,28 @@ def test_balance_chart_handles_pre_epoch_dates(qtbot: QtBot) -> None:
     full_start, full_end = full_range
     assert chart._datetime_to_qdatetime(full_start).toSecsSinceEpoch() <= 0
     assert chart._datetime_to_qdatetime(full_end).toSecsSinceEpoch() >= 0
+
+
+def test_balance_chart_fill_follows_steps_and_clears(qtbot: QtBot) -> None:
+    chart = BalanceChart(network=bdk.Network.REGTEST, btc_symbol="tBTC")
+    qtbot.addWidget(chart)
+    chart.resize(640, 300)
+    chart.show()
+    now = datetime.datetime.now().timestamp()
+    points = [ChartPoint(now - 7200, 1.0, "first"), ChartPoint(now - 3600, 0.4, "second")]
+    chart.update_chart(points)
+    chart.value_axis.setRange(0.25, 1.1)
+    qtbot.wait(50)
+
+    def pixel(y: float):
+        position = chart.chart.mapToPosition(QPointF((now - 2700) * 1000, y), chart.line_series)
+        return chart.chart_view.mapFromScene(chart.chart.mapToScene(position))
+
+    inside = pixel(0.3)
+    above = pixel(0.8)
+    filled = chart.chart_view.viewport().grab().toImage()
+    chart.update_chart([])
+    qtbot.wait(50)
+    cleared = chart.chart_view.viewport().grab().toImage()
+    assert filled.pixelColor(inside) != cleared.pixelColor(inside)
+    assert filled.pixelColor(above) == cleared.pixelColor(above)

@@ -45,6 +45,7 @@ from bitcoin_safe_lib.gui.qt.satoshis import Satoshis
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTools, SignalTracker
 from bitcoin_safe_lib.gui.qt.util import adjust_brightness, is_dark_mode
 from PyQt6.QtCharts import (
+    QAreaSeries,
     QChart,
     QChartView,
     QDateTimeAxis,
@@ -527,6 +528,15 @@ class BalanceChart(QWidget):
         self.line_series = QLineSeries()
         self.line_series.setPointsVisible(False)
 
+        # Qt Charts requires a separate boundary series for an area and a line.
+        self.area_boundary = QLineSeries()
+        self.area_baseline = QLineSeries()
+        self.area_series = QAreaSeries(self.area_boundary, self.area_baseline)
+        fill_color = ColorScheme.OrangeBitcoin.as_color()
+        fill_color.setAlpha(35)
+        self.area_series.setBrush(QBrush(fill_color))
+        self.area_series.setPen(QPen(Qt.PenStyle.NoPen))
+
         # -- 2) Set up a scatter series as our highlight marker --
         self.highlight_series = QScatterSeries()
         self.highlight_series.setMarkerSize(7)
@@ -541,7 +551,8 @@ class BalanceChart(QWidget):
         self.highlight_series.setPen(pen)
         self.highlight_series.setBrush(brush)
 
-        # Adding series to the chart
+        # Adding the fill first keeps the line and highlight above it.
+        self.chart.addSeries(self.area_series)
         self.chart.addSeries(self.line_series)
         self.chart.addSeries(self.highlight_series)
         self.points: list[ChartPoint] = []
@@ -575,6 +586,8 @@ class BalanceChart(QWidget):
         self.value_axis.rangeChanged.connect(self._on_value_axis_range_changed)
 
         # Attach axes
+        self.area_series.attachAxis(self.datetime_axis)
+        self.area_series.attachAxis(self.value_axis)
         self.line_series.attachAxis(self.datetime_axis)
         self.line_series.attachAxis(self.value_axis)
         self.highlight_series.attachAxis(self.datetime_axis)
@@ -766,6 +779,8 @@ class BalanceChart(QWidget):
         """Update chart."""
         self.points = list(points)
         self.line_series.clear()
+        self.area_boundary.clear()
+        self.area_baseline.clear()
         if len(self.points) == 0:
             self.highlight_series.clear()
             self._full_time_range = None
@@ -811,6 +826,10 @@ class BalanceChart(QWidget):
                 QDateTime.fromSecsSinceEpoch(int(p.x)).toMSecsSinceEpoch(),
                 p.y,
             )
+
+        line_points = self.line_series.points()
+        self.area_boundary.replace(line_points)
+        self.area_baseline.replace([QPointF(line_points[0].x(), 0), QPointF(line_points[-1].x(), 0)])
 
         buffer_time = (
             (max_timestamp - min_timestamp) * 0.02

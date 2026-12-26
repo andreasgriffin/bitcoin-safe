@@ -34,7 +34,6 @@ import logging
 import bdkpython as bdk
 from PyQt6.QtGui import QShowEvent
 
-from bitcoin_safe.gui.qt.util import category_color
 from bitcoin_safe.pythonbdk_types import AddressInfoMin
 from bitcoin_safe.wallet import Wallet
 
@@ -72,14 +71,16 @@ class BitcoinQuickReceive(
         """Set address."""
         receive_group = ReceiveGroup(
             category,
-            category_color(category).name(),
             AddressInfoMin.from_bdk_address_info(address_info),
-            address_info.address.to_qr_uri(),
             parent=self,
         )
         receive_group.signal_set_address_as_used.connect(self.on_signal_set_address_as_used)
+        receive_group.signal_address_details_requested.connect(self.show_address_details)
         self.add_box(receive_group)
         return receive_group
+
+    def show_address_details(self, address: str) -> None:
+        self.wallet_signals.show_address.emit(address, self.wallet.id)
 
     def on_signal_set_address_as_used(self, address_info: AddressInfoMin):
         """On signal set address as used."""
@@ -198,4 +199,4 @@ class BitcoinQuickReceive(
 
     def updateUi(self):
         super().updateUi()
-        self.label_title.setText(self.tr("Receive addresses"))
+        self.label_title.setText(self.tr("Receive"))
