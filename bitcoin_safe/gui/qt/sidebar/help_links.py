@@ -30,9 +30,9 @@
 from __future__ import annotations
 
 from PyQt6.QtCore import QEvent, Qt, pyqtSignal
-from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
-from bitcoin_safe.gui.qt.util import set_translucent, should_process_theme_change, svg_tools
+from bitcoin_safe.gui.qt.util import should_process_theme_change, svg_tools
 
 
 class SidebarHelpLinks(QWidget):
@@ -46,38 +46,16 @@ class SidebarHelpLinks(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(2)
 
-        self.help_label = QLabel(self)
-        layout.addWidget(self.help_label)
-
         self.consulting_button = QPushButton(self)
-        font = self.consulting_button.font()
-        font.setUnderline(True)
-        self.consulting_button.setFont(font)
-        self.consulting_button.clicked.connect(self.consulting_clicked.emit)
-        consulting_layout = QHBoxLayout()
-        consulting_layout.setSpacing(0)
-        consulting_layout.addWidget(self.consulting_button)
-        consulting_layout.addStretch()
-        layout.addLayout(consulting_layout)
-
-        separator = QFrame(self)
-        separator.setFrameShape(QFrame.Shape.HLine)
-        separator.setFrameShadow(QFrame.Shadow.Sunken)
-        layout.addWidget(separator)
-
-        buttons = QHBoxLayout()
-        buttons.setContentsMargins(0, 0, 0, 0)
         self.community_button = QPushButton(self)
         self.donate_button = QPushButton(self)
         for button in (self.consulting_button, self.community_button, self.donate_button):
             button.setFlat(True)
-            set_translucent(button)
+            button.setStyleSheet("text-align: left; padding: 5px 12px;")
             button.setCursor(Qt.CursorShape.PointingHandCursor)
-        for button in (self.community_button, self.donate_button):
-            buttons.addWidget(button)
-        buttons.addStretch()
-        layout.addLayout(buttons)
+            layout.addWidget(button)
 
+        self.consulting_button.clicked.connect(self.consulting_clicked.emit)
         self.community_button.clicked.connect(self.community_clicked.emit)
         self.donate_button.clicked.connect(self.donate_clicked.emit)
         self.refresh_theme()
@@ -96,7 +74,6 @@ class SidebarHelpLinks(QWidget):
             self.refresh_theme()
 
     def updateUi(self) -> None:
-        self.help_label.setText(self.tr("Need help?"))
         self.consulting_button.setText(self.tr("Book a call"))
         self.community_button.setText(self.tr("Community"))
         self.donate_button.setText(self.tr("Donate"))
