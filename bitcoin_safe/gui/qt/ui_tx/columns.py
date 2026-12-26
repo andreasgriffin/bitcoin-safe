@@ -33,7 +33,7 @@ import logging
 
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
 from PyQt6.QtCore import QEvent, QRect, QSignalBlocker, QSize, Qt
-from PyQt6.QtGui import QAction, QPainter, QPaintEvent, QPalette
+from PyQt6.QtGui import QAction, QFontMetrics, QPainter, QPaintEvent, QPalette
 from PyQt6.QtWidgets import (
     QCheckBox,
     QGroupBox,
@@ -100,15 +100,13 @@ class SourceToggleButton(QPushButton):
     def categories(self) -> list[str]:
         return [info.category for info in self.category_list.get_selected_category_infos()]
 
-    def input_title(self, categories: list[str]) -> str:
+    def title_parts(self, categories: list[str]) -> tuple[str, str, str]:
         if not categories:
-            return self.tr("Inputs")
-        summary = (
-            categories[0]
-            if len(categories) == 1
-            else self.tr("{count} Categories").format(count=len(categories))
-        )
-        return self.tr("Inputs: {summary}").format(summary=summary)
+            return "", "", self.tr("Inputs")
+        prefix = self.tr("Inputs:") + " "
+        if len(categories) == 1:
+            return prefix, "", categories[0]
+        return prefix, f"{len(categories)} ", self.tr("Categories")
 
     def selection_text(self) -> str:
         count = len(self.selected_outpoints) if self.manual_coin_select.isChecked() else 0
@@ -133,8 +131,13 @@ class SourceToggleButton(QPushButton):
         size = super().sizeHint()
         metrics = self.fontMetrics()
         categories = self.categories()
+        prefix, count, label = self.title_parts(categories)
+        bold = self.font()
+        bold.setBold(True)
         width = (
-            metrics.horizontalAdvance(self.input_title(categories)) + max(1, len(categories)) * self.ICON_SIZE
+            QFontMetrics(bold).horizontalAdvance(prefix + label)
+            + metrics.horizontalAdvance(count)
+            + max(1, len(categories)) * self.ICON_SIZE
         )
         return QSize(
             3 * self.SPACING
@@ -151,15 +154,28 @@ class SourceToggleButton(QPushButton):
         painter = QPainter(self)
         painter.setPen(self.palette().color(QPalette.ColorRole.ButtonText))
         categories = self.categories()
-        title = self.input_title(categories)
+        prefix, count, label = self.title_parts(categories)
         selection = self.selection_text()
         icon_size = self.ICON_SIZE
         metrics = painter.fontMetrics()
         selection_width = metrics.horizontalAdvance(selection) + self.SPACING if selection else 0
         x = self.SPACING
         end = self.width() - self.SPACING
+        bold = self.font()
+        bold.setBold(True)
+        painter.setFont(bold)
+        bold_metrics = painter.fontMetrics()
+        painter.drawText(QRect(x, 0, end - x, self.height()), Qt.AlignmentFlag.AlignVCenter, prefix)
+        x += bold_metrics.horizontalAdvance(prefix)
         # Reserve room for the count before drawing a long row of category circles.
-        icon_space = max(icon_size, end - x - selection_width - metrics.horizontalAdvance(title))
+        icon_space = max(
+            icon_size,
+            end
+            - x
+            - selection_width
+            - bold_metrics.horizontalAdvance(label)
+            - metrics.horizontalAdvance(count),
+        )
         icons = [
             create_category_circle(category_color(category))
             for category in categories[: icon_space // icon_size]
@@ -168,9 +184,16 @@ class SourceToggleButton(QPushButton):
             painter.drawPixmap(x, (self.height() - icon_size) // 2, icon.pixmap(icon_size, icon_size))
             x += icon_size
         width = max(0, end - x - selection_width)
-        text = metrics.elidedText(title, Qt.TextElideMode.ElideRight, width)
+        if count:
+            painter.setFont(self.font())
+            painter.drawText(QRect(x, 0, width, self.height()), Qt.AlignmentFlag.AlignVCenter, count)
+            x += metrics.horizontalAdvance(count)
+            width = max(0, end - x - selection_width)
+            painter.setFont(bold)
+        text = bold_metrics.elidedText(label, Qt.TextElideMode.ElideRight, width)
         painter.drawText(QRect(x, 0, width, self.height()), Qt.AlignmentFlag.AlignVCenter, text)
-        x += metrics.horizontalAdvance(text) + self.SPACING
+        x += bold_metrics.horizontalAdvance(text) + self.SPACING
+        painter.setFont(self.font())
         if selection:
             width = max(0, end - x)
             text = metrics.elidedText(selection, Qt.TextElideMode.ElideRight, width)
