@@ -856,10 +856,17 @@ def test_receive_sync_card_tracks_progress_and_visibility(qtbot) -> None:
     with qtbot.waitSignal(qt_wallet.signal_request_open_network_map):
         step.sync_card.progress_bar.actions()[0].trigger()
 
+    syncing_height = step.tx_card_list.sizeHint().height()
+    assert step.tx_section is not None
+    section_height = step.tx_section.sizeHint().height()
     qt_wallet.signal_progress_info.emit(progress(1.0, SyncStatus.synced))
     assert not step.sync_card.isVisible()
+    assert step.tx_card_list.sizeHint().height() < syncing_height
+    qtbot.waitUntil(lambda: step.tx_section.sizeHint().height() < section_height)
     qt_wallet.signal_progress_info.emit(progress(0.25, SyncStatus.syncing))
     assert step.sync_card.isVisible()
+    assert step.tx_card_list.sizeHint().height() == syncing_height
+    qtbot.waitUntil(lambda: step.tx_section.sizeHint().height() == section_height)
     assert step.sync_card.progress_bar.value() == 25
     config.network_config.server_type = BlockchainType.Electrum
     qt_wallet.signal_progress_info.emit(progress(0.25, SyncStatus.syncing))
