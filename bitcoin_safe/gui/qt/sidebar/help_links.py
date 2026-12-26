@@ -30,7 +30,7 @@
 from __future__ import annotations
 
 from PyQt6.QtCore import QEvent, Qt, pyqtSignal
-from PyQt6.QtWidgets import QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QToolButton, QVBoxLayout, QWidget
 
 from bitcoin_safe.gui.qt.util import should_process_theme_change, svg_tools
 
@@ -44,16 +44,16 @@ class SidebarHelpLinks(QWidget):
         super().__init__(parent)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(2)
 
-        self.consulting_button = QPushButton(self)
-        self.community_button = QPushButton(self)
-        self.donate_button = QPushButton(self)
+        self.consulting_button = QToolButton(self)
+        self.community_button = QToolButton(self)
+        self.donate_button = QToolButton(self)
         for button in (self.consulting_button, self.community_button, self.donate_button):
-            button.setFlat(True)
-            button.setStyleSheet("text-align: left; padding: 5px 12px;")
+            button.setAutoRaise(True)
+            button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+            button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
             button.setCursor(Qt.CursorShape.PointingHandCursor)
-            layout.addWidget(button)
+            layout.addWidget(button, alignment=Qt.AlignmentFlag.AlignLeft)
 
         self.consulting_button.clicked.connect(self.consulting_clicked.emit)
         self.community_button.clicked.connect(self.community_clicked.emit)
