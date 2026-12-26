@@ -39,6 +39,7 @@ from PyQt6.QtPdf import QPdfDocument
 from PyQt6.QtWidgets import QApplication
 
 from bitcoin_safe.config import UserConfig
+from bitcoin_safe.pdf.recovery import Signer
 from bitcoin_safe.pdf_labels import PDFLabels
 from bitcoin_safe.pdf_statement import create_pdf_statement
 from bitcoin_safe.pdfrecovery import BitcoinWalletRecoveryPDF, DataExportPDF, QRGenerator
@@ -99,10 +100,9 @@ def test_pdf_exports_preserve_content_and_glyphs(tmp_path: Path, language: str, 
             title="Recovery sheet",
             wallet_descriptor_string=str(sample.multipath_descriptor),
             keystore_description="Stored <safely>",
-            keystore_label="Signer A",
+            signers=[Signer("Signer A", "AABBCCDD")],
             keystore_xpub="xpub1234",
             keystore_key_origin="m/84h/1h/0h",
-            keystore_fingerprint="AABBCCDD",
             threshold=1,
             seed=" ".join(f"word{number:02}" for number in range(1, 25)),
         )

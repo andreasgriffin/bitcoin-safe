@@ -54,7 +54,6 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
 from reportlab.platypus import (
     Image,
-    PageBreak,
     Paragraph,
     Spacer,
     Table,
@@ -63,14 +62,14 @@ from reportlab.platypus import (
 
 from bitcoin_safe.constants import APP_NAME, APP_WEBSITE
 from bitcoin_safe.gui.qt.recipient_csv import get_recipient_csv_header
-from bitcoin_safe.gui.qt.util import svg_tools, svg_tools_hardware_signer
+from bitcoin_safe.gui.qt.util import svg_tools_hardware_signer
 from bitcoin_safe.hardware_signers import HardwareSigner, HardwareSigners
 from bitcoin_safe.i18n import translate
 from bitcoin_safe.locktime_estimation import LOCKTIME_THRESHOLD
 from bitcoin_safe.pdf.qt_renderer import QtPDFRenderer
 from bitcoin_safe.pythonbdk_types import Recipient
 
-from .gui.qt.util import qicon_to_pil
+from .pdf.recovery import RecoverySheet, Signer
 from .util_os import xdg_open_file
 from .wallet import Wallet
 
@@ -459,305 +458,38 @@ class DataExportPDF(BasePDF):
 
 
 class BitcoinWalletRecoveryPDF(BasePDF):
-    @property
-    def TEXT_24_WORDS(self):
-        """TEXT 24 WORDS."""
-        return translate("pdf", "12 or 24")
+    def __init__(self, lang_code: str) -> None:
+        super().__init__(lang_code)
+        self.sheets: list[RecoverySheet] = []
 
-    @staticmethod
-    def create_table(columns: list[Any], col_widths: list[int]) -> Table:
-        # Validate input and create data for the table
-        """Create table."""
-        max_rows = max([len(col) for col in columns])
-        data = []
-        for i in range(max_rows):
-            row = [col[i] if i < len(col) else "" for col in columns]
-            data.append(row)
-
-        # Create a Table with data and specify column widths
-        table = Table(data, colWidths=col_widths)
-
-        # Apply TableStyle to make the borders invisible
-        style = TableStyle(
-            [
-                ("BOX", (0, 0), (-1, -1), 0, colors.white),  # Outer border
-                ("INNERGRID", (0, 0), (-1, -1), 0, colors.white),  # Inner grid
-                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),  # Vertical alignment for all cells
-                ("ALIGN", (0, 0), (-1, -1), "CENTER"),  # Vertical alignment for all cells
-                # ('VALIGN', (0, 0), (0, 0), 'TOP'),                  # Vertical alignment for first cell
-                # ('VALIGN', (1, 0), (1, 0), 'BOTTOM')                # Vertical alignment for second cell
-            ]
-        )
-
-        table.setStyle(style)
-
-        return table
-
-    def add_page_break(self) -> None:
-        """Add page break."""
-        self.elements.append(PageBreak())  # Add a page break between documents if needed
-
-    def _seed_part(
-        self,
-        seed: str | None,
-        keystore_description: str,
-        keystore_fingerprint: str,
-        keystore_label: str,
-        num_signers: int,
-    ) -> None:
-        """Seed part."""
-        self.elements.append(Spacer(1, 5))
-        # Additional subtitle
-        if num_signers == 1:
-            instructions1 = Paragraph(
-                translate(
-                    "pdf",
-                    """1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.<br/>
-                2. Fold this  paper at the line below <br/>
-                3. Put this paper in a secure location, where only you have access<br/>
-                4. You can put the hardware signer either a) together with the paper seed backup, or b)   in another secure  location (if available)   
-                """,  # noqa: E501
-                ).format(number=self.TEXT_24_WORDS),
-                self.style_paragraph_left,
-            )
-        else:
-            instructions1 = Paragraph(
-                translate(
-                    "pdf",
-                    """1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.<br/>
-                2. Fold this  paper at the line below <br/>
-                3. Put each paper in a different secure location, where only you have access<br/>
-                4. You can put the hardware signers either a) together with the corresponding paper seed backup, or b)   each  in yet another secure  location (if available)   
-                """,  # noqa: E501
-                ).format(number=self.TEXT_24_WORDS),
-                self.style_paragraph_left,
-            )
-
-        # No photography icon
-        icon = svg_tools.get_QIcon("no-typing-icon.svg")
-        icon2 = svg_tools.get_QIcon("no-photography-icon.svg")
-        reportlab_icon = pilimage_to_reportlab(qicon_to_pil(icon), width=50, height=50)
-        reportlab_icon2 = pilimage_to_reportlab(qicon_to_pil(icon2), width=50, height=50)
-
-        self.elements.append(
-            self.create_table(
-                [[reportlab_icon], [instructions1], [reportlab_icon2]],
-                [60, 400, 60],
-            )
-        )
-
-        self.elements.append(Spacer(1, 5))
-
-        # Table title
-        table_title = translate(
-            "pdf",
-            "Secret seed words for a hardware signer: Never type into a computer. Never make a picture.",
-        )
-        seed_placeholder = "___________________"
-
-        # split seed words if available
-        if seed:
-            seed_items = seed.split(" ")
-            seed_items = seed_items + [seed_placeholder for i in range(24 - len(seed_items))]
-        else:
-            seed_items = [seed_placeholder for i in range(24)]
-
-        # 24 words placeholder in three columns
-        data = [[table_title, "", ""]]  # First row is the title
-        for i in range(8):
-            data.append([f"{i + j + 1} {seed_items[i + j]}" for j in [0, 8, 16]])
-
-        table = Table(data)
-
-        # Table styling with border and title formatting
-        table_style = TableStyle(
-            [
-                ("BOX", (0, 0), (-1, -1), 1, colors.black),
-                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-                ("SPAN", (0, 0), (2, 0)),  # Merging the cells of the title row
-                (
-                    "BACKGROUND",
-                    (0, 0),
-                    (2, 0),
-                    colors.grey,
-                ),  # Background color for the title
-                (
-                    "TEXTCOLOR",
-                    (0, 0),
-                    (2, 0),
-                    colors.whitesmoke,
-                ),  # Text color for the title
-                ("FONTNAME", (0, 0), (2, 0), self.font_name),  # Font for the title
-                ("ALIGN", (0, 0), (-1, -1), "LEFT"),  # Vertical alignment for all cells
-                ("LINEBELOW", (0, -1), (-1, -1), 1, colors.black),  # Add the closing horizontal line below
-            ],
-            fontName=self.font_name,
-        )
-
-        table.setStyle(table_style)
-        table.hAlign = "CENTER"
-        self.elements.append(table)
-        self.elements.append(Spacer(1, 1))
-
-        description_text = Paragraph(
-            translate(
-                "pdf",
-                "{keystore_label} ({keystore_fingerprint}): {keystore_description}<br/><br/>"
-                "Instructions for the heirs:",
-            ).format(
-                keystore_description=escape(keystore_description).replace("\n", "<br/>"),
-                keystore_fingerprint=escape(keystore_fingerprint),
-                keystore_label=escape(keystore_label),
-            ),
-            self.style_paragraph_left,
-        )
-
-        self.elements.append(
-            self.create_table(
-                [[reportlab_icon2], [description_text], [reportlab_icon]],
-                [60, 400, 60],
-            )
-        )
-
-    def _descriptor_part(
-        self,
-        wallet_descriptor_string: str,
-        threshold: int,
-    ) -> None:
-        """Descriptor part."""
-        qr_image = pilimage_to_reportlab(
-            QRGenerator.create_qr_PILimage(wallet_descriptor_string), width=200, height=200
-        )
-        if threshold > 1:
-            desc_str = Paragraph(
-                translate(
-                    "pdf",
-                    "The wallet descriptor (QR Code) <br/><br/>{wallet_descriptor_string}<br/><br/> "
-                    "allows you to create a watch-only wallet to see your balance. "
-                    "To spent from it you need {threshold} Seeds and the wallet descriptor.",
-                ).format(threshold=threshold, wallet_descriptor_string=escape(wallet_descriptor_string)),
-                self.style_paragraph,
-            )
-        else:
-            desc_str = Paragraph(
-                translate(
-                    "pdf",
-                    "The wallet descriptor (QR Code) <br/><br/>{wallet_descriptor_string}<br/><br/> allows "
-                    "you to create a watch-only wallet to see your balance. "
-                    "To spent from it you need the secret {number} words (Seed).",
-                ).format(
-                    number=self.TEXT_24_WORDS, wallet_descriptor_string=escape(wallet_descriptor_string)
-                ),
-                self.style_paragraph,
-            )
-        self.elements.append(self.create_table([[qr_image], [desc_str]], [250, 300]))
-
-    def _signer_footer(
-        self,
-        keystore_label: str,
-        keystore_fingerprint: str,
-        keystore_key_origin: str,
-        keystore_xpub: str,
-        hardware_signer: HardwareSigner | None = None,
-    ) -> Paragraph | Table:
-        """Create the signer metadata footer, optionally with a small device icon."""
-        keystore_info_text = Paragraph(
-            translate(
-                "pdf",
-                "{keystore_label}: Fingerprint: {keystore_fingerprint}, "
-                "Key origin: {keystore_key_origin}, {keystore_xpub}",
-            ).format(
-                keystore_label=escape(keystore_label),
-                keystore_fingerprint=escape(keystore_fingerprint),
-                keystore_key_origin=escape(keystore_key_origin),
-                keystore_xpub=escape(keystore_xpub),
-            ),
-            self.style_paragraph_left,
-        )
-
-        if not hardware_signer:
-            return keystore_info_text
-
-        icon = svg_tools_hardware_signer.get_QIcon(hardware_signer.icon_name)
-        reportlab_icon = pilimage_to_reportlab(qicon_to_pil(icon), width=16, height=16)
-        footer = Table(
-            [[reportlab_icon, keystore_info_text]],
-            colWidths=[22, 500],
-        )
-        footer.setStyle(
-            TableStyle(
-                [
-                    ("BOX", (0, 0), (-1, -1), 0, colors.white),
-                    ("INNERGRID", (0, 0), (-1, -1), 0, colors.white),
-                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                    ("ALIGN", (0, 0), (0, 0), "CENTER"),
-                    ("ALIGN", (1, 0), (1, 0), "LEFT"),
-                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
-                    ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-                    ("TOPPADDING", (0, 0), (-1, -1), 0),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
-                ]
-            )
-        )
-        return footer
+    def save_pdf(self, filename: str) -> None:
+        RecoverySheet.save(self.sheets, filename, self.lang_code)
 
     def create_pdf(
         self,
         title: str,
         wallet_descriptor_string: str,
         keystore_description: str,
-        keystore_label: str,
+        signers: list[Signer],
         keystore_xpub: str,
         keystore_key_origin: str,
-        keystore_fingerprint: str,
         threshold: int,
         seed: str | None = None,
-        num_signers: int = 1,
         hardware_signer: HardwareSigner | None = None,
+        signer_index: int = 0,
     ) -> None:
-        """Create pdf."""
-        self.elements.append(Paragraph(escape(title), style=self.style_heading))
-
-        # Small subtitle
-        self.elements.append(
-            Paragraph(
-                translate("pdf", "Created with") + f" {APP_NAME}: {white_space * 5} {APP_WEBSITE}",
-                self.style_paragraph,
-            )
-        )
-        self.elements.append(Paragraph("", self.style_paragraph))
-
-        self._seed_part(
-            seed,
-            num_signers=num_signers,
-            keystore_label=keystore_label,
-            keystore_fingerprint=keystore_fingerprint,
-            keystore_description=keystore_description,
-        )
-
-        self.elements.append(Spacer(1, 15))
-
-        # Add a horizontal line as an element
-        line = Paragraph(
-            "________________________________________________________________________________",
-            self.style_paragraph,
-        )
-        # line.keepWithNext = True  # Ensure line and text stay together on the same page
-        self.elements.append(line)
-        # Add text at the line as an element
-        text = (white_space * 5).join([translate("pdf", "Please fold here!")] * 5)
-        text_paragraph = Paragraph(text, style=self.style_text)
-        # text_paragraph.spaceBefore = -10  # Adjust the space before the text if needed
-        self.elements.append(text_paragraph)
-
-        self._descriptor_part(wallet_descriptor_string, threshold)
-        self.elements.append(
-            self._signer_footer(
-                keystore_label=keystore_label,
-                keystore_fingerprint=keystore_fingerprint,
-                keystore_key_origin=keystore_key_origin,
-                keystore_xpub=keystore_xpub,
-                hardware_signer=hardware_signer,
+        self.sheets.append(
+            RecoverySheet(
+                title,
+                wallet_descriptor_string,
+                threshold,
+                signers,
+                signer_index,
+                keystore_description,
+                keystore_key_origin,
+                keystore_xpub,
+                seed,
+                hardware_signer,
             )
         )
 
@@ -776,16 +508,11 @@ def make_and_open_pdf(
     if not selected_indexes:
         return
 
-    for position, i in enumerate(selected_indexes):
+    signers = [
+        Signer(wallet.hardware_signer_label(i), key.fingerprint) for i, key in enumerate(wallet.keystores)
+    ]
+    for i in selected_indexes:
         keystore = wallet.keystores[i]
-        title = (
-            translate(
-                "pdf",
-                '{i}. Seed backup of a {threshold} of {m} Multi-Sig Wallet: "{id}"',
-            ).format(i=i + 1, threshold=info.threshold, m=len(wallet.keystores), id=wallet.id)
-            if len(wallet.keystores) > 1
-            else f"{wallet.id}"
-        )
         hardware_signer = HardwareSigners.from_id(keystore.hardware_signer_id)
         if hardware_signer == HardwareSigners.generic:
             hardware_signer = None
@@ -795,19 +522,16 @@ def make_and_open_pdf(
         ):
             hardware_signer = None
         pdf_recovery.create_pdf(
-            title=title,
+            title=wallet.id,
             wallet_descriptor_string=str(wallet.multipath_descriptor),
             threshold=info.threshold,
             seed=keystore.mnemonic,
-            num_signers=len(wallet.keystores),
+            signers=signers,
+            signer_index=i,
             keystore_xpub=keystore.xpub,
             keystore_description=keystore.description,
-            keystore_fingerprint=keystore.fingerprint,
             keystore_key_origin=keystore.key_origin,
-            keystore_label=wallet.hardware_signer_label(i),
             hardware_signer=hardware_signer,
         )
-        if position < len(selected_indexes) - 1:
-            pdf_recovery.add_page_break()
     filename = translate("pdf", "Seed backup of {id}").format(id=wallet.id)
     write_and_open_temp_pdf(pdf_recovery, filename)

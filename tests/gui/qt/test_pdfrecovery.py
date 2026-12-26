@@ -29,62 +29,57 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
+import zxingcpp
+from PIL.ImageQt import fromqimage
+from PyQt6.QtCore import QSize
+from PyQt6.QtPdf import QPdfDocument
 from PyQt6.QtWidgets import QApplication
-from reportlab.platypus import Paragraph, Table
 
 from bitcoin_safe.hardware_signers import HardwareSigners
+from bitcoin_safe.pdf.recovery import Signer
 from bitcoin_safe.pdfrecovery import BitcoinWalletRecoveryPDF
 
 
-def _create_pdf_with_footer(
-    hardware_signer=HardwareSigners.bitbox02,
-    keystore_xpub: str = "xpub6CUGRU..." * 4,
-) -> BitcoinWalletRecoveryPDF:
-    pdf = BitcoinWalletRecoveryPDF(lang_code="en_US")
-    pdf.create_pdf(
-        title="Title",
-        wallet_descriptor_string="wsh(sortedmulti(2,[abcd1234/48h/1h/0h/2h]xpub...))",
-        keystore_description="Test signer",
-        keystore_label="BitBox02",
-        keystore_xpub=keystore_xpub,
-        keystore_key_origin="m/48h/1h/0h/2h",
-        keystore_fingerprint="A1B2C3D4",
-        threshold=2,
-        hardware_signer=hardware_signer,
-    )
-    return pdf
-
-
 @pytest.mark.marker_qt_1
-def test_create_pdf_footer_includes_hardware_signer_icon(qapp: QApplication) -> None:
-    del qapp
-    pdf = _create_pdf_with_footer()
-
-    footer = pdf.elements[-1]
-    assert isinstance(footer, Table)
-    assert footer._ncols == 2
-    assert footer._cellvalues[0][0].__class__.__name__ == "Image"
-    assert isinstance(footer._cellvalues[0][1], Paragraph)
-    assert "BitBox02" in footer._cellvalues[0][1].text
-
-
-@pytest.mark.marker_qt_1
-def test_create_pdf_footer_falls_back_to_text_for_generic_signer(qapp: QApplication) -> None:
-    del qapp
-    pdf = _create_pdf_with_footer(hardware_signer=None)
-
-    footer = pdf.elements[-1]
-    assert isinstance(footer, Paragraph)
-    assert "Fingerprint: A1B2C3D4" in footer.text
-
-
-@pytest.mark.marker_qt_1
-def test_create_pdf_footer_wraps_long_text_with_icon(qapp: QApplication) -> None:
-    del qapp
-    pdf = _create_pdf_with_footer(keystore_xpub="xpub1234567890" * 24)
-
-    footer = pdf.elements[-1]
-    assert isinstance(footer, Table)
-    _width, height = footer.wrap(522, 1000)
-    assert height > 16
+@pytest.mark.parametrize("threshold", [1, 2, 3])
+def test_selected_recovery_sheets(qapp: QApplication, tmp_path: Path, threshold: int) -> None:
+    pdf = BitcoinWalletRecoveryPDF("en_US")
+    signers = [Signer("Jade", "AABBCCDD"), Signer("Coldcard", "12345678"), Signer("BitBox02", "FEDCBA98")]
+    xpub = "xpub1234567890" * 24
+    descriptor = f"wsh(sortedmulti({threshold},{xpub}))"
+    for index in [2, 0]:
+        pdf.create_pdf(
+            title="Family savings",
+            wallet_descriptor_string=descriptor,
+            keystore_description="Stored <safely>",
+            signers=signers,
+            signer_index=index,
+            keystore_xpub=xpub,
+            keystore_key_origin="m/48h/1h/0h/2h",
+            threshold=threshold,
+            hardware_signer=HardwareSigners.bitbox02 if index == 2 else None,
+            seed=" ".join(f"word{i}" for i in range(12)) if index == 0 else None,
+        )
+    path = str(tmp_path / "recovery.pdf")
+    pdf.save_pdf(path)
+    document = QPdfDocument(None)
+    assert document.load(path) == QPdfDocument.Error.None_
+    assert document.pageCount() == 2
+    for page, index in enumerate([2, 0]):
+        size = document.pagePointSize(page)
+        assert size.width() > size.height()
+        text = "".join(document.getAllText(page).text().split())
+        assert f"Sheet{index + 1}of3" in text
+        assert f"Any{threshold}ofthe3" in text
+        assert descriptor in text
+        image = fromqimage(document.render(page, QSize(2376, 1836)))
+        barcode = zxingcpp.read_barcode(image)
+        assert barcode and barcode.text == descriptor
+        assert text.count(xpub) == 2
+        assert text.count(signers[index].fingerprint) == 2
+        assert all(s.fingerprint in text and s.label in text for s in signers)
+        assert ("Attachthecompleted" in text) == (index == 2)
+        assert ("word11" in text) == (index == 0)
