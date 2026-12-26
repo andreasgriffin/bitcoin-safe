@@ -33,10 +33,11 @@ import logging
 
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
 from PyQt6.QtCore import QEvent, QSignalBlocker, Qt
-from PyQt6.QtGui import QAction
+from PyQt6.QtGui import QAction, QIcon
 from PyQt6.QtWidgets import (
     QCheckBox,
     QGroupBox,
+    QPushButton,
     QSizePolicy,
     QSplitter,
     QToolButton,
@@ -51,6 +52,8 @@ from bitcoin_safe.gui.qt.nlocktime_group_box import NLocktimeGroupBox
 from bitcoin_safe.gui.qt.sankey_bitcoin import SankeyBitcoin
 from bitcoin_safe.gui.qt.ui_tx.fee_group import FeeGroup
 from bitcoin_safe.gui.qt.util import (
+    category_color,
+    create_category_circle,
     set_margins,
     set_no_margins,
     should_process_theme_change,
@@ -60,6 +63,7 @@ from bitcoin_safe.gui.qt.util import (
 from bitcoin_safe.gui.qt.utxo_list import UtxoListWithToolbar
 from bitcoin_safe.gui.qt.wrappers import Menu
 from bitcoin_safe.psbt_util import FeeInfo
+from bitcoin_safe.pythonbdk_types import OutPoint
 from bitcoin_safe.wallet import TxConfirmationStatus, TxStatus
 
 from ....mempool_manager import MempoolManager
@@ -68,6 +72,57 @@ from .base_column import BaseColumn
 from .recipients import Recipients
 
 logger = logging.getLogger(__name__)
+
+
+class SourceToggleButton(QPushButton):
+    def __init__(
+        self,
+        category_list: CategoryList,
+        manual_coin_select: QCheckBox,
+        selected_outpoints: set[OutPoint],
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.setCheckable(True)
+        self.setAutoDefault(False)
+        self.category_list = category_list
+        self.manual_coin_select = manual_coin_select
+        self.selected_outpoints = selected_outpoints
+        self.toggled.connect(self.update_description)
+        self.category_list.signal_selection_changed.connect(self.update_description)
+        self.manual_coin_select.toggled.connect(self.update_description)
+        self.update_description()
+
+    def categories(self) -> list[str]:
+        return [info.category for info in self.category_list.get_selected_category_infos()]
+
+    def selection_text(self) -> str:
+        count = len(self.selected_outpoints) if self.manual_coin_select.isChecked() else 0
+        if not count:
+            return ""
+        text = self.tr("({count} UTXO selected)") if count == 1 else self.tr("({count} UTXOs selected)")
+        return text.format(count=count)
+
+    def update_description(self) -> None:
+        categories = self.categories()
+        title = self.tr("Inputs")
+        icon = QIcon()
+        if len(categories) == 1:
+            title = self.tr("Inputs: {category}").format(category=categories[0])
+            icon = create_category_circle(category_color(categories[0]))
+        elif categories:
+            title = self.tr("Inputs: {count} Categories").format(count=len(categories))
+
+        description = self.tr("Hide sending source") if self.isChecked() else self.tr("Show sending source")
+        if categories:
+            description += ": " + ", ".join(categories)
+        if selection := self.selection_text():
+            title += " " + selection
+            description += " " + selection
+        self.setIcon(icon)
+        self.setText(title.replace("&", "&&"))
+        self.setToolTip(description)
+        self.setAccessibleName(description)
 
 
 class ColumnInputs(BaseColumn):
@@ -95,9 +150,9 @@ class ColumnInputs(BaseColumn):
 
         self.header_widget.set_icon("bi--inputs.svg")
 
-        groupbox = QGroupBox(self)
-        groupbox_layout = QVBoxLayout(groupbox)
-        self.insert_middle_widget(groupbox)
+        self.groupbox = QGroupBox(self)
+        groupbox_layout = QVBoxLayout(self.groupbox)
+        self.insert_middle_widget(self.groupbox)
 
         self.v_splitter = QSplitter(Qt.Orientation.Vertical)
         groupbox_layout.addWidget(self.v_splitter)
@@ -146,6 +201,13 @@ class ColumnInputs(BaseColumn):
         self.button_add_source.setVisible(allow_add_utxos)
         self.header_widget.h_laylout.addWidget(self.button_add_source)
 
+    def set_inputs_enabled(self, enabled: bool) -> None:
+        self.groupbox.setEnabled(enabled)
+        self.button_add_source.setEnabled(enabled)
+
+    def inputs_enabled(self) -> bool:
+        return self.groupbox.isEnabled()
+
     def updateUi(self) -> None:
         """UpdateUi."""
         self.button_add_source.setText(self.tr("Add"))
@@ -177,6 +239,7 @@ class ColumnRecipients(BaseColumn):
         set_margins(
             self._layout,
             {
+                Qt.Edge.LeftEdge: 0,
                 Qt.Edge.TopEdge: 0,
                 Qt.Edge.BottomEdge: 0,
             },

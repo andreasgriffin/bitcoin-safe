@@ -216,6 +216,9 @@ def test_wallet_send(
                 uitx_creator = qt_wallet.uitx_creator
                 assert qt_wallet.tabs.currentWidget() is uitx_creator
                 assert uitx_creator.column_inputs.checkBox_manual_coin_select.isChecked()
+                if uitx_creator.column_inputs.isHidden():
+                    uitx_creator.button_toggle_source.click()
+                qtbot.waitUntil(uitx_creator.column_inputs.isVisible)
                 assert uitx_creator.utxo_list.isVisible()
 
                 def _selection_matches() -> bool:
@@ -471,6 +474,17 @@ def test_send_tab_complex_interactions(
         # Enter the send UI and enable refresh counters for debug.
         qt_wallet.tabs.setCurrentWidget(qt_wallet.uitx_creator)
         uitx_creator = qt_wallet.uitx_creator
+        qtbot.waitUntil(uitx_creator.button_toggle_source.isVisible)
+        qtbot.waitUntil(
+            lambda: bool(uitx_creator.category_list.get_selected_category_infos()), timeout=10_000
+        )
+        assert uitx_creator.column_inputs.isHidden()
+        assert uitx_creator.button_toggle_source.categories() == [
+            info.category for info in uitx_creator.category_list.get_selected_category_infos()
+        ]
+        shutter.save(main_window)
+        uitx_creator.button_toggle_source.click()
+        qtbot.waitUntil(uitx_creator.column_inputs.isVisible)
         uitx_creator.enable_refresh_counters()
         qtbot.waitUntil(
             lambda: bool(uitx_creator.category_list.get_selected_category_infos()), timeout=10_000
@@ -499,6 +513,10 @@ def test_send_tab_complex_interactions(
             )
         )
         uitx_creator.clear_ui()
+        assert uitx_creator.column_inputs.isHidden()
+        assert not uitx_creator.button_toggle_source.selection_text()
+        uitx_creator.button_toggle_source.click()
+        qtbot.waitUntil(uitx_creator.column_inputs.isVisible)
         qtbot.waitUntil(
             lambda: (
                 [info.category for info in uitx_creator.category_list.get_selected_category_infos()]
@@ -560,13 +578,31 @@ def test_send_tab_complex_interactions(
         )
 
         qtbot.waitUntil(lambda: set(uitx_creator.utxo_list.get_selected_outpoints()) == {selected_outpoint})
+        selected_categories = uitx_creator.category_list.get_selected_category_infos()
+        uitx_creator.button_toggle_source.click()
+        qtbot.waitUntil(uitx_creator.column_inputs.isHidden)
         shutter.save(main_window)
+        assert uitx_creator.button_toggle_source.categories() == [
+            info.category for info in selected_categories
+        ]
+        assert "(1 UTXO selected)" in uitx_creator.button_toggle_source.accessibleName()
+        assert set(uitx_creator.utxo_list.get_selected_outpoints()) == {selected_outpoint}
+        assert uitx_creator.category_list.get_selected_category_infos() == selected_categories
+        uitx_creator.button_toggle_source.click()
+        qtbot.waitUntil(uitx_creator.column_inputs.isVisible)
+        shutter.save(main_window)
+        assert set(uitx_creator.utxo_list.get_selected_outpoints()) == {selected_outpoint}
 
         # App restore stores `get_tx_ui_infos()` and later calls `set_ui(...)` with it again.
         # This checks the same path without needing a full process restart.
         saved_tx_ui_infos = uitx_creator.get_tx_ui_infos()
         uitx_creator.clear_ui()
+        assert uitx_creator.column_inputs.isHidden()
+        assert not uitx_creator.button_toggle_source.selection_text()
         uitx_creator.set_ui(saved_tx_ui_infos)
+        assert "(1 UTXO selected)" in uitx_creator.button_toggle_source.accessibleName()
+        uitx_creator.button_toggle_source.click()
+        qtbot.waitUntil(uitx_creator.column_inputs.isVisible)
         qtbot.waitUntil(lambda: set(uitx_creator.utxo_list.get_selected_outpoints()) == {selected_outpoint})
         assert uitx_creator.column_inputs.checkBox_manual_coin_select.isChecked()
         recipients = uitx_creator.recipients
