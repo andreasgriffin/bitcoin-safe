@@ -33,7 +33,7 @@ import logging
 
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
 from PyQt6.QtCore import QEvent, QSignalBlocker, Qt
-from PyQt6.QtGui import QAction, QIcon
+from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import (
     QCheckBox,
     QGroupBox,
@@ -52,8 +52,6 @@ from bitcoin_safe.gui.qt.nlocktime_group_box import NLocktimeGroupBox
 from bitcoin_safe.gui.qt.sankey_bitcoin import SankeyBitcoin
 from bitcoin_safe.gui.qt.ui_tx.fee_group import FeeGroup
 from bitcoin_safe.gui.qt.util import (
-    category_color,
-    create_category_circle,
     set_margins,
     set_no_margins,
     should_process_theme_change,
@@ -103,24 +101,23 @@ class SourceToggleButton(QPushButton):
         text = self.tr("({count} UTXO selected)") if count == 1 else self.tr("({count} UTXOs selected)")
         return text.format(count=count)
 
-    def update_description(self) -> None:
-        categories = self.categories()
-        title = self.tr("Inputs")
-        icon = QIcon()
-        if len(categories) == 1:
-            title = self.tr("Inputs: {category}").format(category=categories[0])
-            icon = create_category_circle(category_color(categories[0]))
-        elif categories:
-            title = self.tr("Inputs: {count} Categories").format(count=len(categories))
+    def update_icon(self) -> None:
+        icon = "lucide--panel-left-close.svg" if self.isChecked() else "lucide--panel-left-open.svg"
+        self.setIcon(svg_tools.get_QIcon(icon))
 
-        description = self.tr("Hide sending source") if self.isChecked() else self.tr("Show sending source")
-        if categories:
+    def changeEvent(self, e: QEvent | None) -> None:
+        super().changeEvent(e)
+        if should_process_theme_change(self, e, include_style_change=True):
+            self.update_icon()
+
+    def update_description(self) -> None:
+        self.setText(self.tr("Hide Inputs") if self.isChecked() else self.tr("Show Inputs"))
+        self.update_icon()
+        description = self.text()
+        if categories := self.categories():
             description += ": " + ", ".join(categories)
         if selection := self.selection_text():
-            title += " " + selection
             description += " " + selection
-        self.setIcon(icon)
-        self.setText(title.replace("&", "&&"))
         self.setToolTip(description)
         self.setAccessibleName(description)
 

@@ -70,19 +70,21 @@ def _stub_wallet_balance_queries(monkeypatch) -> None:
     monkeypatch.setattr(Wallet, "get_balance", lambda self: Balance())
 
 
-def test_send_source_button_rethemes(qapp: QApplication, qtbot: QtBot) -> None:
+@pytest.mark.parametrize("expanded", [False, True])
+def test_send_source_button_rethemes(qapp: QApplication, qtbot: QtBot, expanded: bool) -> None:
     categories = Mock()
     categories.get_selected_category_infos.return_value = []
     button = SourceToggleButton(categories, QCheckBox(), set())
     qtbot.addWidget(button)
+    button.setChecked(expanded)
     button.show()
     try:
         apply_theme_mode(qapp, ThemeMode.LIGHT)
         qtbot.wait(50)
-        light = button.grab().toImage()
+        light = button.icon().pixmap(24, 24).toImage()
         apply_theme_mode(qapp, ThemeMode.DARK)
         qtbot.wait(50)
-        dark = button.grab().toImage()
+        dark = button.icon().pixmap(24, 24).toImage()
         assert _images_differ(light, dark)
     finally:
         apply_theme_mode(qapp, ThemeMode.SYSTEM)

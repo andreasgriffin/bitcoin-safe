@@ -47,7 +47,6 @@ from bitcoin_safe.gui.qt.my_treeview import MyItemDataRole
 from bitcoin_safe.gui.qt.ui_tx.columns import SourceToggleButton
 from bitcoin_safe.gui.qt.ui_tx.header_widget import HeaderWidget
 from bitcoin_safe.gui.qt.ui_tx.recipients import Recipients, RecipientWidget
-from bitcoin_safe.gui.qt.util import category_color, create_category_circle
 from bitcoin_safe.gui.qt.utxo_list import UTXOList, UtxoListWithToolbar
 from bitcoin_safe.pythonbdk_types import OutPoint
 from bitcoin_safe.signals import Signals, UpdateFilter, WalletFunctions, WalletSignals
@@ -218,6 +217,9 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
     qtbot.waitUntil(lambda: creator._ui_well_defined)
     button = creator.button_toggle_source
     assert not button.isChecked()
+    assert button.text() == "Show Inputs"
+    show_icon = button.icon().pixmap(24, 24).toImage()
+    assert not show_icon.isNull()
     assert button.parent() is creator.column_recipients.header_widget
     center = button.mapTo(creator, button.rect().center())
     position = button.mapTo(creator, button.rect().topLeft())
@@ -231,6 +233,10 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
 
     assert button.rect().contains(button.mapFrom(creator, center))
     assert button.isChecked()
+    assert button.text() == "Hide Inputs"
+    hide_icon = button.icon().pixmap(24, 24).toImage()
+    assert not hide_icon.isNull()
+    assert hide_icon != show_icon
     assert button.isVisible()
     assert button.parent() is creator.column_inputs.header_widget
     assert (button.mapTo(creator, button.rect().topLeft()) - position).manhattanLength() <= 2
@@ -311,12 +317,11 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
         role=MyItemDataRole.ROLE_CLIPBOARD_DATA,
     )
     qtbot.waitUntil(lambda: len(button.categories()) == 2)
-    assert button.text() == "Inputs: 2 Categories"
-    assert button.icon().isNull()
+    assert all(info.category in button.toolTip() for info in categories)
     assert all(info.category in button.accessibleName() for info in categories)
     selected_outpoints.add(OutPoint.from_str(f"{1:064x}:0"))
     manual_coin_select.setChecked(True)
-    assert button.text() == "Inputs: 2 Categories (1 UTXO selected)"
+    assert "(1 UTXO selected)" in button.toolTip()
     selected_outpoints.update(OutPoint.from_str(f"{i:064x}:0") for i in range(1, 6))
     button.update_description()
     assert "(5 UTXOs selected)" in button.accessibleName()
@@ -326,16 +331,14 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
         [categories[0].category], category_list.key_column, role=MyItemDataRole.ROLE_CLIPBOARD_DATA
     )
     assert button.categories() == [categories[0].category]
-    assert button.text() == "Inputs: Savings (5 UTXOs selected)"
-    assert button.icon().cacheKey() == create_category_circle(category_color("Savings")).cacheKey()
+    assert button.text() == "Show Inputs"
     assert categories[0].category in button.accessibleName()
     assert "(5 UTXOs selected)" in button.accessibleName()
     category_list.select_rows([], category_list.key_column, role=MyItemDataRole.ROLE_CLIPBOARD_DATA)
     qtbot.waitUntil(lambda: not button.categories())
-    assert button.icon().isNull()
-    assert button.accessibleName() == "Show sending source (5 UTXOs selected)"
+    assert button.accessibleName() == "Show Inputs (5 UTXOs selected)"
     manual_coin_select.setChecked(False)
-    assert button.accessibleName() == button.tr("Show sending source")
+    assert button.accessibleName() == button.tr("Show Inputs")
 
     button.close()
     category_list.close()
