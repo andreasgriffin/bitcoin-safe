@@ -81,8 +81,9 @@ class ReceiveGroup(QWidget):
         super().__init__(parent)
         self.address_info = address_info
         self.row_layout = QGridLayout(self)
-        self.row_layout.setContentsMargins(0, 8, 0, 8)
-        self.row_layout.setSpacing(6)
+        self.row_layout.setContentsMargins(0, 8, 0, 0)
+        self.row_layout.setHorizontalSpacing(6)
+        self.row_layout.setVerticalSpacing(8)
         self.row_layout.setColumnStretch(0, 1)
         identity = QWidget(self)
         identity_layout = QHBoxLayout(identity)
@@ -141,6 +142,10 @@ class ReceiveGroup(QWidget):
         self.details_button.setIconSize(QSize(16, 16))
         self.separator = QFrame(self)
         self.separator.setFixedHeight(1)
+        # Keep the last row's padding even when its separator is hidden.
+        separator_policy = self.separator.sizePolicy()
+        separator_policy.setRetainSizeWhenHidden(True)
+        self.separator.setSizePolicy(separator_policy)
         self.separator.hide()
         self.row_layout.addWidget(self.separator, 2, 0, 1, 2)
         self.updateUi()
