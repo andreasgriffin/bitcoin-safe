@@ -37,7 +37,6 @@ from PyQt6.QtGui import QAction, QPainter, QPaintEvent, QPalette
 from PyQt6.QtWidgets import (
     QCheckBox,
     QGroupBox,
-    QPushButton,
     QSizePolicy,
     QSplitter,
     QToolButton,
@@ -91,7 +90,10 @@ class CollapseSourceButton(QToolButton):
             self.update_icon()
 
 
-class CollapsedSourceButton(QPushButton):
+class CollapsedSourceButton(QToolButton):
+    ICON_SIZE = 20
+    SPACING = 8
+
     def __init__(
         self,
         category_list: CategoryList,
@@ -103,7 +105,7 @@ class CollapsedSourceButton(QPushButton):
         self.category_list = category_list
         self.manual_coin_select = manual_coin_select
         self.selected_outpoints = selected_outpoints
-        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Expanding)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.category_list.signal_selection_changed.connect(self.update_description)
         self.manual_coin_select.toggled.connect(self.update_description)
         self.update_description()
@@ -127,57 +129,58 @@ class CollapsedSourceButton(QPushButton):
             description += " " + selection
         self.setToolTip(description)
         self.setAccessibleName(description)
+        self.updateGeometry()
         self.update()
 
     def sizeHint(self) -> QSize:
-        return QSize(max(36, self.fontMetrics().height() + 16), super().sizeHint().height())
+        size = super().sizeHint()
+        metrics = self.fontMetrics()
+        labels = self.categories() or [self.tr("Sending source")]
+        width = sum(metrics.horizontalAdvance(label) + self.ICON_SIZE + self.SPACING for label in labels)
+        return QSize(
+            size.width()
+            + min(width, metrics.averageCharWidth() * 32)
+            + metrics.horizontalAdvance(self.selection_text())
+            + self.SPACING,
+            size.height(),
+        )
+
+    def minimumSizeHint(self) -> QSize:
+        return super().sizeHint()
 
     def paintEvent(self, a0: QPaintEvent | None) -> None:
         super().paintEvent(a0)
         painter = QPainter(self)
-        arrow_rect = QRect(
-            (self.width() - SOURCE_ARROW_SIZE.width()) // 2,
-            8,
-            SOURCE_ARROW_SIZE.width(),
-            SOURCE_ARROW_SIZE.height(),
-        )
+        arrow = super().sizeHint().width()
+        arrow_rect = QRect(0, 0, SOURCE_ARROW_SIZE.width(), SOURCE_ARROW_SIZE.height())
+        arrow_rect.moveCenter(QRect(0, 0, arrow, self.height()).center())
         svg_tools.get_QIcon("bi--arrow-right-short.svg").paint(painter, arrow_rect)
-
-        # Rotate the entire label so the category icon precedes its name from bottom to top.
-        painter.translate(0, self.height())
-        painter.rotate(-90)
         painter.setPen(self.palette().color(QPalette.ColorRole.ButtonText))
         categories = self.categories()
         labels = categories or [self.tr("Sending source")]
         selection = self.selection_text()
-        icon_size = 20
+        icon_size = self.ICON_SIZE
         metrics = painter.fontMetrics()
-        total_width = sum(
-            metrics.horizontalAdvance(label) + (icon_size if categories else 0) for label in labels
-        )
-        total_width += max(0, len(labels) - 1) * 8
-        selection_width = metrics.horizontalAdvance(selection) + 8 if selection else 0
-        total_width += selection_width
-        available_width = max(0, self.height() - 40)
-        x = max(8, (available_width - total_width) // 2)
-        end = self.height() - 32
+        selection_width = metrics.horizontalAdvance(selection) + self.SPACING if selection else 0
+        x = arrow
+        end = self.width() - 4
         for label in labels:
             if categories:
-                if x + icon_size >= end:
+                if x + icon_size >= end - selection_width:
                     break
                 icon = create_category_circle(category_color(label))
-                painter.drawPixmap(x, (self.width() - icon_size) // 2, icon.pixmap(icon_size, icon_size))
+                painter.drawPixmap(x, (self.height() - icon_size) // 2, icon.pixmap(icon_size, icon_size))
                 x += icon_size
             width = max(0, end - x - selection_width)
             text = metrics.elidedText(label, Qt.TextElideMode.ElideRight, width)
-            painter.drawText(QRect(x, 0, width, self.width()), Qt.AlignmentFlag.AlignVCenter, text)
-            x += metrics.horizontalAdvance(text) + 8
+            painter.drawText(QRect(x, 0, width, self.height()), Qt.AlignmentFlag.AlignVCenter, text)
+            x += metrics.horizontalAdvance(text) + self.SPACING
             if text != label:
                 break
         if selection:
             width = max(0, end - x)
             text = metrics.elidedText(selection, Qt.TextElideMode.ElideRight, width)
-            painter.drawText(QRect(x, 0, width, self.width()), Qt.AlignmentFlag.AlignVCenter, text)
+            painter.drawText(QRect(x, 0, width, self.height()), Qt.AlignmentFlag.AlignVCenter, text)
 
 
 class ColumnInputs(BaseColumn):
@@ -294,6 +297,7 @@ class ColumnRecipients(BaseColumn):
         set_margins(
             self._layout,
             {
+                Qt.Edge.LeftEdge: 0,
                 Qt.Edge.TopEdge: 0,
                 Qt.Edge.BottomEdge: 0,
             },
