@@ -190,6 +190,24 @@ def test_send_test_card_clickable_header_emits_when_fixed_collapsed(qtbot: QtBot
         qtbot.mouseClick(card.header_widget, Qt.MouseButton.LeftButton)
 
 
+def test_tutorial_tx_card_rethemes_when_application_palette_changes(qapp: QApplication, qtbot: QtBot) -> None:
+    original_palette = QPalette(qapp.palette())
+    card = TutorialTxCard()
+    card.set_expansion_mode(CardExpansionMode.FIXED_COLLAPSED)
+    card.set_expanded(False)
+    qtbot.addWidget(card)
+    card.show()
+    try:
+        for palette in (create_light_palette(original_palette), create_dark_palette(original_palette)):
+            qapp.setPalette(palette)
+            assert to_color_name(palette.color(QPalette.ColorRole.Window)) in card.styleSheet()
+            assert card.header_title.palette().color(QPalette.ColorRole.WindowText) == palette.color(
+                QPalette.ColorRole.WindowText
+            )
+    finally:
+        qapp.setPalette(original_palette)
+
+
 def test_tutorial_tx_card_apply_state_updates_all_card_properties(qtbot: QtBot) -> None:
     card = TutorialTxCard()
     card.set_content_widget(QLabel("content", card.content_widget))
