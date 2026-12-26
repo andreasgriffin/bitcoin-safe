@@ -35,7 +35,7 @@ from typing import cast
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
 from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtGui import QColor, QPalette
-from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QApplication, QWidget
 
 from bitcoin_safe.client import ProgressInfo, SyncStatus
 from bitcoin_safe.config import UserConfig
@@ -81,6 +81,9 @@ class TutorialTxCard(CardBase):
         super().__init__(parent=parent, expansion_mode=CardExpansionMode.FIXED_EXPANDED)
         self.header_icon.setFixedSize(28, 28)
         self.signal_header_clicked.connect(self.signal_header_activated.emit)
+        if isinstance(app := QApplication.instance(), QApplication):
+            # PyQt exposes this signal at runtime but omits it from its type stubs.
+            app.paletteChanged.connect(self._on_palette_changed)  # pyright: ignore[reportAttributeAccessIssue]
 
     def _get_style_content(self):
         border_color = self.palette().color(QPalette.ColorRole.Mid) if self._expanded else "#00000000"
@@ -91,6 +94,9 @@ class TutorialTxCard(CardBase):
         s = super()._get_style_content()
         s += f"\nborder: 1px solid {to_color_name(border_color)};"
         return s
+
+    def _on_palette_changed(self, _palette: QPalette) -> None:
+        self._on_theme_change()
 
     def _on_theme_change(self) -> None:
         self.background_color = get_neutral_surface_colors().panel_background
