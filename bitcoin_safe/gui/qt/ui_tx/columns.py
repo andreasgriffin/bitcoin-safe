@@ -127,23 +127,27 @@ class SourceToggleButton(QPushButton):
         self.updateGeometry()
         self.update()
 
+    def _selection_width(self, selection: str) -> int:
+        return self.fontMetrics().horizontalAdvance(selection) + self.SPACING if selection else 0
+
     def sizeHint(self) -> QSize:
-        size = super().sizeHint()
         metrics = self.fontMetrics()
         categories = self.categories()
         prefix, count, label = self.title_parts(categories)
         bold = self.font()
         bold.setBold(True)
-        width = (
-            QFontMetrics(bold).horizontalAdvance(prefix + label)
-            + metrics.horizontalAdvance(count)
+        bold_metrics = QFontMetrics(bold)
+        title_width = (
+            bold_metrics.horizontalAdvance(prefix)
             + max(1, len(categories)) * self.ICON_SIZE
+            + metrics.horizontalAdvance(count)
+            + bold_metrics.horizontalAdvance(label)
         )
         return QSize(
-            3 * self.SPACING
-            + min(width, metrics.averageCharWidth() * 32)
-            + metrics.horizontalAdvance(self.selection_text()),
-            size.height(),
+            2 * self.SPACING
+            + min(title_width, metrics.averageCharWidth() * 32)
+            + self._selection_width(self.selection_text()),
+            max(super().sizeHint().height(), self.ICON_SIZE, bold_metrics.height()),
         )
 
     def minimumSizeHint(self) -> QSize:
@@ -158,7 +162,7 @@ class SourceToggleButton(QPushButton):
         selection = self.selection_text()
         icon_size = self.ICON_SIZE
         metrics = painter.fontMetrics()
-        selection_width = metrics.horizontalAdvance(selection) + self.SPACING if selection else 0
+        selection_width = self._selection_width(selection)
         x = self.SPACING
         end = self.width() - self.SPACING
         bold = self.font()

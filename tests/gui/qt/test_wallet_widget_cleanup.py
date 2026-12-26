@@ -315,8 +315,12 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
     qtbot.waitUntil(lambda: len(button.categories()) == 2)
     assert button.title_parts(button.categories()) == ("Inputs: ", "2 ", "Categories")
     assert all(info.category in button.accessibleName() for info in categories)
+    title_width = button.sizeHint().width()
     selected_outpoints.update(OutPoint.from_str(f"{i:064x}:0") for i in range(1, 6))
     manual_coin_select.setChecked(True)
+    assert button.sizeHint().width() == title_width + button.SPACING + button.fontMetrics().horizontalAdvance(
+        button.selection_text()
+    )
     assert "(5 UTXOs selected)" in button.accessibleName()
     assert all(info.category in button.accessibleName() for info in categories)
     button.adjustSize()
