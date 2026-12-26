@@ -56,7 +56,7 @@ class SidebarHelpLinks(QWidget):
         self.consulting_button = QPushButton(self)
         self.community_button = QPushButton(self)
         self.donate_button = QPushButton(self)
-        for button in (self.consulting_button, self.community_button, self.donate_button):
+        for button in (self.donate_button, self.community_button, self.consulting_button):
             button.setFlat(True)
             button.setIconSize(self._icon_slot)
             set_translucent(button, align="left")
