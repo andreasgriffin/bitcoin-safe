@@ -36,7 +36,6 @@ from bitcoin_safe_lib.gui.qt.spinning_button import SpinningButton
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QGroupBox,
-    QHBoxLayout,
     QLabel,
     QPushButton,
     QSizePolicy,
@@ -59,7 +58,6 @@ from ..util import (
     MessageType,
     add_centered_icons,
     one_time_signal_connection,
-    set_no_margins,
     svg_tools,
 )
 from .wizard_step_cards import (
@@ -200,15 +198,13 @@ class ReceiveTest(BaseTab):
         widget_layout.setSpacing(16)
 
         self.instructions_section = QGroupBox(widget)
-        self.instructions_section.setMaximumHeight(350)
         self.instructions_section.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
-        instructions_layout = QHBoxLayout(self.instructions_section)
-        instructions_layout.setSpacing(20)
+        instructions_layout = QVBoxLayout(self.instructions_section)
         widget_layout.addWidget(self.instructions_section, stretch=1)
 
-        left_widget_layout = QVBoxLayout()
-        set_no_margins(left_widget_layout)
-        instructions_layout.addLayout(left_widget_layout)
+        self.label_receive_intro = QLabel(widget)
+        self.label_receive_intro.setWordWrap(True)
+        instructions_layout.addWidget(self.label_receive_intro)
 
         if self.refs.qt_wallet:
             self.quick_receive = BitcoinQuickReceive(
@@ -227,22 +223,11 @@ class ReceiveTest(BaseTab):
             self.quick_receive.signal_add_category_requested.connect(
                 self.refs.qt_wallet.category_manager.add_category
             )
-            self.quick_receive.setMaximumWidth(250)
             self.quick_receive.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
-            left_widget_layout.addWidget(self.quick_receive)
+            instructions_layout.addWidget(self.quick_receive)
 
         else:
             add_centered_icons(["ic--baseline-call-received.svg"], instructions_layout, max_sizes=[(50, 80)])
-            if (_layout_item := instructions_layout.itemAt(0)) and (_widget := _layout_item.widget()):
-                _widget.setMaximumWidth(150)
-
-        right_widget = QWidget(self.instructions_section)
-        right_widget_layout = QVBoxLayout(right_widget)
-        set_no_margins(right_widget_layout)
-        instructions_layout.addWidget(right_widget, stretch=1)
-
-        self.label_receive_intro = QLabel(widget)
-        self.label_receive_intro.setWordWrap(True)
         self.faucet_button = QPushButton(widget)
         self.faucet_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.faucet_button.clicked.connect(self.open_faucet)
@@ -250,11 +235,8 @@ class ReceiveTest(BaseTab):
         self.label_receive_why = QLabel(widget)
         self.label_receive_why.setWordWrap(True)
 
-        right_widget_layout.addStretch(1)
-        right_widget_layout.addWidget(self.label_receive_intro)
-        right_widget_layout.addWidget(self.faucet_button, alignment=Qt.AlignmentFlag.AlignLeft)
-        right_widget_layout.addWidget(self.label_receive_why)
-        right_widget_layout.addStretch(1)
+        instructions_layout.addWidget(self.faucet_button, alignment=Qt.AlignmentFlag.AlignLeft)
+        instructions_layout.addWidget(self.label_receive_why)
 
         self.tx_section = QGroupBox(widget)
         self.tx_section.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
