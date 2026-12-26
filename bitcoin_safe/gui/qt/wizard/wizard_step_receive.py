@@ -296,9 +296,9 @@ class ReceiveTest(BaseTab):
         if self.label_receive_intro:
             self.label_receive_intro.setText(
                 html_f(
-                    self.tr(
-                        """Receive a <b>small</b> amount (less than {test_amount}) to 1 address of this wallet.<br>"""
-                    ).format(test_amount=test_amount),
+                    self.tr("""Receive a <b>small</b> amount (less than {test_amount})<br>""").format(
+                        test_amount=test_amount
+                    ),
                     add_html_and_body=True,
                     p=True,
                     size=12,
@@ -309,9 +309,7 @@ class ReceiveTest(BaseTab):
                 html_f(
                     self.tr(
                         """<br><b>Why?</b> <br>
-                        To know if you control the funds, you have to test spending from the wallet.
-                        <br>
-                        So before you send a substantial amount of Bitcoin into the wallet, it is <b>crucial</b> to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         """  # noqa: E501
                     ),
                     add_html_and_body=True,
