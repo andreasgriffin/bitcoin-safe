@@ -47,7 +47,11 @@ from bitcoin_safe.pdfrecovery import BitcoinWalletRecoveryPDF
 @pytest.mark.parametrize("threshold", [1, 2, 3])
 def test_selected_recovery_sheets(qapp: QApplication, tmp_path: Path, threshold: int) -> None:
     pdf = BitcoinWalletRecoveryPDF("en_US")
-    signers = [Signer("Jade", "AABBCCDD"), Signer("Coldcard", "12345678"), Signer("BitBox02", "FEDCBA98")]
+    signers = [
+        Signer("Signer 1", "AABBCCDD", HardwareSigners.jade),
+        Signer("Coldcard", "12345678"),
+        Signer("Signer 3", "FEDCBA98", HardwareSigners.bitbox02),
+    ]
     xpub = "xpub1234567890" * 24
     descriptor = f"wsh(sortedmulti({threshold},{xpub}))"
     for index in [2, 0]:
@@ -58,7 +62,6 @@ def test_selected_recovery_sheets(qapp: QApplication, tmp_path: Path, threshold:
             signers=signers,
             signer_index=index,
             threshold=threshold,
-            hardware_signer=HardwareSigners.bitbox02 if index == 2 else None,
             seed=" ".join(f"word{i}" for i in range(12)) if index == 0 else None,
         )
     path = str(tmp_path / "recovery.pdf")
@@ -82,6 +85,9 @@ def test_selected_recovery_sheets(qapp: QApplication, tmp_path: Path, threshold:
         assert f"Torecoverthefunds,youneed{sets}andthewalletdescriptor." in text
         assert "Verifythateachfingerprintmatchestheoneprintedforthatsigner." in text
         assert text.count(signers[index].fingerprint) == 2
-        assert all(s.fingerprint in text and s.label in text for s in signers)
+        assert all(s.fingerprint in text for s in signers)
+        assert text.count("BlockstreamJade") == (2 if index == 0 else 1)
+        assert text.count("ShiftCryptoBitBox02") == (3 if index == 2 else 1)
+        assert "Coldcard" in text
         assert ("Attachthecompleted" in text) == (index == 2)
         assert ("word11" in text) == (index == 0)

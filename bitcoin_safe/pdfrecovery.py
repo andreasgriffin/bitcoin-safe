@@ -62,8 +62,7 @@ from reportlab.platypus import (
 
 from bitcoin_safe.constants import APP_NAME, APP_WEBSITE
 from bitcoin_safe.gui.qt.recipient_csv import get_recipient_csv_header
-from bitcoin_safe.gui.qt.util import svg_tools_hardware_signer
-from bitcoin_safe.hardware_signers import HardwareSigner, HardwareSigners
+from bitcoin_safe.hardware_signers import HardwareSigners
 from bitcoin_safe.i18n import translate
 from bitcoin_safe.locktime_estimation import LOCKTIME_THRESHOLD
 from bitcoin_safe.pdf.qt_renderer import QtPDFRenderer
@@ -473,7 +472,6 @@ class BitcoinWalletRecoveryPDF(BasePDF):
         signers: list[Signer],
         threshold: int,
         seed: str | None = None,
-        hardware_signer: HardwareSigner | None = None,
         signer_index: int = 0,
     ) -> None:
         self.sheets.append(
@@ -485,7 +483,6 @@ class BitcoinWalletRecoveryPDF(BasePDF):
                 signer_index,
                 keystore_description,
                 seed,
-                hardware_signer,
             )
         )
 
@@ -504,19 +501,18 @@ def make_and_open_pdf(
     if not selected_indexes:
         return
 
-    signers = [
-        Signer(wallet.hardware_signer_label(i), key.fingerprint) for i, key in enumerate(wallet.keystores)
-    ]
+    signers = []
+    for i, key in enumerate(wallet.keystores):
+        hardware = HardwareSigners.from_id(key.hardware_signer_id)
+        signers.append(
+            Signer(
+                wallet.signer_fallback_name(i),
+                key.fingerprint,
+                None if hardware == HardwareSigners.generic else hardware,
+            )
+        )
     for i in selected_indexes:
         keystore = wallet.keystores[i]
-        hardware_signer = HardwareSigners.from_id(keystore.hardware_signer_id)
-        if hardware_signer == HardwareSigners.generic:
-            hardware_signer = None
-        elif (
-            hardware_signer
-            and not Path(svg_tools_hardware_signer.get_icon_path(hardware_signer.icon_name)).exists()
-        ):
-            hardware_signer = None
         pdf_recovery.create_pdf(
             title=wallet.id,
             wallet_descriptor_string=str(wallet.multipath_descriptor),
@@ -525,7 +521,6 @@ def make_and_open_pdf(
             signers=signers,
             signer_index=i,
             keystore_description=keystore.description,
-            hardware_signer=hardware_signer,
         )
     filename = translate("pdf", "Seed backup of {id}").format(id=wallet.id)
     write_and_open_temp_pdf(pdf_recovery, filename)

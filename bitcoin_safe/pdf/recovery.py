@@ -53,8 +53,17 @@ RIGHT = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
 
 @dataclass(frozen=True)
 class Signer:
-    label: str
+    fallback_name: str
     fingerprint: str
+    hardware: HardwareSigner | None = None
+
+    @property
+    def label(self) -> str:
+        if not self.hardware:
+            return self.fallback_name
+        brand = self.hardware.brand_name
+        model = self.hardware.display_name
+        return model if model.casefold().startswith(brand.casefold()) else f"{brand} {model}"
 
 
 @dataclass
@@ -66,7 +75,6 @@ class RecoverySheet:
     index: int
     description: str
     seed: str | None
-    hardware: HardwareSigner | None
 
     @staticmethod
     def save(sheets: list["RecoverySheet"], filename: str, language: str) -> None:
@@ -165,10 +173,11 @@ class SheetPainter:
         signer = s.signers[s.index]
         self.box(22, 71, 352, 53, CREAM)
         offset = 0
-        if s.hardware:
-            icon = QSvgRenderer(str(svg_tools_hardware_signer.get_icon_path(s.hardware.icon_name)))
-            icon.render(self.p, QRectF(32, 83, 29, 29))
-            offset = 36
+        if signer.hardware:
+            icon = QSvgRenderer(str(svg_tools_hardware_signer.get_icon_path(signer.hardware.icon_name)))
+            if icon.isValid():
+                icon.render(self.p, QRectF(32, 83, 29, 29))
+                offset = 36
         self.text(34 + offset, 76, 184 - offset, 15, translate("pdf", "THIS SIGNER"), 9, True, ORANGE)
         self.text(34 + offset, 91, 184 - offset, 28, signer.label, 16, True)
         self.text(228, 76, 134, 15, translate("pdf", "Fingerprint"), 9, True, ORANGE, RIGHT)
