@@ -35,7 +35,6 @@ import bdkpython as bdk
 import pytest
 from PyQt6 import sip
 from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QColor, QFontMetrics, QPalette
 from PyQt6.QtWidgets import QCheckBox
 from pytestqt.qtbot import QtBot
 
@@ -48,7 +47,7 @@ from bitcoin_safe.gui.qt.my_treeview import MyItemDataRole
 from bitcoin_safe.gui.qt.ui_tx.columns import SourceToggleButton
 from bitcoin_safe.gui.qt.ui_tx.header_widget import HeaderWidget
 from bitcoin_safe.gui.qt.ui_tx.recipients import Recipients, RecipientWidget
-from bitcoin_safe.gui.qt.util import category_color
+from bitcoin_safe.gui.qt.util import category_color, create_category_circle
 from bitcoin_safe.gui.qt.utxo_list import UTXOList, UtxoListWithToolbar
 from bitcoin_safe.pythonbdk_types import OutPoint
 from bitcoin_safe.signals import Signals, UpdateFilter, WalletFunctions, WalletSignals
@@ -303,7 +302,6 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
     button = SourceToggleButton(category_list, manual_coin_select, selected_outpoints)
     qtbot.addWidget(category_list)
     qtbot.addWidget(button)
-    button.resize(button.sizeHint())
     button.show()
     category_list.force_full_ui_creation()
 
@@ -313,70 +311,28 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
         role=MyItemDataRole.ROLE_CLIPBOARD_DATA,
     )
     qtbot.waitUntil(lambda: len(button.categories()) == 2)
-    assert button.title_parts(button.categories()) == ("Inputs: ", "2 ", "Categories")
+    assert button.text() == "Inputs: 2 Categories"
+    assert button.icon().isNull()
     assert all(info.category in button.accessibleName() for info in categories)
-    title_width = button.sizeHint().width()
     selected_outpoints.add(OutPoint.from_str(f"{1:064x}:0"))
     manual_coin_select.setChecked(True)
-    metrics = button.fontMetrics()
-    selection_width = button.sizeHint().width() - title_width - button.SPACING
-    assert (
-        metrics.elidedText(button.selection_text(), Qt.TextElideMode.ElideRight, selection_width)
-        == button.selection_text()
-    )
-    bold = button.font()
-    bold.setBold(True)
-    bold_metrics = QFontMetrics(bold)
-    label_width = (
-        title_width
-        - 2 * (button.SPACING + button.ICON_SIZE)
-        - bold_metrics.horizontalAdvance("Inputs: ")
-        - metrics.horizontalAdvance("2 ")
-    )
-    assert bold_metrics.elidedText("Categories", Qt.TextElideMode.ElideRight, label_width) == "Categories"
+    assert button.text() == "Inputs: 2 Categories (1 UTXO selected)"
     selected_outpoints.update(OutPoint.from_str(f"{i:064x}:0") for i in range(1, 6))
     button.update_description()
     assert "(5 UTXOs selected)" in button.accessibleName()
     assert all(info.category in button.accessibleName() for info in categories)
-    button.adjustSize()
-    image = button.grab().toImage()
-    pixels = [image.pixelColor(x, y) for x in range(image.width()) for y in range(image.height())]
-    for info in categories:
-        color = category_color(info.category)
-        assert (
-            min(
-                abs(pixel.red() - color.red())
-                + abs(pixel.green() - color.green())
-                + abs(pixel.blue() - color.blue())
-                for pixel in pixels
-            )
-            < 10
-        )
-
-    palette = button.palette()
-    text_color = QColor(224, 42, 228)
-    palette.setColor(QPalette.ColorRole.ButtonText, text_color)
-    button.setPalette(palette)
-    button.adjustSize()
-    image = button.grab().toImage()
-    assert any(
-        abs(image.pixelColor(x, y).red() - text_color.red())
-        + abs(image.pixelColor(x, y).green() - text_color.green())
-        + abs(image.pixelColor(x, y).blue() - text_color.blue())
-        < 100
-        for x in range(image.width())
-        for y in range(image.height())
-    )
 
     category_list.select_rows(
         [categories[0].category], category_list.key_column, role=MyItemDataRole.ROLE_CLIPBOARD_DATA
     )
     assert button.categories() == [categories[0].category]
-    assert button.title_parts(button.categories()) == ("Inputs: ", "", "Savings")
+    assert button.text() == "Inputs: Savings (5 UTXOs selected)"
+    assert button.icon().cacheKey() == create_category_circle(category_color("Savings")).cacheKey()
     assert categories[0].category in button.accessibleName()
     assert "(5 UTXOs selected)" in button.accessibleName()
     category_list.select_rows([], category_list.key_column, role=MyItemDataRole.ROLE_CLIPBOARD_DATA)
     qtbot.waitUntil(lambda: not button.categories())
+    assert button.icon().isNull()
     assert button.accessibleName() == "Show sending source (5 UTXOs selected)"
     manual_coin_select.setChecked(False)
     assert button.accessibleName() == button.tr("Show sending source")
