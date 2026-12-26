@@ -64,7 +64,6 @@ if __name__ == "__main__":
         ReceiveGroup(
             color,
             AddressInfoMin(color * 10, 0, bdk.KeychainKind.EXTERNAL),
-            color * 10,
         )
     )
     color = generate_random_hex_color()
@@ -72,7 +71,6 @@ if __name__ == "__main__":
         ReceiveGroup(
             color,
             AddressInfoMin(color * 10, 0, bdk.KeychainKind.EXTERNAL),
-            color * 10,
         )
     )
     color = generate_random_hex_color()
@@ -80,7 +78,6 @@ if __name__ == "__main__":
         ReceiveGroup(
             color,
             AddressInfoMin(color * 10, 0, bdk.KeychainKind.EXTERNAL),
-            color * 10,
         )
     )
 

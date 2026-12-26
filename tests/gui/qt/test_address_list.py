@@ -264,30 +264,6 @@ def test_address_list_filters_with_funding_and_quick_receive(
         qtbot.waitUntil(quick_receive_updated, timeout=10_000)
         shutter.save(main_window)
 
-        # Multiple outputs to the same address count once; change has its own row.
-        fund_wallet(qtbot=qtbot, faucet=faucet, qt_wallet=qt_wallet, amount=100_000, address=initial_receive)
-        change_address = str(qt_wallet.wallet.get_address(is_change=True).address)
-        fund_wallet(qtbot=qtbot, faucet=faucet, qt_wallet=qt_wallet, amount=100_000, address=change_address)
-        qtbot.waitUntil(lambda: quick_receive.funded_receive_count.text() == "1", timeout=10_000)
-        qtbot.waitUntil(lambda: quick_receive.funded_change_count.text() == "1", timeout=10_000)
-        assert quick_receive.funded_summary.isVisible()
-
-        quick_receive.funded_change_button.click()
-        assert qt_wallet.tabs.currentWidget() is qt_wallet.address_tab
-        assert qt_wallet.address_list.current_change_filter == AddressTypeFilter.CHANGE
-        assert qt_wallet.address_list.current_used_filter == AddressUsageStateFilter.FUNDED
-        qtbot.waitUntil(lambda: qt_wallet.address_list.find_row_by_key(change_address) is not None)
-        change_row = qt_wallet.address_list.find_row_by_key(change_address)
-        assert change_row is not None
-        change_index = qt_wallet.address_list.proxy.mapFromSource(
-            qt_wallet.address_list._source_model.index(change_row, qt_wallet.address_list.Columns.ADDRESS)
-        )
-        assert not qt_wallet.address_list.isRowHidden(change_index.row(), QModelIndex())
-        qt_wallet.tabs.setCurrentWidget(qt_wallet.history_tab)
-        quick_receive.funded_receive_button.click()
-        assert qt_wallet.tabs.currentWidget() is qt_wallet.address_tab
-        assert qt_wallet.address_list.current_change_filter == AddressTypeFilter.RECEIVING
-
         # Switch to the address tab to validate filters and selection behavior.
         qt_wallet.tabs.setCurrentWidget(qt_wallet.address_tab)
         address_list = qt_wallet.address_list

@@ -796,7 +796,6 @@ def test_receive_create_uses_single_card_list_for_recognized_transaction(qtbot) 
 
 def test_receive_sync_card_tracks_progress_and_visibility(qtbot) -> None:
     class DummyQuickReceive(QWidget):
-        signal_funded_addresses_requested = pyqtSignal(bool)
         signal_manage_categories_requested = pyqtSignal()
         signal_add_category_requested = pyqtSignal()
 
@@ -831,7 +830,6 @@ def test_receive_sync_card_tracks_progress_and_visibility(qtbot) -> None:
     )
     qt_wallet.wallet_signals = None
     qt_wallet.signals = None
-    qt_wallet.show_funded_addresses = Mock()
     qt_wallet.category_manager = SimpleNamespace(show=Mock(), add_category=Mock())
     step.refs.qt_wallet = qt_wallet
 

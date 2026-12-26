@@ -72,7 +72,6 @@ class BitcoinQuickReceive(
         receive_group = ReceiveGroup(
             category,
             AddressInfoMin.from_bdk_address_info(address_info),
-            address_info.address.to_qr_uri(),
             parent=self,
         )
         receive_group.signal_set_address_as_used.connect(self.on_signal_set_address_as_used)
@@ -126,8 +125,6 @@ class BitcoinQuickReceive(
         # addresses have to be built even while this widget is not visible.
         if self.maybe_defer_update() and not update_filter.refresh_all:
             return
-
-        self.update_funded_address_counts()
 
         # decide whether to update
         should_update = False
@@ -199,15 +196,6 @@ class BitcoinQuickReceive(
             )
 
         self.updateUi()
-
-    def update_funded_address_counts(self) -> None:
-        # A funded address may have several UTXOs; count the address only once.
-        funded = {
-            address for address, balance in self.wallet.get_address_balances().items() if balance.total > 0
-        }
-        receiving = funded.intersection(self.wallet.get_receiving_addresses())
-        change = funded.intersection(self.wallet.get_change_addresses())
-        self.set_funded_address_counts(len(receiving), len(change), True)
 
     def updateUi(self):
         super().updateUi()
