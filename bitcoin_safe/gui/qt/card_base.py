@@ -404,7 +404,9 @@ class CardList(QWidget):
     def insert_card(self, index: int, card: CardBase) -> None:
         bounded_index = max(0, min(index, self.count()))
         self._cards.insert(bounded_index, card)
+        card.installEventFilter(self)
         self.content_layout.insertWidget(bounded_index, card)
+        self.updateGeometry()
 
         def handler() -> None:
             self._on_expand_requested(card)
@@ -419,7 +421,9 @@ class CardList(QWidget):
     def remove_card(self, card_or_index: CardBase | int) -> CardBase:
         index = card_or_index if isinstance(card_or_index, int) else self.index_of(card_or_index)
         card = self._cards.pop(index)
+        card.removeEventFilter(self)
         self.content_layout.removeWidget(card)
+        self.updateGeometry()
         try:
             handler = self._expand_request_handlers.pop(card)
             card.signal_expand_requested.disconnect(handler)
@@ -487,6 +491,11 @@ class CardList(QWidget):
     def sizeHint(self) -> QSize:
         return self._preferred_list_size()
 
+    def eventFilter(self, a0: QObject | None, a1: QEvent | None) -> bool:
+        if a0 in self._cards and a1 and a1.type() in (QEvent.Type.Show, QEvent.Type.Hide):
+            self.updateGeometry()
+        return super().eventFilter(a0, a1)
+
     def _on_expand_requested(self, card: CardBase) -> None:
         index = self.index_of(card)
         if self._only_one_expanded_at_a_time:
@@ -504,20 +513,21 @@ class CardList(QWidget):
 
     def _preferred_list_size(self) -> QSize:
         """Preferred list size with room for all collapsed cards and one expanded card."""
-        if not self._cards:
+        visible_cards = [card for card in self._cards if not card.isHidden()]
+        if not visible_cards:
             return super().sizeHint()
 
-        collapsed_sizes = [card.preferred_size_hint(expanded=False) for card in self._cards]
+        collapsed_sizes = [card.preferred_size_hint(expanded=False) for card in visible_cards]
 
         base_height = sum(size.height() for size in collapsed_sizes)
-        base_height += self.content_layout.spacing() * (len(self._cards) - 1)
+        base_height += self.content_layout.spacing() * (len(visible_cards) - 1)
 
         max_extra_height = max(
             (
                 card.preferred_size_hint(expanded=True).height()
                 - card.preferred_size_hint(expanded=False).height()
             )
-            for card in self._cards
+            for card in visible_cards
         )
 
         scroll_fudge = 10
