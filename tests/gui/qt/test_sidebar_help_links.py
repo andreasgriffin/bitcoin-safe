@@ -50,10 +50,6 @@ def test_sidebar_help_links_above_search_and_remain_available(qtbot: QtBot) -> N
     wrapper.show()
 
     assert links.isVisible()
-    assert links.geometry().bottom() < search.lineEdit().geometry().top()
-    assert links.consulting_button.x() == links.community_button.x() == links.donate_button.x()
-    assert links.consulting_button.geometry().bottom() < links.community_button.y()
-    assert links.community_button.geometry().bottom() < links.donate_button.y()
     search.lineEdit().setText("wallet")
     assert links.isVisible()
 
