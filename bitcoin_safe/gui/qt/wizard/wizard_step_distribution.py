@@ -278,7 +278,7 @@ class DistributeSeeds(BaseTab):
 
         self.button_print_backup_sheets = QPushButton(widget)
         self.button_print_backup_sheets.setDefault(True)
-        self.button_print_backup_sheets.setIcon(svg_tools.get_QIcon("print.svg"))
+        self.button_print_backup_sheets.setIcon(svg_tools.get_QIcon("bi--filetype-pdf.svg"))
         self.button_print_backup_sheets.clicked.connect(self._on_print_backup_sheets)
         print_layout.addWidget(self.button_print_backup_sheets)
 
@@ -446,7 +446,7 @@ class DistributeSeeds(BaseTab):
         )
 
         preview = AspectRatioSvgWidget(
-            svg_content=svg_tools.get_svg_content("descriptor-backup.svg"),
+            svg_content=svg_tools.get_svg_content("bi--filetype-pdf.svg"),
             size_hint_width=92,
             size_hint_height=118,
             parent=card,
@@ -559,7 +559,7 @@ class DistributeSeeds(BaseTab):
             return widget
 
         icon = QLabel(widget)
-        icon.setPixmap(svg_tools.get_QIcon("descriptor-backup.svg").pixmap(28, 34))
+        icon.setPixmap(svg_tools.get_QIcon("bi--filetype-pdf.svg").pixmap(28, 34))
         layout.addWidget(icon, alignment=Qt.AlignmentFlag.AlignTop)
 
         text_layout = QVBoxLayout()

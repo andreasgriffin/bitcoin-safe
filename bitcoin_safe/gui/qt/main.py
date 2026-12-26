@@ -1032,7 +1032,7 @@ class MainWindow(UnlockableMainWindow):
         # export wallet
         self.menu_wallet_export = self.menu_wallet.add_menu("")
         self.menu_action_export_pdf = self.menu_wallet_export.add_action(
-            "", self.export_wallet_pdf, icon=svg_tools.get_QIcon("descriptor-backup.svg")
+            "", self.export_wallet_pdf, icon=svg_tools.get_QIcon("bi--filetype-pdf.svg")
         )
         self.menu_action_export_inheritance_overview = self.menu_wallet_export.add_action(
             "", self.open_inheritance_overview, icon=svg_tools.get_QIcon("bi--filetype-pdf.svg")
