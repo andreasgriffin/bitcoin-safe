@@ -65,8 +65,6 @@ class RecoverySheet:
     signers: list[Signer]
     index: int
     description: str
-    origin: str
-    xpub: str
     seed: str | None
     hardware: HardwareSigner | None
 
@@ -304,23 +302,22 @@ class SheetPainter:
             self.box(432, y + 6, 18, 18, ORANGE)
             self.text(432, y + 6, 18, 18, str(i + 1), 10, True, "white", CENTER)
             self.text(458, y, 300, 30, step)
-        self.box(418, 432, 352, 94, GRAY)
+        self.box(418, 432, 352, 158, GRAY)
         self.text(431, 438, 326, 20, translate("pdf", "Instructions for heirs"), 13, True, ORANGE)
-        recovery = (
-            translate("pdf", "You need one set of seed words.")
+        requirements = (
+            translate("pdf", "To recover the funds, you need 1 set of seed words and the wallet descriptor.")
             if s.threshold == 1
-            else translate("pdf", "Collect backups for {required} distinct signers.").format(
-                required=s.threshold
-            )
+            else translate(
+                "pdf",
+                "To recover the funds, you need {required} sets of seed words from different signers and the wallet descriptor.",
+            ).format(required=s.threshold)
         )
-        recovery += " " + translate(
+        self.text(431, 460, 326, 42, requirements, 11, True)
+        instructions = translate(
             "pdf",
-            "Import the descriptor into Bitcoin Safe. Restore each signer you need on a trusted hardware wallet, using its passphrase if applicable.",
+            "Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.",
         )
-        self.text(431, 460, 326, 58, recovery + ("\n" + s.description if s.description else ""))
-        self.text(419, 534, 250, 18, translate("pdf", "Key origin") + "   " + s.origin, 10, True)
-        self.text(670, 534, 99, 18, translate("pdf", "Public key"), 9, True, ORANGE, RIGHT)
-        self.text(419, 554, 350, 36, s.xpub, 9, code=True)
+        self.text(431, 505, 326, 76, instructions + ("\n" + s.description if s.description else ""))
 
     def descriptor(self, s: RecoverySheet) -> None:
         self.text(418, 213, 352, 22, translate("pdf", "Wallet descriptor"), 13, True, ORANGE)

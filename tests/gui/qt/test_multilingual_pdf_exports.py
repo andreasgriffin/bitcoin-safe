@@ -101,8 +101,6 @@ def test_pdf_exports_preserve_content_and_glyphs(tmp_path: Path, language: str, 
             wallet_descriptor_string=str(sample.multipath_descriptor),
             keystore_description="Stored <safely>",
             signers=[Signer("Signer A", "AABBCCDD")],
-            keystore_xpub="xpub1234",
-            keystore_key_origin="m/84h/1h/0h",
             threshold=1,
             seed=" ".join(f"word{number:02}" for number in range(1, 25)),
         )

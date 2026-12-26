@@ -471,8 +471,6 @@ class BitcoinWalletRecoveryPDF(BasePDF):
         wallet_descriptor_string: str,
         keystore_description: str,
         signers: list[Signer],
-        keystore_xpub: str,
-        keystore_key_origin: str,
         threshold: int,
         seed: str | None = None,
         hardware_signer: HardwareSigner | None = None,
@@ -486,8 +484,6 @@ class BitcoinWalletRecoveryPDF(BasePDF):
                 signers,
                 signer_index,
                 keystore_description,
-                keystore_key_origin,
-                keystore_xpub,
                 seed,
                 hardware_signer,
             )
@@ -528,9 +524,7 @@ def make_and_open_pdf(
             seed=keystore.mnemonic,
             signers=signers,
             signer_index=i,
-            keystore_xpub=keystore.xpub,
             keystore_description=keystore.description,
-            keystore_key_origin=keystore.key_origin,
             hardware_signer=hardware_signer,
         )
     filename = translate("pdf", "Seed backup of {id}").format(id=wallet.id)

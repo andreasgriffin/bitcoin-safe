@@ -57,8 +57,6 @@ def test_selected_recovery_sheets(qapp: QApplication, tmp_path: Path, threshold:
             keystore_description="Stored <safely>",
             signers=signers,
             signer_index=index,
-            keystore_xpub=xpub,
-            keystore_key_origin="m/48h/1h/0h/2h",
             threshold=threshold,
             hardware_signer=HardwareSigners.bitbox02 if index == 2 else None,
             seed=" ".join(f"word{i}" for i in range(12)) if index == 0 else None,
@@ -78,7 +76,11 @@ def test_selected_recovery_sheets(qapp: QApplication, tmp_path: Path, threshold:
         image = fromqimage(document.render(page, QSize(2376, 1836)))
         barcode = zxingcpp.read_barcode(image)
         assert barcode and barcode.text == descriptor
-        assert text.count(xpub) == 2
+        assert text.count(xpub) == 1
+        assert "Keyorigin" not in text
+        sets = "1setofseedwords" if threshold == 1 else f"{threshold}setsofseedwordsfromdifferentsigners"
+        assert f"Torecoverthefunds,youneed{sets}andthewalletdescriptor." in text
+        assert "Verifythateachfingerprintmatchestheoneprintedforthatsigner." in text
         assert text.count(signers[index].fingerprint) == 2
         assert all(s.fingerprint in text and s.label in text for s in signers)
         assert ("Attachthecompleted" in text) == (index == 2)
