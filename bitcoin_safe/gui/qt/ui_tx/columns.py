@@ -30,11 +30,10 @@
 from __future__ import annotations
 
 import logging
-from math import ceil
 
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
-from PyQt6.QtCore import QEvent, QRect, QSignalBlocker, QSize, Qt
-from PyQt6.QtGui import QAction, QFontMetricsF, QPainter, QPaintEvent, QPalette
+from PyQt6.QtCore import QEvent, QSignalBlocker, Qt
+from PyQt6.QtGui import QAction, QIcon
 from PyQt6.QtWidgets import (
     QCheckBox,
     QGroupBox,
@@ -76,9 +75,6 @@ logger = logging.getLogger(__name__)
 
 
 class SourceToggleButton(QPushButton):
-    ICON_SIZE = 20
-    SPACING = 8
-
     def __init__(
         self,
         category_list: CategoryList,
@@ -92,7 +88,6 @@ class SourceToggleButton(QPushButton):
         self.category_list = category_list
         self.manual_coin_select = manual_coin_select
         self.selected_outpoints = selected_outpoints
-        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         self.toggled.connect(self.update_description)
         self.category_list.signal_selection_changed.connect(self.update_description)
         self.manual_coin_select.toggled.connect(self.update_description)
@@ -100,14 +95,6 @@ class SourceToggleButton(QPushButton):
 
     def categories(self) -> list[str]:
         return [info.category for info in self.category_list.get_selected_category_infos()]
-
-    def title_parts(self, categories: list[str]) -> tuple[str, str, str]:
-        if not categories:
-            return "", "", self.tr("Inputs")
-        prefix = self.tr("Inputs:") + " "
-        if len(categories) == 1:
-            return prefix, "", categories[0]
-        return prefix, f"{len(categories)} ", self.tr("Categories")
 
     def selection_text(self) -> str:
         count = len(self.selected_outpoints) if self.manual_coin_select.isChecked() else 0
@@ -118,90 +105,24 @@ class SourceToggleButton(QPushButton):
 
     def update_description(self) -> None:
         categories = self.categories()
+        title = self.tr("Inputs")
+        icon = QIcon()
+        if len(categories) == 1:
+            title = self.tr("Inputs: {category}").format(category=categories[0])
+            icon = create_category_circle(category_color(categories[0]))
+        elif categories:
+            title = self.tr("Inputs: {count} Categories").format(count=len(categories))
+
         description = self.tr("Hide sending source") if self.isChecked() else self.tr("Show sending source")
         if categories:
             description += ": " + ", ".join(categories)
         if selection := self.selection_text():
+            title += " " + selection
             description += " " + selection
+        self.setIcon(icon)
+        self.setText(title.replace("&", "&&"))
         self.setToolTip(description)
         self.setAccessibleName(description)
-        self.updateGeometry()
-        self.update()
-
-    def _selection_width(self, selection: str) -> int:
-        return (
-            ceil(QFontMetricsF(self.font()).horizontalAdvance(selection)) + self.SPACING if selection else 0
-        )
-
-    def sizeHint(self) -> QSize:
-        categories = self.categories()
-        prefix, count, label = self.title_parts(categories)
-        bold = self.font()
-        bold.setBold(True)
-        bold_metrics = QFontMetricsF(bold)
-        title_width = (
-            ceil(bold_metrics.horizontalAdvance(prefix))
-            + max(1, len(categories)) * self.ICON_SIZE
-            + self.fontMetrics().horizontalAdvance(count)
-            + ceil(bold_metrics.horizontalAdvance(label))
-        )
-        return QSize(
-            2 * self.SPACING + title_width + self._selection_width(self.selection_text()),
-            max(super().sizeHint().height(), self.ICON_SIZE, ceil(bold_metrics.height())),
-        )
-
-    def minimumSizeHint(self) -> QSize:
-        return QSize(self.ICON_SIZE + 2 * self.SPACING, super().sizeHint().height())
-
-    def paintEvent(self, a0: QPaintEvent | None) -> None:
-        super().paintEvent(a0)
-        painter = QPainter(self)
-        painter.setPen(self.palette().color(QPalette.ColorRole.ButtonText))
-        categories = self.categories()
-        prefix, count, label = self.title_parts(categories)
-        selection = self.selection_text()
-        icon_size = self.ICON_SIZE
-        metrics = painter.fontMetrics()
-        selection_width = self._selection_width(selection)
-        x = self.SPACING
-        end = self.width() - self.SPACING
-        bold = self.font()
-        bold.setBold(True)
-        painter.setFont(bold)
-        bold_metrics = painter.fontMetrics()
-        painter.drawText(QRect(x, 0, end - x, self.height()), Qt.AlignmentFlag.AlignVCenter, prefix)
-        x += bold_metrics.horizontalAdvance(prefix)
-        # Reserve room for the count before drawing a long row of category circles.
-        icon_space = max(
-            icon_size,
-            end
-            - x
-            - selection_width
-            - ceil(QFontMetricsF(bold).horizontalAdvance(label))
-            - metrics.horizontalAdvance(count),
-        )
-        icons = [
-            create_category_circle(category_color(category))
-            for category in categories[: icon_space // icon_size]
-        ]
-        for icon in icons or [svg_tools.get_QIcon("bi--inputs.svg")]:
-            painter.drawPixmap(x, (self.height() - icon_size) // 2, icon.pixmap(icon_size, icon_size))
-            x += icon_size
-        width = max(0, end - x - selection_width)
-        if count:
-            painter.setFont(self.font())
-            painter.drawText(QRect(x, 0, width, self.height()), Qt.AlignmentFlag.AlignVCenter, count)
-            x += metrics.horizontalAdvance(count)
-            width = max(0, end - x - selection_width)
-            painter.setFont(bold)
-        text = bold_metrics.elidedText(label, Qt.TextElideMode.ElideRight, width)
-        painter.drawText(QRect(x, 0, width, self.height()), Qt.AlignmentFlag.AlignVCenter, text)
-        x += bold_metrics.horizontalAdvance(text) + self.SPACING
-        painter.setFont(self.font())
-        if selection:
-            width = max(0, end - x)
-            text = metrics.elidedText(selection, Qt.TextElideMode.ElideRight, width)
-            painter.drawText(QRect(x, 0, width, self.height()), Qt.AlignmentFlag.AlignVCenter, text)
 
 
 class ColumnInputs(BaseColumn):
