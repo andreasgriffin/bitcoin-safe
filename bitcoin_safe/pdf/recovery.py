@@ -32,7 +32,16 @@ from dataclasses import dataclass
 from bitcoin_qr_tools.qr_generator import QRGenerator
 from PIL.ImageQt import ImageQt
 from PyQt6.QtCore import QMarginsF, QRectF, Qt
-from PyQt6.QtGui import QColor, QFontMetricsF, QPageLayout, QPageSize, QPainter, QPdfWriter, QPen
+from PyQt6.QtGui import (
+    QColor,
+    QFontMetricsF,
+    QImageReader,
+    QPageLayout,
+    QPageSize,
+    QPainter,
+    QPdfWriter,
+    QPen,
+)
 from PyQt6.QtSvg import QSvgRenderer
 
 from bitcoin_safe.constants import APP_WEBSITE
@@ -42,6 +51,7 @@ from bitcoin_safe.i18n import translate
 
 from .font_manager import PDFFontManager
 
+PDF_DPI = 720
 INK = "#20252b"
 ORANGE = "#bd4900"
 CREAM = "#fff5e9"
@@ -80,7 +90,7 @@ class RecoverySheet:
     def save(sheets: list["RecoverySheet"], filename: str, language: str) -> None:
         PDFFontManager.ensure_loaded()
         writer = QPdfWriter(filename)
-        writer.setResolution(720)
+        writer.setResolution(PDF_DPI)
         writer.setPageLayout(
             QPageLayout(
                 QPageSize(QPageSize.PageSizeId.Letter), QPageLayout.Orientation.Landscape, QMarginsF()
@@ -91,7 +101,7 @@ class RecoverySheet:
             raise OSError("Cannot open recovery PDF")
         try:
             # Coordinates in points on landscape Letter, with two 396 x 612 panels.
-            painter.scale(10, 10)
+            painter.scale(PDF_DPI / 72, PDF_DPI / 72)
             for i, sheet in enumerate(sheets):
                 if i and not writer.newPage():
                     raise OSError("Cannot add recovery sheet")
@@ -156,6 +166,23 @@ class SheetPainter:
         self.p.drawText(QRectF(x * 10, y * 10, w * 10, h * 10), flags, value)
         self.p.restore()
 
+    def signer_icon(self, signer: Signer, x: float, center_y: float, size: float) -> float:
+        """Draw the original device SVG and return the space used beside the label."""
+        if not signer.hardware:
+            return 0
+        # Render separately so the PDF painter cannot add an outline to filled SVG paths.
+        reader = QImageReader(str(svg_tools_hardware_signer.get_icon_path(signer.hardware.icon_name)))
+        pixels = round(size * PDF_DPI / 72)
+        reader.setScaledSize(reader.size().scaled(pixels, pixels, Qt.AspectRatioMode.KeepAspectRatio))
+        image = reader.read()
+        if image.isNull():
+            return 0
+        bounds = QRectF(image.rect())
+        bounds.setSize(bounds.size() * (size / pixels))
+        bounds.moveCenter(QRectF(x, center_y - size / 2, size, size).center())
+        self.p.drawImage(bounds, image)
+        return size + 5
+
     def draw(self, s: RecoverySheet) -> None:
         self.p.fillRect(QRectF(0, 0, 792, 612), QColor("white"))
         self.p.setPen(QPen(QColor("#aab0b5"), 0.7, Qt.PenStyle.DashLine))
@@ -172,12 +199,7 @@ class SheetPainter:
         self.text(235, 26, 127, 32, s.title, 11, True, "white", RIGHT)
         signer = s.signers[s.index]
         self.box(22, 71, 352, 53, CREAM)
-        offset = 0
-        if signer.hardware:
-            icon = QSvgRenderer(str(svg_tools_hardware_signer.get_icon_path(signer.hardware.icon_name)))
-            if icon.isValid():
-                icon.render(self.p, QRectF(32, 83, 29, 29))
-                offset = 36
+        offset = self.signer_icon(signer, 32, 97.5, 25)
         self.text(34 + offset, 76, 184 - offset, 15, translate("pdf", "THIS SIGNER"), 9, True, ORANGE)
         self.text(34 + offset, 91, 184 - offset, 28, signer.label, 16, True)
         self.text(228, 76, 134, 15, translate("pdf", "Fingerprint"), 9, True, ORANGE, RIGHT)
@@ -266,7 +288,8 @@ class SheetPainter:
                 y = 377 + height * i
                 current = i == s.index
                 self.box(22, y, 352, height - 1, CREAM if current else GRAY)
-                self.text(31, y, 165, height, signer.label, 11, True)
+                offset = self.signer_icon(signer, 30, y + height / 2, min(21, height - 2))
+                self.text(31 + offset, y, 165 - offset, height, signer.label, 11, True)
                 if current:
                     self.text(198, y, 78, height, translate("pdf", "This sheet"), 9, True, ORANGE, CENTER)
                 self.text(279, y, 85, height, signer.fingerprint, 10, True, INK, RIGHT)
