@@ -100,6 +100,16 @@ class SourceToggleButton(QPushButton):
     def categories(self) -> list[str]:
         return [info.category for info in self.category_list.get_selected_category_infos()]
 
+    def input_title(self, categories: list[str]) -> str:
+        if not categories:
+            return self.tr("Inputs")
+        summary = (
+            categories[0]
+            if len(categories) == 1
+            else self.tr("{count} Categories").format(count=len(categories))
+        )
+        return self.tr("Inputs: {summary}").format(summary=summary)
+
     def selection_text(self) -> str:
         count = len(self.selected_outpoints) if self.manual_coin_select.isChecked() else 0
         if not count:
@@ -122,10 +132,12 @@ class SourceToggleButton(QPushButton):
     def sizeHint(self) -> QSize:
         size = super().sizeHint()
         metrics = self.fontMetrics()
-        labels = self.categories() or [self.tr("Sending source")]
-        width = sum(metrics.horizontalAdvance(label) + self.ICON_SIZE + self.SPACING for label in labels)
+        categories = self.categories()
+        width = (
+            metrics.horizontalAdvance(self.input_title(categories)) + max(1, len(categories)) * self.ICON_SIZE
+        )
         return QSize(
-            2 * self.SPACING
+            3 * self.SPACING
             + min(width, metrics.averageCharWidth() * 32)
             + metrics.horizontalAdvance(self.selection_text()),
             size.height(),
@@ -139,29 +151,26 @@ class SourceToggleButton(QPushButton):
         painter = QPainter(self)
         painter.setPen(self.palette().color(QPalette.ColorRole.ButtonText))
         categories = self.categories()
-        labels = categories or [self.tr("Sending source")]
+        title = self.input_title(categories)
         selection = self.selection_text()
         icon_size = self.ICON_SIZE
         metrics = painter.fontMetrics()
         selection_width = metrics.horizontalAdvance(selection) + self.SPACING if selection else 0
         x = self.SPACING
         end = self.width() - self.SPACING
-        for label in labels:
-            if x + icon_size > end - selection_width:
-                break
-            icon = (
-                create_category_circle(category_color(label))
-                if categories
-                else svg_tools.get_QIcon("bi--inputs.svg")
-            )
+        # Reserve room for the count before drawing a long row of category circles.
+        icon_space = max(icon_size, end - x - selection_width - metrics.horizontalAdvance(title))
+        icons = [
+            create_category_circle(category_color(category))
+            for category in categories[: icon_space // icon_size]
+        ]
+        for icon in icons or [svg_tools.get_QIcon("bi--inputs.svg")]:
             painter.drawPixmap(x, (self.height() - icon_size) // 2, icon.pixmap(icon_size, icon_size))
             x += icon_size
-            width = max(0, end - x - selection_width)
-            text = metrics.elidedText(label, Qt.TextElideMode.ElideRight, width)
-            painter.drawText(QRect(x, 0, width, self.height()), Qt.AlignmentFlag.AlignVCenter, text)
-            x += metrics.horizontalAdvance(text) + self.SPACING
-            if text != label:
-                break
+        width = max(0, end - x - selection_width)
+        text = metrics.elidedText(title, Qt.TextElideMode.ElideRight, width)
+        painter.drawText(QRect(x, 0, width, self.height()), Qt.AlignmentFlag.AlignVCenter, text)
+        x += metrics.horizontalAdvance(text) + self.SPACING
         if selection:
             width = max(0, end - x)
             text = metrics.elidedText(selection, Qt.TextElideMode.ElideRight, width)
