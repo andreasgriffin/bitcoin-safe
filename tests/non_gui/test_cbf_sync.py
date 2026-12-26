@@ -51,6 +51,17 @@ def test_cbf_sync_close_shuts_down_node() -> None:
     cbf_sync.shutdown_node.assert_called_once_with()
 
 
+def test_cbf_shutdown_allows_already_stopped_node(caplog: pytest.LogCaptureFixture) -> None:
+    cbf_sync = object.__new__(CbfSync)
+    cbf_sync.client = Mock()
+    cbf_sync.client.shutdown.side_effect = bdk.CbfError.NodeStopped()
+
+    cbf_sync.shutdown_node()
+
+    cbf_sync.client.shutdown.assert_called_once_with()
+    assert not caplog.records
+
+
 def test_cbf_builder_uses_bdk_proxy_resolver(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
     wallet = Mock()
     wallet.latest_checkpoint.return_value.height = 100

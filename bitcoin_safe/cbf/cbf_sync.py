@@ -277,6 +277,8 @@ class CbfSync:
         if self.client:
             try:
                 self.client.shutdown()
+            except bdk.CbfError.NodeStopped:
+                pass
             except Exception as e:
                 logger.error(f"shutdown_node {e}")
 
