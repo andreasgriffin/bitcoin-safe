@@ -51,6 +51,49 @@ def test_cbf_sync_close_shuts_down_node() -> None:
     cbf_sync.shutdown_node.assert_called_once_with()
 
 
+def test_cbf_shutdown_allows_already_stopped_node(caplog: pytest.LogCaptureFixture) -> None:
+    cbf_sync = object.__new__(CbfSync)
+    cbf_sync.client = Mock()
+    cbf_sync._shutdown_requested = False
+    cbf_sync.client.shutdown.side_effect = bdk.CbfError.NodeStopped()
+
+    cbf_sync.shutdown_node()
+
+    cbf_sync.client.shutdown.assert_called_once_with()
+    assert not caplog.records
+
+
+def test_cbf_close_only_shuts_down_once(tmp_path) -> None:
+    cbf_sync = CbfSync("test", Mock(), [], tmp_path, None, 1)
+    client = Mock()
+    cbf_sync.client = client
+
+    cbf_sync.close()
+    cbf_sync.close()
+    asyncio.run(cbf_sync.attempt_restart_node())
+
+    client.shutdown.assert_called_once_with()
+    client.is_running.assert_not_called()
+
+
+def test_cbf_close_cancels_pending_restart(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
+    cbf_sync = CbfSync("test", Mock(), [], tmp_path, None, 1)
+    client = Mock()
+    client.is_running.return_value = False
+    cbf_sync.client = client
+    build_node = Mock()
+    monkeypatch.setattr(cbf_sync, "build_node", build_node)
+
+    async def close_during_delay(delay: float) -> None:
+        cbf_sync.close()
+
+    monkeypatch.setattr("bitcoin_safe.cbf.cbf_sync.asyncio.sleep", close_during_delay)
+    asyncio.run(cbf_sync.attempt_restart_node())
+
+    client.shutdown.assert_called_once_with()
+    build_node.assert_not_called()
+
+
 def test_cbf_builder_uses_bdk_proxy_resolver(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
     wallet = Mock()
     wallet.latest_checkpoint.return_value.height = 100

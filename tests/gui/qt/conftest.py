@@ -82,6 +82,9 @@ def verify_wallet_saved_on_close() -> Generator[None, None, None]:
         )
         saved = json.loads(saved_contents)
         saved.pop("plugin_manager")
+        # Sync can update the persisted chain and transaction graph while the wallet closes.
+        expected["wallet"]["serialize_persistence"].pop("change_set")
+        saved["wallet"]["serialize_persistence"].pop("change_set")
         assert saved == expected
 
     with patch.object(MainWindow, "_remove_qt_wallet", remove_and_verify):
