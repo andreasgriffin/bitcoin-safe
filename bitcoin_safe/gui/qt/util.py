@@ -1481,18 +1481,13 @@ def add_item_with_top_spacer(
         parent_layout.insertLayout(index, item_to_add)
 
 
-def set_translucent(widget: QWidget):
-    """— make backgrounds transparent —"""
+def set_translucent(widget: QWidget, align: Literal["left", "center", "right"] | None = None) -> None:
+    """Make the background transparent and optionally align the widget's text."""
     widget.setObjectName(f"widget{id(widget)}")
     widget.setAutoFillBackground(False)
     widget.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-    widget.setStyleSheet(
-        f"""
-        #{widget.objectName()} {{
-            background: transparent;
-        }}
-    """
-    )
+    alignment = f"text-align: {align};" if align else ""
+    widget.setStyleSheet(f"#{widget.objectName()} {{ background: transparent; {alignment} }}")
 
 
 def set_margins(

@@ -29,10 +29,11 @@
 
 from __future__ import annotations
 
-from PyQt6.QtCore import QEvent, Qt, pyqtSignal
-from PyQt6.QtWidgets import QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtCore import QEvent, QRect, QSize, Qt, pyqtSignal
+from PyQt6.QtGui import QIcon, QPainter, QPixmap
+from PyQt6.QtWidgets import QPushButton, QStyle, QVBoxLayout, QWidget
 
-from bitcoin_safe.gui.qt.util import should_process_theme_change, svg_tools
+from bitcoin_safe.gui.qt.util import set_translucent, should_process_theme_change, svg_tools
 
 
 class SidebarHelpLinks(QWidget):
@@ -43,15 +44,22 @@ class SidebarHelpLinks(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(2)
+        style = self.style()
+        assert style is not None
+        margin = style.pixelMetric(QStyle.PixelMetric.PM_LineEditIconMargin)
+        self._icon_size = style.pixelMetric(QStyle.PixelMetric.PM_LineEditIconSize)
+        # Keep the extra gap after the icon instead of stretching the artwork.
+        gap = margin // 2
+        layout.setContentsMargins(2 * margin - gap, 0, 0, 0)
+        self._icon_slot = QSize(self._icon_size + gap, self._icon_size)
 
         self.consulting_button = QPushButton(self)
         self.community_button = QPushButton(self)
         self.donate_button = QPushButton(self)
         for button in (self.consulting_button, self.community_button, self.donate_button):
             button.setFlat(True)
-            button.setStyleSheet("text-align: left; padding: 5px 12px;")
+            button.setIconSize(self._icon_slot)
+            set_translucent(button, align="left")
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             layout.addWidget(button)
 
@@ -61,12 +69,21 @@ class SidebarHelpLinks(QWidget):
         self.refresh_theme()
         self.updateUi()
 
+    def _link_icon(self, filename: str) -> QIcon:
+        scale = self.devicePixelRatioF()
+        pixmap = QPixmap(self._icon_slot * scale)
+        pixmap.setDevicePixelRatio(scale)
+        pixmap.fill(Qt.GlobalColor.transparent)
+        with QPainter(pixmap) as painter:
+            svg_tools.get_QIcon(filename).paint(painter, QRect(0, 0, self._icon_size, self._icon_size))
+        return QIcon(pixmap)
+
     def refresh_theme(self) -> None:
         for button in (self.consulting_button, self.community_button, self.donate_button):
             button.setPalette(self.palette())
-        self.consulting_button.setIcon(svg_tools.get_QIcon("consulting-person.svg"))
-        self.community_button.setIcon(svg_tools.get_QIcon("bi--recipients.svg"))
-        self.donate_button.setIcon(svg_tools.get_QIcon("heart.svg"))
+        self.consulting_button.setIcon(self._link_icon("consulting-person.svg"))
+        self.community_button.setIcon(self._link_icon("bi--recipients.svg"))
+        self.donate_button.setIcon(self._link_icon("heart.svg"))
 
     def changeEvent(self, a0: QEvent | None) -> None:
         super().changeEvent(a0)
