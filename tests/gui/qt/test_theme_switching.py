@@ -41,10 +41,10 @@ import pytest
 from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtGui import QImage, QPalette
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QApplication, QWidget
+from PyQt6.QtWidgets import QApplication, QCheckBox, QWidget
 from pytestqt.qtbot import QtBot
 
-from bitcoin_safe.gui.qt.ui_tx.columns import CollapseSourceButton
+from bitcoin_safe.gui.qt.ui_tx.columns import SourceToggleButton
 from bitcoin_safe.pythonbdk_types import Balance
 from bitcoin_safe.signals import UpdateFilter, UpdateFilterReason
 from bitcoin_safe.theme import ThemeMode, apply_theme_mode, create_dark_palette
@@ -70,17 +70,19 @@ def _stub_wallet_balance_queries(monkeypatch) -> None:
     monkeypatch.setattr(Wallet, "get_balance", lambda self: Balance())
 
 
-def test_send_source_arrow_rethemes(qapp: QApplication, qtbot: QtBot) -> None:
-    button = CollapseSourceButton()
+def test_send_source_button_rethemes(qapp: QApplication, qtbot: QtBot) -> None:
+    categories = Mock()
+    categories.get_selected_category_infos.return_value = []
+    button = SourceToggleButton(categories, QCheckBox(), set())
     qtbot.addWidget(button)
     button.show()
     try:
         apply_theme_mode(qapp, ThemeMode.LIGHT)
         qtbot.wait(50)
-        light = button.icon().pixmap(16, 16).toImage()
+        light = button.grab().toImage()
         apply_theme_mode(qapp, ThemeMode.DARK)
         qtbot.wait(50)
-        dark = button.icon().pixmap(16, 16).toImage()
+        dark = button.grab().toImage()
         assert _images_differ(light, dark)
     finally:
         apply_theme_mode(qapp, ThemeMode.SYSTEM)

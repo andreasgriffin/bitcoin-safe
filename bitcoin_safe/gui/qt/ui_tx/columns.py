@@ -37,6 +37,7 @@ from PyQt6.QtGui import QAction, QPainter, QPaintEvent, QPalette
 from PyQt6.QtWidgets import (
     QCheckBox,
     QGroupBox,
+    QPushButton,
     QSizePolicy,
     QSplitter,
     QToolButton,
@@ -72,25 +73,8 @@ from .recipients import Recipients
 
 logger = logging.getLogger(__name__)
 
-SOURCE_ARROW_SIZE = QSize(16, 16)
 
-
-class CollapseSourceButton(QToolButton):
-    def __init__(self, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
-        self.setIconSize(SOURCE_ARROW_SIZE)
-        self.update_icon()
-
-    def update_icon(self) -> None:
-        self.setIcon(svg_tools.get_QIcon("bi--arrow-left-short.svg"))
-
-    def changeEvent(self, a0: QEvent | None) -> None:
-        super().changeEvent(a0)
-        if should_process_theme_change(self, a0, include_style_change=True):
-            self.update_icon()
-
-
-class CollapsedSourceButton(QToolButton):
+class SourceToggleButton(QPushButton):
     ICON_SIZE = 20
     SPACING = 8
 
@@ -102,10 +86,13 @@ class CollapsedSourceButton(QToolButton):
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
+        self.setCheckable(True)
+        self.setAutoDefault(False)
         self.category_list = category_list
         self.manual_coin_select = manual_coin_select
         self.selected_outpoints = selected_outpoints
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        self.toggled.connect(self.update_description)
         self.category_list.signal_selection_changed.connect(self.update_description)
         self.manual_coin_select.toggled.connect(self.update_description)
         self.update_description()
@@ -122,7 +109,7 @@ class CollapsedSourceButton(QToolButton):
 
     def update_description(self) -> None:
         categories = self.categories()
-        description = self.tr("Show sending source")
+        description = self.tr("Hide sending source") if self.isChecked() else self.tr("Show sending source")
         if categories:
             description += ": " + ", ".join(categories)
         if selection := self.selection_text():
@@ -138,23 +125,18 @@ class CollapsedSourceButton(QToolButton):
         labels = self.categories() or [self.tr("Sending source")]
         width = sum(metrics.horizontalAdvance(label) + self.ICON_SIZE + self.SPACING for label in labels)
         return QSize(
-            size.width()
+            2 * self.SPACING
             + min(width, metrics.averageCharWidth() * 32)
-            + metrics.horizontalAdvance(self.selection_text())
-            + self.SPACING,
+            + metrics.horizontalAdvance(self.selection_text()),
             size.height(),
         )
 
     def minimumSizeHint(self) -> QSize:
-        return super().sizeHint()
+        return QSize(self.ICON_SIZE + 2 * self.SPACING, super().sizeHint().height())
 
     def paintEvent(self, a0: QPaintEvent | None) -> None:
         super().paintEvent(a0)
         painter = QPainter(self)
-        arrow = super().sizeHint().width()
-        arrow_rect = QRect(0, 0, SOURCE_ARROW_SIZE.width(), SOURCE_ARROW_SIZE.height())
-        arrow_rect.moveCenter(QRect(0, 0, arrow, self.height()).center())
-        svg_tools.get_QIcon("bi--arrow-right-short.svg").paint(painter, arrow_rect)
         painter.setPen(self.palette().color(QPalette.ColorRole.ButtonText))
         categories = self.categories()
         labels = categories or [self.tr("Sending source")]
@@ -162,15 +144,18 @@ class CollapsedSourceButton(QToolButton):
         icon_size = self.ICON_SIZE
         metrics = painter.fontMetrics()
         selection_width = metrics.horizontalAdvance(selection) + self.SPACING if selection else 0
-        x = arrow
-        end = self.width() - 4
+        x = self.SPACING
+        end = self.width() - self.SPACING
         for label in labels:
-            if categories:
-                if x + icon_size >= end - selection_width:
-                    break
-                icon = create_category_circle(category_color(label))
-                painter.drawPixmap(x, (self.height() - icon_size) // 2, icon.pixmap(icon_size, icon_size))
-                x += icon_size
+            if x + icon_size > end - selection_width:
+                break
+            icon = (
+                create_category_circle(category_color(label))
+                if categories
+                else svg_tools.get_QIcon("bi--inputs.svg")
+            )
+            painter.drawPixmap(x, (self.height() - icon_size) // 2, icon.pixmap(icon_size, icon_size))
+            x += icon_size
             width = max(0, end - x - selection_width)
             text = metrics.elidedText(label, Qt.TextElideMode.ElideRight, width)
             painter.drawText(QRect(x, 0, width, self.height()), Qt.AlignmentFlag.AlignVCenter, text)

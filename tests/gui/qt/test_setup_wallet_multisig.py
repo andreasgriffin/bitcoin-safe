@@ -326,8 +326,8 @@ def _run_multisig_wizard_test(
 
         def check_utxo_list(qt_wallet: QTWallet) -> None:
             qt_wallet.tabs.setCurrentWidget(qt_wallet.uitx_creator)
-            qtbot.waitUntil(qt_wallet.uitx_creator.button_expand_source.isVisible)
-            qt_wallet.uitx_creator.button_expand_source.click()
+            qtbot.waitUntil(qt_wallet.uitx_creator.button_toggle_source.isVisible)
+            qt_wallet.uitx_creator.button_toggle_source.click()
             qt_wallet.uitx_creator.column_inputs.checkBox_manual_coin_select.setChecked(True)
             QCoreApplication.processEvents()
 

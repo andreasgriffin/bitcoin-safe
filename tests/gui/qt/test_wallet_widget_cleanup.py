@@ -34,7 +34,7 @@ from unittest.mock import Mock
 import bdkpython as bdk
 import pytest
 from PyQt6 import sip
-from PyQt6.QtCore import QSize, Qt
+from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QCheckBox
 from pytestqt.qtbot import QtBot
@@ -45,7 +45,7 @@ from bitcoin_safe.gui.qt.category_manager.category_core import CategoryCore
 from bitcoin_safe.gui.qt.category_manager.category_list import CategoryList, CategoryListWithToolbar
 from bitcoin_safe.gui.qt.category_manager.category_manager import CategoryManager
 from bitcoin_safe.gui.qt.my_treeview import MyItemDataRole
-from bitcoin_safe.gui.qt.ui_tx.columns import CollapsedSourceButton
+from bitcoin_safe.gui.qt.ui_tx.columns import SourceToggleButton
 from bitcoin_safe.gui.qt.ui_tx.header_widget import HeaderWidget
 from bitcoin_safe.gui.qt.ui_tx.recipients import Recipients, RecipientWidget
 from bitcoin_safe.gui.qt.util import category_color
@@ -217,41 +217,45 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
     creator.resize(1200, 600)
     creator.show()
     qtbot.waitUntil(lambda: creator._ui_well_defined)
-    assert creator.button_toggle_source.parent() is creator.column_inputs.header_widget
-    assert creator.button_expand_source.parent() is creator.column_recipients.header_widget
-    button = creator.button_expand_source
+    button = creator.button_toggle_source
+    assert not button.isChecked()
+    assert button.parent() is creator.column_recipients.header_widget
+    center = button.mapTo(creator, button.rect().center())
     position = button.mapTo(creator, button.rect().topLeft())
     assert creator.column_inputs.isHidden()
-    assert creator.button_expand_source.isVisible()
-    creator.button_expand_source.click()
+    assert button.isVisible()
+    qtbot.mouseClick(button, Qt.MouseButton.LeftButton)
     qtbot.waitUntil(creator.column_inputs.isVisible)
     qtbot.waitUntil(
         lambda: creator.column_inputs.geometry().right() < creator.column_recipients.geometry().left()
     )
 
-    expanded = creator.button_toggle_source
-    assert (expanded.mapTo(creator, expanded.rect().topLeft()) - position).manhattanLength() <= 2
+    assert button.rect().contains(button.mapFrom(creator, center))
+    assert button.isChecked()
+    assert button.isVisible()
+    assert button.parent() is creator.column_inputs.header_widget
+    assert (button.mapTo(creator, button.rect().topLeft()) - position).manhattanLength() <= 2
     outpoint = OutPoint.from_str(f"{'01' * 32}:0")
     creator.column_inputs.checkBox_manual_coin_select.setChecked(True)
     creator.set_selected_outpoints({outpoint})
     recipients_width = creator.column_recipients.width()
-    creator.button_toggle_source.click()
+    button.click()
     qtbot.waitUntil(creator.column_inputs.isHidden)
     qtbot.waitUntil(lambda: creator.column_recipients.width() > recipients_width)
     qtbot.screenshot(creator, suffix="source_collapsed")
     assert creator.selected_outpoints == {outpoint}
     assert creator.column_inputs.checkBox_manual_coin_select.isChecked()
-    assert creator.button_expand_source.isVisible()
-    assert "(1 UTXO selected)" in creator.button_expand_source.accessibleName()
+    assert button.isVisible()
+    assert "(1 UTXO selected)" in button.accessibleName()
     creator.set_selected_outpoints({OutPoint.from_str(f"{i:064x}:0") for i in range(1, 6)})
-    assert "(5 UTXOs selected)" in creator.button_expand_source.accessibleName()
+    assert "(5 UTXOs selected)" in button.accessibleName()
     qtbot.screenshot(creator, suffix="source_five_utxos")
     creator.column_inputs.checkBox_manual_coin_select.setChecked(False)
-    assert "UTXOs selected" not in creator.button_expand_source.accessibleName()
+    assert "UTXOs selected" not in button.accessibleName()
     creator.column_inputs.checkBox_manual_coin_select.setChecked(True)
     creator.set_selected_outpoints({outpoint})
 
-    creator.button_expand_source.click()
+    button.click()
     qtbot.waitUntil(creator.column_inputs.isVisible)
     qtbot.waitUntil(
         lambda: creator.column_inputs.geometry().right() < creator.column_recipients.geometry().left()
@@ -259,25 +263,24 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
     qtbot.screenshot(creator, suffix="source_expanded")
     assert creator.selected_outpoints == {outpoint}
     assert creator.column_inputs.checkBox_manual_coin_select.isChecked()
-    assert creator.button_toggle_source.arrowType() == Qt.ArrowType.NoArrow
-    assert creator.button_toggle_source.iconSize() == QSize(16, 16)
-    assert not creator.button_toggle_source.icon().isNull()
+    assert button.isChecked()
+    assert "(1 UTXO selected)" in button.accessibleName()
 
-    creator.button_toggle_source.click()
+    button.click()
     creator.set_ui(TxUiInfos())
     assert creator.column_inputs.isHidden()
-    assert not creator.button_expand_source.isHidden()
+    assert not button.isHidden()
     creator.set_ui(TxUiInfos(hide_entire_input_column=True))
-    assert creator.button_expand_source.isHidden()
+    assert button.isHidden()
     assert creator.column_inputs.isHidden()
     creator.set_ui(TxUiInfos())
-    assert not creator.button_expand_source.isHidden()
+    assert not button.isHidden()
     assert creator.column_inputs.isHidden()
-    creator.button_expand_source.click()
+    button.click()
     assert not creator.column_inputs.isHidden()
     creator.button_clear.click()
     assert creator.column_inputs.isHidden()
-    assert creator.button_expand_source.isVisible()
+    assert button.isVisible()
 
     creator.close()
     mempool.close()
@@ -297,7 +300,7 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
     category_list = CategoryList(config=config, fx=fx, category_core=core, signals=signals)
     manual_coin_select = QCheckBox()
     selected_outpoints: set[OutPoint] = set()
-    button = CollapsedSourceButton(category_list, manual_coin_select, selected_outpoints)
+    button = SourceToggleButton(category_list, manual_coin_select, selected_outpoints)
     qtbot.addWidget(category_list)
     qtbot.addWidget(button)
     button.resize(button.sizeHint())
