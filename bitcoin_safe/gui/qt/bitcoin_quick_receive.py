@@ -201,10 +201,6 @@ class BitcoinQuickReceive(
         self.updateUi()
 
     def update_funded_address_counts(self) -> None:
-        if len(self.wallet.labels.categories) > 1:
-            self.set_funded_address_counts(0, 0, False)
-            return
-
         # A funded address may have several UTXOs; count the address only once.
         funded = {
             address for address, balance in self.wallet.get_address_balances().items() if balance.total > 0

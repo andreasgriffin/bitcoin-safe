@@ -207,6 +207,7 @@ class QuickReceive(QWidget):
         main_layout.setContentsMargins(12, 10, 12, 10)
         main_layout.setSpacing(4)
         header_layout = QHBoxLayout()
+        header_layout.setContentsMargins(0, 12, 0, 12)
         header_layout.setSpacing(8)
         self.header_icon = QLabel(self)
         self.header_icon.setFixedSize(20, 20)
@@ -335,7 +336,7 @@ class QuickReceive(QWidget):
         self.manage_categories_action.setText(translate("QuickReceive", "Manage Categories"))
         self.manage_categories_action.setIcon(svg_tools.get_QIcon("bi--gear.svg", size=(12, 12)))
         for button, label, text in (
-            (self.funded_receive_button, self.funded_receive_title, self.tr("Funded receiving addresses")),
+            (self.funded_receive_button, self.funded_receive_title, self.tr("Funded receive addresses")),
             (self.funded_change_button, self.funded_change_title, self.tr("Funded change addresses")),
         ):
             label.setText(text)
