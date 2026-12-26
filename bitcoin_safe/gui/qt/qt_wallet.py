@@ -122,7 +122,7 @@ from ...execute_config import DEFAULT_LANG_CODE, ENABLE_PLUGINS, ENABLE_TIMERS
 from ...mempool_manager import MempoolManager
 from ...signals import UpdateFilter, UpdateFilterReason, WalletFunctions, WalletSignals
 from ...util import AddressBalanceDict, dict_intersection
-from .address_list import AddressList, AddressListWithToolbar, AddressTypeFilter, AddressUsageStateFilter
+from .address_list import AddressList, AddressListWithToolbar
 from .bitcoin_quick_receive import BitcoinQuickReceive
 from .descriptor_ui import DescriptorUI
 from .dialogs import PasswordCreation, PasswordQuestion
@@ -530,7 +530,6 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         self.signal_tracker.connect(self.signals.currency_switch, self.update_display_balance)
         self.quick_receive.signal_manage_categories_requested.connect(self.signal_show_manage_categories)
         self.quick_receive.signal_add_category_requested.connect(self.category_manager.add_category)
-        self.quick_receive.signal_funded_addresses_requested.connect(self.show_funded_addresses)
         self.signal_tracker.connect(self.signal_show_manage_categories, self.category_manager.show)
         self.signal_tracker.connect(self.signal_client_log_info, self._handle_client_log_info)
         self.signal_tracker.connect(self.signal_client_log_warning, self._handle_client_log_warning)
@@ -1569,17 +1568,6 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
             )
         elif chain_height_advanced:
             self.wallet_signals.updated.emit(UpdateFilter(reason=UpdateFilterReason.ChainHeightAdvanced))
-
-    def show_funded_addresses(self, is_change: bool) -> None:
-        toolbar = self.address_list_with_toolbar
-        toolbar.search_edit.clear()
-        toolbar.category_combobox.setCurrentIndex(0)
-        toolbar.address_list.set_filter_category(None)
-        toolbar.used_button.setCurrentIndex(AddressUsageStateFilter.FUNDED)
-        toolbar.change_button.setCurrentIndex(
-            AddressTypeFilter.CHANGE if is_change else AddressTypeFilter.RECEIVING
-        )
-        self.tabs.setCurrentWidget(self.address_tab)
 
     def _create_send_tab(
         self,
