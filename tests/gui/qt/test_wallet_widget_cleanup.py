@@ -313,7 +313,7 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
         role=MyItemDataRole.ROLE_CLIPBOARD_DATA,
     )
     qtbot.waitUntil(lambda: len(button.categories()) == 2)
-    assert button.input_title(button.categories()) == "Inputs: 2 Categories"
+    assert button.title_parts(button.categories()) == ("Inputs: ", "2 ", "Categories")
     assert all(info.category in button.accessibleName() for info in categories)
     selected_outpoints.update(OutPoint.from_str(f"{i:064x}:0") for i in range(1, 6))
     manual_coin_select.setChecked(True)
@@ -353,7 +353,7 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
         [categories[0].category], category_list.key_column, role=MyItemDataRole.ROLE_CLIPBOARD_DATA
     )
     assert button.categories() == [categories[0].category]
-    assert button.input_title(button.categories()) == "Inputs: Savings"
+    assert button.title_parts(button.categories()) == ("Inputs: ", "", "Savings")
     assert categories[0].category in button.accessibleName()
     assert "(5 UTXOs selected)" in button.accessibleName()
     category_list.select_rows([], category_list.key_column, role=MyItemDataRole.ROLE_CLIPBOARD_DATA)
