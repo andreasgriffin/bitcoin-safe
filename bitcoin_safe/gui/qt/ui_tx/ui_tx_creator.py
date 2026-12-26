@@ -68,11 +68,10 @@ from bitcoin_safe.gui.qt.category_manager.category_core import CategoryCore
 from bitcoin_safe.gui.qt.category_manager.category_list import CategoryList
 from bitcoin_safe.gui.qt.tx_tools import TxTools
 from bitcoin_safe.gui.qt.ui_tx.columns import (
-    CollapsedSourceButton,
-    CollapseSourceButton,
     ColumnFee,
     ColumnInputs,
     ColumnRecipients,
+    SourceToggleButton,
 )
 from bitcoin_safe.gui.qt.ui_tx.ui_tx_base import UITx_Base
 from bitcoin_safe.gui.qt.util import approve_previous_transaction_download, svg_tools
@@ -261,7 +260,6 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         self.outer_widget_sub.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self._layout.addWidget(self.outer_widget_sub, stretch=1)
 
-        self._source_collapsed = True
         self.splitter = QSplitter()
         self.splitter.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.outer_widget_sub_layout.addWidget(self.splitter)
@@ -274,9 +272,8 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
             parent=self,
             allow_add_utxos=True,
         )
-        self.button_toggle_source = CollapseSourceButton(self.column_inputs.header_widget)
-        self.button_toggle_source.clicked.connect(self.toggle_source)
-        self.column_inputs.header_widget.h_laylout.insertWidget(0, self.button_toggle_source)
+        self.column_inputs.header_widget.icon.hide()
+        self.column_inputs.header_widget.label_title.hide()
         self.column_inputs.checkBox_auto_opportunistic_coin_select.clicked.connect(
             self.on_checkBox_opportunistic_coin_select
         )
@@ -295,14 +292,14 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
             config=self.config,
             loop_in_thread=self.loop_in_thread,
         )
-        self.button_expand_source = CollapsedSourceButton(
+        self.button_toggle_source = SourceToggleButton(
             self.category_list,
             self.column_inputs.checkBox_manual_coin_select,
             self.selected_outpoints,
             self.column_recipients.header_widget,
         )
-        self.button_expand_source.clicked.connect(self.toggle_source)
-        self.column_recipients.header_widget.h_laylout.insertWidget(0, self.button_expand_source)
+        self.button_toggle_source.toggled.connect(self._show_source)
+        self.column_recipients.header_widget.h_laylout.insertWidget(0, self.button_toggle_source)
         self._cache_last_category: str | None = None
         self.recipients = self.column_recipients.recipients
         self.recipients.signal_address_text_changed.connect(self.on_signal_address_text_changed)
@@ -409,20 +406,17 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         self.splitter.setStretchFactor(self.splitter.indexOf(self.column_recipients), 1)
         self.splitter.setStretchFactor(self.splitter.indexOf(self.column_fee), 0)
 
-    def toggle_source(self) -> None:
-        self.set_source_collapsed(not self._source_collapsed)
-
-    def set_source_collapsed(self, collapsed: bool) -> None:
-        self._source_collapsed = collapsed
-        self.column_inputs.setVisible(not collapsed)
-        self.button_expand_source.setVisible(collapsed)
-        self.update_source_toggle_text()
-
-    def update_source_toggle_text(self) -> None:
-        text = self.tr("Hide sending source")
-        self.button_toggle_source.setToolTip(text)
-        self.button_toggle_source.setAccessibleName(text)
-        self.button_expand_source.update_description()
+    def _show_source(self, expanded: bool) -> None:
+        button = self.button_toggle_source
+        focused = button.hasFocus()
+        hidden = button.isHidden()
+        header = self.column_inputs.header_widget if expanded else self.column_recipients.header_widget
+        button.setParent(header)
+        header.h_laylout.insertWidget(0, button)
+        self.column_inputs.setVisible(expanded and not hidden)
+        button.setVisible(not hidden)
+        if focused:
+            button.setFocus()
 
     def dump(self) -> dict[str, Any]:
         """Dump."""
@@ -495,7 +489,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
     def on_input_changed(self, reason: RefreshCounterKey = RefreshCounterKey.UTXO_SELECTION) -> None:
         """On input changed."""
         if reason == RefreshCounterKey.UTXO_SELECTION:
-            self.button_expand_source.update_description()
+            self.button_toggle_source.update_description()
         if not self._input_change_timer.isActive():
             self._input_change_timer.start(50)
         self._input_changes_pending.add(reason)
@@ -635,7 +629,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         super().updateUi()
         # translations
         self.column_inputs.updateUi()
-        self.update_source_toggle_text()
+        self.button_toggle_source.update_description()
         self.column_recipients.updateUi()
         self.column_fee.updateUi()
         self.button_ok.setText(self.tr("Create"))
@@ -802,7 +796,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
 
     def clear_ui(self) -> None:
         """Clear ui."""
-        self.set_source_collapsed(True)
+        self.button_toggle_source.setChecked(False)
         if not self.wallet:
             return
         with BlockChangesSignals([self.category_list]):
@@ -1703,10 +1697,10 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         )
         self.refresh_inputs()
 
-        self.button_expand_source.setVisible(
-            not tx_ui_infos.hide_entire_input_column and self._source_collapsed
+        self.button_toggle_source.setVisible(not tx_ui_infos.hide_entire_input_column)
+        self.column_inputs.setVisible(
+            not tx_ui_infos.hide_entire_input_column and self.button_toggle_source.isChecked()
         )
-        self.column_inputs.setVisible(not tx_ui_infos.hide_entire_input_column and not self._source_collapsed)
         if tx_ui_infos.hide_entire_input_column:
             self.splitter.setSizes([0, 1, 1])
 
