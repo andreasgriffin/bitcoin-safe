@@ -54,7 +54,7 @@ from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTools
 from bitcoin_safe_lib.gui.qt.util import question_dialog
 from bitcoin_safe_lib.storage import BaseSaveableClass, filtered_for_init
 from bitcoin_safe_lib.util import fast_version, time_logger
-from PyQt6.QtCore import QLocale, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QLocale, QRectF, Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import (
     QFileDialog,
     QGridLayout,
@@ -1850,7 +1850,6 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         self.fiat_value_label.setFont(font)
         self.balance_label.setFont(font)
         label_layout = QGridLayout(balance_group)
-        set_margins(label_layout, {Qt.Edge.LeftEdge: 0, Qt.Edge.RightEdge: 0})
         self.quick_receive.setContentsMargins(0, label_layout.contentsMargins().top(), 0, 0)
         label_layout.setRowMinimumHeight(0, self.quick_receive.manage_categories_button.height())
         label_layout.setVerticalSpacing(4)
@@ -1859,6 +1858,19 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         label_layout.addWidget(self.fiat_value_label_title, 0, 1, alignment=Qt.AlignmentFlag.AlignRight)
         label_layout.addWidget(self.fiat_value_label, 1, 1, alignment=Qt.AlignmentFlag.AlignRight)
 
+        def align_balances_to_plot(area: QRectF) -> None:
+            if area.isEmpty():
+                return
+            set_margins(
+                label_layout,
+                {
+                    Qt.Edge.LeftEdge: round(area.left()),
+                    Qt.Edge.RightEdge: round(wallet_balance_chart.chart.size().width() - area.right()),
+                },
+            )
+
+        wallet_balance_chart.chart.plotAreaChanged.connect(align_balances_to_plot)
+        align_balances_to_plot(wallet_balance_chart.chart.plotArea())
         chart_container_layout.addWidget(balance_group)
         chart_container_layout.addWidget(wallet_balance_chart, 1)
         top_widget_layout.addWidget(chart_container, stretch=3)

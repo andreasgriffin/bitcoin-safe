@@ -227,6 +227,23 @@ def test_quick_receive_copy_and_next_address(
         centers = [title.mapToGlobal(title.rect().center()).y() for title in titles]
         assert max(centers) - min(centers) <= 1
 
+        chart = qt_wallet.wallet_balance_chart
+
+        def assert_plot_alignment() -> None:
+            plot = chart.chart.plotArea()
+            origin = chart.mapToGlobal(QPoint()).x()
+            for label in (qt_wallet.balance_label_title, qt_wallet.balance_label):
+                assert abs(label.mapToGlobal(QPoint()).x() - origin - plot.left()) <= 1
+            for label in (qt_wallet.fiat_value_label_title, qt_wallet.fiat_value_label):
+                right = label.mapToGlobal(QPoint(label.width(), 0)).x()
+                assert abs(right - origin - plot.right()) <= 1
+
+        qtbot.waitUntil(assert_plot_alignment)
+        original_width = chart.width()
+        main_window.resize(main_window.width() + 200, main_window.height())
+        qtbot.waitUntil(lambda: chart.width() != original_width)
+        qtbot.waitUntil(assert_plot_alignment)
+
         shutter.save(main_window)
 
         label_address = _strip_invisible(group_box.label.text())
