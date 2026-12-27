@@ -82,7 +82,12 @@ class ReceiveGroup(QWidget):
         super().__init__(parent)
         self.address_info = address_info
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, layout.spacing(), 0, 0)
+        # Styles with per-control spacing return -1. Use the native top margin on both sides then.
+        padding = layout.spacing()
+        if padding < 0:
+            padding = layout.contentsMargins().top()
+        layout.setContentsMargins(0, padding, 0, 0)
+        layout.setSpacing(padding)
         self.row_layout = QGridLayout()
         layout.addLayout(self.row_layout)
         self.row_layout.setVerticalSpacing(0)
