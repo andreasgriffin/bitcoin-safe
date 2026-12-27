@@ -99,7 +99,7 @@ def test_quick_receive_category_menu_and_rows(qtbot: QtBot) -> None:
 
     assert groups[0].geometry().bottom() < groups[1].geometry().top()
     assert all(group.details_button.isVisible() and group.label.width() > 0 for group in groups)
-    assert all(group.label.text() == group.address for group in groups)
+    assert all(group.label.text() == f"Receive: {group.address}" for group in groups)
 
     def assert_equal_row_padding() -> None:
         first, second = groups

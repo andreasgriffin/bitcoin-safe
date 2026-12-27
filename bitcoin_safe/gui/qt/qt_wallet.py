@@ -1824,11 +1824,7 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         )
 
         self.quick_receive: BitcoinQuickReceive = BitcoinQuickReceive(
-            self.wallet_signals,
-            self.wallet,
-            parent=top_widget,
-            signals_min=self.signals,
-            show_receive_prefix=True,
+            self.wallet_signals, self.wallet, parent=top_widget, signals_min=self.signals
         )
 
         wallet_balance_chart = WalletBalanceChart(

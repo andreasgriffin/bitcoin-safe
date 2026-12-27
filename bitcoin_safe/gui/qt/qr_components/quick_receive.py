@@ -78,11 +78,9 @@ class ReceiveGroup(QWidget):
         category: str,
         address_info: AddressInfoMin,
         parent: QWidget | None = None,
-        show_receive_prefix: bool = False,
     ) -> None:
         super().__init__(parent)
         self.address_info = address_info
-        self.show_receive_prefix = show_receive_prefix
         self.row_layout = QGridLayout(self)
         self.row_layout.setContentsMargins(0, 4, 0, 0)
         self.row_layout.setHorizontalSpacing(CATEGORY_TEXT_SPACING)
@@ -149,7 +147,7 @@ class ReceiveGroup(QWidget):
         self.updateUi()
 
     def _address_text(self, address: str) -> str:
-        return self.tr("Receive: {address}").format(address=address) if self.show_receive_prefix else address
+        return self.tr("Receive: {address}").format(address=address)
 
     def resizeEvent(self, a0: QResizeEvent | None) -> None:
         super().resizeEvent(a0)
