@@ -222,6 +222,9 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
     show_icon = button.icon().pixmap(24, 24).toImage()
     assert not show_icon.isNull()
     assert button.parent() is creator.column_recipients.header_widget
+    header = creator.column_recipients.header_widget
+    title = header.icon.geometry().united(header.label_title.geometry())
+    assert abs(title.center().x() - header.rect().center().x()) <= 1
     center = button.mapTo(creator, button.rect().center())
     position = button.mapTo(creator, button.rect().topLeft())
     assert creator.column_inputs.isHidden()
@@ -249,6 +252,8 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
     button.click()
     qtbot.waitUntil(creator.column_inputs.isHidden)
     qtbot.waitUntil(lambda: creator.column_recipients.width() > recipients_width)
+    title = header.icon.geometry().united(header.label_title.geometry())
+    assert abs(title.center().x() - header.rect().center().x()) <= 1
     qtbot.screenshot(creator, suffix="source_collapsed")
     assert creator.selected_outpoints == {outpoint}
     assert creator.column_inputs.checkBox_manual_coin_select.isChecked()

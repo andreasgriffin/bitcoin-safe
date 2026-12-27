@@ -300,9 +300,13 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
             self.column_recipients.header_widget,
         )
         self.button_toggle_source.toggled.connect(self._show_source)
-        self.column_recipients.header_widget.h_laylout.insertWidget(0, self.button_toggle_source)
+        # Equal space on both sides centers the title until the controls need more room.
+        self.source_controls = QHBoxLayout()
+        self.column_recipients.header_widget.h_laylout.insertLayout(0, self.source_controls, 1)
+        self.source_controls.addWidget(self.button_toggle_source)
         self.source_selection = SourceSelection(self.button_toggle_source)
-        self.column_recipients.header_widget.h_laylout.insertWidget(1, self.source_selection)
+        self.source_controls.addWidget(self.source_selection)
+        self.source_controls.addStretch()
         self._cache_last_category: str | None = None
         self.recipients = self.column_recipients.recipients
         self.recipients.signal_address_text_changed.connect(self.on_signal_address_text_changed)
@@ -413,10 +417,12 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         button = self.button_toggle_source
         focused = button.hasFocus()
         hidden = button.isHidden()
-        header = self.column_inputs.header_widget if expanded else self.column_recipients.header_widget
-        button.setParent(header)
-        header.h_laylout.insertWidget(0, button)
-        header.h_laylout.insertWidget(1, self.source_selection)
+        self.column_recipients.header_widget.h_laylout.setStretchFactor(
+            self.source_controls, 0 if expanded else 1
+        )
+        layout = self.column_inputs.header_widget.h_laylout if expanded else self.source_controls
+        layout.insertWidget(0, button)
+        layout.insertWidget(1, self.source_selection)
         self.source_selection.setVisible(not hidden)
         self.column_inputs.setVisible(expanded and not hidden)
         button.setVisible(not hidden)

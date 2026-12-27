@@ -73,7 +73,9 @@ class HeaderWidget(HeightSyncedWidget):
         self.icon.setFixedSize(self._ICON_SIZE)
         self.h_laylout.addWidget(self.icon)
         self.h_laylout.addWidget(self.label_title)
-        self.h_laylout.addStretch()
+        self.actions_layout = QHBoxLayout()
+        self.actions_layout.addStretch()
+        self.h_laylout.addLayout(self.actions_layout, 1)
         self._layout.addLayout(self.h_laylout)
         self._layout.addWidget(HLine())
 
