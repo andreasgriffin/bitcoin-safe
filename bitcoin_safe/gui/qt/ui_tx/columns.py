@@ -55,7 +55,7 @@ from bitcoin_safe.gui.qt.nlocktime_group_box import NLocktimeGroupBox
 from bitcoin_safe.gui.qt.sankey_bitcoin import SankeyBitcoin
 from bitcoin_safe.gui.qt.ui_tx.fee_group import FeeGroup
 from bitcoin_safe.gui.qt.util import (
-    configure_combobox_popup,
+    add_toolbar_combobox,
     set_margins,
     set_no_margins,
     should_process_theme_change,
@@ -122,13 +122,16 @@ class SourceSelection(QStackedWidget):
         self.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
         self.combo = QComboBox()
         self.combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
-        configure_combobox_popup(self.combo)
         model = CategoryNameModel(self.combo)
         model.setSourceModel(category_list.proxy)
         self.combo.setModel(model)
         self.combo.textActivated.connect(category_list.select_row_by_clipboard)
         self.summary = QLabel()
-        self.addWidget(self.combo)
+        self.combo_page = QWidget()
+        layout = QVBoxLayout(self.combo_page)
+        set_no_margins(layout)
+        add_toolbar_combobox(layout, self.combo)
+        self.addWidget(self.combo_page)
         self.addWidget(self.summary)
         category_list.signal_selection_changed.connect(self.refresh)
         category_list.signal_finished_update.connect(self.refresh)
@@ -157,7 +160,7 @@ class SourceSelection(QStackedWidget):
             self.combo.setPlaceholderText(self.tr("Select"))
             self.combo.setAccessibleName(self.tr("Select category"))
             self.combo.setCurrentIndex(self.combo.findText(categories[0]) if categories else -1)
-            self.setCurrentWidget(self.combo)
+            self.setCurrentWidget(self.combo_page)
 
 
 class ColumnInputs(BaseColumn):

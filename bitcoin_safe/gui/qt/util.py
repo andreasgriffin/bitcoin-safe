@@ -1481,6 +1481,12 @@ def add_item_with_top_spacer(
         parent_layout.insertLayout(index, item_to_add)
 
 
+def add_toolbar_combobox(layout: QBoxLayout, combo: QComboBox) -> None:
+    """Align native macOS combo boxes with adjacent toolbar buttons."""
+    configure_combobox_popup(combo)
+    add_item_with_top_spacer(layout, combo, top_offset_px=7)
+
+
 def set_translucent(widget: QWidget, align: Literal["left", "center", "right"] | None = None) -> None:
     """Make the background transparent and optionally align the widget's text."""
     widget.setObjectName(f"widget{id(widget)}")

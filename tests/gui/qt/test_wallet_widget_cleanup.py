@@ -351,8 +351,8 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
     assert selection.toolTip() == "5 UTXOs selected"
     manual_coin_select.setChecked(False)
     assert selection.toolTip() == ""
-    assert selection.currentWidget() is selection.combo
     selection.show()
+    assert selection.combo.isVisible()
     combo = selection.combo
     category_list.select_row_by_clipboard("Savings")
     assert combo.currentText() == "Savings"
