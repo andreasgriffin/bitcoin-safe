@@ -41,7 +41,7 @@ import pytest
 from PyQt6.QtCore import QEvent, QPoint
 from PyQt6.QtGui import QContextMenuEvent, QPalette
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QApplication, QFrame
+from PyQt6.QtWidgets import QApplication, QGroupBox
 from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.gui.qt.address_dialog import AddressDialog
@@ -67,8 +67,8 @@ def test_quick_receive_uses_invisible_scroll_area(qtbot: QtBot) -> None:
     widget = QuickReceive()
     qtbot.addWidget(widget)
 
-    assert widget.category_frame.frameShape() == QFrame.Shape.StyledPanel
-    assert "border-radius:" in widget.category_frame.styleSheet()
+    assert isinstance(widget.category_frame, QGroupBox)
+    assert not widget.category_frame.styleSheet()
     assert isinstance(widget.scroll_area, InvisibleScrollArea)
     assert widget.content_widget is widget.scroll_area.content_widget
     assert "border: none;" in widget.scroll_area.styleSheet()
@@ -155,7 +155,7 @@ def test_quick_receive_rethemes_with_application_palette(qapp: QApplication, qtb
             QApplication.sendEvent(widget, QEvent(QEvent.Type.ApplicationPaletteChange))
             assert not widget.styleSheet()
             assert not widget.header_icon.pixmap().isNull()
-            assert "border:" in widget.category_frame.styleSheet()
+            assert not widget.category_frame.styleSheet()
             assert group.title.palette().color(QPalette.ColorRole.WindowText) == palette.color(
                 QPalette.ColorRole.WindowText
             )
