@@ -55,4 +55,3 @@ ANDREAS_GRIFFIN_EMAIL = "andreasgriffin@proton.me"
 BUG_REPORT_EMAIL = ANDREAS_GRIFFIN_EMAIL
 FORM_LABEL_FIELD_SPACING = 20
 LOGO_NAME = "logo-simple-padded.svg"
-PLUGINS_ICON_NAME = "bi--boxes-padded.svg"

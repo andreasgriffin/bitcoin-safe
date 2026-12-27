@@ -92,7 +92,7 @@ from PyQt6.QtWidgets import (
 from bitcoin_safe.broadcast_types import BroadcastCompletion, BroadcastOutcome, BroadcastRequest
 from bitcoin_safe.client import Client, ProgressInfo
 from bitcoin_safe.client_helpers import SyncStatus
-from bitcoin_safe.constants import APP_NAME, LOGO_NAME, PLUGINS_ICON_NAME
+from bitcoin_safe.constants import APP_NAME, LOGO_NAME
 from bitcoin_safe.execute_config import DEMO_MODE, IS_PRODUCTION
 from bitcoin_safe.foreign_utxo_resolver import resolve_psbt_inputs
 from bitcoin_safe.gui.qt.about_tab import UpdateStatus
@@ -132,6 +132,7 @@ from bitcoin_safe.p2p.p2p_listener import P2pListener
 from bitcoin_safe.p2p.tools import transaction_table
 from bitcoin_safe.pdfrecovery import make_and_open_pdf, write_and_open_temp_pdf
 from bitcoin_safe.plugin_framework.external_plugin_registry import ExternalPluginRegistry
+from bitcoin_safe.plugin_framework.plugin_display import PLUGINS_ICON_NAME
 from bitcoin_safe.pyqt6_restart import restart_application
 from bitcoin_safe.theme import apply_theme_mode
 from bitcoin_safe.tx import HiddenTxUiInfos, TxBuilderInfos, TxUiInfos, short_tx_id

@@ -53,7 +53,6 @@ from PyQt6.QtWidgets import (
 )
 
 from bitcoin_safe.config import UserConfig
-from bitcoin_safe.constants import PLUGINS_ICON_NAME
 from bitcoin_safe.fx import FX
 from bitcoin_safe.gui.qt.category_manager.category_core import CategoryCore
 from bitcoin_safe.gui.qt.invisible_scroll_area import InvisibleScrollArea
@@ -86,6 +85,7 @@ from bitcoin_safe.plugin_framework.plugin_bundle import (
     normalize_static_plugin_bundle,
 )
 from bitcoin_safe.plugin_framework.plugin_client import PluginClient
+from bitcoin_safe.plugin_framework.plugin_display import PLUGINS_ICON_NAME
 from bitcoin_safe.plugin_framework.plugin_identity import PluginSource as PluginClientSource
 from bitcoin_safe.plugin_framework.plugin_list_widget import (
     BasePluginWidget,

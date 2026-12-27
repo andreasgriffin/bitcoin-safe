@@ -31,6 +31,8 @@ from __future__ import annotations
 
 from PyQt6.QtCore import QObject
 
+PLUGINS_ICON_NAME = "bi--boxes-padded.svg"
+
 
 def format_version_with_hash(translator: QObject, version: str, folder_hash: str) -> str:
     return translator.tr("{version} (hash: {folder_hash})").format(
