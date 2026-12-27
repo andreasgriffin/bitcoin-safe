@@ -140,8 +140,9 @@ class SourceSelection(QStackedWidget):
         super().__init__(parent)
         self.button = button
         category_list = button.category_list
-        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        self.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
         self.combo = QComboBox()
+        self.combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         configure_combobox_popup(self.combo)
         model = CategoryNameModel(self.combo)
         model.setSourceModel(category_list.proxy)
@@ -161,7 +162,9 @@ class SourceSelection(QStackedWidget):
             self.summary.setText(selection or self.tr("{count} categories").format(count=len(categories)))
             self.setCurrentWidget(self.summary)
         else:
-            self.combo.setPlaceholderText(self.tr("Select category"))
+            self.summary.clear()
+            self.combo.setPlaceholderText(self.tr("Select"))
+            self.combo.setAccessibleName(self.tr("Select category"))
             self.combo.setCurrentIndex(self.combo.findText(categories[0]) if categories else -1)
             self.setCurrentWidget(self.combo)
 
