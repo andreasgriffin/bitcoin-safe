@@ -44,6 +44,7 @@ from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QWidget
 from pytestqt.qtbot import QtBot
 
+from bitcoin_safe.gui.qt.hist_list import HistorySyncButton
 from bitcoin_safe.gui.qt.ui_tx.columns import SourceToggleButton
 from bitcoin_safe.pythonbdk_types import Balance
 from bitcoin_safe.signals import UpdateFilter, UpdateFilterReason
@@ -68,6 +69,39 @@ def _images_differ(left: QImage, right: QImage) -> bool:
 def _stub_wallet_balance_queries(monkeypatch) -> None:
     """Keep palette-switch tests focused on UI refresh instead of backend balance calls."""
     monkeypatch.setattr(Wallet, "get_balance", lambda self: Balance())
+
+
+def test_history_sync_icon_rethemes_while_spinning(qapp: QApplication, qtbot: QtBot) -> None:
+    original = qapp.palette()
+    light = create_light_palette(original)
+    dark = create_dark_palette(original)
+
+    def check_icon(palette: QPalette) -> None:
+        image = button.icon().pixmap(button.iconSize()).toImage()
+        color = max(
+            (image.pixelColor(x, y) for y in range(image.height()) for x in range(image.width())),
+            key=lambda pixel: pixel.alpha(),
+        )
+        assert color.alpha() > 0
+        assert abs(color.lightness() - palette.color(QPalette.ColorRole.WindowText).lightness()) < 5
+
+    try:
+        qapp.setPalette(light)
+        button = HistorySyncButton()
+        qtbot.addWidget(button)
+        button.show()
+        button.start_spin()
+        check_icon(light)
+        qapp.setPalette(dark)
+        qtbot.waitUntil(lambda: check_icon(dark))
+        button.rotate_svg()
+        check_icon(dark)
+        button.enable_button()
+        check_icon(dark)
+        qapp.setPalette(light)
+        qtbot.waitUntil(lambda: check_icon(light))
+    finally:
+        qapp.setPalette(original)
 
 
 @pytest.mark.parametrize("expanded", [False, True])
