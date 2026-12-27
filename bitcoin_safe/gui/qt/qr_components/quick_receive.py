@@ -121,7 +121,7 @@ class ReceiveGroup(QWidget):
         self._stacked_actions = False
         button_size = QSize(28, 28)
         self.force_new_button = FlatSquareButton(
-            svg_tools.get_QIcon("bi--arrow-clockwise-padded.svg"), button_size, self
+            svg_tools.get_QIcon("bi--arrow-repeat-padded.svg"), button_size, self
         )
         self.force_new_button.clicked.connect(partial(self.signal_set_address_as_used.emit, address_info))
         actions_layout.addWidget(self.force_new_button)
@@ -185,7 +185,7 @@ class ReceiveGroup(QWidget):
                 QSize(CATEGORY_ICON_SIZE, CATEGORY_ICON_SIZE), self.devicePixelRatioF()
             ),
         )
-        self.force_new_button.setIcon(svg_tools.get_QIcon("bi--arrow-clockwise-padded.svg"))
+        self.force_new_button.setIcon(svg_tools.get_QIcon("bi--arrow-repeat-padded.svg"))
         self.copy_button.setIcon(svg_tools.get_QIcon("bi--copy-padded.svg"))
         self.details_button.setIcon(svg_tools.get_QIcon("bi--info-circle.svg"))
         self.force_new_button.setToolTip(self.tr("Get next address"))
