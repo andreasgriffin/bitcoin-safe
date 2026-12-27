@@ -56,6 +56,7 @@ from bitcoin_safe.gui.qt.util import (
     create_category_circle,
     do_copy,
     get_neutral_surface_colors,
+    set_margins,
     set_pixmap_if_changed,
     should_process_theme_change,
     svg_tools,
@@ -65,7 +66,6 @@ from bitcoin_safe.i18n import translate
 from bitcoin_safe.pythonbdk_types import AddressInfoMin
 
 CATEGORY_ICON_SIZE = 24
-CATEGORY_TEXT_SPACING = 6
 
 
 class ReceiveGroup(QWidget):
@@ -81,16 +81,17 @@ class ReceiveGroup(QWidget):
     ) -> None:
         super().__init__(parent)
         self.address_info = address_info
-        self.row_layout = QGridLayout(self)
-        self.row_layout.setContentsMargins(0, 4, 0, 0)
-        self.row_layout.setHorizontalSpacing(CATEGORY_TEXT_SPACING)
-        self.row_layout.setVerticalSpacing(4)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, layout.spacing(), 0, 0)
+        self.row_layout = QGridLayout()
+        layout.addLayout(self.row_layout)
+        self.row_layout.setVerticalSpacing(0)
         self.row_layout.setColumnStretch(1, 1)
         self.category_icon = QLabel(self)
         self.category_icon.setFixedSize(CATEGORY_ICON_SIZE, CATEGORY_ICON_SIZE)
         self.row_layout.addWidget(self.category_icon, 0, 0)
         heading = QHBoxLayout()
-        heading.setSpacing(CATEGORY_TEXT_SPACING)
+        heading.setSpacing(self.row_layout.horizontalSpacing())
         self.row_layout.addLayout(heading, 0, 1, 1, 2)
         self.title = ElidedLabel()
         self.title.setText(category)
@@ -112,7 +113,6 @@ class ReceiveGroup(QWidget):
         self.actions_widget = QWidget(self)
         actions_layout = QHBoxLayout(self.actions_widget)
         actions_layout.setContentsMargins(0, 0, 0, 0)
-        actions_layout.setSpacing(6)
         self.row_layout.addWidget(self.actions_widget, 1, 2)
         self._stacked_actions = False
         button_size = QSize(28, 28)
@@ -140,7 +140,7 @@ class ReceiveGroup(QWidget):
         separator_policy.setRetainSizeWhenHidden(True)
         self.separator.setSizePolicy(separator_policy)
         self.separator.hide()
-        self.row_layout.addWidget(self.separator, 3, 0, 1, 3)
+        layout.addWidget(self.separator)
         self.updateUi()
 
     def _address_text(self, address: str) -> str:
@@ -211,10 +211,7 @@ class QuickReceive(QWidget):
 
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(12, 0, 12, 10)
-        main_layout.setSpacing(4)
         header_layout = QHBoxLayout()
-        header_layout.setContentsMargins(0, 0, 0, 0)
-        header_layout.setSpacing(8)
         self.header_icon = QLabel(self)
         self.header_icon.setFixedSize(SMALL_ICON_SIZE)
         header_layout.addWidget(self.header_icon)
@@ -238,7 +235,7 @@ class QuickReceive(QWidget):
 
         self.category_frame = QGroupBox(self)
         category_layout = QVBoxLayout(self.category_frame)
-        category_layout.setContentsMargins(8, 4, 8, 4)
+        set_margins(category_layout, {Qt.Edge.TopEdge: 0, Qt.Edge.BottomEdge: 0})
         self.scroll_area = InvisibleScrollArea(self.category_frame)
         self.scroll_area.setWidgetResizable(True)
         self.scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
