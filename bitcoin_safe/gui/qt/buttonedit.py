@@ -305,7 +305,7 @@ class ButtonEdit(QWidget):
 
     def _on_copy(self) -> None:
         """On copy."""
-        do_copy(self.text())
+        do_copy(self.text(), button=self.copy_button)
 
     def add_copy_button(
         self,

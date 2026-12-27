@@ -77,6 +77,7 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtWidgets import (
+    QAbstractButton,
     QApplication,
     QBoxLayout,
     QComboBox,
@@ -1165,13 +1166,33 @@ def clipboard_contains_address(network: bdk.Network) -> bool:
     return ConverterAddress.is_bitcoin_address(clipboard.text(), network)
 
 
-def do_copy(text: str, title: str | None = None, parent: QWidget | None = None) -> None:
+def _show_copy_confirmation(button: QAbstractButton) -> None:
+    timer = button.findChild(QTimer, "copyConfirmation")
+    if timer is None:
+        timer = QTimer(button)
+        timer.setObjectName("copyConfirmation")
+        timer.setSingleShot(True)
+        timer.timeout.connect(
+            lambda: QAbstractButton.setIcon(button, svg_tools.get_QIcon("bi--copy-padded.svg"))
+        )
+    # Change only the displayed icon so custom buttons retain their theme and hover state.
+    QAbstractButton.setIcon(button, svg_tools.get_QIcon("checkmark-padded.svg"))
+    timer.start(2000)
+
+
+def do_copy(
+    text: str, title: str | None = None, parent: QWidget | None = None, button: QAbstractButton | None = None
+) -> None:
     """Do copy."""
     clipboard = QApplication.clipboard()
     if not clipboard:
         show_tooltip_after_delay("Clipboard not available")
         return
     clipboard.setText(str(text))
+    if button is not None:
+        if clipboard.text() != str(text):
+            return
+        _show_copy_confirmation(button)
     message = (
         translate("d", "Text copied to Clipboard")
         if title is None

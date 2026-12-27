@@ -128,7 +128,7 @@ class ReceiveGroup(QWidget):
 
         self.copy_button = FlatSquareButton(svg_tools.get_QIcon("bi--copy-padded.svg"), button_size, self)
         self.copy_button.clicked.connect(
-            partial(do_copy, text=address_info.address, title=self.tr("Address"))
+            partial(do_copy, text=address_info.address, title=self.tr("Address"), button=self.copy_button)
         )
         actions_layout.addWidget(self.copy_button)
 

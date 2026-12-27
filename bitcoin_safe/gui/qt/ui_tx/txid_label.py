@@ -91,7 +91,7 @@ class TxidLabel(QWidget):
 
     def copy_txid(self) -> None:
         """Copy the current txid."""
-        do_copy(self._txid, title=self.tr("Transaction ID"))
+        do_copy(self._txid, title=self.tr("Transaction ID"), button=self.button_copy_txid)
 
     def open_txid_in_block_explorer(self) -> None:
         """Open the current txid in the configured block explorer."""
