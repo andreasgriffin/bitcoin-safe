@@ -134,7 +134,7 @@ class ReceiveGroup(QWidget):
         self.details_button.clicked.connect(partial(self.signal_address_details_requested.emit, self.address))
         actions_layout.addWidget(self.details_button)
         # Compensate for SVG padding so all three glyphs match the standard copy icon.
-        self.force_new_button.setIconSize(QSize(24, 24))
+        self.force_new_button.setIconSize(QSize(22, 22))
         self.copy_button.setIconSize(SMALL_ICON_SIZE)
         self.details_button.setIconSize(QSize(14, 14))
         self.separator = QFrame(self)
