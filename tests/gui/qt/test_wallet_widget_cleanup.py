@@ -44,7 +44,7 @@ from bitcoin_safe.gui.qt.category_manager.category_core import CategoryCore
 from bitcoin_safe.gui.qt.category_manager.category_list import CategoryList, CategoryListWithToolbar
 from bitcoin_safe.gui.qt.category_manager.category_manager import CategoryManager
 from bitcoin_safe.gui.qt.my_treeview import MyItemDataRole
-from bitcoin_safe.gui.qt.ui_tx.columns import SourceToggleButton
+from bitcoin_safe.gui.qt.ui_tx.columns import SourceSelection, SourceToggleButton
 from bitcoin_safe.gui.qt.ui_tx.header_widget import HeaderWidget
 from bitcoin_safe.gui.qt.ui_tx.recipients import Recipients, RecipientWidget
 from bitcoin_safe.gui.qt.utxo_list import UTXOList, UtxoListWithToolbar
@@ -217,7 +217,8 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
     qtbot.waitUntil(lambda: creator._ui_well_defined)
     button = creator.button_toggle_source
     assert not button.isChecked()
-    assert button.text() == "Show Inputs"
+    assert not button.text()
+    assert button.toolTip().startswith("Show Inputs")
     show_icon = button.icon().pixmap(24, 24).toImage()
     assert not show_icon.isNull()
     assert button.parent() is creator.column_recipients.header_widget
@@ -233,7 +234,8 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
 
     assert button.rect().contains(button.mapFrom(creator, center))
     assert button.isChecked()
-    assert button.text() == "Hide Inputs"
+    assert not button.text()
+    assert button.toolTip().startswith("Hide Inputs")
     hide_icon = button.icon().pixmap(24, 24).toImage()
     assert not hide_icon.isNull()
     assert hide_icon != show_icon
@@ -253,6 +255,8 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
     assert button.isVisible()
     assert "(1 UTXO selected)" in button.accessibleName()
     creator.set_selected_outpoints({OutPoint.from_str(f"{i:064x}:0") for i in range(1, 6)})
+    assert creator.source_selection.summary.isVisible()
+    assert creator.source_selection.summary.text() == "5 UTXOs selected"
     assert "(5 UTXOs selected)" in button.accessibleName()
     qtbot.screenshot(creator, suffix="source_five_utxos")
     creator.column_inputs.checkBox_manual_coin_select.setChecked(False)
@@ -306,6 +310,8 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
     manual_coin_select = QCheckBox()
     selected_outpoints: set[OutPoint] = set()
     button = SourceToggleButton(category_list, manual_coin_select, selected_outpoints)
+    selection = SourceSelection(button)
+    qtbot.addWidget(selection)
     qtbot.addWidget(category_list)
     qtbot.addWidget(button)
     button.show()
@@ -317,6 +323,8 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
         role=MyItemDataRole.ROLE_CLIPBOARD_DATA,
     )
     qtbot.waitUntil(lambda: len(button.categories()) == 2)
+    assert selection.summary.text() == "2 categories"
+    assert selection.currentWidget() is selection.summary
     assert all(info.category in button.toolTip() for info in categories)
     assert all(info.category in button.accessibleName() for info in categories)
     selected_outpoints.add(OutPoint.from_str(f"{1:064x}:0"))
@@ -331,7 +339,8 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
         [categories[0].category], category_list.key_column, role=MyItemDataRole.ROLE_CLIPBOARD_DATA
     )
     assert button.categories() == [categories[0].category]
-    assert button.text() == "Show Inputs"
+    assert not button.text()
+    assert button.toolTip().startswith("Show Inputs")
     assert categories[0].category in button.accessibleName()
     assert "(5 UTXOs selected)" in button.accessibleName()
     category_list.select_rows([], category_list.key_column, role=MyItemDataRole.ROLE_CLIPBOARD_DATA)
@@ -339,6 +348,10 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
     assert button.accessibleName() == "Show Inputs (5 UTXOs selected)"
     manual_coin_select.setChecked(False)
     assert button.accessibleName() == button.tr("Show Inputs")
+    assert selection.currentWidget() is selection.combo
+    selection.combo.textActivated.emit("Spending")
+    assert button.categories() == ["Spending"]
+    assert selection.combo.currentText() == "Spending"
 
     button.close()
     category_list.close()

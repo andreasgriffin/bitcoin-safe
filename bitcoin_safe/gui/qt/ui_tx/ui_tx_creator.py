@@ -71,6 +71,7 @@ from bitcoin_safe.gui.qt.ui_tx.columns import (
     ColumnFee,
     ColumnInputs,
     ColumnRecipients,
+    SourceSelection,
     SourceToggleButton,
 )
 from bitcoin_safe.gui.qt.ui_tx.ui_tx_base import UITx_Base
@@ -300,6 +301,8 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         )
         self.button_toggle_source.toggled.connect(self._show_source)
         self.column_recipients.header_widget.h_laylout.insertWidget(0, self.button_toggle_source)
+        self.source_selection = SourceSelection(self.button_toggle_source)
+        self.column_recipients.header_widget.h_laylout.insertWidget(1, self.source_selection)
         self._cache_last_category: str | None = None
         self.recipients = self.column_recipients.recipients
         self.recipients.signal_address_text_changed.connect(self.on_signal_address_text_changed)
@@ -413,6 +416,8 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         header = self.column_inputs.header_widget if expanded else self.column_recipients.header_widget
         button.setParent(header)
         header.h_laylout.insertWidget(0, button)
+        header.h_laylout.insertWidget(1, self.source_selection)
+        self.source_selection.setVisible(not hidden)
         self.column_inputs.setVisible(expanded and not hidden)
         button.setVisible(not hidden)
         if focused:
@@ -1698,6 +1703,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         self.refresh_inputs()
 
         self.button_toggle_source.setVisible(not tx_ui_infos.hide_entire_input_column)
+        self.source_selection.setVisible(not tx_ui_infos.hide_entire_input_column)
         self.column_inputs.setVisible(
             not tx_ui_infos.hide_entire_input_column and self.button_toggle_source.isChecked()
         )

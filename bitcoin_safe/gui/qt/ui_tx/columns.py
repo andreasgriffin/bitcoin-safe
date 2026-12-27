@@ -32,14 +32,17 @@ from __future__ import annotations
 import logging
 
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
-from PyQt6.QtCore import QEvent, QSignalBlocker, Qt
+from PyQt6.QtCore import QEvent, QSignalBlocker, Qt, pyqtSignal
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QGroupBox,
+    QLabel,
     QPushButton,
     QSizePolicy,
     QSplitter,
+    QStackedWidget,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -52,6 +55,7 @@ from bitcoin_safe.gui.qt.nlocktime_group_box import NLocktimeGroupBox
 from bitcoin_safe.gui.qt.sankey_bitcoin import SankeyBitcoin
 from bitcoin_safe.gui.qt.ui_tx.fee_group import FeeGroup
 from bitcoin_safe.gui.qt.util import (
+    configure_combobox_popup,
     set_margins,
     set_no_margins,
     should_process_theme_change,
@@ -73,6 +77,8 @@ logger = logging.getLogger(__name__)
 
 
 class SourceToggleButton(QPushButton):
+    description_changed = pyqtSignal()
+
     def __init__(
         self,
         category_list: CategoryList,
@@ -98,7 +104,7 @@ class SourceToggleButton(QPushButton):
         count = len(self.selected_outpoints) if self.manual_coin_select.isChecked() else 0
         if not count:
             return ""
-        text = self.tr("({count} UTXO selected)") if count == 1 else self.tr("({count} UTXOs selected)")
+        text = self.tr("{count} UTXO selected") if count == 1 else self.tr("{count} UTXOs selected")
         return text.format(count=count)
 
     def update_icon(self) -> None:
@@ -111,15 +117,45 @@ class SourceToggleButton(QPushButton):
             self.update_icon()
 
     def update_description(self) -> None:
-        self.setText(self.tr("Hide Inputs") if self.isChecked() else self.tr("Show Inputs"))
         self.update_icon()
-        description = self.text()
+        description = self.tr("Hide Inputs") if self.isChecked() else self.tr("Show Inputs")
         if categories := self.categories():
             description += ": " + ", ".join(categories)
         if selection := self.selection_text():
-            description += " " + selection
+            description += f" ({selection})"
         self.setToolTip(description)
         self.setAccessibleName(description)
+        self.description_changed.emit()
+
+
+class SourceSelection(QStackedWidget):
+    def __init__(self, button: SourceToggleButton, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.button = button
+        category_list = button.category_list
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        self.combo = QComboBox()
+        configure_combobox_popup(self.combo)
+        self.combo.setModel(category_list.proxy)
+        self.combo.setModelColumn(category_list.key_column)
+        self.combo.textActivated.connect(category_list.select_row_by_clipboard)
+        self.summary = QLabel()
+        self.addWidget(self.combo)
+        self.addWidget(self.summary)
+        button.description_changed.connect(self.refresh)
+        self.refresh()
+
+    def refresh(self) -> None:
+        categories = self.button.categories()
+        selection = self.button.selection_text()
+        self.setToolTip(self.button.toolTip())
+        if selection or len(categories) > 1:
+            self.summary.setText(selection or self.tr("{count} categories").format(count=len(categories)))
+            self.setCurrentWidget(self.summary)
+        else:
+            self.combo.setPlaceholderText(self.tr("Select category"))
+            self.combo.setCurrentIndex(self.combo.findText(categories[0]) if categories else -1)
+            self.setCurrentWidget(self.combo)
 
 
 class ColumnInputs(BaseColumn):
