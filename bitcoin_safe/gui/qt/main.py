@@ -2063,7 +2063,6 @@ class MainWindow(UnlockableMainWindow):
             network=self.config.network,
             on_open=self.signals.open_tx_like.emit,
             window_title=self.tr("Open Transaction or PSBT"),
-            text_button_ok=self.tr("OK"),
             text_instruction_label=self.tr(
                 "Please paste your Bitcoin Transaction or PSBT in here, or drop a file"
             ),

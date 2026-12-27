@@ -46,11 +46,12 @@ from PyQt6.QtGui import (
     QShortcut,
     QShowEvent,
 )
-from PyQt6.QtWidgets import QApplication, QDialogButtonBox, QLabel, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QLabel, QVBoxLayout, QWidget
 
+from bitcoin_safe.constants import LOGO_NAME
 from bitcoin_safe.gui.qt.buttonedit import ButtonEdit
 from bitcoin_safe.gui.qt.custom_edits import AnalyzerTextEdit
-from bitcoin_safe.gui.qt.util import center_on_screen, svg_tools
+from bitcoin_safe.gui.qt.util import center_on_screen, create_button_box, svg_tools
 from bitcoin_safe.i18n import translate
 
 logger = logging.getLogger(__name__)
@@ -189,7 +190,7 @@ class ImportDialog(QWidget):
         close_all_video_widgets: SignalProtocol[[]],
         window_title="Open Transaction or PSBT",
         on_open=None,
-        text_button_ok="OK",
+        text_button_ok: str | None = None,
         text_instruction_label="Please paste your Bitcoin Transaction or PSBT in here, or drop a file",
         instruction_widget: QWidget | None = None,
         text_placeholder="Paste your Bitcoin Transaction or PSBT in here or drop a file",
@@ -202,6 +203,7 @@ class ImportDialog(QWidget):
         self.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
         self.on_open = on_open
 
+        self.setWindowIcon(svg_tools.get_QIcon(LOGO_NAME))
         self.setWindowTitle(window_title)
         layout = QVBoxLayout(self)
 
@@ -222,20 +224,11 @@ class ImportDialog(QWidget):
 
         self.setLayout(layout)
 
-        # buttons
-        self.buttonBox = QDialogButtonBox(self)
-        self.cancel_button = self.buttonBox.addButton(QDialogButtonBox.StandardButton.Cancel)
-        if self.cancel_button:
-            self.cancel_button.setIcon(svg_tools.get_QIcon("close-padded.svg"))
-            self.cancel_button.clicked.connect(self.close)
-        # self.button_file = self.buttonBox.addButton(QDialogButtonBox.Open)
-        self.button_ok = self.buttonBox.addButton(QDialogButtonBox.StandardButton.Ok)
-        if self.button_ok:
-            self.button_ok.setIcon(svg_tools.get_QIcon("checkmark-padded.svg"))
-            self.button_ok.setDefault(True)
+        self.buttonBox, buttons = create_button_box(self.on_button_ok_clicked, self.close, parent=self)
+        self.button_ok, self.cancel_button = buttons
+        self.button_ok.setDefault(True)
+        if text_button_ok is not None:
             self.button_ok.setText(text_button_ok)
-            self.button_ok.clicked.connect(self.on_button_ok_clicked)
-
         layout.addWidget(self.buttonBox)
 
         shortcut = QShortcut(QKeySequence("Ctrl+Return" if multiline else "Return"), self)
