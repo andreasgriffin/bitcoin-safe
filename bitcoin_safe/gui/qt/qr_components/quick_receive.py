@@ -78,9 +78,11 @@ class ReceiveGroup(QWidget):
         category: str,
         address_info: AddressInfoMin,
         parent: QWidget | None = None,
+        show_receive_prefix: bool = False,
     ) -> None:
         super().__init__(parent)
         self.address_info = address_info
+        self.show_receive_prefix = show_receive_prefix
         self.row_layout = QGridLayout(self)
         self.row_layout.setContentsMargins(0, 4, 0, 0)
         self.row_layout.setHorizontalSpacing(CATEGORY_TEXT_SPACING)
@@ -103,7 +105,6 @@ class ReceiveGroup(QWidget):
         heading.addWidget(self.balance)
 
         self.label = ElidedLabel(elide_mode=Qt.TextElideMode.ElideMiddle)
-        self.label.setText(address_info.address)
         self.label.setToolTip(address_info.address)
         self.row_layout.addWidget(self.label, 1, 1)
 
@@ -147,10 +148,15 @@ class ReceiveGroup(QWidget):
         self.row_layout.addWidget(self.separator, 3, 0, 1, 3)
         self.updateUi()
 
+    def _address_text(self, address: str) -> str:
+        return self.tr("Receive: {address}").format(address=address) if self.show_receive_prefix else address
+
     def resizeEvent(self, a0: QResizeEvent | None) -> None:
         super().resizeEvent(a0)
-        # Preserve a useful address preview when the wizard makes the panel narrow.
-        preview = self.address[:8] + "…" + self.address[-4:]
+        self._update_action_layout()
+
+    def _update_action_layout(self) -> None:
+        preview = self._address_text(self.address[:8] + "…" + self.address[-4:])
         required_width = (
             self.category_icon.width()
             + self.label.fontMetrics().horizontalAdvance(preview)
@@ -179,6 +185,8 @@ class ReceiveGroup(QWidget):
     def updateUi(self) -> None:
         self.title.setPalette(QApplication.palette())
         self.label.setPalette(QApplication.palette())
+        self.label.setText(self._address_text(self.address))
+        self._update_action_layout()
         set_pixmap_if_changed(
             self.category_icon,
             create_category_circle(category_color(self.category)).pixmap(

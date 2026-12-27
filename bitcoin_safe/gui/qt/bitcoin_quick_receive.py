@@ -54,6 +54,7 @@ class BitcoinQuickReceive(
         signals_min: SignalsMin,
         limit_to_categories=None,
         parent=None,
+        show_receive_prefix: bool = False,
     ) -> None:
         """Initialize instance."""
         super().__init__("", parent=parent)
@@ -61,6 +62,7 @@ class BitcoinQuickReceive(
         self.wallet = wallet
         self.signals_min = signals_min
         self.limit_to_categories = limit_to_categories
+        self.show_receive_prefix = show_receive_prefix
         self._pending_update = False
         self._forced_update = False
 
@@ -75,6 +77,7 @@ class BitcoinQuickReceive(
             category,
             AddressInfoMin.from_bdk_address_info(address_info),
             parent=self,
+            show_receive_prefix=self.show_receive_prefix,
         )
         receive_group.signal_set_address_as_used.connect(self.on_signal_set_address_as_used)
         receive_group.signal_address_details_requested.connect(self.show_address_details)

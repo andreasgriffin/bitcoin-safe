@@ -229,9 +229,8 @@ def test_quick_receive_copy_and_next_address(
 
         shutter.save(main_window)
 
-        # Label should display the exact receive address (minus invisible chars).
         label_address = _strip_invisible(group_box.label.text())
-        assert label_address == group_box.address
+        assert label_address == f"Receive: {group_box.address}"
 
         # Address details use the same dialog as the address list.
         with qtbot.waitSignal(qt_wallet.wallet_signals.show_address) as details_signal:
