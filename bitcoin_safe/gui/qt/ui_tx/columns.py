@@ -94,6 +94,7 @@ class SourceToggleButton(QPushButton):
         self.selected_outpoints = selected_outpoints
         self.toggled.connect(self.update_description)
         self.category_list.signal_selection_changed.connect(self.update_description)
+        self.category_list.signal_finished_update.connect(self.update_description)
         self.manual_coin_select.toggled.connect(self.update_description)
         self.update_description()
 

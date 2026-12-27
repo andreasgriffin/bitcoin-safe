@@ -362,6 +362,19 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
     qtbot.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=view.visualRect(index).center())
     assert button.categories() == ["Spending"]
     assert selection.combo.currentText() == "Spending"
+    combo.showPopup()
+    qtbot.waitUntil(view.isVisible)
+    changed_texts: list[str] = []
+    combo.currentTextChanged.connect(changed_texts.append)
+    categories[1] = CategoryInfo("Spending", 0, 0, 0, 0, 1234)
+    category_list.force_full_ui_creation()
+    assert not changed_texts
+    assert category_list.get_selected_category_infos() == [categories[1]]
+    assert view.isVisible()
+    assert combo.currentText() == "Spending"
+    assert combo.count() == 2
+    combo.hidePopup()
+
     original_width = combo.sizeHint().width()
     assert selection.sizeHint().width() == original_width
     longest = "Long-term travel savings"
@@ -373,6 +386,10 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
     categories.pop()
     category_list.force_full_ui_creation()
     assert combo.sizeHint().width() == original_width
+    categories.reverse()
+    category_list.force_full_ui_creation()
+    assert button.categories() == ["Spending"]
+    assert combo.currentText() == "Spending"
 
     button.close()
     category_list.close()
