@@ -36,7 +36,7 @@ from typing import cast
 
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
 from PyQt6.QtCore import Qt, pyqtSignal
-from PyQt6.QtGui import QFont, QMouseEvent, QPixmap
+from PyQt6.QtGui import QFont, QMouseEvent
 from PyQt6.QtWidgets import (
     QApplication,
     QDialog,
@@ -52,7 +52,7 @@ from PyQt6.QtWidgets import (
 from bitcoin_safe import __version__
 from bitcoin_safe.bitcoin_quotes import BitcoinQuote, get_random_quote
 from bitcoin_safe.constants import APP_NAME, LOGO_NAME
-from bitcoin_safe.gui.qt.util import get_icon_path, svg_tools
+from bitcoin_safe.gui.qt.util import svg_tools
 from bitcoin_safe.html_utils import link
 from bitcoin_safe.util_os import webopen
 
@@ -273,9 +273,10 @@ class AboutTab(QWidget):
         layout.setSpacing(10)
 
         logo_label = QLabel(parent=self)
-        logo_label.setPixmap(QPixmap(get_icon_path("logo-padded.png")))
         logo_label.setFixedSize(96, 96)
-        logo_label.setScaledContents(True)
+        logo_label.setPixmap(
+            svg_tools.get_QIcon(LOGO_NAME).pixmap(logo_label.size(), self.devicePixelRatioF())
+        )
 
         title_label = QLabel(APP_NAME, parent=self)
         title_font = QFont()
