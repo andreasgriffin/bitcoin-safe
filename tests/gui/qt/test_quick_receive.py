@@ -155,7 +155,7 @@ def test_quick_receive_rethemes_with_application_palette(qapp: QApplication, qtb
             qapp.setPalette(palette)
             QApplication.sendEvent(widget, QEvent(QEvent.Type.ApplicationPaletteChange))
             assert not widget.styleSheet()
-            assert not widget.header_icon.pixmap().isNull()
+            assert not group.category_icon.pixmap().isNull()
             assert not widget.category_frame.styleSheet()
             assert group.title.palette().color(QPalette.ColorRole.WindowText) == palette.color(
                 QPalette.ColorRole.WindowText

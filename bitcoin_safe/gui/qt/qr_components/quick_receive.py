@@ -217,9 +217,6 @@ class QuickReceive(QWidget):
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(12, 0, 12, 10)
         header_layout = QHBoxLayout()
-        self.header_icon = QLabel(self)
-        self.header_icon.setFixedSize(SMALL_ICON_SIZE)
-        header_layout.addWidget(self.header_icon)
         self.label_title = QLabel(title, self)
         header_layout.addWidget(self.label_title, 1)
 
@@ -298,12 +295,6 @@ class QuickReceive(QWidget):
         return super().close()
 
     def updateUi(self) -> None:
-        set_pixmap_if_changed(
-            self.header_icon,
-            svg_tools.get_QIcon("categories-padded.svg").pixmap(
-                self.header_icon.size(), self.devicePixelRatioF()
-            ),
-        )
         self.label_title.setText(translate("QuickReceive", "Categories"))
         self.manage_categories_button.setIcon(svg_tools.get_QIcon("bi--three-dots-vertical-padded.svg"))
         self.manage_categories_button.setToolTip(translate("QuickReceive", "Manage Categories"))
