@@ -740,7 +740,7 @@ class HistList(MyTreeView[str]):
                 menu.add_action(
                     self.tr("View on block explorer"),
                     partial(webopen, addr_URL),
-                    icon=svg_tools.get_QIcon("lucide--external-link.svg"),
+                    icon=svg_tools.get_QIcon("lucide--external-link-padded.svg"),
                 )
             menu.addSeparator()
 
@@ -777,13 +777,13 @@ class HistList(MyTreeView[str]):
                 self.copyRowsToClipboardAsCSV,
                 [item.data(MySortModel.role_drag_key) for item in selected_items if item],
             ),
-            icon=svg_tools.get_QIcon("bi--filetype-csv.svg"),
+            icon=svg_tools.get_QIcon("bi--filetype-csv-padded.svg"),
         )
 
         menu.add_action(
             self.tr("Save as file"),
             partial(self.export_raw_transactions, selected_items),
-            icon=svg_tools.get_QIcon("bi--download.svg"),
+            icon=svg_tools.get_QIcon("bi--download-padded.svg"),
         )
 
         if not multi_select:
@@ -1069,7 +1069,7 @@ class HistListWithToolbar(TreeViewWithToolbar):
     def updateUi(self) -> None:
         """UpdateUi."""
         super().updateUi()
-        self.sync_button.enabled_icon = svg_tools.get_QIcon("bi--arrow-clockwise.svg")
+        self.sync_button.enabled_icon = svg_tools.get_QIcon("bi--arrow-clockwise-padded.svg")
         if not self.sync_button._spinning:
             self.sync_button.setIcon(self.sync_button.enabled_icon)
         if self.balance_label:
@@ -1092,7 +1092,7 @@ class HistListWithToolbar(TreeViewWithToolbar):
         super().create_toolbar_with_menu(title=title)
 
         self.action_export_pdf_statement = self.menu.add_action(
-            "", self._do_export_pdf_statement, icon=svg_tools.get_QIcon("bi--filetype-pdf.svg")
+            "", self._do_export_pdf_statement, icon=svg_tools.get_QIcon("bi--filetype-pdf-padded.svg")
         )
 
         font = QFont()

@@ -78,7 +78,7 @@ class NotificationBarCBF(NotificationBar):
         self.signals_min = signals_min
         self.optionalButton.setHidden(False)
         # color = adjust_bg_color_for_darkmode(QColor("#7ad19f"))
-        self.set_icon("node.svg")
+        self.set_icon("node-padded.svg")
 
         self.learn_more_button = IconLabel(parent=self)
         self._layout.insertWidget(1, self.learn_more_button)

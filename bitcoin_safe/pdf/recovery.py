@@ -194,7 +194,9 @@ class SheetPainter:
         self.text(-64, -8, 128, 16, translate("pdf", "Please fold here!"), 9, True, INK, CENTER)
         self.p.restore()
         self.box(22, 22, 352, 40, INK)
-        QSvgRenderer(str(svg_tools.get_icon_path("logo-simple.svg"))).render(self.p, QRectF(30, 28, 28, 28))
+        QSvgRenderer(str(svg_tools.get_icon_path("logo-simple-padded.svg"))).render(
+            self.p, QRectF(30, 28, 28, 28)
+        )
         self.text(65, 25, 168, 34, APP_WEBSITE.removeprefix("www."), 16, True, "white")
         self.text(235, 26, 127, 32, s.title, 11, True, "white", RIGHT)
         signer = s.signers[s.index]

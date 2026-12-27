@@ -188,7 +188,7 @@ def test_card_list_preferred_height_excludes_hidden_cards(qtbot: QtBot) -> None:
 
 def test_send_test_card_fixed_collapsed_has_no_body_height(qtbot: QtBot) -> None:
     card = TutorialTxCard()
-    card.set_header("Self-Send Test 1", "Pending", "bi--send.svg")
+    card.set_header("Self-Send Test 1", "Pending", "bi--send-padded.svg")
     card.set_content_widget(QLabel("content", card.content_widget))
     qtbot.addWidget(card)
     card.show()
@@ -246,7 +246,7 @@ def test_tutorial_tx_card_apply_state_updates_all_card_properties(qtbot: QtBot) 
         TutorialTxCardState(
             title="Receive Test",
             subtitle="Completed - txid deadbeef",
-            icon_name="confirmed.svg",
+            icon_name="confirmed-padded.svg",
             expansion_mode=CardExpansionMode.FIXED_COLLAPSED,
             clickable=True,
             expanded=False,
@@ -269,7 +269,7 @@ def test_tutorial_tx_card_apply_state_updates_all_card_properties(qtbot: QtBot) 
         TutorialTxCardState(
             title="Hidden",
             subtitle="",
-            icon_name="bi--send.svg",
+            icon_name="bi--send-padded.svg",
             expansion_mode=CardExpansionMode.FIXED_EXPANDED,
             clickable=False,
             expanded=True,
@@ -392,7 +392,7 @@ def test_welcome_action_card_keeps_disabled_opacity_for_explicit_theme_palettes(
 
 
 def test_network_choice_card_update_ui_refreshes_backgrounds(qtbot: QtBot) -> None:
-    card = NetworkChoiceCard("bitcoin-bitcoin.svg")
+    card = NetworkChoiceCard("bitcoin-bitcoin-padded.svg")
     qtbot.addWidget(card)
 
     card.background_color = None

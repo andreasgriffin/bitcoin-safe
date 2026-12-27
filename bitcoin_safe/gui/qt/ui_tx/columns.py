@@ -85,7 +85,11 @@ class SourceToggleButton(QPushButton):
         self.update_description()
 
     def update_icon(self) -> None:
-        icon = "lucide--panel-left-close.svg" if self.isChecked() else "lucide--panel-left-open.svg"
+        icon = (
+            "lucide--panel-left-close-padded.svg"
+            if self.isChecked()
+            else "lucide--panel-left-open-padded.svg"
+        )
         self.setIcon(svg_tools.get_QIcon(icon))
 
     def changeEvent(self, e: QEvent | None) -> None:
@@ -184,7 +188,7 @@ class ColumnInputs(BaseColumn):
             },
         )
 
-        self.header_widget.set_icon("bi--inputs.svg")
+        self.header_widget.set_icon("bi--inputs-padded.svg")
 
         self.groupbox = QGroupBox(self)
         groupbox_layout = QVBoxLayout(self.groupbox)
@@ -247,7 +251,7 @@ class ColumnInputs(BaseColumn):
     def updateUi(self) -> None:
         """UpdateUi."""
         self.button_add_source.setText(self.tr("Add"))
-        self.button_add_source.setIcon(svg_tools.get_QIcon("bi--plus-lg.svg"))
+        self.button_add_source.setIcon(svg_tools.get_QIcon("bi--plus-lg-padded.svg"))
         if self.checkBox_manual_coin_select:
             self.checkBox_manual_coin_select.setText(self.tr("Select specific UTXOs"))
         self.header_widget.label_title.setText(self.tr("Sending source"))
@@ -319,7 +323,7 @@ class ColumnSankey(BaseColumn):
             },
         )
 
-        self.header_widget.set_icon("flows.svg")
+        self.header_widget.set_icon("flows-padded.svg")
 
         self.sankey_bitcoin = SankeyBitcoin(network=fx.config.network, wallet_functions=wallet_functions)
         self.sankey_bitcoin.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
@@ -435,7 +439,7 @@ class ColumnFee(BaseColumn):
         tx_status = self.fee_group.mempool_buttons.tx_status
         icon_text = sort_id_to_icon(tx_status.sort_id())
         if tx_status.confirmation_status in [TxConfirmationStatus.DRAFT, TxConfirmationStatus.PSBT]:
-            icon_text = "lucide--external-link.svg"
+            icon_text = "lucide--external-link-padded.svg"
             title = self.tr("Priority")
         elif tx_status.confirmation_status in [TxConfirmationStatus.LOCAL, TxConfirmationStatus.UNCONFIRMED]:
             title = self.tr("Mempool position")
@@ -446,7 +450,7 @@ class ColumnFee(BaseColumn):
                 title = self.tr("Confirmed")
         self.header_widget.set_icon(icon_text)
         self.header_widget.label_title.setText(title)
-        self.toolbutton_advanced.setIcon(svg_tools.get_QIcon("bi--gear.svg"))
+        self.toolbutton_advanced.setIcon(svg_tools.get_QIcon("bi--three-dots-vertical-padded.svg"))
         self.action_set_nlocktime.setText(self.tr("Show nLocktime"))
         self.nlocktime_group.updateUi()
         self.fee_group.updateUi()

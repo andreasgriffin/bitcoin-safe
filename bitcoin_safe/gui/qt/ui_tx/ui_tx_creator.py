@@ -325,7 +325,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
                 and (_wallet_signal := self.wallet_functions.wallet_signals.get(self.wallet.id))
                 else None
             ),
-            enabled_icon=svg_tools.get_QIcon("checkmark.svg"),
+            enabled_icon=svg_tools.get_QIcon("checkmark-padded.svg"),
             timeout=20,
             svg_tools=svg_tools,
         )
@@ -335,13 +335,13 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
             self.button_ok.clicked.connect(self.create_tx)
 
         self.button_back = QPushButton()
-        self.button_back.setIcon(svg_tools.get_QIcon("bi--arrow-left-short.svg"))
+        self.button_back.setIcon(svg_tools.get_QIcon("bi--arrow-left-short-padded.svg"))
         self.button_box.addButton(self.button_back, QDialogButtonBox.ButtonRole.ResetRole)
         self.button_back.clicked.connect(self.navigate_tab_history_backward)
 
         self.button_clear = self.button_box.addButton(QDialogButtonBox.StandardButton.Reset)
         if self.button_clear:
-            self.button_clear.setIcon(svg_tools.get_QIcon("bi--arrow-clockwise.svg"))
+            self.button_clear.setIcon(svg_tools.get_QIcon("bi--arrow-clockwise-padded.svg"))
             self.button_clear.clicked.connect(self.clear_ui)
         self._show_reset_button = True
 

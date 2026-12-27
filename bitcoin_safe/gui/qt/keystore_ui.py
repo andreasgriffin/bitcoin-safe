@@ -127,9 +127,9 @@ logger = logging.getLogger(__name__)
 def icon_for_label(label: str) -> QIcon:
     """Icon for label."""
     return (
-        svg_tools.get_QIcon("bi--key.svg")
+        svg_tools.get_QIcon("bi--key-padded.svg")
         if label.startswith(translate("d", "Recovery"))
-        else svg_tools.get_QIcon("bi--key.svg")
+        else svg_tools.get_QIcon("bi--key-padded.svg")
     )
 
 
@@ -220,9 +220,9 @@ class KeyStoreUI(CardBase):
 
     def _build_status_pixmaps(self) -> dict[AnalyzerState, QPixmap]:
         return {
-            AnalyzerState.Valid: svg_tools.get_pixmap("checkmark.svg", size=(22, 22)),
-            AnalyzerState.Warning: svg_tools.get_pixmap("warning.svg", size=(22, 22)),
-            AnalyzerState.Invalid: svg_tools.get_pixmap("error.svg", size=(22, 22)),
+            AnalyzerState.Valid: svg_tools.get_pixmap("checkmark-padded.svg", size=(22, 22)),
+            AnalyzerState.Warning: svg_tools.get_pixmap("warning-padded.svg", size=(22, 22)),
+            AnalyzerState.Invalid: svg_tools.get_pixmap("error-padded.svg", size=(22, 22)),
         }
 
     def _refresh_theme_assets(self) -> None:
@@ -230,12 +230,12 @@ class KeyStoreUI(CardBase):
             return
         self._status_pixmaps = self._build_status_pixmaps()
         self.button_device_instructions.setIcon(svg_tools.get_QIcon("bi--question-circle.svg"))
-        self.button_menu.setIcon(svg_tools.get_QIcon("bi--gear.svg"))
+        self.button_menu.setIcon(svg_tools.get_QIcon("bi--three-dots-vertical-padded.svg"))
         self.button_connect_qr.setIcon(svg_tools.get_QIcon(KeyStoreImporterTypes.qr.icon_filename))
         self.button_connect_usb.enabled_icon = svg_tools.get_QIcon(KeyStoreImporterTypes.hwi.icon_filename)
         if not self.button_connect_usb.timer.isActive():
             self.button_connect_usb.setIcon(self.button_connect_usb.enabled_icon)
-        self.button_connect_bluetooth.enabled_icon = svg_tools.get_QIcon("bi--bluetooth.svg")
+        self.button_connect_bluetooth.enabled_icon = svg_tools.get_QIcon("bi--bluetooth-padded.svg")
         if not self.button_connect_bluetooth.timer.isActive():
             self.button_connect_bluetooth.setIcon(self.button_connect_bluetooth.enabled_icon)
         self.button_connect_import.setIcon(svg_tools.get_QIcon(KeyStoreImporterTypes.file.icon_filename))

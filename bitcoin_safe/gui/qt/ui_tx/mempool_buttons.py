@@ -255,7 +255,9 @@ class ButtonExplorerIcon(FlatSquareButton):
         """Initialize instance."""
         super().__init__(
             qicon=svg_tools.get_QIcon(
-                "lucide--external-link.svg", auto_theme=False, replace_tuples=(("currentColor", "#ffffff"),)
+                "lucide--external-link-padded.svg",
+                auto_theme=False,
+                replace_tuples=(("currentColor", "#ffffff"),),
             ),
             size=size,
             parent=parent,
@@ -664,7 +666,7 @@ class MempoolButtons(VerticalButtonGroup):
         menu = QMenu(self)
         action_refresh = menu.addAction(self.tr("Fetch new mempool data"))
         if action_refresh:
-            action_refresh.setIcon(svg_tools.get_QIcon("bi--arrow-clockwise.svg"))
+            action_refresh.setIcon(svg_tools.get_QIcon("bi--arrow-clockwise-padded.svg"))
 
         # Convert the local position to global coordinates.
         global_pos = self.mapToGlobal(pos)

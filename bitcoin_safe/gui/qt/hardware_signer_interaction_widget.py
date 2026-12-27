@@ -62,9 +62,9 @@ logger = logging.getLogger(__name__)
 def icon_for_label(label: str) -> QIcon:
     """Icon for label."""
     return (
-        svg_tools.get_QIcon("bi--key.svg")
+        svg_tools.get_QIcon("bi--key-padded.svg")
         if label.startswith(translate("d", "Recovery"))
-        else svg_tools.get_QIcon("bi--key.svg")
+        else svg_tools.get_QIcon("bi--key-padded.svg")
     )
 
 
@@ -140,7 +140,7 @@ class HardwareSignerInteractionWidget(BaseHardwareSignerInteractionWidget):
     def add_copy_button(self) -> tuple[QToolButton, Menu]:
         """Add copy button."""
         button, menu = create_tool_button(parent=self)
-        button.setIcon(svg_tools.get_QIcon("bi--copy.svg"))
+        button.setIcon(svg_tools.get_QIcon("bi--copy-padded.svg"))
         self.buttonBox.addButton(button, QDialogButtonBox.ButtonRole.ActionRole)
         self.button_export_file = button
         return self.button_export_file, menu

@@ -155,7 +155,7 @@ class PluginSourceWidget(BasePluginWidget):
             title=self._display_title(),
             description=self._manifest_url_text(),
             provider="",
-            icon=svg_tools.get_QIcon("bi--cloud.svg"),
+            icon=svg_tools.get_QIcon("bi--cloud-padded.svg"),
             parent=parent,
         )
         self.provider_label.setVisible(False)
@@ -184,7 +184,7 @@ class PluginSourceWidget(BasePluginWidget):
             title=self._display_title(),
             description=self._manifest_url_text(),
             provider="",
-            icon=svg_tools.get_QIcon("bi--cloud.svg"),
+            icon=svg_tools.get_QIcon("bi--cloud-padded.svg"),
         )
         self.provider_label.setVisible(False)
         self.set_version_text(self.tr("Source ID: {source_id}").format(source_id=self.source.source_id))
@@ -353,7 +353,7 @@ class SourceCatalogItem(QObject):
     ) -> None:
         super().__init__(parent)
         self.entry = entry
-        self.icon = svg_tools.get_QIcon("bi--download.svg")
+        self.icon = svg_tools.get_QIcon("bi--download-padded.svg")
         self.enabled = False
         self.title = entry.display_name
         self.description = entry.description

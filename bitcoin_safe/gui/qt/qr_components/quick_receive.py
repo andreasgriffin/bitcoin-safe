@@ -120,11 +120,13 @@ class ReceiveGroup(QWidget):
         self.row_layout.addWidget(self.actions_widget, 1, 2)
         self._stacked_actions = False
         button_size = QSize(28, 28)
-        self.force_new_button = FlatSquareButton(svg_tools.get_QIcon("reset-update.svg"), button_size, self)
+        self.force_new_button = FlatSquareButton(
+            svg_tools.get_QIcon("bi--arrow-repeat-padded.svg"), button_size, self
+        )
         self.force_new_button.clicked.connect(partial(self.signal_set_address_as_used.emit, address_info))
         actions_layout.addWidget(self.force_new_button)
 
-        self.copy_button = FlatSquareButton(svg_tools.get_QIcon("bi--copy.svg"), button_size, self)
+        self.copy_button = FlatSquareButton(svg_tools.get_QIcon("bi--copy-padded.svg"), button_size, self)
         self.copy_button.clicked.connect(
             partial(do_copy, text=address_info.address, title=self.tr("Address"))
         )
@@ -133,10 +135,8 @@ class ReceiveGroup(QWidget):
         self.details_button = FlatSquareButton(svg_tools.get_QIcon("bi--info-circle.svg"), button_size, self)
         self.details_button.clicked.connect(partial(self.signal_address_details_requested.emit, self.address))
         actions_layout.addWidget(self.details_button)
-        # Compensate for SVG padding so all three glyphs match the standard copy icon.
-        self.force_new_button.setIconSize(QSize(22, 22))
-        self.copy_button.setIconSize(SMALL_ICON_SIZE)
-        self.details_button.setIconSize(QSize(14, 14))
+        for button in (self.force_new_button, self.copy_button, self.details_button):
+            button.setIconSize(SMALL_ICON_SIZE)
         self.separator = QFrame(self)
         self.separator.setFixedHeight(1)
         # Keep the last row's padding even when its separator is hidden.
@@ -185,8 +185,8 @@ class ReceiveGroup(QWidget):
                 QSize(CATEGORY_ICON_SIZE, CATEGORY_ICON_SIZE), self.devicePixelRatioF()
             ),
         )
-        self.force_new_button.setIcon(svg_tools.get_QIcon("reset-update.svg"))
-        self.copy_button.setIcon(svg_tools.get_QIcon("bi--copy.svg"))
+        self.force_new_button.setIcon(svg_tools.get_QIcon("bi--arrow-repeat-padded.svg"))
+        self.copy_button.setIcon(svg_tools.get_QIcon("bi--copy-padded.svg"))
         self.details_button.setIcon(svg_tools.get_QIcon("bi--info-circle.svg"))
         self.force_new_button.setToolTip(self.tr("Get next address"))
         self.copy_button.setToolTip(self.tr("Copy address to clipboard"))
@@ -229,7 +229,7 @@ class QuickReceive(QWidget):
         self.category_menu.addAction(self.manage_categories_action)
         self.manage_categories_action.triggered.connect(self.signal_manage_categories_requested.emit)
         self.manage_categories_button = FlatSquareButton(
-            svg_tools.get_QIcon("bi--gear.svg"), QSize(28, 28), self
+            svg_tools.get_QIcon("bi--three-dots-vertical-padded.svg"), QSize(28, 28), self
         )
         self.manage_categories_button.setIconSize(QSize(20, 20))
         self.manage_categories_button.clicked.connect(self.show_category_menu_below_button)
@@ -298,15 +298,17 @@ class QuickReceive(QWidget):
     def updateUi(self) -> None:
         set_pixmap_if_changed(
             self.header_icon,
-            svg_tools.get_QIcon("categories.svg").pixmap(self.header_icon.size(), self.devicePixelRatioF()),
+            svg_tools.get_QIcon("categories-padded.svg").pixmap(
+                self.header_icon.size(), self.devicePixelRatioF()
+            ),
         )
         self.label_title.setText(translate("QuickReceive", "Categories"))
-        self.manage_categories_button.setIcon(svg_tools.get_QIcon("bi--gear.svg"))
+        self.manage_categories_button.setIcon(svg_tools.get_QIcon("bi--three-dots-vertical-padded.svg"))
         self.manage_categories_button.setToolTip(translate("QuickReceive", "Manage Categories"))
         self.add_category_action.setText(translate("category", "Add Category"))
-        self.add_category_action.setIcon(svg_tools.get_QIcon("bi--plus-lg.svg"))
+        self.add_category_action.setIcon(svg_tools.get_QIcon("bi--plus-lg-padded.svg"))
         self.manage_categories_action.setText(translate("QuickReceive", "Manage Categories"))
-        self.manage_categories_action.setIcon(svg_tools.get_QIcon("categories.svg", size=(12, 12)))
+        self.manage_categories_action.setIcon(svg_tools.get_QIcon("categories-padded.svg", size=(12, 12)))
         for group_box in self.group_boxes:
             group_box.updateUi()
 

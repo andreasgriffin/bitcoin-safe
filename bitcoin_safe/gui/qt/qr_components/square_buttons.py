@@ -92,12 +92,12 @@ class CloseButton(FlatSquareButton):
     def __init__(self, size=SMALL_ICON_SIZE, parent: QWidget | None = None) -> None:
         """Initialize instance."""
         default_icon = svg_tools.get_QIcon(
-            "close.svg",
+            "close-padded.svg",
             auto_theme=False,
             replace_tuples=(("#FE1D01", to_color_name(QPalette.ColorRole.Dark)),),
         )
         hover_icon = svg_tools.get_QIcon(
-            "close.svg",
+            "close-padded.svg",
             auto_theme=False,
         )
         super().__init__(qicon=default_icon, size=size, parent=parent, hover_icon=hover_icon)

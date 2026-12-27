@@ -29,4 +29,4 @@
 
 from __future__ import annotations
 
-SYNC_CHAT_ICON_NAME = "bi--cloud.svg"
+SYNC_CHAT_ICON_NAME = "bi--cloud-padded.svg"

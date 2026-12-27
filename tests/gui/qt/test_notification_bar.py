@@ -130,7 +130,7 @@ def test_optional_button_icon_follows_theme_when_hidden_and_visible(qtbot: QtBot
     original_palette = QPalette(app.palette())
     bar = NotificationBar("Plugin updates are available.", "Show Plugin updates")
     bar.set_background_base_color(QColor("lightblue"))
-    bar.set_optional_button_icon("bi--arrow-clockwise.svg")
+    bar.set_optional_button_icon("bi--arrow-clockwise-padded.svg")
     qtbot.addWidget(bar)
 
     def icon_brightness(window: str, text: str) -> float:

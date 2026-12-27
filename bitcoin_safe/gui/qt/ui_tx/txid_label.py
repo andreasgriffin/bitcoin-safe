@@ -59,10 +59,10 @@ class TxidLabel(QWidget):
         self.label_txid = ElidedLabel(elide_mode=Qt.TextElideMode.ElideMiddle)
         self.label_txid.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         self.label_txid.setMinimumWidth(1)
-        self.button_copy_txid = FlatSquareButton(svg_tools.get_QIcon("bi--copy.svg"), parent=self)
+        self.button_copy_txid = FlatSquareButton(svg_tools.get_QIcon("bi--copy-padded.svg"), parent=self)
         self.button_copy_txid.clicked.connect(self.copy_txid)
         self.button_txid_link = FlatSquareButton(
-            svg_tools.get_QIcon("lucide--external-link.svg"), parent=self
+            svg_tools.get_QIcon("lucide--external-link-padded.svg"), parent=self
         )
         self.button_txid_link.clicked.connect(self.open_txid_in_block_explorer)
 

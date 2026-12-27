@@ -271,7 +271,7 @@ class QTProtoWallet(QtWalletBase):
         settings_node = SidebarNode[object](
             widget=wallet_descriptor_ui,
             data=wallet_descriptor_ui,
-            icon="bi--text-left.svg",
+            icon="bi--text-left-padded.svg",
             title=self.tr("Setup wallet"),
             parent=self,
         )
@@ -962,7 +962,7 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         settings_node = SidebarNode[object](
             data=wallet_descriptor_ui,
             widget=wallet_descriptor_ui,
-            icon="bi--text-left.svg",
+            icon="bi--text-left-padded.svg",
             title="",
             parent=self,
         )
@@ -1588,7 +1588,7 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         send_node = SidebarNode[object](
             data=uitx_creator,
             widget=uitx_creator,
-            icon="bi--send.svg",
+            icon="bi--send-padded.svg",
             title="",
             parent=self,
         )
@@ -1873,7 +1873,7 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         hist_node = SidebarNode(
             data=tab,
             widget=tab,
-            icon="ic--sharp-timeline.svg",
+            icon="ic--sharp-timeline-padded.svg",
             title="",
         )
         tabs.insertChildNode(
@@ -1970,7 +1970,9 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
 
         tab = self.create_list_tab(address_list_with_toolbar, tabs)
 
-        address_node = SidebarNode(data=tab, widget=tab, icon="ic--baseline-call-received.svg", title="")
+        address_node = SidebarNode(
+            data=tab, widget=tab, icon="ic--baseline-call-received-padded.svg", title=""
+        )
         tabs.insertChildNode(
             1,
             address_node,
@@ -1999,7 +2001,7 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         icon_text = ""
         tooltip = ""
         if sync_status == SyncStatus.syncing:
-            icon_text = "status_waiting.svg"
+            icon_text = "status_waiting-padded.svg"
             self.history_list_with_toolbar.sync_button.start_spin()
             tooltip = self.tr("Syncing with {server}").format(
                 server=self.config.network_config.description_short()
@@ -2007,14 +2009,16 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
 
         elif self.wallet.get_height() and sync_status in [SyncStatus.synced]:
             using_proxy = self.config.network_config.proxy_url
-            icon_text = ("status_connected_proxy.svg") if using_proxy else ("status_connected.svg")
+            icon_text = (
+                ("status_connected_proxy-padded.svg") if using_proxy else ("status_connected-padded.svg")
+            )
             tooltip = self.config.network_config.description_short()
             tooltip = self.tr("Connected to {server}").format(
                 server=self.config.network_config.description_short()
             )
             self.history_list_with_toolbar.sync_button.enable_button()
         else:
-            icon_text = "status_disconnected.svg"
+            icon_text = "status_disconnected-padded.svg"
             tooltip = self.tr("Disconnected from {server}").format(
                 server=self.config.network_config.description_short()
             )

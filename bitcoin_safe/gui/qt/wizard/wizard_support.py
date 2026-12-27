@@ -156,7 +156,9 @@ class BaseTab(QObject):
     def apply_next_button_style(self, button: QPushButton) -> None:
         """Apply the default style for a button that advances the tutorial."""
         button.setText(self.get_next_button_text())
-        button.setIcon(svg_tools.get_QIcon("checkmark.svg") if self.is_last_displayed_step() else QIcon())
+        button.setIcon(
+            svg_tools.get_QIcon("checkmark-padded.svg") if self.is_last_displayed_step() else QIcon()
+        )
 
     def get_next_button_text(self) -> str:
         """Return the default label for the step-advance button."""

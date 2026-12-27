@@ -461,7 +461,7 @@ class NotificationBarRecipient(NotificationBar):
         short_description = description[:100] + "…" if len(description) > 100 else description
         self.icon_label.setText(escape(short_description))
         self.icon_label.setToolTip(f"<p>{escape(description)}</p>")
-        self.set_icon("bi--text-left.svg")
+        self.set_icon("bi--text-left-padded.svg")
 
 
 class HiddenRecipientsPlaceholder(QWidget):
@@ -731,7 +731,7 @@ class Recipients(QWidget):
 
     def setup_header_widget(self):
         """Setup header widget."""
-        self.header_widget.set_icon("bi--recipients.svg")
+        self.header_widget.set_icon("bi--recipients-padded.svg")
         self.header_widget.label_title.setText(self.tr("Recipients"))
 
         self.add_recipient_button = QPushButton("")
@@ -844,19 +844,19 @@ class Recipients(QWidget):
     def updateUi(self) -> None:
         """UpdateUi."""
         self.add_recipient_button.setText(self.tr("Add Recipient"))
-        self.add_recipient_button.setIcon(svg_tools.get_QIcon("bi--person-add.svg"))
+        self.add_recipient_button.setIcon(svg_tools.get_QIcon("bi--person-add-padded.svg"))
         if self.header_widget:
             self.update_recipient_title()
 
-        self.toolbutton_csv.setIcon(svg_tools.get_QIcon("bi--filetype-csv.svg"))
+        self.toolbutton_csv.setIcon(svg_tools.get_QIcon("bi--filetype-csv-padded.svg"))
         self.toolbutton_csv.setText(self.tr("Import/Export") if self.allow_edit else self.tr("Export"))
 
-        self.action_export_csv_template.setIcon(svg_tools.get_QIcon("bi--layout-three-columns.svg"))
+        self.action_export_csv_template.setIcon(svg_tools.get_QIcon("bi--layout-three-columns-padded.svg"))
         self.action_export_csv_template.setText(self.tr("Export CSV Template"))
-        self.action_import_csv.setIcon(svg_tools.get_QIcon("bi--upload.svg"))
+        self.action_import_csv.setIcon(svg_tools.get_QIcon("bi--upload-padded.svg"))
         self.action_import_csv.setText(self.tr("Import CSV file"))
 
-        self.action_export_csv.setIcon(svg_tools.get_QIcon("bi--download.svg"))
+        self.action_export_csv.setIcon(svg_tools.get_QIcon("bi--download-padded.svg"))
         self.action_export_csv.setText(self.tr("Export as CSV file"))
         for placeholder in self._hidden_recipient_placeholders:
             placeholder.updateUi()

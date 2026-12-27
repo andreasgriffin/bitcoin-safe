@@ -224,7 +224,9 @@ class ReceiveTest(BaseTab):
             instructions_layout.addWidget(self.quick_receive)
 
         else:
-            add_centered_icons(["ic--baseline-call-received.svg"], instructions_layout, max_sizes=[(50, 80)])
+            add_centered_icons(
+                ["ic--baseline-call-received-padded.svg"], instructions_layout, max_sizes=[(50, 80)]
+            )
         self.faucet_button = QPushButton(widget)
         self.faucet_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.faucet_button.clicked.connect(self.open_faucet)

@@ -64,7 +64,7 @@ class ColdcardSeedWarningBar(NotificationBar):
         self.signals_min = signals_min
 
         self.set_background_base_color(QColor("#FFDF00"))
-        self.set_icon("warning.svg")
+        self.set_icon("warning-padded.svg")
         self.optionalButton.setVisible(True)
         self.icon_label.textLabel.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
         self.updateUi()
@@ -99,7 +99,7 @@ class LinkingWarningBar(NotificationBar):
         self.category_dict: dict[str, set[str]] = {}
         self.signals_min = signals_min
         self.set_background_base_color(QColor("#FFDF00"))
-        self.set_icon("warning.svg")
+        self.set_icon("warning-padded.svg")
 
         self.optionalButton.setVisible(False)
         self.icon_label.textLabel.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
@@ -156,7 +156,7 @@ class PoisoningWarningBar(NotificationBar):
         self.signals_min = signals_min
         self.poisonous_matches: list[tuple[str, str, FuzzyMatch]] = []
         self.set_background_base_color(QColor("#FFDF00"))
-        self.set_icon("warning.svg")
+        self.set_icon("warning-padded.svg")
 
         self.optionalButton.setVisible(False)
         self.icon_label.textLabel.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
@@ -236,7 +236,7 @@ class TooSmallGapLimitWarningBar(NotificationBar):
         self.new_gap = new_gap
         # self.set_background_color(adjust_bg_color_for_darkmode(QColor("#f5c2c7")))
         self.set_background_base_color(QColor("#FFDF00"))
-        self.set_icon("warning.svg")
+        self.set_icon("warning-padded.svg")
 
         self.optionalButton.setVisible(True)
         self.icon_label.textLabel.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)

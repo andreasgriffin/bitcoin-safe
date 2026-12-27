@@ -202,7 +202,7 @@ if __name__ == "__main__":
             self.notificationBar.set_background_color(
                 self.notificationBar._themed_background_color(QColor("lightblue"))
             )
-            self.notificationBar.set_icon("bitcoin-testnet.svg")
+            self.notificationBar.set_icon("bitcoin-testnet-padded.svg")
             layout.addWidget(self.notificationBar)
             layout.addWidget(QTextEdit("some text"))
 

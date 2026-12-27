@@ -233,7 +233,7 @@ class FileToolButton(QToolButton):
         self.setMenu(self._menu)
         self.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
 
-        self.setIcon(svg_tools.get_QIcon("bi--download.svg"))
+        self.setIcon(svg_tools.get_QIcon("bi--download-padded.svg"))
 
         self.set_data(data=data)
         self.updateUi()
@@ -248,7 +248,7 @@ class FileToolButton(QToolButton):
         """Rebuild the button and menu icons for the current palette."""
         if not hasattr(self, "_menu") or not hasattr(self, "data"):
             return
-        self.setIcon(svg_tools.get_QIcon("bi--download.svg"))
+        self.setIcon(svg_tools.get_QIcon("bi--download-padded.svg"))
         self.refresh_menu()
 
     def _fill_menu(self):
@@ -409,14 +409,14 @@ class FileToolButton(QToolButton):
                 )
             menu.addSeparator()
             self.action_copy_data = menu.add_action(
-                "", self.on_action_copy_data, icon=svg_tools.get_QIcon("bi--copy.svg")
+                "", self.on_action_copy_data, icon=svg_tools.get_QIcon("bi--copy-padded.svg")
             )
             self.action_copy_txid = menu.add_action(
-                "", self.on_action_copy_txid, icon=svg_tools.get_QIcon("bi--copy.svg")
+                "", self.on_action_copy_txid, icon=svg_tools.get_QIcon("bi--copy-padded.svg")
             )
             self.action_copy_txid.setVisible(False)
             self.action_json = menu.add_action(
-                "", self.on_action_json, icon=svg_tools.get_QIcon("bi--copy.svg")
+                "", self.on_action_json, icon=svg_tools.get_QIcon("bi--copy-padded.svg")
             )
             self.action_json.setVisible(False)
 
@@ -425,7 +425,7 @@ class FileToolButton(QToolButton):
         menu: Menu,
     ):
         """Fill file menu export actions."""
-        file_icon = svg_tools.get_QIcon("bi--download.svg")
+        file_icon = svg_tools.get_QIcon("bi--download-padded.svg")
         with QSignalBlocker(menu):
             menu.clear()
             self.action_export_recipients_csv = None
@@ -438,7 +438,7 @@ class FileToolButton(QToolButton):
             self.action_pdf_export = menu.add_action(
                 self.tr("PDF"),
                 self.export_to_pdf,
-                icon=svg_tools.get_QIcon("bi--filetype-pdf.svg"),
+                icon=svg_tools.get_QIcon("bi--filetype-pdf-padded.svg"),
             )
             self.action_pdf_export.setVisible(self.data.data_type in [DataType.Tx, DataType.PSBT])
 
@@ -446,18 +446,18 @@ class FileToolButton(QToolButton):
                 self.action_export_recipients_csv = menu.add_action(
                     translate("Recipients", "Recipients CSV"),
                     self.export_recipients_csv,
-                    icon=svg_tools.get_QIcon("bi--filetype-csv.svg"),
+                    icon=svg_tools.get_QIcon("bi--filetype-csv-padded.svg"),
                 )
             menu.addSeparator()
 
             self.action_copy_data = menu.add_action(
-                "", self.on_action_copy_data, icon=svg_tools.get_QIcon("bi--copy.svg")
+                "", self.on_action_copy_data, icon=svg_tools.get_QIcon("bi--copy-padded.svg")
             )
             self.action_copy_txid = menu.add_action(
-                "", self.on_action_copy_txid, icon=svg_tools.get_QIcon("bi--copy.svg")
+                "", self.on_action_copy_txid, icon=svg_tools.get_QIcon("bi--copy-padded.svg")
             )
             self.action_json = menu.add_action(
-                "", self.on_action_json, icon=svg_tools.get_QIcon("bi--copy.svg")
+                "", self.on_action_json, icon=svg_tools.get_QIcon("bi--copy-padded.svg")
             )
 
     def copy_if_available(self, s: str | None) -> None:
@@ -790,13 +790,13 @@ class ExportDataSimple(HorizontalImportExportGroups):
         self.group_qr._layout.insertWidget(0, self.qr_label)
 
         self.button_enlarge_qr = QPushButton()
-        self.button_enlarge_qr.setIcon(svg_tools.get_QIcon("bi--zoom-in.svg"))
+        self.button_enlarge_qr.setIcon(svg_tools.get_QIcon("bi--zoom-in-padded.svg"))
         # self.button_enlarge_qr.setIconSize(QSize(30, 30))  # 24x24 pixels
         self.button_enlarge_qr.clicked.connect(self.qr_label.enlarge_image)
         self.group_qr_buttons_layout.addWidget(self.button_enlarge_qr)
 
         self.button_save_qr = QPushButton()
-        self.button_save_qr.setIcon(svg_tools.get_QIcon("bi--download.svg"))
+        self.button_save_qr.setIcon(svg_tools.get_QIcon("bi--download-padded.svg"))
         self.button_save_qr.clicked.connect(self.export_qrcode)
         self.group_qr_buttons_layout.addWidget(self.button_save_qr)
 
@@ -1076,7 +1076,7 @@ class QrToolButton(QToolButton):
         self.setMenu(self._menu)
         self.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
 
-        self.setIcon(svg_tools.get_QIcon("bi--qr-code.svg"))
+        self.setIcon(svg_tools.get_QIcon("bi--qr-code-padded.svg"))
 
         self._fill_menu()
         self.updateUi()
@@ -1091,7 +1091,7 @@ class QrToolButton(QToolButton):
         """Rebuild the button and menu icons for the current palette."""
         if not hasattr(self, "_menu") or not hasattr(self, "export_qr_widget"):
             return
-        self.setIcon(svg_tools.get_QIcon("bi--qr-code.svg"))
+        self.setIcon(svg_tools.get_QIcon("bi--qr-code-padded.svg"))
         self._fill_menu()
 
     def select_export_type(self, export_type: QrExportType) -> None:

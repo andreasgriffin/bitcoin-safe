@@ -163,7 +163,7 @@ class PluginManagerWidget(QWidget):
         self.node = SidebarNode[object](
             data=self,
             widget=self,
-            icon="bi--gear.svg",
+            icon="bi--three-dots-vertical-padded.svg",
             title="",
         )
         self.updateUi()

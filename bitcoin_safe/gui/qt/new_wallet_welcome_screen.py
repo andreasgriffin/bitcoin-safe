@@ -353,7 +353,7 @@ class NetworkChoiceWelcomeScreen(QWidget):
             return
         main_tabs.root.addChildNode(
             SidebarNode(
-                icon="file.svg",
+                icon="file-padded.svg",
                 title=self.tr("Create new wallet"),
                 data=self,
                 widget=self,
@@ -385,8 +385,8 @@ class NetworkChoiceWelcomeScreen(QWidget):
         self.cards_layout.setSpacing(18)
         self.cards_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
-        self.card_secure_wallet = NetworkChoiceCard("bitcoin-bitcoin.svg", self.cards_container)
-        self.card_safe_playground = NetworkChoiceCard("bitcoin-gray.svg", self.cards_container)
+        self.card_secure_wallet = NetworkChoiceCard("bitcoin-bitcoin-padded.svg", self.cards_container)
+        self.card_safe_playground = NetworkChoiceCard("bitcoin-gray-padded.svg", self.cards_container)
 
         self.cards_layout.addWidget(self.card_secure_wallet, stretch=1)
         self.cards_layout.addWidget(self.card_safe_playground, stretch=1)
@@ -557,7 +557,7 @@ class NewWalletWelcomeScreen(QWidget):
             return
         main_tabs.root.addChildNode(
             SidebarNode(
-                icon="file.svg",
+                icon="file-padded.svg",
                 title=self.tr("Create new wallet"),
                 data=self,
                 widget=self,
@@ -584,12 +584,14 @@ class NewWalletWelcomeScreen(QWidget):
         self.edit_wallet_name.setPlaceholderText(self.tr("wallet_name"))
 
         self.card_demo_wallet = WelcomeActionCard("bi--wallet2.svg", self.left_column)
-        self.card_hot_wallet = WelcomeActionCard("bi--dice-5.svg", self.left_column)
+        self.card_hot_wallet = WelcomeActionCard("bi--dice-5-padded.svg", self.left_column)
         self.card_connect_devices = WelcomeActionCard(
-            "hardware_signers/generic-hardware-wallet-icon.svg", self.left_column
+            "hardware_signers/generic-hardware-wallet-icon-padded.svg", self.left_column
         )
-        self.card_custom_wallet = WelcomeActionCard("material-symbols--signature.svg", self.left_column)
-        self.card_import_wallet = WelcomeActionCard("file.svg", self.left_column)
+        self.card_custom_wallet = WelcomeActionCard(
+            "material-symbols--signature-padded.svg", self.left_column
+        )
+        self.card_import_wallet = WelcomeActionCard("file-padded.svg", self.left_column)
         self.hot_wallet_help_label = IconLabel(parent=self.card_hot_wallet.header_widget)
         self.hot_wallet_help_label.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.card_hot_wallet.header_right_layout.addWidget(self.hot_wallet_help_label)

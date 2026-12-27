@@ -148,7 +148,7 @@ class PackageUpdateDialog(QDialog):
             layout.addWidget(command_label)
             copy = QPushButton(copy_text, self)
             buttons.addButton(copy, QDialogButtonBox.ButtonRole.ActionRole)
-            copy.setIcon(svg_tools.get_QIcon("bi--copy.svg"))
+            copy.setIcon(svg_tools.get_QIcon("bi--copy-padded.svg"))
             copy.clicked.connect(partial(do_copy, update_command, None, self))
         if method in {InstallMethod.deb, InstallMethod.flatpak}:
             message = (

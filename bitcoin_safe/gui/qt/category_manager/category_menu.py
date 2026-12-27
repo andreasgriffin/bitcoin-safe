@@ -134,12 +134,12 @@ class CategoryComboBox(QComboBox):
                 self.addItem(icon, info.category, info)
 
             self.addItem(
-                svg_tools.get_QIcon("bi--plus-lg.svg"),
+                svg_tools.get_QIcon("bi--plus-lg-padded.svg"),
                 self.tr("Add category"),
                 self.ADD_CATEGORY_DATA,
             )
             self.addItem(
-                svg_tools.get_QIcon("categories.svg"),
+                svg_tools.get_QIcon("categories-padded.svg"),
                 self.tr("Manage Categories"),
                 self.MANAGE_CATEGORIES_DATA,
             )

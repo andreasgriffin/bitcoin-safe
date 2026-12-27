@@ -44,9 +44,9 @@ from bitcoin_safe.gui.qt.cbf_progress_bar import CBFProgressBar
 from bitcoin_safe.gui.qt.util import get_neutral_surface_colors, to_color_name
 from bitcoin_safe.tx import short_tx_id
 
-TUTORIAL_TX_ICON_RECOGNIZED = "confirmed.svg"
-TUTORIAL_TX_ICON_SEND = "bi--send.svg"
-TUTORIAL_TX_ICON_WAITING = "bi--hourglass-split.svg"
+TUTORIAL_TX_ICON_RECOGNIZED = "confirmed-padded.svg"
+TUTORIAL_TX_ICON_SEND = "bi--send-padded.svg"
+TUTORIAL_TX_ICON_WAITING = "bi--hourglass-split-padded.svg"
 
 
 def completed_tx_subtitle(owner: QObject, txid: str) -> str:
@@ -130,7 +130,7 @@ class TutorialSyncCard(TutorialTxCard):
         super().__init__(parent)
         self.set_expansion_mode(CardExpansionMode.FIXED_COLLAPSED)
         self.set_expanded(False)
-        self.set_icon("bi--arrow-clockwise.svg", size=(24, 24))
+        self.set_icon("bi--arrow-clockwise-padded.svg", size=(24, 24))
         self.header_subtitle.hide()
         self.progress_bar = CBFProgressBar(config, parent=self.header_text_widget)
         self.progress_bar.setMinimumWidth(0)

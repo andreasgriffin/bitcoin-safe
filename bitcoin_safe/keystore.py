@@ -91,34 +91,37 @@ class KeyStoreImporterType(SaveAllClass):
 
 class KeyStoreImporterTypes:
     hwi = KeyStoreImporterType(
-        "hwi", "USB hardware signer", "Connect \nUSB \nhardware signer", "bi--usb-symbol.svg"
+        "hwi", "USB hardware signer", "Connect \nUSB \nhardware signer", "bi--usb-symbol-padded.svg"
     )
     bluetooth = KeyStoreImporterType(
-        "bluetooth", "Bluetooth hardware signer", "Connect \nBluetooth \nhardware signer", "bi--bluetooth.svg"
+        "bluetooth",
+        "Bluetooth hardware signer",
+        "Connect \nBluetooth \nhardware signer",
+        "bi--bluetooth-padded.svg",
     )
     file = KeyStoreImporterType(
         "file",
         "SD card",
         "Import signer details\nvia SD card",
-        "bi--sd-card.svg",
+        "bi--sd-card-padded.svg",
     )
     clipboard = KeyStoreImporterType(
         "clipboard",
         "Clipboard",
         "Import signer details\nfrom text",
-        "clip.svg",
+        "clip-padded.svg",
     )
     qr = KeyStoreImporterType(
         "qr",
         "QR Code",
         "Import signer details\nvia QR code",
-        "bi--qr-code-scan.svg",
+        "bi--qr-code-scan-padded.svg",
     )
     seed = KeyStoreImporterType(
         "seed",
         "Seed",
         "Mnemonic Seed\n(Testnet only)",
-        "signed.svg",
+        "signed-padded.svg",
         networks=[bdk.Network.REGTEST, bdk.Network.TESTNET, bdk.Network.TESTNET4, bdk.Network.SIGNET],
     )  # add networks here to make the seed option visible
 

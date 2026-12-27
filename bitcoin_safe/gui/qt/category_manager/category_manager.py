@@ -94,7 +94,7 @@ class CategoryManager(QWidget):
         self.button_add = QPushButton()
         self.button_add.clicked.connect(self.add_category)
         self.button_box.addButton(self.button_add, QDialogButtonBox.ButtonRole.ActionRole)
-        self.button_add.setIcon(svg_tools.get_QIcon("bi--plus-lg.svg"))
+        self.button_add.setIcon(svg_tools.get_QIcon("bi--plus-lg-padded.svg"))
 
         self.button_merge = QPushButton()
         self.button_merge.clicked.connect(self.on_button_merge)
@@ -104,7 +104,7 @@ class CategoryManager(QWidget):
         self.button_rename = QPushButton()
         self.button_rename.clicked.connect(self.on_button_rename)
         self.button_box.addButton(self.button_rename, QDialogButtonBox.ButtonRole.ActionRole)
-        self.button_rename.setIcon(svg_tools.get_QIcon("bi--input-cursor-text.svg"))
+        self.button_rename.setIcon(svg_tools.get_QIcon("bi--input-cursor-text-padded.svg"))
 
         self._layout.addWidget(self.button_box)
 

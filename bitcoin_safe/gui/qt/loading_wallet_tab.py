@@ -75,7 +75,7 @@ class LoadingWalletTab(QWidget):
         """Enter context manager."""
         self.tabs.root.addChildNode(
             SidebarNode(
-                icon="status_waiting.svg",
+                icon="status_waiting-padded.svg",
                 title=self.name,
                 data=self,
                 widget=self,

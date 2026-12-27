@@ -156,7 +156,7 @@ class DescriptorEdit(QWidget):
         self.import_export_widget_layout = QHBoxLayout()
         self._layout.addLayout(self.import_export_widget_layout)
         self.import_button = QToolButton()
-        self.import_button.setIcon(svg_tools.get_QIcon("bi--upload.svg"))
+        self.import_button.setIcon(svg_tools.get_QIcon("bi--upload-padded.svg"))
         self.import_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.import_button_menu = Menu(self)
         self.import_button.setMenu(self.import_button_menu)
@@ -164,15 +164,15 @@ class DescriptorEdit(QWidget):
         # self.import_button.setIcon((self.style() or QStyle()).standardIcon(QStyle.StandardPixmap.SP_DialogSaveButton))
         self.import_export_widget_layout.addWidget(self.import_button)
         self.action_import_qr = self.import_button_menu.add_action(
-            text="", slot=self.on_action_import_qr, icon=svg_tools.get_QIcon("camera.svg")
+            text="", slot=self.on_action_import_qr, icon=svg_tools.get_QIcon("camera-padded.svg")
         )
         self.action_import_clipbard = self.import_button_menu.add_action(
-            text="", slot=self.on_action_import_from_clipboard, icon=svg_tools.get_QIcon("clip.svg")
+            text="", slot=self.on_action_import_from_clipboard, icon=svg_tools.get_QIcon("clip-padded.svg")
         )
 
         # export button
         self.export_button = QToolButton()
-        self.export_button.setIcon(svg_tools.get_QIcon("bi--download.svg"))
+        self.export_button.setIcon(svg_tools.get_QIcon("bi--download-padded.svg"))
         self.export_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.export_button_menu = Menu(self)
         self.export_button.setMenu(self.export_button_menu)
@@ -180,7 +180,7 @@ class DescriptorEdit(QWidget):
         # self.export_button.setIcon((self.style() or QStyle()).standardIcon(QStyle.StandardPixmap.SP_DialogSaveButton))
         self.import_export_widget_layout.addWidget(self.export_button)
         self.action_copy = self.export_button_menu.add_action(
-            text="", slot=self._on_copy_descriptor, icon=svg_tools.get_QIcon("bi--copy.svg")
+            text="", slot=self._on_copy_descriptor, icon=svg_tools.get_QIcon("bi--copy-padded.svg")
         )
         self.action_export_hardware_signers = self.export_button_menu.add_action(
             text="",
@@ -189,14 +189,14 @@ class DescriptorEdit(QWidget):
 
         # pdf button
         self.pdf_button = QPushButton()
-        self.pdf_button.setIcon(svg_tools.get_QIcon("bi--filetype-pdf.svg"))
+        self.pdf_button.setIcon(svg_tools.get_QIcon("bi--filetype-pdf-padded.svg"))
         self.pdf_button.clicked.connect(self._do_pdf)
         if wallet is not None:
             self.import_export_widget_layout.addWidget(self.pdf_button)
 
         # pdf button
         self.register_button = QPushButton()
-        self.register_button.setIcon(svg_tools.get_QIcon("bi--download.svg"))
+        self.register_button.setIcon(svg_tools.get_QIcon("bi--download-padded.svg"))
         self.register_button.clicked.connect(self.show_register_multisig)
         if wallet is not None and wallet.is_multisig():
             self.import_export_widget_layout.addWidget(self.register_button)

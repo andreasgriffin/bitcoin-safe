@@ -136,15 +136,17 @@ class ImportLabelMenu(Menu):
         self.wallet_signals = wallet_signals
 
         self.action_import = self.add_action(
-            "", self.wallet_signals.import_labels.emit, icon=svg_tools.get_QIcon("bi--upload.svg")
+            "", self.wallet_signals.import_labels.emit, icon=svg_tools.get_QIcon("bi--upload-padded.svg")
         )
         self.action_bip329_import = self.add_action(
-            "", self.wallet_signals.import_bip329_labels.emit, icon=svg_tools.get_QIcon("bi--upload.svg")
+            "",
+            self.wallet_signals.import_bip329_labels.emit,
+            icon=svg_tools.get_QIcon("bi--upload-padded.svg"),
         )
         self.action_electrum_import = self.add_action(
             "",
             self.wallet_signals.import_electrum_wallet_labels.emit,
-            icon=svg_tools.get_QIcon("bi--upload.svg"),
+            icon=svg_tools.get_QIcon("bi--upload-padded.svg"),
         )
         self.action_nostr_import = self.add_action(
             "",
@@ -178,10 +180,12 @@ class ExportLabelMenu(Menu):
         self.wallet_signals = wallet_signals
 
         self.action_export_full = self.add_action(
-            "", self.wallet_signals.export_labels.emit, icon=svg_tools.get_QIcon("bi--download.svg")
+            "", self.wallet_signals.export_labels.emit, icon=svg_tools.get_QIcon("bi--download-padded.svg")
         )
         self.action_bip329 = self.add_action(
-            "", self.wallet_signals.export_bip329_labels.emit, icon=svg_tools.get_QIcon("bi--download.svg")
+            "",
+            self.wallet_signals.export_bip329_labels.emit,
+            icon=svg_tools.get_QIcon("bi--download-padded.svg"),
         )
         self.updateUi()
 
@@ -292,7 +296,7 @@ class AddressUsageStateFilter(IntEnum):
 
     def icon_name(self) -> str:
         return {
-            self.ALL: "bi--funnel.svg",
+            self.ALL: "bi--funnel-padded.svg",
             self.UNUSED: "bi--circle.svg",
             self.FUNDED: "bi--wallet2.svg",
             self.USED_AND_EMPTY: "bi--dash-circle.svg",
@@ -874,7 +878,7 @@ class AddressList(MyTreeView[str]):
                 menu.add_action(
                     self.tr("View on block explorer"),
                     partial(webopen, addr_URL),
-                    icon=svg_tools.get_QIcon("lucide--external-link.svg"),
+                    icon=svg_tools.get_QIcon("lucide--external-link-padded.svg"),
                 )
 
         menu.add_action(
@@ -911,7 +915,7 @@ class AddressList(MyTreeView[str]):
                 "\n".join(address_list),
                 title=self.tr("{n} addresses have ben copied").format(n=len(address_list)),
             ),
-            icon=svg_tools.get_QIcon("bi--filetype-csv.svg"),
+            icon=svg_tools.get_QIcon("bi--filetype-csv-padded.svg"),
         )
 
         menu.add_action(
@@ -920,7 +924,7 @@ class AddressList(MyTreeView[str]):
                 self.copyRowsToClipboardAsCSV,
                 address_list,
             ),
-            icon=svg_tools.get_QIcon("bi--filetype-csv.svg"),
+            icon=svg_tools.get_QIcon("bi--filetype-csv-padded.svg"),
         )
 
         menu.addSeparator()
@@ -1114,7 +1118,7 @@ class AddressListWithToolbar(TreeViewWithToolbar):
             self.used_button.addItem(addr_usage_state.ui_text(), addr_usage_state)
 
         self.button_create_address = QPushButton()
-        self.button_create_address.setIcon(svg_tools.get_QIcon("bi--plus-lg.svg"))
+        self.button_create_address.setIcon(svg_tools.get_QIcon("bi--plus-lg-padded.svg"))
         self.button_create_address.clicked.connect(self.on_create_address)
         self.button_create_address_label = QLabel()
 
@@ -1256,7 +1260,7 @@ class AddressListWithToolbar(TreeViewWithToolbar):
         self.menu.addSeparator()
         self.action_manage_categories = self.menu.add_action(
             "",
-            icon=svg_tools.get_QIcon("categories.svg"),
+            icon=svg_tools.get_QIcon("categories-padded.svg"),
         )
 
         self.menu.addSeparator()

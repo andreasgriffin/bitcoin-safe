@@ -439,7 +439,7 @@ class WalletSetupOptions(BaseTab):
                 ),
                 required_signers=1,
                 total_signers=1,
-                svg_content=svg_tools.get_svg_content("shield-single-sig.svg"),
+                svg_content=svg_tools.get_svg_content("shield-single-sig-padded.svg"),
             ),
             self.WalletTemplate.two_of_three: WalletTemplateContent(
                 option_title=self.tr("Long-term cold storage"),
@@ -456,7 +456,7 @@ class WalletSetupOptions(BaseTab):
                 ),
                 required_signers=2,
                 total_signers=3,
-                svg_content=svg_tools.get_svg_content("shield-2-of-3.svg"),
+                svg_content=svg_tools.get_svg_content("shield-2-of-3-padded.svg"),
             ),
             self.WalletTemplate.three_of_five: WalletTemplateContent(
                 option_title=self.tr("Super robust storage"),
@@ -473,7 +473,7 @@ class WalletSetupOptions(BaseTab):
                 ),
                 required_signers=3,
                 total_signers=5,
-                svg_content=svg_tools.get_svg_content("shield-3-of-5.svg"),
+                svg_content=svg_tools.get_svg_content("shield-3-of-5-padded.svg"),
             ),
         }
         return details[template]
@@ -492,19 +492,19 @@ class WalletSetupOptions(BaseTab):
     def _stat_card_svg_content(self, template: WalletTemplate, icon_type: WalletTemplateStatIcon) -> str:
         icon_filenames = {
             self.WalletTemplate.single_sig: {
-                self.WalletTemplateStatIcon.required_signers: "shield-single-sig - signers.svg",
-                self.WalletTemplateStatIcon.recovery_signers: "shield-single-sig - recovery.svg",
-                self.WalletTemplateStatIcon.total_signers: "shield-single-sig.svg",
+                self.WalletTemplateStatIcon.required_signers: "shield-single-sig - signers-padded.svg",
+                self.WalletTemplateStatIcon.recovery_signers: "shield-single-sig - recovery-padded.svg",
+                self.WalletTemplateStatIcon.total_signers: "shield-single-sig-padded.svg",
             },
             self.WalletTemplate.two_of_three: {
-                self.WalletTemplateStatIcon.required_signers: "shield-2-of-3 - signers.svg",
-                self.WalletTemplateStatIcon.recovery_signers: "shield-2-of-3 - recovery.svg",
-                self.WalletTemplateStatIcon.total_signers: "shield-2-of-3.svg",
+                self.WalletTemplateStatIcon.required_signers: "shield-2-of-3 - signers-padded.svg",
+                self.WalletTemplateStatIcon.recovery_signers: "shield-2-of-3 - recovery-padded.svg",
+                self.WalletTemplateStatIcon.total_signers: "shield-2-of-3-padded.svg",
             },
             self.WalletTemplate.three_of_five: {
-                self.WalletTemplateStatIcon.required_signers: "shield-3-of-5 - signers.svg",
-                self.WalletTemplateStatIcon.recovery_signers: "shield-3-of-5 - recovery.svg",
-                self.WalletTemplateStatIcon.total_signers: "shield-3-of-5.svg",
+                self.WalletTemplateStatIcon.required_signers: "shield-3-of-5 - signers-padded.svg",
+                self.WalletTemplateStatIcon.recovery_signers: "shield-3-of-5 - recovery-padded.svg",
+                self.WalletTemplateStatIcon.total_signers: "shield-3-of-5-padded.svg",
             },
         }
         return svg_tools.get_svg_content(icon_filenames[template][icon_type])

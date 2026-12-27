@@ -199,7 +199,7 @@ class ExportImportUI(QWidget):
 
     def on_exported(self) -> None:
         """Unlock the import step after the unsigned PSBT was exported."""
-        self.export_button.setIcon(svg_tools.get_QIcon("checkmark.svg"))
+        self.export_button.setIcon(svg_tools.get_QIcon("checkmark-padded.svg"))
         self.import_widget.setEnabled(True)
 
 
@@ -312,7 +312,7 @@ class TxSigningDeviceCard(CardBase):
             return
         if self.guidance.state == TxSigningHeaderState.test_verified:
             self.header_status.setText(self.tr("Test verified"))
-            self.header_status.set_icon("checkmark.svg")
+            self.header_status.set_icon("checkmark-padded.svg")
             return
         if self.guidance.state == TxSigningHeaderState.keep_ready:
             next_test_number = self.guidance.next_test_number or 1
@@ -380,7 +380,7 @@ class TxSigningDeviceCard(CardBase):
         if self._qr_importer() and self._preferred_qr_type():
             button_qr = self._action_button(
                 self.tr("Show QR Code"),
-                "bi--qr-code.svg",
+                "bi--qr-code-padded.svg",
             )
             button_qr.clicked.connect(self._show_qr_detail)
             buttons.append((self.tr("Sign via QR"), button_qr))

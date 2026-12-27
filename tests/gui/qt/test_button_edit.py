@@ -90,7 +90,7 @@ def test_square_button_re_renders_theme_icon_on_palette_change(qtbot: QtBot) -> 
     original_palette = QPalette(app.palette())
 
     parent = QWidget()
-    button = SquareButton("bi--copy.svg", parent)
+    button = SquareButton("bi--copy-padded.svg", parent)
     qtbot.addWidget(parent)
     button.show()
     qtbot.waitExposed(button)

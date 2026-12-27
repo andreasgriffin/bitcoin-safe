@@ -81,9 +81,9 @@ class SidebarHelpLinks(QWidget):
     def refresh_theme(self) -> None:
         for button in (self.consulting_button, self.community_button, self.donate_button):
             button.setPalette(self.palette())
-        self.consulting_button.setIcon(self._link_icon("consulting-person.svg"))
-        self.community_button.setIcon(self._link_icon("bi--recipients.svg"))
-        self.donate_button.setIcon(self._link_icon("heart.svg"))
+        self.consulting_button.setIcon(self._link_icon("consulting-person-padded.svg"))
+        self.community_button.setIcon(self._link_icon("bi--recipients-padded.svg"))
+        self.donate_button.setIcon(self._link_icon("heart-padded.svg"))
 
     def changeEvent(self, a0: QEvent | None) -> None:
         super().changeEvent(a0)

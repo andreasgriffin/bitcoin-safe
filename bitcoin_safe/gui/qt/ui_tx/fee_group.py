@@ -83,7 +83,7 @@ class FeeRateWarningBar(NotificationBar):
             parent=parent,
         )
         self.set_background_base_color(QColor("#FFDF00"))
-        self.set_icon("warning.svg")
+        self.set_icon("warning-padded.svg")
         self.network = network
 
         self.optionalButton.setVisible(False)
@@ -139,7 +139,7 @@ class FeeWarningBar(NotificationBar):
         self.network = network
         self.btc_symbol = btc_symbol
         self.set_background_base_color(QColor("#FFDF00"))
-        self.set_icon("warning.svg")
+        self.set_icon("warning-padded.svg")
 
         self.optionalButton.setVisible(False)
 

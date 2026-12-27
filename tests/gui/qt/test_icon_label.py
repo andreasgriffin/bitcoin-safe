@@ -40,7 +40,7 @@ from bitcoin_safe.gui.qt.util import get_icon_path, set_pixmap_if_changed
 
 def test_icon_label_defaults_to_icon_left(qtbot: QtBot) -> None:
     label = IconLabel("Default")
-    label.set_icon(Path(get_icon_path("checkmark.svg")))
+    label.set_icon(Path(get_icon_path("checkmark-padded.svg")))
     qtbot.addWidget(label)
 
     layout = label.layout()
@@ -52,7 +52,7 @@ def test_icon_label_defaults_to_icon_left(qtbot: QtBot) -> None:
 
 def test_icon_label_can_place_icon_on_right(qtbot: QtBot) -> None:
     label = IconLabel("Status", icon_on_right=True)
-    label.set_icon(Path(get_icon_path("checkmark.svg")))
+    label.set_icon(Path(get_icon_path("checkmark-padded.svg")))
     qtbot.addWidget(label)
 
     layout = label.layout()
@@ -195,7 +195,7 @@ def test_icon_label_uses_hardware_signer_icons_across_theme_changes(qtbot: QtBot
     original_palette = QPalette(app.palette())
     label = IconLabel("Signer")
     label.set_icon(
-        "generic-hardware-wallet-icon.svg", sizes=(24, 24), svg_tools_custom=svg_tools_hardware_signer
+        "generic-hardware-wallet-icon-padded.svg", sizes=(24, 24), svg_tools_custom=svg_tools_hardware_signer
     )
     qtbot.addWidget(label)
     label.show()

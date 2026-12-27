@@ -200,7 +200,7 @@ class WalletFileImportScreen(QWidget):
         layout.addLayout(form)
         self.format = QComboBox(self)
         hardware_icons = {
-            "ledger": "ledgernano-icon.svg",
+            "ledger": "ledgernano-icon-padded.svg",
         }
         for title, hint in WALLET_FILE_FORMATS:
             icon = (

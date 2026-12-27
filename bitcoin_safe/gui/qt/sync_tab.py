@@ -74,7 +74,7 @@ class BackupNsecNotificationBar(NotificationBar):
         self.nsec = ""
         self.wallet_id = ""
         self.set_background_base_color(QColor("lightblue"))
-        self.set_icon("bi--download.svg")
+        self.set_icon("bi--download-padded.svg")
         self.setVisible(False)
         self.icon_label.textLabel.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
 
@@ -119,8 +119,8 @@ class BackupNsecNotificationBar(NotificationBar):
 
     def updateUi(self):
         """UpdateUi."""
-        self.optionalButton.setIcon(svg_tools.get_QIcon("bi--download.svg"))
-        self.import_button.setIcon(svg_tools.get_QIcon("bi--upload.svg"))
+        self.optionalButton.setIcon(svg_tools.get_QIcon("bi--download-padded.svg"))
+        self.import_button.setIcon(svg_tools.get_QIcon("bi--upload-padded.svg"))
         self.import_button.setText(self.tr("Restore labels"))
         self.optionalButton.setText(self.tr("Save sync key"))
 
@@ -218,7 +218,7 @@ class SyncTab(ControlledGroupbox):
     @staticmethod
     def get_icon_basename(enabled: bool) -> str:
         """Get icon basename."""
-        return "bi--cloud.svg" if enabled else "bi--cloud-slash.svg"
+        return "bi--cloud-padded.svg" if enabled else "bi--cloud-slash-padded.svg"
 
     @classmethod
     def get_checkbox_text(cls):
