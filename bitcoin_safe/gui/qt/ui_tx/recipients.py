@@ -749,8 +749,8 @@ class Recipients(QWidget):
         self.toolbutton_csv.setMenu(menu)
         self.toolbutton_csv.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
 
-        self.header_widget.actions_layout.addWidget(self.add_recipient_button)
-        self.header_widget.actions_layout.addWidget(self.toolbutton_csv)
+        self.header_widget.h_laylout.addWidget(self.add_recipient_button)
+        self.header_widget.h_laylout.addWidget(self.toolbutton_csv)
 
     def update_recipient_title(self):
         """Update recipient title."""

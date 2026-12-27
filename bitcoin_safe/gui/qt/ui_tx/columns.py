@@ -32,7 +32,7 @@ from __future__ import annotations
 import logging
 
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
-from PyQt6.QtCore import QEvent, QModelIndex, QSignalBlocker, QSortFilterProxyModel, Qt, pyqtSignal
+from PyQt6.QtCore import QEvent, QModelIndex, QSignalBlocker, QSortFilterProxyModel, Qt
 from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import (
     QCheckBox,
@@ -77,36 +77,12 @@ logger = logging.getLogger(__name__)
 
 
 class SourceToggleButton(QPushButton):
-    description_changed = pyqtSignal()
-
-    def __init__(
-        self,
-        category_list: CategoryList,
-        manual_coin_select: QCheckBox,
-        selected_outpoints: set[OutPoint],
-        parent: QWidget | None = None,
-    ) -> None:
+    def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setCheckable(True)
         self.setAutoDefault(False)
-        self.category_list = category_list
-        self.manual_coin_select = manual_coin_select
-        self.selected_outpoints = selected_outpoints
         self.toggled.connect(self.update_description)
-        self.category_list.signal_selection_changed.connect(self.update_description)
-        self.category_list.signal_finished_update.connect(self.update_description)
-        self.manual_coin_select.toggled.connect(self.update_description)
         self.update_description()
-
-    def categories(self) -> list[str]:
-        return [info.category for info in self.category_list.get_selected_category_infos()]
-
-    def selection_text(self) -> str:
-        count = len(self.selected_outpoints) if self.manual_coin_select.isChecked() else 0
-        if not count:
-            return ""
-        text = self.tr("{count} UTXO selected") if count == 1 else self.tr("{count} UTXOs selected")
-        return text.format(count=count)
 
     def update_icon(self) -> None:
         icon = "lucide--panel-left-close.svg" if self.isChecked() else "lucide--panel-left-open.svg"
@@ -120,13 +96,8 @@ class SourceToggleButton(QPushButton):
     def update_description(self) -> None:
         self.update_icon()
         description = self.tr("Hide Inputs") if self.isChecked() else self.tr("Show Inputs")
-        if categories := self.categories():
-            description += ": " + ", ".join(categories)
-        if selection := self.selection_text():
-            description += f" ({selection})"
         self.setToolTip(description)
         self.setAccessibleName(description)
-        self.description_changed.emit()
 
 
 class CategoryNameModel(QSortFilterProxyModel):
@@ -137,10 +108,17 @@ class CategoryNameModel(QSortFilterProxyModel):
 
 
 class SourceSelection(QStackedWidget):
-    def __init__(self, button: SourceToggleButton, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        category_list: CategoryList,
+        manual_coin_select: QCheckBox,
+        selected_outpoints: set[OutPoint],
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
-        self.button = button
-        category_list = button.category_list
+        self.category_list = category_list
+        self.manual_coin_select = manual_coin_select
+        self.selected_outpoints = selected_outpoints
         self.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
         self.combo = QComboBox()
         self.combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
@@ -152,13 +130,25 @@ class SourceSelection(QStackedWidget):
         self.summary = QLabel()
         self.addWidget(self.combo)
         self.addWidget(self.summary)
-        button.description_changed.connect(self.refresh)
+        category_list.signal_selection_changed.connect(self.refresh)
+        category_list.signal_finished_update.connect(self.refresh)
+        manual_coin_select.toggled.connect(self.refresh)
         self.refresh()
 
+    def categories(self) -> list[str]:
+        return [info.category for info in self.category_list.get_selected_category_infos()]
+
+    def selection_text(self) -> str:
+        count = len(self.selected_outpoints) if self.manual_coin_select.isChecked() else 0
+        if not count:
+            return ""
+        text = self.tr("{count} UTXO selected") if count == 1 else self.tr("{count} UTXOs selected")
+        return text.format(count=count)
+
     def refresh(self) -> None:
-        categories = self.button.categories()
-        selection = self.button.selection_text()
-        self.setToolTip(self.button.toolTip())
+        categories = self.categories()
+        selection = self.selection_text()
+        self.setToolTip("\n".join(filter(None, [", ".join(categories), selection])))
         if selection or len(categories) > 1:
             self.summary.setText(selection or self.tr("{count} categories").format(count=len(categories)))
             self.setCurrentWidget(self.summary)

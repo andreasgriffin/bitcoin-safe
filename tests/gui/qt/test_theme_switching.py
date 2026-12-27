@@ -41,7 +41,7 @@ import pytest
 from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtGui import QImage, QPalette
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QApplication, QCheckBox, QWidget
+from PyQt6.QtWidgets import QApplication, QWidget
 from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.gui.qt.ui_tx.columns import SourceToggleButton
@@ -72,9 +72,7 @@ def _stub_wallet_balance_queries(monkeypatch) -> None:
 
 @pytest.mark.parametrize("expanded", [False, True])
 def test_send_source_button_rethemes(qapp: QApplication, qtbot: QtBot, expanded: bool) -> None:
-    categories = Mock()
-    categories.get_selected_category_infos.return_value = []
-    button = SourceToggleButton(categories, QCheckBox(), set())
+    button = SourceToggleButton()
     qtbot.addWidget(button)
     button.setChecked(expanded)
     button.show()

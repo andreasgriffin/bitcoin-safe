@@ -54,6 +54,7 @@ from PyQt6.QtWidgets import (
     QLabel,
     QPushButton,
     QSizePolicy,
+    QSpacerItem,
     QSplitter,
     QWidget,
 )
@@ -293,20 +294,13 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
             config=self.config,
             loop_in_thread=self.loop_in_thread,
         )
-        self.button_toggle_source = SourceToggleButton(
-            self.category_list,
-            self.column_inputs.checkBox_manual_coin_select,
-            self.selected_outpoints,
-            self.column_recipients.header_widget,
+        self.button_toggle_source = SourceToggleButton(self.column_recipients.header_widget)
+        self.source_selection = SourceSelection(
+            self.category_list, self.column_inputs.checkBox_manual_coin_select, self.selected_outpoints
         )
         self.button_toggle_source.toggled.connect(self._show_source)
-        # Equal space on both sides centers the title until the controls need more room.
-        self.source_controls = QHBoxLayout()
-        self.column_recipients.header_widget.h_laylout.insertLayout(0, self.source_controls, 1)
-        self.source_controls.addWidget(self.button_toggle_source)
-        self.source_selection = SourceSelection(self.button_toggle_source)
-        self.source_controls.addWidget(self.source_selection)
-        self.source_controls.addStretch()
+        self.source_spacer = QSpacerItem(0, 0, QSizePolicy.Policy.Expanding)
+        self._show_source(False)
         self._cache_last_category: str | None = None
         self.recipients = self.column_recipients.recipients
         self.recipients.signal_address_text_changed.connect(self.on_signal_address_text_changed)
@@ -417,10 +411,14 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         button = self.button_toggle_source
         focused = button.hasFocus()
         hidden = button.isHidden()
-        self.column_recipients.header_widget.h_laylout.setStretchFactor(
-            self.source_controls, 0 if expanded else 1
-        )
-        layout = self.column_inputs.header_widget.h_laylout if expanded else self.source_controls
+        recipients_header = self.column_recipients.header_widget.h_laylout
+        if expanded:
+            recipients_header.removeItem(self.source_spacer)
+            layout = self.column_inputs.header_widget.h_laylout
+        else:
+            # Match the stretch after the title within the space between controls.
+            recipients_header.insertSpacerItem(0, self.source_spacer)
+            layout = recipients_header
         layout.insertWidget(0, button)
         layout.insertWidget(1, self.source_selection)
         self.source_selection.setVisible(not hidden)
@@ -500,7 +498,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
     def on_input_changed(self, reason: RefreshCounterKey = RefreshCounterKey.UTXO_SELECTION) -> None:
         """On input changed."""
         if reason == RefreshCounterKey.UTXO_SELECTION:
-            self.button_toggle_source.update_description()
+            self.source_selection.refresh()
         if not self._input_change_timer.isActive():
             self._input_change_timer.start(50)
         self._input_changes_pending.add(reason)
@@ -641,6 +639,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         # translations
         self.column_inputs.updateUi()
         self.button_toggle_source.update_description()
+        self.source_selection.refresh()
         self.column_recipients.updateUi()
         self.column_fee.updateUi()
         self.button_ok.setText(self.tr("Create"))
