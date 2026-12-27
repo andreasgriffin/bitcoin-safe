@@ -35,6 +35,7 @@ import bdkpython as bdk
 import pytest
 from PyQt6 import sip
 from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QCheckBox
 from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.category_info import CategoryInfo
@@ -42,9 +43,12 @@ from bitcoin_safe.fx import FX
 from bitcoin_safe.gui.qt.category_manager.category_core import CategoryCore
 from bitcoin_safe.gui.qt.category_manager.category_list import CategoryList, CategoryListWithToolbar
 from bitcoin_safe.gui.qt.category_manager.category_manager import CategoryManager
+from bitcoin_safe.gui.qt.my_treeview import MyItemDataRole
+from bitcoin_safe.gui.qt.ui_tx.columns import SourceSelection
 from bitcoin_safe.gui.qt.ui_tx.header_widget import HeaderWidget
 from bitcoin_safe.gui.qt.ui_tx.recipients import Recipients, RecipientWidget
 from bitcoin_safe.gui.qt.utxo_list import UTXOList, UtxoListWithToolbar
+from bitcoin_safe.pythonbdk_types import OutPoint
 from bitcoin_safe.signals import Signals, UpdateFilter, WalletFunctions, WalletSignals
 from bitcoin_safe.wallet import Wallet
 from tests.helpers import TestConfig as ConfigForTest
@@ -193,6 +197,213 @@ def test_transaction_widget_disconnects_updates_on_close(
     signals.currency_switch.emit()
     assert calls == []
     mempool.close()
+    fx.close()
+
+
+def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> None:
+    from bitcoin_safe.gui.qt.ui_tx.ui_tx_creator import UITx_Creator
+    from bitcoin_safe.mempool_manager import MempoolManager
+    from bitcoin_safe.tx import TxUiInfos
+
+    config = ConfigForTest()
+    config.network = bdk.Network.REGTEST
+    signals = Signals()
+    fx = FX(config=config, loop_in_thread=None, update_rates=False)
+    mempool = MempoolManager(config.network_config, signals, None)
+    creator = UITx_Creator(mempool, fx, config, WalletFunctions(signals))
+    qtbot.addWidget(creator)
+    creator.resize(1200, 600)
+    creator.show()
+    qtbot.waitUntil(lambda: creator._ui_well_defined)
+    button = creator.button_toggle_source
+    assert not button.isChecked()
+    assert not button.text()
+    assert button.toolTip() == "Show Inputs"
+    show_icon = button.icon().pixmap(24, 24).toImage()
+    assert not show_icon.isNull()
+    assert button.parent() is creator.column_recipients.header_widget
+    header = creator.column_recipients.header_widget
+
+    def assert_title_centered() -> None:
+        title = header.icon.geometry().united(header.label_title.geometry())
+        left_gap = title.left() - creator.source_selection.geometry().right()
+        right_gap = creator.recipients.add_recipient_button.geometry().left() - title.right()
+        assert abs(left_gap - right_gap) <= 1
+
+    assert_title_centered()
+    center = button.mapTo(creator, button.rect().center())
+    position = button.mapTo(creator, button.rect().topLeft())
+    assert creator.column_inputs.isHidden()
+    assert button.isVisible()
+    qtbot.mouseClick(button, Qt.MouseButton.LeftButton)
+    qtbot.waitUntil(creator.column_inputs.isVisible)
+    qtbot.waitUntil(
+        lambda: creator.column_inputs.geometry().right() < creator.column_recipients.geometry().left()
+    )
+
+    assert button.rect().contains(button.mapFrom(creator, center))
+    assert button.isChecked()
+    assert not button.text()
+    assert button.toolTip() == "Hide Inputs"
+    hide_icon = button.icon().pixmap(24, 24).toImage()
+    assert not hide_icon.isNull()
+    assert hide_icon != show_icon
+    assert button.isVisible()
+    assert button.parent() is creator.column_inputs.header_widget
+    assert (button.mapTo(creator, button.rect().topLeft()) - position).manhattanLength() <= 2
+    outpoint = OutPoint.from_str(f"{'01' * 32}:0")
+    creator.column_inputs.checkBox_manual_coin_select.setChecked(True)
+    creator.set_selected_outpoints({outpoint})
+    recipients_width = creator.column_recipients.width()
+    button.click()
+    qtbot.waitUntil(creator.column_inputs.isHidden)
+    qtbot.waitUntil(lambda: creator.column_recipients.width() > recipients_width)
+    assert_title_centered()
+    qtbot.screenshot(creator, suffix="source_collapsed")
+    assert creator.selected_outpoints == {outpoint}
+    assert creator.column_inputs.checkBox_manual_coin_select.isChecked()
+    assert button.isVisible()
+    assert button.toolTip() == button.accessibleName() == "Show Inputs"
+    creator.set_selected_outpoints({OutPoint.from_str(f"{i:064x}:0") for i in range(1, 6)})
+    assert creator.source_selection.summary.isVisible()
+    assert creator.source_selection.summary.text() == "5 UTXOs selected"
+    qtbot.screenshot(creator, suffix="source_five_utxos")
+    creator.column_inputs.checkBox_manual_coin_select.setChecked(False)
+    assert creator.source_selection.combo.isVisible()
+    creator.column_inputs.checkBox_manual_coin_select.setChecked(True)
+    creator.set_selected_outpoints({outpoint})
+
+    button.click()
+    qtbot.waitUntil(creator.column_inputs.isVisible)
+    qtbot.waitUntil(
+        lambda: creator.column_inputs.geometry().right() < creator.column_recipients.geometry().left()
+    )
+    qtbot.screenshot(creator, suffix="source_expanded")
+    assert creator.selected_outpoints == {outpoint}
+    assert creator.column_inputs.checkBox_manual_coin_select.isChecked()
+    assert button.isChecked()
+    assert button.toolTip() == button.accessibleName() == "Hide Inputs"
+
+    # Hiding inputs for one draft should only temporarily override the user's choice.
+    for expanded in (True, False):
+        button.setChecked(expanded)
+        creator.set_ui(TxUiInfos())
+        assert creator.column_inputs.isVisible() == expanded
+        creator.set_ui(TxUiInfos(hide_entire_input_column=True))
+        assert button.isHidden()
+        assert creator.source_selection.isHidden()
+        assert creator.column_inputs.isHidden()
+        creator.set_ui(TxUiInfos())
+        assert button.isVisible()
+        assert creator.source_selection.isVisible()
+        assert button.isChecked() == expanded
+        assert creator.column_inputs.isVisible() == expanded
+
+    button.click()
+    assert creator.column_inputs.isVisible()
+    creator.button_clear.click()
+    assert creator.column_inputs.isHidden()
+    assert button.isVisible()
+
+    creator.close()
+    mempool.close()
+    fx.close()
+
+
+def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
+    config = ConfigForTest()
+    signals = Signals()
+    wallet_signals = WalletSignals()
+    wallet = Mock(spec=Wallet)
+    wallet.network = bdk.Network.REGTEST
+    categories = [CategoryInfo(name, 0, 0, 0, 0, 0) for name in ("Savings", "Spending")]
+    wallet_signals.get_category_infos.connect(lambda: categories)
+    fx = FX(config=config, loop_in_thread=None, update_rates=False)
+    core = CategoryCore(wallet=wallet, signals=signals, wallet_signals=wallet_signals)
+    category_list = CategoryList(config=config, fx=fx, category_core=core, signals=signals)
+    manual_coin_select = QCheckBox()
+    selected_outpoints: set[OutPoint] = set()
+    selection = SourceSelection(category_list, manual_coin_select, selected_outpoints)
+    qtbot.addWidget(selection)
+    qtbot.addWidget(category_list)
+    category_list.force_full_ui_creation()
+
+    category_list.select_rows(
+        [info.category for info in categories],
+        category_list.key_column,
+        role=MyItemDataRole.ROLE_CLIPBOARD_DATA,
+    )
+    qtbot.waitUntil(lambda: len(selection.categories()) == 2)
+    assert selection.summary.text() == "2 categories"
+    assert selection.currentWidget() is selection.summary
+    assert all(info.category in selection.toolTip() for info in categories)
+    selected_outpoints.add(OutPoint.from_str(f"{1:064x}:0"))
+    manual_coin_select.setChecked(True)
+    assert "1 UTXO selected" in selection.toolTip()
+    selected_outpoints.update(OutPoint.from_str(f"{i:064x}:0") for i in range(1, 6))
+    selection.refresh()
+    assert "5 UTXOs selected" in selection.toolTip()
+    assert all(info.category in selection.toolTip() for info in categories)
+
+    category_list.select_rows(
+        [categories[0].category], category_list.key_column, role=MyItemDataRole.ROLE_CLIPBOARD_DATA
+    )
+    assert selection.categories() == [categories[0].category]
+    assert categories[0].category in selection.toolTip()
+    assert "5 UTXOs selected" in selection.toolTip()
+    category_list.select_rows([], category_list.key_column, role=MyItemDataRole.ROLE_CLIPBOARD_DATA)
+    qtbot.waitUntil(lambda: not selection.categories())
+    assert selection.toolTip() == "5 UTXOs selected"
+    manual_coin_select.setChecked(False)
+    assert selection.toolTip() == ""
+    selection.show()
+    assert selection.combo.isVisible()
+    combo = selection.combo
+    category_list.select_row_by_clipboard("Savings")
+    assert combo.currentText() == "Savings"
+    combo.showPopup()
+    view = combo.view()
+    qtbot.waitUntil(view.isVisible)
+    assert combo.count() == 2
+    index = view.model().index(combo.findText("Spending"), 0)
+    assert view.viewport().rect().contains(view.visualRect(index).center())
+    qtbot.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=view.visualRect(index).center())
+    assert selection.categories() == ["Spending"]
+    assert selection.combo.currentText() == "Spending"
+    combo.showPopup()
+    qtbot.waitUntil(view.isVisible)
+    changed_texts: list[str] = []
+    combo.currentTextChanged.connect(changed_texts.append)
+    categories[1] = CategoryInfo("Spending", 0, 0, 0, 0, 1234)
+    category_list.force_full_ui_creation()
+    assert not changed_texts
+    assert category_list.get_selected_category_infos() == [categories[1]]
+    assert view.isVisible()
+    assert combo.currentText() == "Spending"
+    assert combo.count() == 2
+    combo.hidePopup()
+
+    original_width = combo.sizeHint().width()
+    assert selection.sizeHint().width() == original_width
+    longest = "Long-term travel savings"
+    categories.insert(0, CategoryInfo(longest, 0, 0, 0, 0, 0))
+    category_list.force_full_ui_creation()
+    assert combo.count() == 3
+    assert not combo.itemIcon(combo.findText(longest)).isNull()
+    assert combo.sizeHint().width() > original_width
+    assert selection.categories() == ["Spending"]
+    assert combo.currentText() == "Spending"
+    categories.pop(0)
+    category_list.force_full_ui_creation()
+    assert selection.categories() == ["Spending"]
+    assert combo.currentText() == "Spending"
+    assert combo.sizeHint().width() == original_width
+    categories.reverse()
+    category_list.force_full_ui_creation()
+    assert selection.categories() == ["Spending"]
+    assert combo.currentText() == "Spending"
+
+    category_list.close()
     fx.close()
 
 

@@ -40,13 +40,12 @@ from PyQt6.QtGui import QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QComboBox,
     QDateEdit,
-    QHBoxLayout,
     QLabel,
     QPushButton,
     QWidget,
 )
 
-from .util import add_item_with_top_spacer, configure_combobox_popup, set_no_margins, svg_tools
+from .util import add_item_with_top_spacer, create_combobox_toolbar, svg_tools
 
 if TYPE_CHECKING:
     from .hist_list import HistList
@@ -83,7 +82,6 @@ class DateRangePreset(enum.Enum):
 
 
 class DateRangePicker(QWidget):
-    _MACOS_PRESET_TOP_OFFSET_PX = 7
     _MACOS_START_EDIT_TOP_OFFSET_PX = 3
     _MACOS_TO_LABEL_TOP_OFFSET_PX = 0
     _MACOS_END_EDIT_TOP_OFFSET_PX = 3
@@ -98,7 +96,6 @@ class DateRangePicker(QWidget):
         self._available_range: DateRange | None = None
 
         self.preset_combo = QComboBox(self)
-        configure_combobox_popup(self.preset_combo)
         self.start_edit = QDateEdit(self)
         self.end_edit = QDateEdit(self)
         self.to_label = QLabel(self.tr("to"))
@@ -123,9 +120,7 @@ class DateRangePicker(QWidget):
         self.preset_combo.currentIndexChanged.connect(self._on_preset_changed)
         self.reset_button.clicked.connect(self.signal_reset_requested.emit)
 
-        layout = QHBoxLayout(self)
-        set_no_margins(layout)
-        add_item_with_top_spacer(layout, self.preset_combo, top_offset_px=self._MACOS_PRESET_TOP_OFFSET_PX)
+        layout = create_combobox_toolbar(self, self.preset_combo)
         add_item_with_top_spacer(layout, self.start_edit, top_offset_px=self._MACOS_START_EDIT_TOP_OFFSET_PX)
         add_item_with_top_spacer(layout, self.to_label, top_offset_px=self._MACOS_TO_LABEL_TOP_OFFSET_PX)
         add_item_with_top_spacer(layout, self.end_edit, top_offset_px=self._MACOS_END_EDIT_TOP_OFFSET_PX)

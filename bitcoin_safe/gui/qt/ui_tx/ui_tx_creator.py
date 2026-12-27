@@ -54,6 +54,7 @@ from PyQt6.QtWidgets import (
     QLabel,
     QPushButton,
     QSizePolicy,
+    QSpacerItem,
     QSplitter,
     QWidget,
 )
@@ -67,7 +68,13 @@ from bitcoin_safe.gui.qt.block_change_signals import BlockChangesSignals
 from bitcoin_safe.gui.qt.category_manager.category_core import CategoryCore
 from bitcoin_safe.gui.qt.category_manager.category_list import CategoryList
 from bitcoin_safe.gui.qt.tx_tools import TxTools
-from bitcoin_safe.gui.qt.ui_tx.columns import ColumnFee, ColumnInputs, ColumnRecipients
+from bitcoin_safe.gui.qt.ui_tx.columns import (
+    ColumnFee,
+    ColumnInputs,
+    ColumnRecipients,
+    SourceSelection,
+    SourceToggleButton,
+)
 from bitcoin_safe.gui.qt.ui_tx.ui_tx_base import UITx_Base
 from bitcoin_safe.gui.qt.util import approve_previous_transaction_download, svg_tools
 from bitcoin_safe.gui.qt.warning_bars import LinkingWarningBar
@@ -267,6 +274,8 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
             parent=self,
             allow_add_utxos=True,
         )
+        self.column_inputs.header_widget.icon.hide()
+        self.column_inputs.header_widget.label_title.hide()
         self.column_inputs.checkBox_auto_opportunistic_coin_select.clicked.connect(
             self.on_checkBox_opportunistic_coin_select
         )
@@ -276,6 +285,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         )
         self.column_inputs.button_add_source.setMenu(self.menu_add_source)
         self.splitter.addWidget(self.column_inputs)
+        self.column_inputs.hide()
 
         self.column_recipients = ColumnRecipients(
             fx=fx,
@@ -284,6 +294,13 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
             config=self.config,
             loop_in_thread=self.loop_in_thread,
         )
+        self.button_toggle_source = SourceToggleButton(self.column_recipients.header_widget)
+        self.source_selection = SourceSelection(
+            self.category_list, self.column_inputs.checkBox_manual_coin_select, self.selected_outpoints
+        )
+        self.button_toggle_source.toggled.connect(self._show_source)
+        self.source_spacer = QSpacerItem(0, 0, QSizePolicy.Policy.Expanding)
+        self._show_source(False)
         self._cache_last_category: str | None = None
         self.recipients = self.column_recipients.recipients
         self.recipients.signal_address_text_changed.connect(self.on_signal_address_text_changed)
@@ -382,13 +399,33 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
     def reset_splitter_sizes(self):
         """Reset splitter sizes."""
         self.splitter.setSizes([1, 10, 1])
-        self.splitter.setCollapsible(self.splitter.indexOf(self.column_inputs), True)
+        self.splitter.setCollapsible(self.splitter.indexOf(self.column_inputs), False)
         self.splitter.setCollapsible(self.splitter.indexOf(self.column_recipients), False)
         self.splitter.setCollapsible(self.splitter.indexOf(self.column_fee), False)
         # # No stretch: this pane won't grow or shrink
         self.splitter.setStretchFactor(self.splitter.indexOf(self.column_inputs), 2)
         self.splitter.setStretchFactor(self.splitter.indexOf(self.column_recipients), 1)
         self.splitter.setStretchFactor(self.splitter.indexOf(self.column_fee), 0)
+
+    def _show_source(self, expanded: bool) -> None:
+        button = self.button_toggle_source
+        focused = button.hasFocus()
+        hidden = button.isHidden()
+        recipients_header = self.column_recipients.header_widget.h_laylout
+        if expanded:
+            recipients_header.removeItem(self.source_spacer)
+            layout = self.column_inputs.header_widget.h_laylout
+        else:
+            # Match the stretch after the title within the space between controls.
+            recipients_header.insertSpacerItem(0, self.source_spacer)
+            layout = recipients_header
+        layout.insertWidget(0, button)
+        layout.insertWidget(1, self.source_selection)
+        self.source_selection.setVisible(not hidden)
+        self.column_inputs.setVisible(expanded and not hidden)
+        button.setVisible(not hidden)
+        if focused:
+            button.setFocus()
 
     def dump(self) -> dict[str, Any]:
         """Dump."""
@@ -460,6 +497,8 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
 
     def on_input_changed(self, reason: RefreshCounterKey = RefreshCounterKey.UTXO_SELECTION) -> None:
         """On input changed."""
+        if reason == RefreshCounterKey.UTXO_SELECTION:
+            self.source_selection.refresh()
         if not self._input_change_timer.isActive():
             self._input_change_timer.start(50)
         self._input_changes_pending.add(reason)
@@ -599,6 +638,8 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         super().updateUi()
         # translations
         self.column_inputs.updateUi()
+        self.button_toggle_source.update_description()
+        self.source_selection.refresh()
         self.column_recipients.updateUi()
         self.column_fee.updateUi()
         self.button_ok.setText(self.tr("Create"))
@@ -765,6 +806,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
 
     def clear_ui(self) -> None:
         """Clear ui."""
+        self.button_toggle_source.setChecked(False)
         if not self.wallet:
             return
         with BlockChangesSignals([self.category_list]):
@@ -1010,8 +1052,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
     def _set_import_busy(self, busy: bool) -> None:
         self._import_busy = busy
         self.button_ok.setEnabled(not busy)
-        self.column_inputs.button_add_source.setEnabled(not busy)
-        self.column_inputs.setEnabled(
+        self.column_inputs.set_inputs_enabled(
             not busy and not (self.initial_tx_ui_infos and self.initial_tx_ui_infos.utxos_read_only)
         )
 
@@ -1348,7 +1389,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
 
         infos.recipient_read_only = not self.recipients.allow_edit
         infos.utxos_read_only = not self.utxo_list.allow_edit or (
-            not self._import_busy and not self.column_inputs.isEnabled()
+            not self._import_busy and not self.column_inputs.inputs_enabled()
         )
         infos.nlocktime = self.column_fee.nlocktime()
         return infos
@@ -1666,7 +1707,11 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         )
         self.refresh_inputs()
 
-        self.column_inputs.setVisible(not tx_ui_infos.hide_entire_input_column)
+        self.button_toggle_source.setVisible(not tx_ui_infos.hide_entire_input_column)
+        self.source_selection.setVisible(not tx_ui_infos.hide_entire_input_column)
+        self.column_inputs.setVisible(
+            not tx_ui_infos.hide_entire_input_column and self.button_toggle_source.isChecked()
+        )
         if tx_ui_infos.hide_entire_input_column:
             self.splitter.setSizes([0, 1, 1])
 
@@ -1678,7 +1723,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
             self.recipients.add_recipient()
 
         self.utxo_list.set_allow_edit(not tx_ui_infos.utxos_read_only)
-        self.column_inputs.setEnabled(not tx_ui_infos.utxos_read_only)
+        self.column_inputs.set_inputs_enabled(not tx_ui_infos.utxos_read_only)
         source_tx_inputs = {
             op: item for op, item in tx_ui_infos.source_tx_inputs.items() if op in self.selected_outpoints
         }

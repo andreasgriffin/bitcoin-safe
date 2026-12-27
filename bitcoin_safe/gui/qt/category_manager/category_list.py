@@ -248,23 +248,17 @@ class CategoryList(MyTreeView[CategoryInfo]):
 
         self._before_update_content()
 
-        # build dicts to look up the outpoints later (fast)
-        category_infos = self.category_core.wallet_signals.get_category_infos.emit() or list()
-
-        self._source_model.clear()
+        category_infos = self.category_core.wallet_signals.get_category_infos.emit() or []
         self.update_headers(self.get_headers())
-        for i, category_info in enumerate(category_infos):
-            items = [QStandardItem() for _ in self.Columns]
-            self.set_editability(items)
-            items[self.Columns.CATEGORY].setText(category_info.category)
-            items[self.Columns.CATEGORY].setData(category_info, role=MyItemDataRole.ROLE_KEY)
-            items[self.Columns.CATEGORY].setData(category_info.category, MyItemDataRole.ROLE_CLIPBOARD_DATA)
-            items[self.Columns.CATEGORY].setData(i, role=MyItemDataRole.ROLE_SORT_ORDER)
 
-            # add item
-            count = self._source_model.rowCount()
-            self._source_model.insertRow(count, items)
-            self.refresh_row(category_info, count)
+        # The Send picker shares this model. A balance refresh must never empty its popup.
+        for row, info in enumerate(category_infos):
+            if row == self._source_model.rowCount():
+                items = [QStandardItem() for _ in self.Columns]
+                self.set_editability(items)
+                self._source_model.appendRow(items)
+            self.refresh_row(info, row)
+        self._source_model.setRowCount(len(category_infos))
 
         if isinstance(header := self.header(), QHeaderView):
             header.setSectionResizeMode(self.Columns.CATEGORY, QHeaderView.ResizeMode.Interactive)
@@ -283,6 +277,12 @@ class CategoryList(MyTreeView[CategoryInfo]):
 
         _items = [self._source_model.item(row, col) for col in self.Columns]
         items = [entry for entry in _items if entry]
+
+        category = items[self.Columns.CATEGORY]
+        category.setText(key.category)
+        category.setData(key, MyItemDataRole.ROLE_KEY)
+        category.setData(key.category, MyItemDataRole.ROLE_CLIPBOARD_DATA)
+        category.setData(row, MyItemDataRole.ROLE_SORT_ORDER)
 
         items[self.Columns.ADDRESS_COUNT].setText(str(key.address_count))
         items[self.Columns.ADDRESS_COUNT].setData(key.address_count, MyItemDataRole.ROLE_CLIPBOARD_DATA)
@@ -326,7 +326,7 @@ class CategoryList(MyTreeView[CategoryInfo]):
         items[self.Columns.COLOR].setText(color.name())
         items[self.Columns.COLOR].setData(color.name(), MyItemDataRole.ROLE_CLIPBOARD_DATA)
 
-        items[self.Columns.CATEGORY].setIcon(create_category_circle(color))
+        category.setIcon(create_category_circle(color))
 
     def get_selected_category_infos(self) -> list[CategoryInfo]:
         """Get selected category infos."""

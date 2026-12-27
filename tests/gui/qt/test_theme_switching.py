@@ -44,9 +44,10 @@ from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QWidget
 from pytestqt.qtbot import QtBot
 
+from bitcoin_safe.gui.qt.ui_tx.columns import SourceToggleButton
 from bitcoin_safe.pythonbdk_types import Balance
 from bitcoin_safe.signals import UpdateFilter, UpdateFilterReason
-from bitcoin_safe.theme import ThemeMode, apply_theme_mode, create_dark_palette
+from bitcoin_safe.theme import ThemeMode, apply_theme_mode, create_dark_palette, create_light_palette
 from bitcoin_safe.wallet import Wallet
 
 from ...helpers import TestConfig
@@ -67,6 +68,34 @@ def _images_differ(left: QImage, right: QImage) -> bool:
 def _stub_wallet_balance_queries(monkeypatch) -> None:
     """Keep palette-switch tests focused on UI refresh instead of backend balance calls."""
     monkeypatch.setattr(Wallet, "get_balance", lambda self: Balance())
+
+
+@pytest.mark.parametrize("expanded", [False, True])
+def test_send_source_button_rethemes(qapp: QApplication, qtbot: QtBot, expanded: bool) -> None:
+    button = SourceToggleButton()
+    qtbot.addWidget(button)
+    button.setChecked(expanded)
+    button.show()
+
+    def check_palette(palette: QPalette) -> None:
+        qapp.setPalette(palette)
+        expected = palette.color(QPalette.ColorRole.WindowText).rgba()
+
+        def icon_has_expected_color() -> bool:
+            image = button.icon().pixmap(24, 24).toImage()
+            return any(
+                image.pixel(x, y) == expected for y in range(image.height()) for x in range(image.width())
+            )
+
+        qtbot.waitUntil(icon_has_expected_color)
+
+    original_palette = qapp.palette()
+    try:
+        # Exercise icon refresh independently of native color scheme transitions.
+        check_palette(create_light_palette(original_palette))
+        check_palette(create_dark_palette(original_palette))
+    finally:
+        qapp.setPalette(original_palette)
 
 
 @pytest.mark.parametrize("theme_mode", [ThemeMode.LIGHT, ThemeMode.DARK], ids=["light", "dark"])
