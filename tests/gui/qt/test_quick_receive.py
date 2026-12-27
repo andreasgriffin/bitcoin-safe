@@ -68,7 +68,7 @@ def test_quick_receive_uses_invisible_scroll_area(qtbot: QtBot) -> None:
     qtbot.addWidget(widget)
 
     assert widget.category_frame.frameShape() == QFrame.Shape.StyledPanel
-    assert not widget.category_frame.styleSheet()
+    assert "border-radius:" in widget.category_frame.styleSheet()
     assert isinstance(widget.scroll_area, InvisibleScrollArea)
     assert widget.content_widget is widget.scroll_area.content_widget
     assert "border: none;" in widget.scroll_area.styleSheet()
@@ -155,7 +155,7 @@ def test_quick_receive_rethemes_with_application_palette(qapp: QApplication, qtb
             QApplication.sendEvent(widget, QEvent(QEvent.Type.ApplicationPaletteChange))
             assert not widget.styleSheet()
             assert not widget.header_icon.pixmap().isNull()
-            assert not widget.category_frame.styleSheet()
+            assert "border:" in widget.category_frame.styleSheet()
             assert group.title.palette().color(QPalette.ColorRole.WindowText) == palette.color(
                 QPalette.ColorRole.WindowText
             )
