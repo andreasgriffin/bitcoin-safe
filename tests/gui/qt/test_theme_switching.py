@@ -45,6 +45,7 @@ from PyQt6.QtWidgets import QApplication, QWidget
 from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.gui.qt.hist_list import HistorySyncButton
+from bitcoin_safe.gui.qt.language_chooser import FLAGS, LanguageComboBox
 from bitcoin_safe.gui.qt.ui_tx.columns import SourceToggleButton
 from bitcoin_safe.pythonbdk_types import Balance
 from bitcoin_safe.signals import UpdateFilter, UpdateFilterReason
@@ -69,6 +70,28 @@ def _images_differ(left: QImage, right: QImage) -> bool:
 def _stub_wallet_balance_queries(monkeypatch) -> None:
     """Keep palette-switch tests focused on UI refresh instead of backend balance calls."""
     monkeypatch.setattr(Wallet, "get_balance", lambda self: Balance())
+
+
+def test_language_flag_text_follows_palette(
+    qapp: QApplication, qtbot: QtBot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Simulate a system that displays country letters instead of a color emoji.
+    monkeypatch.setitem(FLAGS, "en_US", "US")
+    original = qapp.palette()
+    combo = LanguageComboBox({"en_US": "American English"})
+    qtbot.addWidget(combo)
+    combo.show()
+    try:
+        for palette in (create_dark_palette(original), create_light_palette(original)):
+            qapp.setPalette(palette)
+            expected = palette.color(QPalette.ColorRole.WindowText).rgba()
+            qapp.processEvents()
+            image = combo.itemIcon(0).pixmap(32, 32).toImage()
+            assert any(
+                image.pixel(x, y) == expected for x in range(image.width()) for y in range(image.height())
+            )
+    finally:
+        qapp.setPalette(original)
 
 
 def test_history_sync_icon_rethemes_while_spinning(qapp: QApplication, qtbot: QtBot) -> None:
@@ -313,6 +336,7 @@ def test_wallet_tabs_retheme_on_palette_change(
                 name: button.icon().pixmap(24, 24).toImage()
                 for name, button in (
                     ("Create new address", qt_wallet.address_list_with_toolbar.button_create_address),
+                    ("Close update notification", main_window.update_notification_bar.closeButton),
                     ("Import", descriptor.import_button),
                     ("Export", descriptor.export_button),
                     ("Recovery Sheet", descriptor.pdf_button),

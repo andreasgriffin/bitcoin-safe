@@ -50,7 +50,7 @@ from bitcoin_safe.config import UserConfig
 from bitcoin_safe.constants import FORM_LABEL_FIELD_SPACING
 from bitcoin_safe.gui.qt.language_chooser import (
     LanguageChooser,
-    create_language_combobox,
+    LanguageComboBox,
 )
 from bitcoin_safe.gui.qt.util import configure_combobox_popup
 from bitcoin_safe.theme import ThemeMode, apply_theme_mode
@@ -79,7 +79,7 @@ class InterfaceSettingsUi(QWidget):
         self.language_chooser = language_chooser
 
         # 1) Language combo
-        self.language_combo = create_language_combobox(language_chooser.get_languages())
+        self.language_combo = LanguageComboBox(language_chooser.get_languages())
         for idx in range(self.language_combo.count()):
             if self.language_combo.itemData(idx) == self.config.language_code:
                 self.language_combo.setCurrentIndex(idx)
