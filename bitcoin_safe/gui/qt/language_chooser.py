@@ -35,7 +35,7 @@ from functools import partial
 
 import bitcoin_safe_lib.caching
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
-from PyQt6.QtCore import QEvent, QLibraryInfo, QLocale, QObject, Qt, QTranslator
+from PyQt6.QtCore import QLibraryInfo, QLocale, QObject, Qt, QTranslator
 from PyQt6.QtGui import QFont, QIcon, QPainter, QPalette, QPixmap
 from PyQt6.QtWidgets import (
     QApplication,
@@ -48,7 +48,7 @@ from PyQt6.QtWidgets import (
 
 from bitcoin_safe.config import UserConfig
 from bitcoin_safe.constants import LOGO_NAME
-from bitcoin_safe.gui.qt.util import configure_combobox_popup, should_process_theme_change, svg_tools
+from bitcoin_safe.gui.qt.util import ThemeChangeListener, configure_combobox_popup, svg_tools
 from bitcoin_safe.gui.qt.wrappers import Menu
 
 from ...execute_config import DEFAULT_LANG_CODE
@@ -123,17 +123,13 @@ class LanguageComboBox(QComboBox):
         configure_combobox_popup(self)
         for lang, name in languages.items():
             self.addItem(name, lang)
+        ThemeChangeListener(self).changed.connect(self._refresh_flags)
         self._refresh_flags()
 
     def _refresh_flags(self) -> None:
         for index in range(self.count()):
             if flag := FLAGS.get(self.itemData(index)):
                 self.setItemIcon(index, LanguageChooser.create_flag_icon(flag))
-
-    def changeEvent(self, e: QEvent | None) -> None:
-        super().changeEvent(e)
-        if should_process_theme_change(self, e):
-            self._refresh_flags()
 
 
 class LanguageDialog(QDialog):

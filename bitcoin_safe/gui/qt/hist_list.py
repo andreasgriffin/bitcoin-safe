@@ -72,7 +72,7 @@ from bitcoin_safe_lib.gui.qt.util import confirmation_wait_formatted
 from bitcoin_safe_lib.storage import BaseSaveableClass
 from bitcoin_safe_lib.util import fast_version, time_logger
 from bitcoin_safe_lib.util_os import webopen
-from PyQt6.QtCore import QEvent, QMimeData, QModelIndex, QPoint, Qt, pyqtSignal
+from PyQt6.QtCore import QMimeData, QModelIndex, QPoint, Qt, pyqtSignal
 from PyQt6.QtGui import QBrush, QColor, QFont, QIcon, QStandardItem
 from PyQt6.QtWidgets import QAbstractItemView, QFileDialog, QWidget
 
@@ -81,7 +81,7 @@ from bitcoin_safe.config import UserConfig
 from bitcoin_safe.constants import LOCAL_TX_LAST_SEEN, MIN_RELAY_FEE
 from bitcoin_safe.fx import FX
 from bitcoin_safe.gui.qt.tx_tools import TxTools
-from bitcoin_safe.gui.qt.util import datetime_to_timestamp, should_process_theme_change, svg_tools
+from bitcoin_safe.gui.qt.util import consume_theme_state, datetime_to_timestamp, svg_tools
 from bitcoin_safe.gui.qt.wrappers import Menu
 from bitcoin_safe.mempool_manager import MempoolManager
 from bitcoin_safe.psbt_util import FeeInfo
@@ -996,32 +996,6 @@ class HistList(MyTreeView[str]):
         return super().close()
 
 
-class HistorySyncButton(SpinningButton):
-    ICON_NAME = "bi--arrow-clockwise-padded.svg"
-
-    def __init__(self, stop_signal: SignalProtocol[[]] | None = None, parent: QWidget | None = None) -> None:
-        super().__init__(
-            signal_stop_spinning=stop_signal,
-            enabled_icon=svg_tools.get_QIcon(self.ICON_NAME),
-            parent=parent,
-            timeout=60 * 60,
-            text="",
-            svg_tools=svg_tools,
-        )
-
-    def changeEvent(self, e: QEvent | None) -> None:
-        super().changeEvent(e)
-        if not should_process_theme_change(self, e):
-            return
-
-        self.enabled_icon = svg_tools.get_QIcon(self.ICON_NAME)
-        # The spinner renders each frame from its own cached SVG.
-        spinner = svg_tools.auto_theme_svg(DEFAULT_SPINNER_SVG)
-        if spinner:
-            self.svg_renderer.load(spinner.encode("utf-8"))
-        self.setIcon(self._spinner_icon(self.rotation_angle) if self._spinning else self.enabled_icon)
-
-
 class HistListWithToolbar(TreeViewWithToolbar):
     VERSION = "0.0.0"
     _MACOS_DATE_RANGE_PICKER_TOP_OFFSET_PX = 3
@@ -1048,7 +1022,13 @@ class HistListWithToolbar(TreeViewWithToolbar):
         self.hist_list = hist_list
         self.create_layout()
 
-        self.sync_button = HistorySyncButton(self.signal_disable_spinning_button, self)
+        self.sync_button = SpinningButton(
+            text="",
+            signal_stop_spinning=self.signal_disable_spinning_button,
+            parent=self,
+            timeout=60 * 60,
+            svg_tools=svg_tools,
+        )
         self.sync_button.clicked.connect(self._on_sync_button_clicked)
         self.toolbar_layout.insertWidget(0, self.sync_button)
 
@@ -1088,6 +1068,14 @@ class HistListWithToolbar(TreeViewWithToolbar):
     def updateUi(self) -> None:
         """UpdateUi."""
         super().updateUi()
+        button = self.sync_button
+        if consume_theme_state(button, self):
+            button.enabled_icon = svg_tools.get_QIcon("bi--arrow-clockwise-padded.svg")
+            # The spinner caches its own SVG and redraws it on the next timer tick.
+            if spinner := svg_tools.auto_theme_svg(DEFAULT_SPINNER_SVG):
+                button.svg_renderer.load(spinner.encode())
+            if not button.timer.isActive():
+                button.setIcon(button.enabled_icon)
         if self.balance_label:
             balance_total = Satoshis(self.hist_list.balance, self.config.network)
             self.balance_label.setText(

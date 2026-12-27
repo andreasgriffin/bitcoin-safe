@@ -61,6 +61,7 @@ from PyQt6.QtCore import (
     QTime,
     QTimer,
     QUrl,
+    pyqtSignal,
 )
 from PyQt6.QtGui import (
     QColor,
@@ -232,6 +233,21 @@ def should_process_theme_change(
             state_source = app
 
     return consume_theme_state(target, state_source=state_source)
+
+
+class ThemeChangeListener(QObject):
+    """Emit once per palette change for the widget that owns this listener."""
+
+    changed = cast(SignalProtocol[[]], pyqtSignal())
+
+    def __init__(self, widget: QWidget) -> None:
+        super().__init__(widget)
+        widget.installEventFilter(self)
+
+    def eventFilter(self, a0: QObject | None, a1: QEvent | None) -> bool:
+        if isinstance(a0, QWidget) and should_process_theme_change(a0, a1):
+            self.changed.emit()
+        return False
 
 
 def propagate_theme_change_to_descendants(root: QWidget) -> None:

@@ -33,7 +33,7 @@ from functools import partial
 from typing import cast
 
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTools, SignalTracker
-from PyQt6.QtCore import QEvent, QPoint, QSize, Qt, pyqtSignal
+from PyQt6.QtCore import QPoint, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QAction, QResizeEvent
 from PyQt6.QtWidgets import (
     QApplication,
@@ -52,13 +52,13 @@ from bitcoin_safe.gui.qt.analyzer_indicator import ElidedLabel
 from bitcoin_safe.gui.qt.invisible_scroll_area import InvisibleScrollArea
 from bitcoin_safe.gui.qt.qr_components.square_buttons import SMALL_ICON_SIZE, FlatSquareButton
 from bitcoin_safe.gui.qt.util import (
+    ThemeChangeListener,
     category_color,
     create_category_circle,
     do_copy,
     get_neutral_surface_colors,
     set_margins,
     set_pixmap_if_changed,
-    should_process_theme_change,
     svg_tools,
     to_color_name,
 )
@@ -249,6 +249,7 @@ class QuickReceive(QWidget):
         category_layout.addWidget(self.scroll_area)
         main_layout.addWidget(self.category_frame, 1)
         self.group_boxes: list[ReceiveGroup] = []
+        ThemeChangeListener(self).changed.connect(self.updateUi)
         self.updateUi()
 
     def show_category_menu_below_button(self) -> None:
@@ -304,8 +305,3 @@ class QuickReceive(QWidget):
         self.manage_categories_action.setIcon(svg_tools.get_QIcon("categories-padded.svg", size=(12, 12)))
         for group_box in self.group_boxes:
             group_box.updateUi()
-
-    def changeEvent(self, a0: QEvent | None) -> None:
-        super().changeEvent(a0)
-        if should_process_theme_change(self, a0):
-            self.updateUi()

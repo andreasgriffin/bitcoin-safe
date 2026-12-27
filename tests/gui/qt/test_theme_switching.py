@@ -44,7 +44,6 @@ from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QWidget
 from pytestqt.qtbot import QtBot
 
-from bitcoin_safe.gui.qt.hist_list import HistorySyncButton
 from bitcoin_safe.gui.qt.language_chooser import FLAGS, LanguageComboBox
 from bitcoin_safe.gui.qt.ui_tx.columns import SourceToggleButton
 from bitcoin_safe.pythonbdk_types import Balance
@@ -90,39 +89,6 @@ def test_language_flag_text_follows_palette(
             assert any(
                 image.pixel(x, y) == expected for x in range(image.width()) for y in range(image.height())
             )
-    finally:
-        qapp.setPalette(original)
-
-
-def test_history_sync_icon_rethemes_while_spinning(qapp: QApplication, qtbot: QtBot) -> None:
-    original = qapp.palette()
-    light = create_light_palette(original)
-    dark = create_dark_palette(original)
-
-    def check_icon(palette: QPalette) -> None:
-        image = button.icon().pixmap(button.iconSize()).toImage()
-        color = max(
-            (image.pixelColor(x, y) for y in range(image.height()) for x in range(image.width())),
-            key=lambda pixel: pixel.alpha(),
-        )
-        assert color.alpha() > 0
-        assert abs(color.lightness() - palette.color(QPalette.ColorRole.WindowText).lightness()) < 5
-
-    try:
-        qapp.setPalette(light)
-        button = HistorySyncButton()
-        qtbot.addWidget(button)
-        button.show()
-        button.start_spin()
-        check_icon(light)
-        qapp.setPalette(dark)
-        qtbot.waitUntil(lambda: check_icon(dark))
-        button.rotate_svg()
-        check_icon(dark)
-        button.enable_button()
-        check_icon(dark)
-        qapp.setPalette(light)
-        qtbot.waitUntil(lambda: check_icon(light))
     finally:
         qapp.setPalette(original)
 
@@ -328,6 +294,7 @@ def test_wallet_tabs_retheme_on_palette_change(
                 0
             ].recipient_widget
 
+        sync_button = qt_wallet.history_list_with_toolbar.sync_button
         descriptor = qt_wallet.wallet_descriptor_ui.edit_descriptor
         descriptor_edit = descriptor.edit.input_field
 
@@ -335,6 +302,7 @@ def test_wallet_tabs_retheme_on_palette_change(
             return {
                 name: button.icon().pixmap(24, 24).toImage()
                 for name, button in (
+                    ("History sync", sync_button),
                     ("Create new address", qt_wallet.address_list_with_toolbar.button_create_address),
                     ("Close update notification", main_window.update_notification_bar.closeButton),
                     ("Import", descriptor.import_button),
@@ -358,6 +326,7 @@ def test_wallet_tabs_retheme_on_palette_change(
             qtbot.wait(50)
 
             light_images: dict[str, QImage] = {}
+            sync_button.enable_button()
             light_icons = toolbar_icons()
             light_descriptor_base = descriptor_edit.palette().color(QPalette.ColorRole.Base).name()
             qt_wallet.send_node.select()
@@ -388,6 +357,7 @@ def test_wallet_tabs_retheme_on_palette_change(
             qtbot.wait(50)
             light_settings_path = shutter.save_screenshot(main_window.settings, qtbot, shutter.name)
             light_settings_image = QImage(str(light_settings_path))
+            sync_button.start_spin()
 
             apply_theme_mode(qapp, ThemeMode.DARK)
             qtbot.waitUntil(
@@ -421,6 +391,15 @@ def test_wallet_tabs_retheme_on_palette_change(
             dark_settings_path = shutter.save_screenshot(main_window.settings, qtbot, shutter.name)
             dark_settings_image = QImage(str(dark_settings_path))
 
+            sync_button.start_spin()
+            sync_button.rotate_svg()
+            spinner = sync_button.icon().pixmap(24, 24).toImage()
+            assert any(
+                spinner.pixelColor(x, y).lightness() > 200
+                for x in range(spinner.width())
+                for y in range(spinner.height())
+            )
+            sync_button.enable_button()
             dark_icons = toolbar_icons()
             dark_descriptor_base = descriptor_edit.palette().color(QPalette.ColorRole.Base).name()
             dark_recipient_widget = current_recipient_widget()

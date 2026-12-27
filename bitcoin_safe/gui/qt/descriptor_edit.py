@@ -45,7 +45,7 @@ from bitcoin_safe_lib.bitcoin_data.multipath_descriptor import (
 )
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTools, SignalTracker
 from bitcoin_safe_lib.gui.qt.util import question_dialog
-from PyQt6.QtCore import QEvent, QLocale, Qt, pyqtSignal
+from PyQt6.QtCore import QLocale, Qt, pyqtSignal
 from PyQt6.QtGui import QCloseEvent, QShowEvent
 from PyQt6.QtWidgets import (
     QApplication,
@@ -67,9 +67,9 @@ from bitcoin_safe.gui.qt.register_multisig import RegisterMultisigInteractionWid
 from bitcoin_safe.gui.qt.util import (
     Message,
     MessageType,
+    ThemeChangeListener,
     center_on_screen,
     do_copy,
-    should_process_theme_change,
     svg_tools,
 )
 from bitcoin_safe.gui.qt.wrappers import Menu
@@ -205,6 +205,7 @@ class DescriptorEdit(QWidget):
             cast(SignalProtocol[[]], self.edit.input_field.textChanged), self.on_input_field_textChanged
         )
 
+        ThemeChangeListener(self).changed.connect(self._refresh_icons)
         self._refresh_icons()
 
     def _refresh_icons(self) -> None:
@@ -215,11 +216,6 @@ class DescriptorEdit(QWidget):
         self.action_import_qr.setIcon(svg_tools.get_QIcon("camera-padded.svg"))
         self.action_import_clipbard.setIcon(svg_tools.get_QIcon("clip-padded.svg"))
         self.action_copy.setIcon(svg_tools.get_QIcon("bi--copy-padded.svg"))
-
-    def changeEvent(self, a0: QEvent | None) -> None:
-        super().changeEvent(a0)
-        if should_process_theme_change(self, a0):
-            self._refresh_icons()
 
     def showEvent(self, a0: QShowEvent | None) -> None:
         super().showEvent(a0)
