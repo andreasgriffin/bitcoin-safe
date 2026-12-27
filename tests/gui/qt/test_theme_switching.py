@@ -47,7 +47,7 @@ from pytestqt.qtbot import QtBot
 from bitcoin_safe.gui.qt.ui_tx.columns import SourceToggleButton
 from bitcoin_safe.pythonbdk_types import Balance
 from bitcoin_safe.signals import UpdateFilter, UpdateFilterReason
-from bitcoin_safe.theme import ThemeMode, apply_theme_mode, create_dark_palette
+from bitcoin_safe.theme import ThemeMode, apply_theme_mode, create_dark_palette, create_light_palette
 from bitcoin_safe.wallet import Wallet
 
 from ...helpers import TestConfig
@@ -78,16 +78,26 @@ def test_send_source_button_rethemes(qapp: QApplication, qtbot: QtBot, expanded:
     qtbot.addWidget(button)
     button.setChecked(expanded)
     button.show()
+
+    def check_palette(palette: QPalette) -> None:
+        qapp.setPalette(palette)
+        expected = palette.color(QPalette.ColorRole.WindowText).rgba()
+
+        def icon_has_expected_color() -> bool:
+            image = button.icon().pixmap(24, 24).toImage()
+            return any(
+                image.pixel(x, y) == expected for y in range(image.height()) for x in range(image.width())
+            )
+
+        qtbot.waitUntil(icon_has_expected_color)
+
+    original_palette = qapp.palette()
     try:
-        apply_theme_mode(qapp, ThemeMode.LIGHT)
-        qtbot.wait(50)
-        light = button.icon().pixmap(24, 24).toImage()
-        apply_theme_mode(qapp, ThemeMode.DARK)
-        qtbot.wait(50)
-        dark = button.icon().pixmap(24, 24).toImage()
-        assert _images_differ(light, dark)
+        # Exercise icon refresh independently of native color scheme transitions.
+        check_palette(create_light_palette(original_palette))
+        check_palette(create_dark_palette(original_palette))
     finally:
-        apply_theme_mode(qapp, ThemeMode.SYSTEM)
+        qapp.setPalette(original_palette)
 
 
 @pytest.mark.parametrize("theme_mode", [ThemeMode.LIGHT, ThemeMode.DARK], ids=["light", "dark"])
