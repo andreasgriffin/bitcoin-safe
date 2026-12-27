@@ -288,6 +288,7 @@ class ColumnFee(BaseColumn):
         self._layout.insertWidget(2, self.nlocktime_group)
 
         self.toolbutton_advanced = QToolButton()
+        self.toolbutton_advanced.setAutoRaise(True)
         self.toolbutton_advanced.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
 
         self.menu_advanced = Menu(self)

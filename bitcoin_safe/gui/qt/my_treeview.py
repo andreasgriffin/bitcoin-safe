@@ -1716,6 +1716,7 @@ class TreeViewWithToolbar(SearchableTab, BaseSaveableClass):
         )
 
         self.toolbar_button = QToolButton(self)
+        self.toolbar_button.setAutoRaise(True)
 
         self.toolbar_button.clicked.connect(partial(self.menu.exec, QCursor.pos()))
         self.toolbar_button.setMenu(self.menu)
