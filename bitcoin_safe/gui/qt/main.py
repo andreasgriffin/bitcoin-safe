@@ -92,7 +92,7 @@ from PyQt6.QtWidgets import (
 from bitcoin_safe.broadcast_types import BroadcastCompletion, BroadcastOutcome, BroadcastRequest
 from bitcoin_safe.client import Client, ProgressInfo
 from bitcoin_safe.client_helpers import SyncStatus
-from bitcoin_safe.constants import APP_NAME, LOGO_NAME
+from bitcoin_safe.constants import APP_NAME, LOGO_NAME, PLUGINS_ICON_NAME
 from bitcoin_safe.execute_config import DEMO_MODE, IS_PRODUCTION
 from bitcoin_safe.foreign_utxo_resolver import resolve_psbt_inputs
 from bitcoin_safe.gui.qt.about_tab import UpdateStatus
@@ -633,7 +633,7 @@ class MainWindow(UnlockableMainWindow):
             parent=self.main_notification_bars_container,
         )
         self.plugin_update_notification_bar.set_background_base_color(QColor("lightblue"))
-        self.plugin_update_notification_bar.set_icon("bi--three-dots-vertical-padded.svg")
+        self.plugin_update_notification_bar.set_icon(PLUGINS_ICON_NAME)
         self.plugin_update_notification_bar.set_optional_button_icon("bi--arrow-clockwise-padded.svg")
         self.plugin_update_notification_bar.hide()
         self.main_notification_bars_layout.addWidget(self.plugin_update_notification_bar)

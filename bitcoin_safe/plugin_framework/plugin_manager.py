@@ -53,6 +53,7 @@ from PyQt6.QtWidgets import (
 )
 
 from bitcoin_safe.config import UserConfig
+from bitcoin_safe.constants import PLUGINS_ICON_NAME
 from bitcoin_safe.fx import FX
 from bitcoin_safe.gui.qt.category_manager.category_core import CategoryCore
 from bitcoin_safe.gui.qt.invisible_scroll_area import InvisibleScrollArea
@@ -163,7 +164,7 @@ class PluginManagerWidget(QWidget):
         self.node = SidebarNode[object](
             data=self,
             widget=self,
-            icon="bi--three-dots-vertical-padded.svg",
+            icon=PLUGINS_ICON_NAME,
             title="",
         )
         self.updateUi()
