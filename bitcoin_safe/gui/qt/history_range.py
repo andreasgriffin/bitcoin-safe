@@ -40,13 +40,12 @@ from PyQt6.QtGui import QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QComboBox,
     QDateEdit,
-    QHBoxLayout,
     QLabel,
     QPushButton,
     QWidget,
 )
 
-from .util import add_item_with_top_spacer, add_toolbar_combobox, set_no_margins, svg_tools
+from .util import add_item_with_top_spacer, create_combobox_toolbar, svg_tools
 
 if TYPE_CHECKING:
     from .hist_list import HistList
@@ -121,9 +120,7 @@ class DateRangePicker(QWidget):
         self.preset_combo.currentIndexChanged.connect(self._on_preset_changed)
         self.reset_button.clicked.connect(self.signal_reset_requested.emit)
 
-        layout = QHBoxLayout(self)
-        set_no_margins(layout)
-        add_toolbar_combobox(layout, self.preset_combo)
+        layout = create_combobox_toolbar(self, self.preset_combo)
         add_item_with_top_spacer(layout, self.start_edit, top_offset_px=self._MACOS_START_EDIT_TOP_OFFSET_PX)
         add_item_with_top_spacer(layout, self.to_label, top_offset_px=self._MACOS_TO_LABEL_TOP_OFFSET_PX)
         add_item_with_top_spacer(layout, self.end_edit, top_offset_px=self._MACOS_END_EDIT_TOP_OFFSET_PX)

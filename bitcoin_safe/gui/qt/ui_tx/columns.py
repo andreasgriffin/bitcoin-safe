@@ -55,7 +55,7 @@ from bitcoin_safe.gui.qt.nlocktime_group_box import NLocktimeGroupBox
 from bitcoin_safe.gui.qt.sankey_bitcoin import SankeyBitcoin
 from bitcoin_safe.gui.qt.ui_tx.fee_group import FeeGroup
 from bitcoin_safe.gui.qt.util import (
-    add_toolbar_combobox,
+    create_combobox_toolbar,
     set_margins,
     set_no_margins,
     should_process_theme_change,
@@ -128,9 +128,7 @@ class SourceSelection(QStackedWidget):
         self.combo.textActivated.connect(category_list.select_row_by_clipboard)
         self.summary = QLabel()
         self.combo_page = QWidget()
-        layout = QVBoxLayout(self.combo_page)
-        set_no_margins(layout)
-        add_toolbar_combobox(layout, self.combo)
+        create_combobox_toolbar(self.combo_page, self.combo)
         self.addWidget(self.combo_page)
         self.addWidget(self.summary)
         category_list.signal_selection_changed.connect(self.refresh)

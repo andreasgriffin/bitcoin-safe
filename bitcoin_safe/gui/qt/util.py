@@ -1457,7 +1457,7 @@ def add_item_with_top_spacer(
     should_wrap = top_offset_px > 0 and (not restrict_to_macos or sys.platform == "darwin")
     if should_wrap:
         wrapped_layout = QVBoxLayout()
-        wrapped_layout.setContentsMargins(0, 0, 0, 0)
+        set_no_margins(wrapped_layout)
         wrapped_layout.setSpacing(0)
         wrapped_layout.addSpacing(top_offset_px)
         if isinstance(item, QWidget):
@@ -1481,10 +1481,13 @@ def add_item_with_top_spacer(
         parent_layout.insertLayout(index, item_to_add)
 
 
-def add_toolbar_combobox(layout: QBoxLayout, combo: QComboBox) -> None:
-    """Align native macOS combo boxes with adjacent toolbar buttons."""
+def create_combobox_toolbar(parent: QWidget, combo: QComboBox) -> QHBoxLayout:
+    """Create a marginless toolbar with its first combo aligned to adjacent buttons on macOS."""
+    layout = QHBoxLayout(parent)
+    set_no_margins(layout)
     configure_combobox_popup(combo)
     add_item_with_top_spacer(layout, combo, top_offset_px=7)
+    return layout
 
 
 def set_translucent(widget: QWidget, align: Literal["left", "center", "right"] | None = None) -> None:
