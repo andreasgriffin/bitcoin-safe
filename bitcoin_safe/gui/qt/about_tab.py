@@ -273,7 +273,7 @@ class AboutTab(QWidget):
         layout.setSpacing(10)
 
         logo_label = QLabel(parent=self)
-        logo_label.setPixmap(QPixmap(get_icon_path("logo.png")))
+        logo_label.setPixmap(QPixmap(get_icon_path("logo-padded.png")))
         logo_label.setFixedSize(96, 96)
         logo_label.setScaledContents(True)
 
