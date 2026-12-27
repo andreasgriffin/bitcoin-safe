@@ -218,7 +218,10 @@ def test_quick_receive_copy_and_next_address(
         assert isinstance(group_box, ReceiveGroup)
         balances = {info.category: info.utxo_balance for info in qt_wallet.get_category_infos()}
         for group in quick_receive.group_boxes:
-            assert group.balance.text() == str(Satoshis(balances[group.category], qt_wallet.wallet.network))
+            amount = Satoshis(balances[group.category], qt_wallet.wallet.network)
+            assert group.balance.text() == amount.str_with_unit(
+                btc_symbol=qt_wallet.config.bitcoin_symbol.value
+            )
 
         titles = [qt_wallet.balance_label_title, qt_wallet.fiat_value_label_title, quick_receive.label_title]
         centers = [title.mapToGlobal(title.rect().center()).y() for title in titles]

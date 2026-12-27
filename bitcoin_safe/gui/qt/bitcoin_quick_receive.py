@@ -211,4 +211,5 @@ class BitcoinQuickReceive(
         utxos = self.wallet.get_category_python_txo_dict()
         for group in self.group_boxes:
             balance = python_utxo_balance(utxos.get(group.category, []))
-            group.balance.setText(str(Satoshis(balance, self.wallet.network)))
+            amount = Satoshis(balance, self.wallet.network)
+            group.balance.setText(amount.str_with_unit(btc_symbol=self.wallet.config.bitcoin_symbol.value))

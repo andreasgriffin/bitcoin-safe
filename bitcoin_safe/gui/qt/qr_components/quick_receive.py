@@ -50,7 +50,7 @@ from PyQt6.QtWidgets import (
 
 from bitcoin_safe.gui.qt.analyzer_indicator import ElidedLabel
 from bitcoin_safe.gui.qt.invisible_scroll_area import InvisibleScrollArea
-from bitcoin_safe.gui.qt.qr_components.square_buttons import FlatSquareButton
+from bitcoin_safe.gui.qt.qr_components.square_buttons import SMALL_ICON_SIZE, FlatSquareButton
 from bitcoin_safe.gui.qt.util import (
     category_color,
     create_category_circle,
@@ -133,9 +133,10 @@ class ReceiveGroup(QWidget):
         self.details_button = FlatSquareButton(svg_tools.get_QIcon("bi--info-circle.svg"), button_size, self)
         self.details_button.clicked.connect(partial(self.signal_address_details_requested.emit, self.address))
         actions_layout.addWidget(self.details_button)
-        for button in (self.force_new_button, self.copy_button):
-            button.setIconSize(QSize(20, 20))
-        self.details_button.setIconSize(QSize(16, 16))
+        # Compensate for SVG padding so all three glyphs match the standard copy icon.
+        self.force_new_button.setIconSize(QSize(24, 24))
+        self.copy_button.setIconSize(SMALL_ICON_SIZE)
+        self.details_button.setIconSize(QSize(14, 14))
         self.separator = QFrame(self)
         self.separator.setFixedHeight(1)
         # Keep the last row's padding even when its separator is hidden.
@@ -212,7 +213,7 @@ class QuickReceive(QWidget):
         header_layout.setContentsMargins(0, 0, 0, 0)
         header_layout.setSpacing(8)
         self.header_icon = QLabel(self)
-        self.header_icon.setFixedSize(20, 20)
+        self.header_icon.setFixedSize(SMALL_ICON_SIZE)
         header_layout.addWidget(self.header_icon)
         self.label_title = QLabel(title, self)
         font = self.label_title.font()
@@ -297,7 +298,7 @@ class QuickReceive(QWidget):
     def updateUi(self) -> None:
         set_pixmap_if_changed(
             self.header_icon,
-            svg_tools.get_QIcon("categories.svg").pixmap(QSize(20, 20), self.devicePixelRatioF()),
+            svg_tools.get_QIcon("categories.svg").pixmap(self.header_icon.size(), self.devicePixelRatioF()),
         )
         self.label_title.setText(translate("QuickReceive", "Categories"))
         self.manage_categories_button.setIcon(svg_tools.get_QIcon("bi--gear.svg"))
