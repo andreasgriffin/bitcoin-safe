@@ -284,18 +284,23 @@ def test_send_source_can_collapse_without_changing_selection(qtbot: QtBot) -> No
     assert button.isChecked()
     assert button.toolTip() == button.accessibleName() == "Hide Inputs"
 
+    # Hiding inputs for one draft should only temporarily override the user's choice.
+    for expanded in (True, False):
+        button.setChecked(expanded)
+        creator.set_ui(TxUiInfos())
+        assert creator.column_inputs.isVisible() == expanded
+        creator.set_ui(TxUiInfos(hide_entire_input_column=True))
+        assert button.isHidden()
+        assert creator.source_selection.isHidden()
+        assert creator.column_inputs.isHidden()
+        creator.set_ui(TxUiInfos())
+        assert button.isVisible()
+        assert creator.source_selection.isVisible()
+        assert button.isChecked() == expanded
+        assert creator.column_inputs.isVisible() == expanded
+
     button.click()
-    creator.set_ui(TxUiInfos())
-    assert creator.column_inputs.isHidden()
-    assert not button.isHidden()
-    creator.set_ui(TxUiInfos(hide_entire_input_column=True))
-    assert button.isHidden()
-    assert creator.column_inputs.isHidden()
-    creator.set_ui(TxUiInfos())
-    assert not button.isHidden()
-    assert creator.column_inputs.isHidden()
-    button.click()
-    assert not creator.column_inputs.isHidden()
+    assert creator.column_inputs.isVisible()
     creator.button_clear.click()
     assert creator.column_inputs.isHidden()
     assert button.isVisible()
@@ -381,13 +386,17 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
     original_width = combo.sizeHint().width()
     assert selection.sizeHint().width() == original_width
     longest = "Long-term travel savings"
-    categories.append(CategoryInfo(longest, 0, 0, 0, 0, 0))
+    categories.insert(0, CategoryInfo(longest, 0, 0, 0, 0, 0))
     category_list.force_full_ui_creation()
     assert combo.count() == 3
     assert not combo.itemIcon(combo.findText(longest)).isNull()
     assert combo.sizeHint().width() > original_width
-    categories.pop()
+    assert selection.categories() == ["Spending"]
+    assert combo.currentText() == "Spending"
+    categories.pop(0)
     category_list.force_full_ui_creation()
+    assert selection.categories() == ["Spending"]
+    assert combo.currentText() == "Spending"
     assert combo.sizeHint().width() == original_width
     categories.reverse()
     category_list.force_full_ui_creation()

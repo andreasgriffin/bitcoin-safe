@@ -247,8 +247,9 @@ def test_category_click_filters_saved_local_utxos(
         qtbot.waitUntil(creator.button_toggle_source.isVisible)
         creator.button_toggle_source.click()
         qtbot.waitUntil(creator.column_inputs.isVisible)
-        creator.set_ui(TxUiInfos(inputs={op: TxInputInfo(txos[str(op)]) for op in points}))
-        creator.column_inputs.checkBox_manual_coin_select.setChecked(True)
+        draft = TxUiInfos(inputs={op: TxInputInfo(txos[str(op)]) for op in points}, hide_UTXO_selection=False)
+        creator.set_ui(draft, selected_outpoints=set(points))
+        assert creator.selected_outpoints == set(points)
         creator.category_list.force_full_ui_creation()
         category_view = creator.category_list
         viewport = category_view.viewport()
@@ -304,6 +305,8 @@ def test_category_click_filters_saved_local_utxos(
 
         click_category("Savings")
         wait_for_filter({"Savings"})
+        assert points[0] in creator.utxo_list.txout_dict
+        assert points[0] not in creator.utxo_list.removable_outpoints
         default_row = creator.utxo_list.find_row_by_key(points[0])
         assert default_row is not None
         assert not is_visible(points[0]), (
@@ -317,6 +320,7 @@ def test_category_click_filters_saved_local_utxos(
         creator.refresh_inputs()
         assert not is_visible(points[0])
         assert is_visible(points[1])
+        assert creator.selected_outpoints == set(points)
 
         click_category(default_category)
         wait_for_filter({default_category})
@@ -410,7 +414,15 @@ def test_spent_selection_stays_visible_and_can_be_deselected(
             creator.create_tx()
         assert any("unavailable" in message for message in messages)
 
+        # The normal spendable row follows the filter. The unavailable selection
+        # must remain accessible so the user can remove it.
+        assert first not in creator.utxo_list.txout_dict
+        assert spent not in creator.utxo_list.removable_outpoints
         creator.utxo_list.set_filter_categories({"a different category"})
+        first_row = creator.utxo_list.find_row_by_key(first)
+        assert first_row is not None
+        first_index = creator.utxo_list.proxy.mapFromSource(model.index(first_row, UTXOList.Columns.OUTPOINT))
+        assert creator.utxo_list.isRowHidden(first_index.row(), first_index.parent())
         proxy_index = creator.utxo_list.proxy.mapFromSource(model.index(row, UTXOList.Columns.OUTPOINT))
         assert not creator.utxo_list.isRowHidden(proxy_index.row(), proxy_index.parent())
         creator.category_list.update_content()
@@ -1183,9 +1195,14 @@ def test_import_unconfirmed_payment_from_another_wallet(
             creator.utxo_list._source_model.index(row, UTXOList.Columns.OUTPOINT)
         )
         assert not creator.utxo_list.isRowHidden(index.row(), index.parent())
+        assert point in creator.utxo_list.removable_outpoints
+        creator.set_selected_outpoints({point})
         creator.utxo_list.set_filter_categories({"another category"})
+        assert point in creator.selected_outpoints
         assert not creator.utxo_list.isRowHidden(index.row(), index.parent())
         creator.utxo_list.set_filter_categories(None)
+
+        creator.clear_utxo_list_selection()
 
         # The receiving wallet spends the unconfirmed payment and gets unconfirmed change.
         child_psbt = (
