@@ -137,13 +137,18 @@ class SourceSelection(QStackedWidget):
         self.combo = QComboBox()
         configure_combobox_popup(self.combo)
         self.combo.setModel(category_list.proxy)
-        self.combo.setModelColumn(category_list.key_column)
+        # The popup ignores the column until the hidden category table builds its headers.
+        self._sync_column()
+        category_list.proxy.columnsInserted.connect(self._sync_column)
         self.combo.textActivated.connect(category_list.select_row_by_clipboard)
         self.summary = QLabel()
         self.addWidget(self.combo)
         self.addWidget(self.summary)
         button.description_changed.connect(self.refresh)
         self.refresh()
+
+    def _sync_column(self) -> None:
+        self.combo.setModelColumn(self.button.category_list.key_column)
 
     def refresh(self) -> None:
         categories = self.button.categories()

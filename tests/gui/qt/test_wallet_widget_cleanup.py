@@ -349,7 +349,16 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
     manual_coin_select.setChecked(False)
     assert button.accessibleName() == button.tr("Show Inputs")
     assert selection.currentWidget() is selection.combo
-    selection.combo.textActivated.emit("Spending")
+    selection.show()
+    combo = selection.combo
+    category_list.select_row_by_clipboard("Savings")
+    assert combo.currentText() == "Savings"
+    combo.showPopup()
+    view = combo.view()
+    qtbot.waitUntil(view.isVisible)
+    index = category_list.proxy.index(combo.findText("Spending"), category_list.key_column)
+    assert view.viewport().rect().contains(view.visualRect(index).center())
+    qtbot.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=view.visualRect(index).center())
     assert button.categories() == ["Spending"]
     assert selection.combo.currentText() == "Spending"
 
