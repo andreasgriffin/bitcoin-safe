@@ -305,7 +305,21 @@ def test_wallet_tabs_retheme_on_palette_change(
                 0
             ].recipient_widget
 
-        descriptor_edit = qt_wallet.wallet_descriptor_ui.edit_descriptor.edit.input_field
+        descriptor = qt_wallet.wallet_descriptor_ui.edit_descriptor
+        descriptor_edit = descriptor.edit.input_field
+
+        def toolbar_icons() -> dict[str, QImage]:
+            return {
+                name: button.icon().pixmap(24, 24).toImage()
+                for name, button in (
+                    ("Create new address", qt_wallet.address_list_with_toolbar.button_create_address),
+                    ("Import", descriptor.import_button),
+                    ("Export", descriptor.export_button),
+                    ("Recovery Sheet", descriptor.pdf_button),
+                    ("Register", descriptor.register_button),
+                )
+            }
+
         tab_nodes = {
             "history": qt_wallet.hist_node,
             "addresses": qt_wallet.address_node,
@@ -320,6 +334,7 @@ def test_wallet_tabs_retheme_on_palette_change(
             qtbot.wait(50)
 
             light_images: dict[str, QImage] = {}
+            light_icons = toolbar_icons()
             light_descriptor_base = descriptor_edit.palette().color(QPalette.ColorRole.Base).name()
             qt_wallet.send_node.select()
             qtbot.wait(50)
@@ -382,6 +397,7 @@ def test_wallet_tabs_retheme_on_palette_change(
             dark_settings_path = shutter.save_screenshot(main_window.settings, qtbot, shutter.name)
             dark_settings_image = QImage(str(dark_settings_path))
 
+            dark_icons = toolbar_icons()
             dark_descriptor_base = descriptor_edit.palette().color(QPalette.ColorRole.Base).name()
             dark_recipient_widget = current_recipient_widget()
             dark_label_base = (
@@ -406,6 +422,8 @@ def test_wallet_tabs_retheme_on_palette_change(
             assert _images_differ(light_images[name], dark_images[name]), name
 
         assert _images_differ(light_settings_image, dark_settings_image)
+        for name, icon in light_icons.items():
+            assert _images_differ(icon, dark_icons[name]), name
         assert dark_descriptor_base != light_descriptor_base
         assert dark_label_base != light_label_base
         assert dark_category_base != light_category_base

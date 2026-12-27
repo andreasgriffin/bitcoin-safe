@@ -1118,7 +1118,6 @@ class AddressListWithToolbar(TreeViewWithToolbar):
             self.used_button.addItem(addr_usage_state.ui_text(), addr_usage_state)
 
         self.button_create_address = QPushButton()
-        self.button_create_address.setIcon(svg_tools.get_QIcon("bi--plus-lg-padded.svg"))
         self.button_create_address.clicked.connect(self.on_create_address)
         self.button_create_address_label = QLabel()
 
@@ -1212,8 +1211,10 @@ class AddressListWithToolbar(TreeViewWithToolbar):
             if isinstance(sub, (ExportLabelMenu, ImportLabelMenu, LabelSnapshotMenu)):
                 sub.updateUi()
 
+        self.button_create_address.setIcon(svg_tools.get_QIcon("bi--plus-lg-padded.svg"))
         self.button_create_address.setText(self.tr("Create new address"))
         self.button_create_address_label.setText(self.tr("for"))
+        self.action_manage_categories.setIcon(svg_tools.get_QIcon("categories-padded.svg"))
         self.action_manage_categories.setText(self.tr("Manage Categories"))
         if self.snapshot_menu:
             self.snapshot_menu.updateUi()
@@ -1258,10 +1259,7 @@ class AddressListWithToolbar(TreeViewWithToolbar):
         self.balance_label.setFont(font)
 
         self.menu.addSeparator()
-        self.action_manage_categories = self.menu.add_action(
-            "",
-            icon=svg_tools.get_QIcon("categories-padded.svg"),
-        )
+        self.action_manage_categories = self.menu.add_action()
 
         self.menu.addSeparator()
         self._menu_import_export = self.address_list.recreate_export_import_menu(self.menu)
