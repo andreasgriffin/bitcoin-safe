@@ -356,11 +356,16 @@ def test_collapsed_source_shows_selected_categories(qtbot: QtBot) -> None:
     combo.showPopup()
     view = combo.view()
     qtbot.waitUntil(view.isVisible)
-    index = category_list.proxy.index(combo.findText("Spending"), category_list.key_column)
+    assert combo.count() == 2
+    index = view.model().index(combo.findText("Spending"), 0)
     assert view.viewport().rect().contains(view.visualRect(index).center())
     qtbot.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=view.visualRect(index).center())
     assert button.categories() == ["Spending"]
     assert selection.combo.currentText() == "Spending"
+    categories.append(CategoryInfo("Travel", 0, 0, 0, 0, 0))
+    category_list.force_full_ui_creation()
+    assert combo.count() == 3
+    assert not combo.itemIcon(combo.findText("Travel")).isNull()
 
     button.close()
     category_list.close()
