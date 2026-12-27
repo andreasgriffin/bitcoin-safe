@@ -124,7 +124,8 @@ def test_notification_bar_reapplies_base_background_on_palette_change(qtbot: QtB
     assert dark_name == adjust_brightness(base_color, -0.4).name()
 
 
-def test_optional_button_icon_follows_theme_when_hidden_and_visible(qtbot: QtBot) -> None:
+@pytest.mark.parametrize("close_button", [False, True], ids=["optional", "close"])
+def test_button_icon_follows_theme_when_hidden_and_visible(qtbot: QtBot, close_button: bool) -> None:
     app = QApplication.instance()
     assert app is not None
     original_palette = QPalette(app.palette())
@@ -140,7 +141,8 @@ def test_optional_button_icon_follows_theme_when_hidden_and_visible(qtbot: QtBot
             palette.setColor(role, QColor(text))
         app.setPalette(palette)
         qtbot.wait(10)
-        image = bar.optionalButton.icon().pixmap(QSize(24, 24)).toImage()
+        button = bar.closeButton if close_button else bar.optionalButton
+        image = button.icon().pixmap(QSize(24, 24)).toImage()
         colors = [
             image.pixelColor(x, y)
             for x in range(image.width())
