@@ -82,35 +82,30 @@ class ReceiveGroup(QWidget):
         super().__init__(parent)
         self.address_info = address_info
         self.row_layout = QGridLayout(self)
-        self.row_layout.setContentsMargins(0, 8, 0, 0)
-        self.row_layout.setHorizontalSpacing(6)
-        self.row_layout.setVerticalSpacing(8)
-        self.row_layout.setColumnStretch(0, 1)
-        identity = QWidget(self)
-        identity_layout = QHBoxLayout(identity)
-        identity_layout.setContentsMargins(0, 0, 0, 0)
-        identity_layout.setSpacing(CATEGORY_TEXT_SPACING)
-        self.row_layout.addWidget(identity, 0, 0)
-
+        self.row_layout.setContentsMargins(0, 4, 0, 0)
+        self.row_layout.setHorizontalSpacing(CATEGORY_TEXT_SPACING)
+        self.row_layout.setVerticalSpacing(4)
+        self.row_layout.setColumnStretch(1, 1)
         self.category_icon = QLabel(self)
         self.category_icon.setFixedSize(CATEGORY_ICON_SIZE, CATEGORY_ICON_SIZE)
-        identity_layout.addWidget(self.category_icon)
-
-        text_layout = QVBoxLayout()
-        text_layout.setSpacing(2)
+        self.row_layout.addWidget(self.category_icon, 0, 0)
+        heading = QHBoxLayout()
+        heading.setSpacing(CATEGORY_TEXT_SPACING)
+        self.row_layout.addLayout(heading, 0, 1, 1, 2)
         self.title = ElidedLabel()
         self.title.setText(category)
         self.title.setToolTip(category)
         font = self.title.font()
         font.setBold(True)
         self.title.setFont(font)
-        text_layout.addWidget(self.title)
+        heading.addWidget(self.title, 1)
+        self.balance = QLabel(self)
+        heading.addWidget(self.balance)
 
         self.label = ElidedLabel(elide_mode=Qt.TextElideMode.ElideMiddle)
         self.label.setText(address_info.address)
         self.label.setToolTip(address_info.address)
-        text_layout.addWidget(self.label)
-        identity_layout.addLayout(text_layout, 1)
+        self.row_layout.addWidget(self.label, 1, 1)
 
         for target in (self.category_icon, self.title):
             target.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -122,7 +117,7 @@ class ReceiveGroup(QWidget):
         actions_layout = QHBoxLayout(self.actions_widget)
         actions_layout.setContentsMargins(0, 0, 0, 0)
         actions_layout.setSpacing(6)
-        self.row_layout.addWidget(self.actions_widget, 0, 1)
+        self.row_layout.addWidget(self.actions_widget, 1, 2)
         self._stacked_actions = False
         button_size = QSize(28, 28)
         self.force_new_button = FlatSquareButton(svg_tools.get_QIcon("reset-update.svg"), button_size, self)
@@ -148,7 +143,7 @@ class ReceiveGroup(QWidget):
         separator_policy.setRetainSizeWhenHidden(True)
         self.separator.setSizePolicy(separator_policy)
         self.separator.hide()
-        self.row_layout.addWidget(self.separator, 2, 0, 1, 2)
+        self.row_layout.addWidget(self.separator, 3, 0, 1, 3)
         self.updateUi()
 
     def resizeEvent(self, a0: QResizeEvent | None) -> None:
@@ -159,16 +154,18 @@ class ReceiveGroup(QWidget):
             self.category_icon.width()
             + self.label.fontMetrics().horizontalAdvance(preview)
             + self.actions_widget.sizeHint().width()
-            + 12
+            + 2 * self.row_layout.horizontalSpacing()
         )
         stacked = self.width() < required_width
         if stacked != self._stacked_actions:
             self._stacked_actions = stacked
             self.row_layout.removeWidget(self.actions_widget)
             if stacked:
-                self.row_layout.addWidget(self.actions_widget, 1, 0, alignment=Qt.AlignmentFlag.AlignRight)
+                self.row_layout.addWidget(
+                    self.actions_widget, 2, 0, 1, 3, alignment=Qt.AlignmentFlag.AlignRight
+                )
             else:
-                self.row_layout.addWidget(self.actions_widget, 0, 1)
+                self.row_layout.addWidget(self.actions_widget, 1, 2)
 
     @property
     def address(self) -> str:
@@ -209,10 +206,10 @@ class QuickReceive(QWidget):
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.MinimumExpanding)
 
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(12, 10, 12, 10)
+        main_layout.setContentsMargins(12, 0, 12, 10)
         main_layout.setSpacing(4)
         header_layout = QHBoxLayout()
-        header_layout.setContentsMargins(0, 12, 0, 12)
+        header_layout.setContentsMargins(0, 0, 0, 0)
         header_layout.setSpacing(8)
         self.header_icon = QLabel(self)
         self.header_icon.setFixedSize(20, 20)
@@ -300,11 +297,9 @@ class QuickReceive(QWidget):
     def updateUi(self) -> None:
         set_pixmap_if_changed(
             self.header_icon,
-            svg_tools.get_QIcon("ic--baseline-call-received.svg").pixmap(
-                QSize(20, 20), self.devicePixelRatioF()
-            ),
+            svg_tools.get_QIcon("categories.svg").pixmap(QSize(20, 20), self.devicePixelRatioF()),
         )
-        self.label_title.setText(translate("QuickReceive", "Quick Receive"))
+        self.label_title.setText(translate("QuickReceive", "Categories"))
         self.manage_categories_button.setIcon(svg_tools.get_QIcon("bi--gear.svg"))
         self.manage_categories_button.setToolTip(translate("QuickReceive", "Manage Categories"))
         self.add_category_action.setText(translate("category", "Add Category"))

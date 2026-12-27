@@ -38,6 +38,7 @@ from pathlib import Path
 
 import bdkpython as bdk
 import pytest
+from bitcoin_safe_lib.gui.qt.satoshis import Satoshis
 from PyQt6.QtCore import QEvent, QPoint
 from PyQt6.QtGui import QContextMenuEvent, QPalette
 from PyQt6.QtTest import QTest
@@ -114,10 +115,10 @@ def test_quick_receive_category_menu_and_rows(qtbot: QtBot) -> None:
         assert separator_top - content_bottom == next_content_top - separator_top - first.separator.height()
         assert first.height() == second.height()
 
-    qtbot.waitUntil(lambda: groups[0].actions_widget.y() > groups[0].title.mapTo(groups[0], QPoint()).y())
+    qtbot.waitUntil(lambda: groups[0].actions_widget.y() > groups[0].label.mapTo(groups[0], QPoint()).y())
     assert_equal_row_padding()
     widget.resize(460, 200)
-    qtbot.waitUntil(lambda: groups[0].actions_widget.y() < groups[0].label.mapTo(groups[0], QPoint()).y())
+    qtbot.waitUntil(lambda: groups[0].actions_widget.y() == groups[0].label.y())
     assert_equal_row_padding()
     assert groups[0].separator.isVisible()
     assert not groups[1].separator.isVisible()
@@ -215,6 +216,13 @@ def test_quick_receive_copy_and_next_address(
 
         group_box = quick_receive.group_boxes[0]
         assert isinstance(group_box, ReceiveGroup)
+        balances = {info.category: info.utxo_balance for info in qt_wallet.get_category_infos()}
+        for group in quick_receive.group_boxes:
+            assert group.balance.text() == str(Satoshis(balances[group.category], qt_wallet.wallet.network))
+
+        titles = [qt_wallet.balance_label_title, qt_wallet.fiat_value_label_title, quick_receive.label_title]
+        centers = [title.mapToGlobal(title.rect().center()).y() for title in titles]
+        assert max(centers) - min(centers) <= 1
 
         shutter.save(main_window)
 

@@ -1819,7 +1819,7 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
             {
                 Qt.Edge.RightEdge: 5,
                 Qt.Edge.BottomEdge: 5,
-                Qt.Edge.TopEdge: 5,
+                Qt.Edge.TopEdge: 0,
             },
         )
 
@@ -1850,13 +1850,16 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         self.fiat_value_label.setFont(font)
         self.balance_label.setFont(font)
         label_layout = QGridLayout(balance_group)
+        label_layout.setContentsMargins(0, 0, 0, 0)
+        label_layout.setRowMinimumHeight(0, self.quick_receive.manage_categories_button.height())
+        label_layout.setVerticalSpacing(4)
         label_layout.addWidget(self.balance_label_title, 0, 0, alignment=Qt.AlignmentFlag.AlignCenter)
         label_layout.addWidget(self.balance_label, 1, 0, alignment=Qt.AlignmentFlag.AlignCenter)
         label_layout.addWidget(self.fiat_value_label_title, 0, 1, alignment=Qt.AlignmentFlag.AlignCenter)
         label_layout.addWidget(self.fiat_value_label, 1, 1, alignment=Qt.AlignmentFlag.AlignCenter)
 
         chart_container_layout.addWidget(balance_group)
-        chart_container_layout.addWidget(wallet_balance_chart)
+        chart_container_layout.addWidget(wallet_balance_chart, 1)
         top_widget_layout.addWidget(chart_container, stretch=3)
         top_widget_layout.addWidget(self.quick_receive, stretch=2)
 
