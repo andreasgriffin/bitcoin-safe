@@ -67,9 +67,9 @@ from bitcoin_safe.gui.qt.register_multisig import RegisterMultisigInteractionWid
 from bitcoin_safe.gui.qt.util import (
     Message,
     MessageType,
-    ThemeChangeListener,
     center_on_screen,
     do_copy,
+    palette_changed,
     svg_tools,
 )
 from bitcoin_safe.gui.qt.wrappers import Menu
@@ -205,7 +205,7 @@ class DescriptorEdit(QWidget):
             cast(SignalProtocol[[]], self.edit.input_field.textChanged), self.on_input_field_textChanged
         )
 
-        ThemeChangeListener(self).changed.connect(self._refresh_icons)
+        palette_changed().connect(self._refresh_icons)
         self._refresh_icons()
 
     def _refresh_icons(self) -> None:

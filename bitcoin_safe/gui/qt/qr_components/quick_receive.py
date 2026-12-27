@@ -52,11 +52,11 @@ from bitcoin_safe.gui.qt.analyzer_indicator import ElidedLabel
 from bitcoin_safe.gui.qt.invisible_scroll_area import InvisibleScrollArea
 from bitcoin_safe.gui.qt.qr_components.square_buttons import SMALL_ICON_SIZE, FlatSquareButton
 from bitcoin_safe.gui.qt.util import (
-    ThemeChangeListener,
     category_color,
     create_category_circle,
     do_copy,
     get_neutral_surface_colors,
+    palette_changed,
     set_margins,
     set_pixmap_if_changed,
     svg_tools,
@@ -249,7 +249,7 @@ class QuickReceive(QWidget):
         category_layout.addWidget(self.scroll_area)
         main_layout.addWidget(self.category_frame, 1)
         self.group_boxes: list[ReceiveGroup] = []
-        ThemeChangeListener(self).changed.connect(self.updateUi)
+        palette_changed().connect(self.updateUi)
         self.updateUi()
 
     def show_category_menu_below_button(self) -> None:
