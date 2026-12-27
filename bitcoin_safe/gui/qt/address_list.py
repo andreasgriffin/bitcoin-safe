@@ -1256,6 +1256,7 @@ class AddressListWithToolbar(TreeViewWithToolbar):
         self.menu.addSeparator()
         self.action_manage_categories = self.menu.add_action(
             "",
+            icon=svg_tools.get_QIcon("categories.svg"),
         )
 
         self.menu.addSeparator()

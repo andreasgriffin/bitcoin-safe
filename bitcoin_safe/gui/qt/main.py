@@ -1090,6 +1090,7 @@ class MainWindow(UnlockableMainWindow):
         self.menu_action_category_manager = self.menu_edit.add_action(
             "",
             self.open_category_manager,
+            icon=svg_tools.get_QIcon("categories.svg"),
         )
 
         self.menu_edit.addSeparator()

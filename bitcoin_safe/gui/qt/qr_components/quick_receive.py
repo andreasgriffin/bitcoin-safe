@@ -306,7 +306,7 @@ class QuickReceive(QWidget):
         self.add_category_action.setText(translate("category", "Add Category"))
         self.add_category_action.setIcon(svg_tools.get_QIcon("bi--plus-lg.svg"))
         self.manage_categories_action.setText(translate("QuickReceive", "Manage Categories"))
-        self.manage_categories_action.setIcon(svg_tools.get_QIcon("bi--gear.svg", size=(12, 12)))
+        self.manage_categories_action.setIcon(svg_tools.get_QIcon("categories.svg", size=(12, 12)))
         for group_box in self.group_boxes:
             group_box.updateUi()
 
