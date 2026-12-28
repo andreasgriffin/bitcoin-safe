@@ -33,6 +33,7 @@ from pathlib import Path
 import bdkpython as bdk
 import cv2
 import pytest
+from bitcoin_safe_lib.gui.qt.satoshis import format_number
 from PIL import Image
 from PyQt6.QtCore import QLocale, QSize, QTranslator
 from PyQt6.QtPdf import QPdfDocument
@@ -93,7 +94,11 @@ def test_pdf_exports_preserve_content_and_glyphs(tmp_path: Path, language: str, 
         expected = ["abcdef123456", "0123456789abcdef" * 5, "Gift & savings <family>", "Payment <test>"]
     elif kind == "statement":
         pdf = create_pdf_statement(sample, language)
-        expected = [str(sample.multipath_descriptor), "0.00125000", "Gift & savings <family>"]
+        expected = [
+            str(sample.multipath_descriptor),
+            format_number(125_000, include_decimal_spaces=False),
+            "Gift & savings <family>",
+        ]
     elif kind == "recovery":
         pdf = BitcoinWalletRecoveryPDF(language)
         pdf.create_pdf(
