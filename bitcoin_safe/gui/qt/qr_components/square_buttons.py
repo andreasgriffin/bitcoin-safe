@@ -32,10 +32,10 @@ from __future__ import annotations
 import logging
 
 from PyQt6.QtCore import QEvent, QSize, Qt
-from PyQt6.QtGui import QEnterEvent, QIcon, QPalette
+from PyQt6.QtGui import QEnterEvent, QIcon
 from PyQt6.QtWidgets import QPushButton, QWidget
 
-from bitcoin_safe.gui.qt.util import set_translucent, svg_tools, to_color_name
+from bitcoin_safe.gui.qt.util import palette_changed, set_translucent, svg_tools
 
 logger = logging.getLogger(__name__)
 SMALL_ICON_SIZE = QSize(16, 16)
@@ -89,15 +89,9 @@ class FlatSquareButton(QPushButton):
 
 
 class CloseButton(FlatSquareButton):
-    def __init__(self, size=SMALL_ICON_SIZE, parent: QWidget | None = None) -> None:
-        """Initialize instance."""
-        default_icon = svg_tools.get_QIcon(
-            "close.svg",
-            auto_theme=False,
-            replace_tuples=(("#FE1D01", to_color_name(QPalette.ColorRole.Dark)),),
-        )
-        hover_icon = svg_tools.get_QIcon(
-            "close.svg",
-            auto_theme=False,
-        )
-        super().__init__(qicon=default_icon, size=size, parent=parent, hover_icon=hover_icon)
+    def __init__(self, size: QSize = SMALL_ICON_SIZE, parent: QWidget | None = None) -> None:
+        super().__init__(svg_tools.get_QIcon("close-padded.svg"), size=size, parent=parent)
+        palette_changed().connect(self._refresh_icon)
+
+    def _refresh_icon(self) -> None:
+        self.setIcon(svg_tools.get_QIcon("close-padded.svg"))

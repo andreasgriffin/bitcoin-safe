@@ -90,7 +90,7 @@ def test_square_button_re_renders_theme_icon_on_palette_change(qtbot: QtBot) -> 
     original_palette = QPalette(app.palette())
 
     parent = QWidget()
-    button = SquareButton("bi--copy.svg", parent)
+    button = SquareButton("bi--copy-padded.svg", parent)
     qtbot.addWidget(parent)
     button.show()
     qtbot.waitExposed(button)
@@ -289,6 +289,28 @@ def test_button_edit_set_read_only(button_edit: ButtonEdit) -> None:
     assert button_edit.input_field.isReadOnly()
     button_edit.setReadOnly(False)
     assert not button_edit.input_field.isReadOnly()
+
+
+def test_copy_confirmation(button_edit: ButtonEdit, qtbot: QtBot) -> None:
+    button_edit.setText("Example")
+    button = button_edit.add_copy_button()
+    original = button.icon().pixmap(16, 16).toImage()
+    button.click()
+    clipboard = QApplication.clipboard()
+    assert clipboard and clipboard.text() == "Example"
+    assert button.icon().pixmap(16, 16).toImage() != original
+    button.click()
+    qtbot.waitUntil(lambda: button.icon().pixmap(16, 16).toImage() == original, timeout=3000)
+
+
+def test_failed_copy_keeps_icon(button_edit: ButtonEdit) -> None:
+    button_edit.setText("Example")
+    button = button_edit.add_copy_button()
+    original = button.icon().cacheKey()
+    with patch("bitcoin_safe.gui.qt.util.QApplication.clipboard") as clipboard:
+        clipboard.return_value.text.return_value = "Unchanged"
+        button.click()
+    assert button.icon().cacheKey() == original
 
 
 def test_button_edit_update_ui(button_edit: ButtonEdit) -> None:

@@ -85,6 +85,7 @@ from bitcoin_safe.plugin_framework.plugin_bundle import (
     normalize_static_plugin_bundle,
 )
 from bitcoin_safe.plugin_framework.plugin_client import PluginClient
+from bitcoin_safe.plugin_framework.plugin_display import PLUGINS_ICON_NAME
 from bitcoin_safe.plugin_framework.plugin_identity import PluginSource as PluginClientSource
 from bitcoin_safe.plugin_framework.plugin_list_widget import (
     BasePluginWidget,
@@ -163,7 +164,7 @@ class PluginManagerWidget(QWidget):
         self.node = SidebarNode[object](
             data=self,
             widget=self,
-            icon="bi--gear.svg",
+            icon=PLUGINS_ICON_NAME,
             title="",
         )
         self.updateUi()

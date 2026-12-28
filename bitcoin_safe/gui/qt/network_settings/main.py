@@ -410,7 +410,7 @@ class NetworkSettingsUI(QWidget):
             suggestions={network: list(get_mempool_url(network).values()) for network in bdk.Network},
         )
         self.button_mempool = QPushButton(self)
-        self.button_mempool.setIcon(svg_tools.get_QIcon("lucide--external-link.svg"))
+        self.button_mempool.setIcon(svg_tools.get_QIcon("lucide--external-link-padded.svg"))
         self.button_mempool.clicked.connect(self.on_button_mempool_clicked)
         self.groupbox_blockexplorer_layout.addWidget(self.mempool_icon_label_help)
         self.groupbox_blockexplorer_layout.addWidget(self.edit_mempool_url)
@@ -431,7 +431,7 @@ class NetworkSettingsUI(QWidget):
         self.peer_selection_mode_label = IconLabel()
         self.peer_selection_mode_label.textLabel.setVisible(False)
         self.peer_selection_mode_label.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
-        self.peer_configured_peers_button = SquareButton(svg_tools.get_QIcon("pen.svg"), parent=self)
+        self.peer_configured_peers_button = SquareButton(svg_tools.get_QIcon("pen-padded.svg"), parent=self)
         self.peer_configured_peers_button.clicked.connect(self.on_edit_configured_peers)
         self.peer_configured_peers_button.setToolTip(self.tr("Edit configured peers"))
         self.configured_peers_data: Peers = Peers()
@@ -471,7 +471,7 @@ class NetworkSettingsUI(QWidget):
         self.p2p_listener_icon_label_help.textLabel.setVisible(False)
         self.p2p_listener_icon_label_help.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.p2p_listener_refresh_button = SquareButton(
-            svg_tools.get_QIcon("bi--arrow-clockwise.svg"), parent=self
+            svg_tools.get_QIcon("bi--arrow-clockwise-padded.svg"), parent=self
         )
         if IS_PRODUCTION:
             self.p2p_listener_refresh_button.setVisible(False)
@@ -502,7 +502,7 @@ class NetworkSettingsUI(QWidget):
         self._layout.addWidget(self.groupbox_proxy)
         self.proxy_warning_label = NotificationBar("")
         self.proxy_warning_label.set_background_base_color(QColor("#FFDF00"))
-        self.proxy_warning_label.set_icon("warning.svg")
+        self.proxy_warning_label.set_icon("warning-padded.svg")
         self._layout.addWidget(self.proxy_warning_label)
 
         # Create buttons and layout

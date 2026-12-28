@@ -218,7 +218,7 @@ class DemoPaidPluginClient(PaidPluginClient):
             config=config,
             fx=fx,
             loop_in_thread=loop_in_thread,
-            icon=svg_tools.get_QIcon("stars4.svg"),
+            icon=svg_tools.get_QIcon("stars4-padded.svg"),
             enabled=enabled,
             subscription_managers=subscription_managers,
             selected_subscription_key=selected_subscription_key,

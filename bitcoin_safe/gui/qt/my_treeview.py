@@ -856,7 +856,7 @@ class MyTreeView[T](QTreeView, BaseSaveableClass):
                 self.copyRowsToClipboardAsCSV,
                 [item.data(MySortModel.role_drag_key) for item in selected_items if item],
             ),
-            icon=svg_tools.get_QIcon("bi--filetype-csv.svg"),
+            icon=svg_tools.get_QIcon("bi--filetype-csv-padded.svg"),
         )
 
         # run_hook('receive_menu', menu, addrs, self.wallet)
@@ -868,7 +868,7 @@ class MyTreeView[T](QTreeView, BaseSaveableClass):
     def add_copy_menu(self, menu: Menu, source_idx: QModelIndex, include_columns_even_if_hidden=None) -> Menu:
         """Add copy menu."""
         copy_menu = menu.add_menu(self.tr("Copy"))
-        copy_menu.setIcon(svg_tools.get_QIcon("bi--copy.svg"))
+        copy_menu.setIcon(svg_tools.get_QIcon("bi--copy-padded.svg"))
 
         for column in self.Columns:
             if self.isColumnHidden(column) and (
@@ -1709,7 +1709,7 @@ class TreeViewWithToolbar(SearchableTab, BaseSaveableClass):
         """Create toolbar with menu."""
         self.menu = MyMenu(self.config)
         self.action_export_as_csv = self.menu.add_action(
-            "", self._searchable_list_export_as_csv, icon=svg_tools.get_QIcon("bi--filetype-csv.svg")
+            "", self._searchable_list_export_as_csv, icon=svg_tools.get_QIcon("bi--filetype-csv-padded.svg")
         )
         self.menu_hiddden_columns = self.menu.add_menu(
             "",
@@ -1782,7 +1782,7 @@ class TreeViewWithToolbar(SearchableTab, BaseSaveableClass):
         self.search_edit.setPlaceholderText(translate("mytreeview", "Type to filter"))
         self.action_export_as_csv.setText(translate("mytreeview", "Export as CSV"))
         self.menu_hiddden_columns.setTitle(translate("mytreeview", "Visible columns"))
-        self.toolbar_button.setIcon(svg_tools.get_QIcon("bi--gear.svg"))
+        self.toolbar_button.setIcon(svg_tools.get_QIcon("bi--three-dots-vertical-padded.svg"))
         self.fill_menu_hiddden_columns()
 
     def changeEvent(self, a0: QEvent | None) -> None:

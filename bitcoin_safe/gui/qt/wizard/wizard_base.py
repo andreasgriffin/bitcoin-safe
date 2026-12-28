@@ -79,7 +79,7 @@ class WizardBase(QWidget):
             title=self.tr("Wizard"),
             data=self,
             widget=self,
-            icon="stars4.svg",
+            icon="stars4-padded.svg",
             parent=self,
         )
 

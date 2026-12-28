@@ -67,7 +67,7 @@ from typing import Any, cast
 from bitcoin_safe_lib.bitcoin_data.data import Data
 from bitcoin_safe_lib.gui.qt.satoshis import Satoshis
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTracker
-from bitcoin_safe_lib.gui.qt.spinning_button import SpinningButton
+from bitcoin_safe_lib.gui.qt.spinning_button import DEFAULT_SPINNER_SVG, SpinningButton
 from bitcoin_safe_lib.gui.qt.util import confirmation_wait_formatted
 from bitcoin_safe_lib.storage import BaseSaveableClass
 from bitcoin_safe_lib.util import fast_version, time_logger
@@ -81,7 +81,7 @@ from bitcoin_safe.config import UserConfig
 from bitcoin_safe.constants import LOCAL_TX_LAST_SEEN, MIN_RELAY_FEE
 from bitcoin_safe.fx import FX
 from bitcoin_safe.gui.qt.tx_tools import TxTools
-from bitcoin_safe.gui.qt.util import datetime_to_timestamp, svg_tools
+from bitcoin_safe.gui.qt.util import consume_theme_state, datetime_to_timestamp, svg_tools
 from bitcoin_safe.gui.qt.wrappers import Menu
 from bitcoin_safe.mempool_manager import MempoolManager
 from bitcoin_safe.psbt_util import FeeInfo
@@ -740,7 +740,7 @@ class HistList(MyTreeView[str]):
                 menu.add_action(
                     self.tr("View on block explorer"),
                     partial(webopen, addr_URL),
-                    icon=svg_tools.get_QIcon("lucide--external-link.svg"),
+                    icon=svg_tools.get_QIcon("lucide--external-link-padded.svg"),
                 )
             menu.addSeparator()
 
@@ -777,13 +777,13 @@ class HistList(MyTreeView[str]):
                 self.copyRowsToClipboardAsCSV,
                 [item.data(MySortModel.role_drag_key) for item in selected_items if item],
             ),
-            icon=svg_tools.get_QIcon("bi--filetype-csv.svg"),
+            icon=svg_tools.get_QIcon("bi--filetype-csv-padded.svg"),
         )
 
         menu.add_action(
             self.tr("Save as file"),
             partial(self.export_raw_transactions, selected_items),
-            icon=svg_tools.get_QIcon("bi--download.svg"),
+            icon=svg_tools.get_QIcon("bi--download-padded.svg"),
         )
 
         if not multi_select:
@@ -1023,11 +1023,10 @@ class HistListWithToolbar(TreeViewWithToolbar):
         self.create_layout()
 
         self.sync_button = SpinningButton(
+            text="",
             signal_stop_spinning=self.signal_disable_spinning_button,
-            enabled_icon=QIcon(),
             parent=self,
             timeout=60 * 60,
-            text="",
             svg_tools=svg_tools,
         )
         self.sync_button.clicked.connect(self._on_sync_button_clicked)
@@ -1069,9 +1068,14 @@ class HistListWithToolbar(TreeViewWithToolbar):
     def updateUi(self) -> None:
         """UpdateUi."""
         super().updateUi()
-        self.sync_button.enabled_icon = svg_tools.get_QIcon("bi--arrow-clockwise.svg")
-        if not self.sync_button._spinning:
-            self.sync_button.setIcon(self.sync_button.enabled_icon)
+        button = self.sync_button
+        if consume_theme_state(button, self):
+            button.enabled_icon = svg_tools.get_QIcon("bi--arrow-clockwise-padded.svg")
+            # The spinner caches its own SVG and redraws it on the next timer tick.
+            if spinner := svg_tools.auto_theme_svg(DEFAULT_SPINNER_SVG):
+                button.svg_renderer.load(spinner.encode())
+            if not button.timer.isActive():
+                button.setIcon(button.enabled_icon)
         if self.balance_label:
             balance_total = Satoshis(self.hist_list.balance, self.config.network)
             self.balance_label.setText(
@@ -1092,7 +1096,7 @@ class HistListWithToolbar(TreeViewWithToolbar):
         super().create_toolbar_with_menu(title=title)
 
         self.action_export_pdf_statement = self.menu.add_action(
-            "", self._do_export_pdf_statement, icon=svg_tools.get_QIcon("bi--filetype-pdf.svg")
+            "", self._do_export_pdf_statement, icon=svg_tools.get_QIcon("bi--filetype-pdf-padded.svg")
         )
 
         font = QFont()

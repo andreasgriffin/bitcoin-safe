@@ -159,9 +159,36 @@ def test_card_list_prefers_one_expanded_card_height(qtbot: QtBot) -> None:
     assert card_list.sizeHint().height() > one_expanded_total
 
 
+def test_card_list_preferred_height_excludes_hidden_cards(qtbot: QtBot) -> None:
+    card_list = CardList()
+    first = _make_card("First", body_height=40)
+    second = _make_card("Second", body_height=180)
+    card_list.add_card(first)
+    card_list.add_card(second)
+    qtbot.addWidget(card_list)
+    card_list.show()
+    qtbot.waitExposed(card_list)
+
+    both_height = card_list.sizeHint().height()
+    second.hide()
+    visible_height = card_list.sizeHint().height()
+    assert visible_height < both_height
+
+    # Hiding an ancestor must not make its explicitly visible cards disappear from the hint.
+    card_list.hide()
+    assert card_list.sizeHint().height() == visible_height
+    card_list.show()
+    second.show()
+    assert card_list.sizeHint().height() == both_height
+
+    first.hide()
+    second.hide()
+    assert card_list.sizeHint().isValid()
+
+
 def test_send_test_card_fixed_collapsed_has_no_body_height(qtbot: QtBot) -> None:
     card = TutorialTxCard()
-    card.set_header("Self-Send Test 1", "Pending", "bi--send.svg")
+    card.set_header("Self-Send Test 1", "Pending", "bi--send-padded.svg")
     card.set_content_widget(QLabel("content", card.content_widget))
     qtbot.addWidget(card)
     card.show()
@@ -190,6 +217,24 @@ def test_send_test_card_clickable_header_emits_when_fixed_collapsed(qtbot: QtBot
         qtbot.mouseClick(card.header_widget, Qt.MouseButton.LeftButton)
 
 
+def test_tutorial_tx_card_rethemes_when_application_palette_changes(qapp: QApplication, qtbot: QtBot) -> None:
+    original_palette = QPalette(qapp.palette())
+    card = TutorialTxCard()
+    card.set_expansion_mode(CardExpansionMode.FIXED_COLLAPSED)
+    card.set_expanded(False)
+    qtbot.addWidget(card)
+    card.show()
+    try:
+        for palette in (create_light_palette(original_palette), create_dark_palette(original_palette)):
+            qapp.setPalette(palette)
+            assert to_color_name(palette.color(QPalette.ColorRole.Window)) in card.styleSheet()
+            assert card.header_title.palette().color(QPalette.ColorRole.WindowText) == palette.color(
+                QPalette.ColorRole.WindowText
+            )
+    finally:
+        qapp.setPalette(original_palette)
+
+
 def test_tutorial_tx_card_apply_state_updates_all_card_properties(qtbot: QtBot) -> None:
     card = TutorialTxCard()
     card.set_content_widget(QLabel("content", card.content_widget))
@@ -201,7 +246,7 @@ def test_tutorial_tx_card_apply_state_updates_all_card_properties(qtbot: QtBot) 
         TutorialTxCardState(
             title="Receive Test",
             subtitle="Completed - txid deadbeef",
-            icon_name="confirmed.svg",
+            icon_name="confirmed-padded.svg",
             expansion_mode=CardExpansionMode.FIXED_COLLAPSED,
             clickable=True,
             expanded=False,
@@ -224,7 +269,7 @@ def test_tutorial_tx_card_apply_state_updates_all_card_properties(qtbot: QtBot) 
         TutorialTxCardState(
             title="Hidden",
             subtitle="",
-            icon_name="bi--send.svg",
+            icon_name="bi--send-padded.svg",
             expansion_mode=CardExpansionMode.FIXED_EXPANDED,
             clickable=False,
             expanded=True,
@@ -347,7 +392,7 @@ def test_welcome_action_card_keeps_disabled_opacity_for_explicit_theme_palettes(
 
 
 def test_network_choice_card_update_ui_refreshes_backgrounds(qtbot: QtBot) -> None:
-    card = NetworkChoiceCard("bitcoin-bitcoin.svg")
+    card = NetworkChoiceCard("bitcoin-bitcoin-padded.svg")
     qtbot.addWidget(card)
 
     card.background_color = None

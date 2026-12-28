@@ -30,16 +30,19 @@
 from __future__ import annotations
 
 import logging
+from typing import cast
 
 import bdkpython as bdk
+from bitcoin_safe_lib.gui.qt.satoshis import Satoshis
+from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
 from PyQt6.QtGui import QShowEvent
 
-from bitcoin_safe.gui.qt.util import category_color
-from bitcoin_safe.pythonbdk_types import AddressInfoMin
+from bitcoin_safe.pythonbdk_types import AddressInfoMin, python_utxo_balance
 from bitcoin_safe.wallet import Wallet
 
 from ...signals import SignalsMin, UpdateFilter, UpdateFilterReason, WalletSignals
 from .qr_components.quick_receive import QuickReceive, ReceiveGroup
+from .util import palette_changed
 
 logger = logging.getLogger(__name__)
 
@@ -67,19 +70,23 @@ class BitcoinQuickReceive(
         # signals
         self.wallet_signals.updated.connect(self.update_content)
         self.signals_min.language_switch.connect(self.updateUi)
+        self.signals_min.currency_switch.connect(self.update_balances)
+        self.signal_tracker.connect(cast(SignalProtocol[[]], palette_changed()), self.update_balances)
 
     def set_address(self, category: str, address_info: bdk.AddressInfo) -> ReceiveGroup:
         """Set address."""
         receive_group = ReceiveGroup(
             category,
-            category_color(category).name(),
             AddressInfoMin.from_bdk_address_info(address_info),
-            address_info.address.to_qr_uri(),
             parent=self,
         )
         receive_group.signal_set_address_as_used.connect(self.on_signal_set_address_as_used)
+        receive_group.signal_address_details_requested.connect(self.show_address_details)
         self.add_box(receive_group)
         return receive_group
+
+    def show_address_details(self, address: str) -> None:
+        self.wallet_signals.show_address.emit(address, self.wallet.id)
 
     def on_signal_set_address_as_used(self, address_info: AddressInfoMin):
         """On signal set address as used."""
@@ -143,6 +150,13 @@ class BitcoinQuickReceive(
             should_update = True
 
         if not should_update:
+            if (
+                update_filter.txids
+                or update_filter.outpoints
+                or update_filter.addresses
+                or update_filter.reason == UpdateFilterReason.TransactionChange
+            ):
+                self.update_balances()
             return
 
         logger.debug(f"{self.__class__.__name__} update_with_filter")
@@ -194,8 +208,12 @@ class BitcoinQuickReceive(
                 )
             )
 
+        self.update_balances()
         self.updateUi()
 
-    def updateUi(self):
-        super().updateUi()
-        self.label_title.setText(self.tr("Receive addresses"))
+    def update_balances(self) -> None:
+        utxos = self.wallet.get_category_python_txo_dict()
+        for group in self.group_boxes:
+            balance = python_utxo_balance(utxos.get(group.category, []))
+            amount = Satoshis(balance, self.wallet.network)
+            group.balance.setText(amount.str_with_unit(btc_symbol=self.wallet.config.bitcoin_symbol.value))

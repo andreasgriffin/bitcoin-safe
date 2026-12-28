@@ -132,6 +132,7 @@ from bitcoin_safe.p2p.p2p_listener import P2pListener
 from bitcoin_safe.p2p.tools import transaction_table
 from bitcoin_safe.pdfrecovery import make_and_open_pdf, write_and_open_temp_pdf
 from bitcoin_safe.plugin_framework.external_plugin_registry import ExternalPluginRegistry
+from bitcoin_safe.plugin_framework.plugin_display import PLUGINS_ICON_NAME
 from bitcoin_safe.pyqt6_restart import restart_application
 from bitcoin_safe.theme import apply_theme_mode
 from bitcoin_safe.tx import HiddenTxUiInfos, TxBuilderInfos, TxUiInfos, short_tx_id
@@ -633,8 +634,8 @@ class MainWindow(UnlockableMainWindow):
             parent=self.main_notification_bars_container,
         )
         self.plugin_update_notification_bar.set_background_base_color(QColor("lightblue"))
-        self.plugin_update_notification_bar.set_icon("bi--gear.svg")
-        self.plugin_update_notification_bar.set_optional_button_icon("bi--arrow-clockwise.svg")
+        self.plugin_update_notification_bar.set_icon(PLUGINS_ICON_NAME)
+        self.plugin_update_notification_bar.set_optional_button_icon("bi--arrow-clockwise-padded.svg")
         self.plugin_update_notification_bar.hide()
         self.main_notification_bars_layout.addWidget(self.plugin_update_notification_bar)
 
@@ -936,7 +937,7 @@ class MainWindow(UnlockableMainWindow):
             self.context_menu_action_sync_wallet = menu.add_action(
                 self.tr("Sync"),
                 slot=qt_wallet.sync,
-                icon=svg_tools.get_QIcon("bi--arrow-clockwise.svg"),
+                icon=svg_tools.get_QIcon("bi--arrow-clockwise-padded.svg"),
             )
             self.action_reveal_file_explorer = menu.add_action(
                 self.tr("Reveal in file explorer"),
@@ -1027,18 +1028,18 @@ class MainWindow(UnlockableMainWindow):
 
         self.menu_action_save_current_wallet = self.menu_wallet.add_action("", self.save_qt_wallet)
         self.menu_action_save_current_wallet.setShortcut(QKeySequence("CTRL+S"))
-        self.menu_action_save_current_wallet.setIcon(svg_tools.get_QIcon("bi--download.svg"))
+        self.menu_action_save_current_wallet.setIcon(svg_tools.get_QIcon("bi--download-padded.svg"))
 
         # export wallet
         self.menu_wallet_export = self.menu_wallet.add_menu("")
         self.menu_action_export_pdf = self.menu_wallet_export.add_action(
-            "", self.export_wallet_pdf, icon=svg_tools.get_QIcon("bi--filetype-pdf.svg")
+            "", self.export_wallet_pdf, icon=svg_tools.get_QIcon("bi--filetype-pdf-padded.svg")
         )
         self.menu_action_export_inheritance_overview = self.menu_wallet_export.add_action(
-            "", self.open_inheritance_overview, icon=svg_tools.get_QIcon("bi--filetype-pdf.svg")
+            "", self.open_inheritance_overview, icon=svg_tools.get_QIcon("bi--filetype-pdf-padded.svg")
         )
         self.menu_action_export_balance_statement = self.menu_wallet_export.add_action(
-            "", self.export_balance_statement, icon=svg_tools.get_QIcon("bi--filetype-pdf.svg")
+            "", self.export_balance_statement, icon=svg_tools.get_QIcon("bi--filetype-pdf-padded.svg")
         )
         self.menu_action_export_descriptor = self.menu_wallet_export.add_action(
             "", self.show_descriptor_export_window
@@ -1048,7 +1049,7 @@ class MainWindow(UnlockableMainWindow):
         )
 
         self.menu_action_print_overview = self.menu_wallet.add_action(
-            "", self.print_current_view, icon=svg_tools.get_QIcon("bi--filetype-pdf.svg")
+            "", self.print_current_view, icon=svg_tools.get_QIcon("bi--filetype-pdf-padded.svg")
         )
         self.menu_action_print_overview.setShortcut(QKeySequence("CTRL+P"))
 
@@ -1068,14 +1069,14 @@ class MainWindow(UnlockableMainWindow):
         self.menu_action_settings_ui = self.menu_edit.add_action(
             "",
             self.open_settings_ui,
-            icon=svg_tools.get_QIcon("bi--gear.svg"),
+            icon=svg_tools.get_QIcon("bi--three-dots-vertical-padded.svg"),
         )
         self.menu_action_settings_ui.setShortcut(QKeySequence("CTRL+,"))
 
         self.menu_action_settings_network = self.menu_edit.add_action(
             "",
             self.open_network_settings,
-            icon=svg_tools.get_QIcon("bi--gear.svg"),
+            icon=svg_tools.get_QIcon("bi--three-dots-vertical-padded.svg"),
         )
         self.menu_action_settings_network.setShortcut(QKeySequence("CTRL+."))
 
@@ -1083,40 +1084,45 @@ class MainWindow(UnlockableMainWindow):
 
         # change wallet
         self.menu_action_rename_wallet = self.menu_edit.add_action("", self.change_wallet_id)
-        self.menu_action_rename_wallet.setIcon(svg_tools.get_QIcon("bi--input-cursor-text.svg"))
+        self.menu_action_rename_wallet.setIcon(svg_tools.get_QIcon("bi--input-cursor-text-padded.svg"))
         self.menu_action_change_password = self.menu_edit.add_action("", self.change_wallet_password)
-        self.menu_action_change_password.setIcon(svg_tools.get_QIcon("ic--outline-password.svg"))
+        self.menu_action_change_password.setIcon(svg_tools.get_QIcon("ic--outline-password-padded.svg"))
 
         self.menu_action_category_manager = self.menu_edit.add_action(
             "",
             self.open_category_manager,
+            icon=svg_tools.get_QIcon("categories-padded.svg"),
         )
 
         self.menu_edit.addSeparator()
         self.menu_action_search = self.menu_edit.add_action("", self.focus_search_box)
         self.menu_action_search.setShortcut(QKeySequence("CTRL+F"))
-        self.menu_action_search.setIcon(svg_tools.get_QIcon("bi--search.svg"))
+        self.menu_action_search.setIcon(svg_tools.get_QIcon("bi--search-padded.svg"))
 
         self.menu_action_search_next = self.menu_edit.add_action(
             "", self.search_box.shortcut_next.activated.emit
         )
-        self.menu_action_search_next.setIcon(svg_tools.get_QIcon("bi--search.svg"))
+        self.menu_action_search_next.setIcon(svg_tools.get_QIcon("bi--search-padded.svg"))
 
         self.menu_action_search_previous = self.menu_edit.add_action(
             "", self.search_box.shortcut_next.activated.emit
         )
-        self.menu_action_search_previous.setIcon(svg_tools.get_QIcon("bi--search.svg"))
+        self.menu_action_search_previous.setIcon(svg_tools.get_QIcon("bi--search-padded.svg"))
 
         # menu view
         self.menu_view = self.menubar.add_menu("")
 
         self.menu_action_tab_history_backward = self.menu_view.add_action(
-            "", self.signals.tab_history_backward.emit, icon=svg_tools.get_QIcon("bi--arrow-left-short.svg")
+            "",
+            self.signals.tab_history_backward.emit,
+            icon=svg_tools.get_QIcon("bi--arrow-left-short-padded.svg"),
         )
         self.menu_action_tab_history_backward.setShortcut(self.tab_history_back_shortcut)
 
         self.menu_action_tab_history_forward = self.menu_view.add_action(
-            "", self.signals.tab_history_forward.emit, icon=svg_tools.get_QIcon("bi--arrow-right-short.svg")
+            "",
+            self.signals.tab_history_forward.emit,
+            icon=svg_tools.get_QIcon("bi--arrow-right-short-padded.svg"),
         )
         self.menu_action_tab_history_forward.setShortcut(self.tab_history_forward_shortcut)
 
@@ -1135,14 +1141,14 @@ class MainWindow(UnlockableMainWindow):
         self.menu_action_next_tab = self.menu_view.add_action(
             "",
             partial(self.select_relative_tab, delta=1),
-            icon=svg_tools.get_QIcon("bi--arrow-down-short.svg"),
+            icon=svg_tools.get_QIcon("bi--arrow-down-short-padded.svg"),
         )
         self.menu_action_next_tab.setShortcut(QKeySequence("CTRL+D"))
 
         self.menu_action_previous_tab = self.menu_view.add_action(
             "",
             partial(self.select_relative_tab, delta=-1),
-            icon=svg_tools.get_QIcon("bi--arrow-up-short.svg"),
+            icon=svg_tools.get_QIcon("bi--arrow-up-short-padded.svg"),
         )
         self.menu_action_previous_tab.setShortcut(QKeySequence("CTRL+SHIFT+D"))
 
@@ -1151,7 +1157,7 @@ class MainWindow(UnlockableMainWindow):
         self.menu_action_toggle_app_lock = self.menu_view.add_action(
             "",
             self.toggle_app_lock,
-            icon=svg_tools.get_QIcon("ic--outline-password.svg"),
+            icon=svg_tools.get_QIcon("ic--outline-password-padded.svg"),
         )
         self.menu_action_toggle_app_lock.setShortcut(QKeySequence("CTRL+SHIFT+L"))
 
@@ -1176,7 +1182,9 @@ class MainWindow(UnlockableMainWindow):
         )
         self.menu_action_open_qr_scanner.setShortcut(QKeySequence("CTRL+Y"))
         self.menu_action_message_signatures = self.menu_tools.add_action(
-            "", self.show_message_signatures, icon=svg_tools.get_QIcon("material-symbols--signature.svg")
+            "",
+            self.show_message_signatures,
+            icon=svg_tools.get_QIcon("material-symbols--signature-padded.svg"),
         )
         self.menu_action_open_hwi_manager = self.menu_tools.add_action(
             "",
@@ -1197,7 +1205,7 @@ class MainWindow(UnlockableMainWindow):
         self.menu_action_check_update = self.menu_tools.add_action(
             "",
             self.update_notification_bar.check_and_make_visible,
-            icon=svg_tools.get_QIcon("bi--arrow-clockwise.svg"),
+            icon=svg_tools.get_QIcon("bi--arrow-clockwise-padded.svg"),
         )
         self.menu_action_check_update.setShortcut(QKeySequence("CTRL+U"))
 
@@ -2055,7 +2063,6 @@ class MainWindow(UnlockableMainWindow):
             network=self.config.network,
             on_open=self.signals.open_tx_like.emit,
             window_title=self.tr("Open Transaction or PSBT"),
-            text_button_ok=self.tr("OK"),
             text_instruction_label=self.tr(
                 "Please paste your Bitcoin Transaction or PSBT in here, or drop a file"
             ),
@@ -2641,7 +2648,11 @@ class MainWindow(UnlockableMainWindow):
             wallet_id, self.config.network, self.tab_wallets, loop_in_thread=self.loop_in_thread
         )
         node: SidebarNode[object] = SidebarNode(
-            title=self.tr("Import wallet file"), data=screen, widget=screen, icon="file.svg", closable=True
+            title=self.tr("Import wallet file"),
+            data=screen,
+            widget=screen,
+            icon="file-padded.svg",
+            closable=True,
         )
         screen.signal_cancel.connect(partial(self.close_tab, node))
         screen.signal_import_ready.connect(partial(self.on_wallet_file_import_ready, node))
@@ -2796,7 +2807,7 @@ class MainWindow(UnlockableMainWindow):
             loop_in_thread=self.loop_in_thread,
         )
 
-        qt_protowallet.tabs.setIcon("file.svg")
+        qt_protowallet.tabs.setIcon("file-padded.svg")
         qt_protowallet.tabs.setTitle(qt_protowallet.protowallet.id)
 
         qt_protowallet.signal_close_wallet.connect(
@@ -2936,7 +2947,7 @@ class MainWindow(UnlockableMainWindow):
             # it can save exactly there again
             qt_wallet.file_path = file_path
 
-        qt_wallet.tabs.setIcon("status_waiting.svg")
+        qt_wallet.tabs.setIcon("status_waiting-padded.svg")
         qt_wallet.tabs.setTitle(qt_wallet.wallet.id)
 
         self._remove_create_screens()

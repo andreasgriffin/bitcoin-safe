@@ -77,7 +77,7 @@ def test_metrovault_brand_exposes_single_matching_model() -> None:
         HardwareSigners.metrovault.id
     ]
     assert HardwareSigners.metrovault.display_name == "MetroVault"
-    assert HardwareSigners.metrovault.icon_name == "metrovault-icon.svg"
+    assert HardwareSigners.metrovault.icon_name == "metrovault-icon-padded.svg"
 
 
 def test_infer_from_text_matches_display_name() -> None:

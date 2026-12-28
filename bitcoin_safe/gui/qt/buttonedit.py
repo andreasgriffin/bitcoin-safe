@@ -305,14 +305,14 @@ class ButtonEdit(QWidget):
 
     def _on_copy(self) -> None:
         """On copy."""
-        do_copy(self.text())
+        do_copy(self.text(), button=self.copy_button)
 
     def add_copy_button(
         self,
     ) -> SquareButton:
         """Add copy button."""
         self.copy_button = self.add_button(
-            "bi--copy.svg", self._on_copy, tooltip=translate("d", "Copy to clipboard")
+            "bi--copy-padded.svg", self._on_copy, tooltip=translate("d", "Copy to clipboard")
         )
         return self.copy_button
 
@@ -397,7 +397,7 @@ class ButtonEdit(QWidget):
     ) -> SquareButton:
         """Add qr input from camera button."""
         self.button_camera = self.add_button(
-            "bi--qr-code-scan.svg",
+            "bi--qr-code-scan-padded.svg",
             partial(
                 self.input_qr_from_camera,
                 network=network,
@@ -415,7 +415,7 @@ class ButtonEdit(QWidget):
     ) -> SquareButton:
         """Add pdf buttton."""
         self.pdf_button = self.add_button(
-            "bi--filetype-pdf.svg", on_click, tooltip=translate("d", "Create PDF")
+            "bi--filetype-pdf-padded.svg", on_click, tooltip=translate("d", "Create PDF")
         )
         return self.pdf_button
 
@@ -425,7 +425,7 @@ class ButtonEdit(QWidget):
     ) -> SquareButton:
         """Add usb buttton."""
         self.pdf_button = self.add_button(
-            "bi--usb-symbol.svg", on_click, tooltip=translate("d", "Connect to USB signer")
+            "bi--usb-symbol-padded.svg", on_click, tooltip=translate("d", "Connect to USB signer")
         )
         return self.pdf_button
 
@@ -442,7 +442,7 @@ class ButtonEdit(QWidget):
     ) -> SquareButton:
         """Add random mnemonic button."""
         self.mnemonic_button = self.add_button(
-            get_icon_path("bi--dice-5.svg"),
+            get_icon_path("bi--dice-5-padded.svg"),
             partial(self._on_click_add_random_mnemonic_button, callback_seed=callback_seed),
             tooltip=translate("d", "Create random mnemonic"),
         )
@@ -450,7 +450,9 @@ class ButtonEdit(QWidget):
 
     def addResetButton(self, get_reset_text) -> SquareButton:
         """AddResetButton."""
-        return self.add_button("bi--arrow-clockwise.svg", partial(self.setText, get_reset_text()), "Reset")
+        return self.add_button(
+            "bi--arrow-clockwise-padded.svg", partial(self.setText, get_reset_text()), "Reset"
+        )
 
     def _on_click_add_open_file_button(
         self, callback_open_filepath: Callable | None = None, filter=None
@@ -482,7 +484,7 @@ class ButtonEdit(QWidget):
             else translate("open_file", "All Files (*);;PSBT (*.psbt);;Transaction (*.tx)")
         )
         button = self.add_button(
-            "file.svg",
+            "file-padded.svg",
             partial(
                 self._on_click_add_open_file_button,
                 callback_open_filepath=callback_open_filepath,
@@ -543,7 +545,7 @@ if __name__ == "__main__":
             button_vertical_align=Qt.AlignmentFlag.AlignVCenter,
             close_all_video_widgets=my.close_all_video_widgets,
         )
-        # window.add_button("../icons/bi--copy.svg", example_callback)  # Add buttons as needed
+        # window.add_button("../icons/bi--copy-padded.svg", example_callback)  # Add buttons as needed
         edit.add_copy_button()
         # Replace QLineEdit with QTextEdit or any other widget if required
         # window.set_input_field(QTextEdit())

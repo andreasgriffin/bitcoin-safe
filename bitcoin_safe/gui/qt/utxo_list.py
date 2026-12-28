@@ -100,7 +100,7 @@ logger = logging.getLogger(__name__)
 def icon_of_utxo(is_spent_by_txid: str | None, chain_position: bdk.ChainPosition, sort_id: int) -> str:
     """Icon of utxo."""
     if is_spent_by_txid:
-        return "bi--inputs.svg"
+        return "bi--inputs-padded.svg"
     return sort_id_to_icon(sort_id)
 
 
@@ -365,7 +365,7 @@ class UTXOList(MyTreeView[OutPoint]):
                 menu.add_action(
                     translate("utxo_list", "View on block explorer"),
                     partial(webopen, txid_URL),
-                    icon=svg_tools.get_QIcon("lucide--external-link.svg"),
+                    icon=svg_tools.get_QIcon("lucide--external-link-padded.svg"),
                 )
 
             wallet_ids: list[str] = clean_list(
@@ -399,7 +399,7 @@ class UTXOList(MyTreeView[OutPoint]):
                 self.copyRowsToClipboardAsCSV,
                 [item.data(MySortModel.role_drag_key) for item in selected_items if item],
             ),
-            icon=svg_tools.get_QIcon("bi--filetype-csv.svg"),
+            icon=svg_tools.get_QIcon("bi--filetype-csv-padded.svg"),
         )
 
         # run_hook('receive_menu', menu, addrs, self.wallet)
@@ -633,7 +633,7 @@ class UTXOList(MyTreeView[OutPoint]):
             QBrush(ColorScheme.RED.as_color()) if status_text else QBrush()
         )
         if status_text:
-            items[self.Columns.STATUS].setIcon(svg_tools.get_QIcon("error.svg"))
+            items[self.Columns.STATUS].setIcon(svg_tools.get_QIcon("error-padded.svg"))
             items[self.Columns.STATUS].setToolTip(status_text)
 
         signed_by = self._format_signers(self._signers_by_outpoint.get(outpoint, {}))

@@ -96,7 +96,7 @@ class MessageSignatureDialog(QDialog):
         self.status_label = IconLabel(parent=self)
         if result.signer:
             self.status_label.setText(self.tr("Signature verified"))
-            self.status_label.set_icon("checkmark.svg", sizes=(24, 24))
+            self.status_label.set_icon("checkmark-padded.svg", sizes=(24, 24))
         else:
             self.status_label.setText(
                 escape(self.tr("Signature could not be verified: {reason}").format(reason=result.error))

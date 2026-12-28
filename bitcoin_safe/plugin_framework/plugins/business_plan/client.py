@@ -103,7 +103,7 @@ class BusinessPlanItem(PaidPluginClient):
         super().__init__(
             config=config,
             fx=fx,
-            icon="stars4.svg",
+            icon="stars4-padded.svg",
             loop_in_thread=loop_in_thread,
             enabled=False,
             additional_access_providers=[],

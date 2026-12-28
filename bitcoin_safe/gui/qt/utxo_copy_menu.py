@@ -54,7 +54,7 @@ def add_utxo_copy_menus(
         return
     if copy_menu is None:
         copy_menu = menu.add_menu(translate("MyTreeView", "Copy"))
-        copy_menu.setIcon(svg_tools.get_QIcon("bi--copy.svg"))
+        copy_menu.setIcon(svg_tools.get_QIcon("bi--copy-padded.svg"))
 
     for is_change, title in (
         (False, translate("utxo_copy_menu", "Receiving UTXO")),

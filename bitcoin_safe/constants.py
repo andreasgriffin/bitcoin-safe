@@ -54,4 +54,4 @@ FEEDBACK_EMAIL = "feedback@bitcoin-safe.org"
 ANDREAS_GRIFFIN_EMAIL = "andreasgriffin@proton.me"
 BUG_REPORT_EMAIL = ANDREAS_GRIFFIN_EMAIL
 FORM_LABEL_FIELD_SPACING = 20
-LOGO_NAME = "logo-simple.svg"
+LOGO_NAME = "logo-simple-padded.svg"

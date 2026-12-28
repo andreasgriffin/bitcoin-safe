@@ -54,7 +54,7 @@ from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTools
 from bitcoin_safe_lib.gui.qt.util import question_dialog
 from bitcoin_safe_lib.storage import BaseSaveableClass, filtered_for_init
 from bitcoin_safe_lib.util import fast_version, time_logger
-from PyQt6.QtCore import QLocale, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QLocale, QRectF, Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import (
     QFileDialog,
     QGridLayout,
@@ -135,6 +135,7 @@ from .util import (
     NotificationEventType,
     WalletTxMessageContent,
     caught_exception_message,
+    palette_changed,
     set_margins,
 )
 from .wallet_balance_chart import WalletBalanceChart
@@ -271,7 +272,7 @@ class QTProtoWallet(QtWalletBase):
         settings_node = SidebarNode[object](
             widget=wallet_descriptor_ui,
             data=wallet_descriptor_ui,
-            icon="bi--text-left.svg",
+            icon="bi--text-left-padded.svg",
             title=self.tr("Setup wallet"),
             parent=self,
         )
@@ -528,6 +529,7 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         self.signal_tracker.connect(self.signals.language_switch, self.wallet_signals.language_switch)
         self.signal_tracker.connect(self.signals.currency_switch, self.wallet_signals.currency_switch)
         self.signal_tracker.connect(self.signals.currency_switch, self.update_display_balance)
+        self.signal_tracker.connect(cast(SignalProtocol[[]], palette_changed()), self.update_display_balance)
         self.quick_receive.signal_manage_categories_requested.connect(self.signal_show_manage_categories)
         self.quick_receive.signal_add_category_requested.connect(self.category_manager.add_category)
         self.signal_tracker.connect(self.signal_show_manage_categories, self.category_manager.show)
@@ -962,7 +964,7 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         settings_node = SidebarNode[object](
             data=wallet_descriptor_ui,
             widget=wallet_descriptor_ui,
-            icon="bi--text-left.svg",
+            icon="bi--text-left-padded.svg",
             title="",
             parent=self,
         )
@@ -1588,7 +1590,7 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         send_node = SidebarNode[object](
             data=uitx_creator,
             widget=uitx_creator,
-            icon="bi--send.svg",
+            icon="bi--send-padded.svg",
             title="",
             parent=self,
         )
@@ -1810,7 +1812,7 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
 
         top_widget = QWidget(self)
         top_widget_layout = QHBoxLayout(top_widget)
-        top_widget_layout.setContentsMargins(0, 0, 0, 0)
+        top_widget_layout.setContentsMargins(0, 5, 0, 0)
 
         chart_container = QWidget(self)
         chart_container_layout = QVBoxLayout(chart_container)
@@ -1819,7 +1821,7 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
             {
                 Qt.Edge.RightEdge: 5,
                 Qt.Edge.BottomEdge: 5,
-                Qt.Edge.TopEdge: 5,
+                Qt.Edge.TopEdge: 0,
             },
         )
 
@@ -1850,13 +1852,29 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         self.fiat_value_label.setFont(font)
         self.balance_label.setFont(font)
         label_layout = QGridLayout(balance_group)
-        label_layout.addWidget(self.balance_label_title, 0, 0, alignment=Qt.AlignmentFlag.AlignCenter)
-        label_layout.addWidget(self.balance_label, 1, 0, alignment=Qt.AlignmentFlag.AlignCenter)
-        label_layout.addWidget(self.fiat_value_label_title, 0, 1, alignment=Qt.AlignmentFlag.AlignCenter)
-        label_layout.addWidget(self.fiat_value_label, 1, 1, alignment=Qt.AlignmentFlag.AlignCenter)
+        self.quick_receive.setContentsMargins(0, label_layout.contentsMargins().top(), 0, 0)
+        label_layout.setRowMinimumHeight(0, self.quick_receive.manage_categories_button.height())
+        label_layout.setVerticalSpacing(4)
+        label_layout.addWidget(self.balance_label_title, 0, 0, alignment=Qt.AlignmentFlag.AlignLeft)
+        label_layout.addWidget(self.balance_label, 1, 0, alignment=Qt.AlignmentFlag.AlignLeft)
+        label_layout.addWidget(self.fiat_value_label_title, 0, 1, alignment=Qt.AlignmentFlag.AlignRight)
+        label_layout.addWidget(self.fiat_value_label, 1, 1, alignment=Qt.AlignmentFlag.AlignRight)
 
+        def align_balances_to_plot(area: QRectF) -> None:
+            if area.isEmpty():
+                return
+            set_margins(
+                label_layout,
+                {
+                    Qt.Edge.LeftEdge: round(area.left()),
+                    Qt.Edge.RightEdge: round(wallet_balance_chart.chart.size().width() - area.right()),
+                },
+            )
+
+        wallet_balance_chart.chart.plotAreaChanged.connect(align_balances_to_plot)
+        align_balances_to_plot(wallet_balance_chart.chart.plotArea())
         chart_container_layout.addWidget(balance_group)
-        chart_container_layout.addWidget(wallet_balance_chart)
+        chart_container_layout.addWidget(wallet_balance_chart, 1)
         top_widget_layout.addWidget(chart_container, stretch=3)
         top_widget_layout.addWidget(self.quick_receive, stretch=2)
 
@@ -1870,7 +1888,7 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         hist_node = SidebarNode(
             data=tab,
             widget=tab,
-            icon="ic--sharp-timeline.svg",
+            icon="ic--sharp-timeline-padded.svg",
             title="",
         )
         tabs.insertChildNode(
@@ -1967,7 +1985,9 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
 
         tab = self.create_list_tab(address_list_with_toolbar, tabs)
 
-        address_node = SidebarNode(data=tab, widget=tab, icon="ic--baseline-call-received.svg", title="")
+        address_node = SidebarNode(
+            data=tab, widget=tab, icon="ic--baseline-call-received-padded.svg", title=""
+        )
         tabs.insertChildNode(
             1,
             address_node,
@@ -1996,7 +2016,7 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         icon_text = ""
         tooltip = ""
         if sync_status == SyncStatus.syncing:
-            icon_text = "status_waiting.svg"
+            icon_text = "status_waiting-padded.svg"
             self.history_list_with_toolbar.sync_button.start_spin()
             tooltip = self.tr("Syncing with {server}").format(
                 server=self.config.network_config.description_short()
@@ -2004,14 +2024,16 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
 
         elif self.wallet.get_height() and sync_status in [SyncStatus.synced]:
             using_proxy = self.config.network_config.proxy_url
-            icon_text = ("status_connected_proxy.svg") if using_proxy else ("status_connected.svg")
+            icon_text = (
+                ("status_connected_proxy-padded.svg") if using_proxy else ("status_connected-padded.svg")
+            )
             tooltip = self.config.network_config.description_short()
             tooltip = self.tr("Connected to {server}").format(
                 server=self.config.network_config.description_short()
             )
             self.history_list_with_toolbar.sync_button.enable_button()
         else:
-            icon_text = "status_disconnected.svg"
+            icon_text = "status_disconnected-padded.svg"
             tooltip = self.tr("Disconnected from {server}").format(
                 server=self.config.network_config.description_short()
             )

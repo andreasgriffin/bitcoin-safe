@@ -282,7 +282,7 @@ class UITx_Viewer(UITx_Base):
         self.splitter.setObjectName(f"member of {self.__class__.__name__}")
         # button = QPushButton("Edit")
         # button.setFixedHeight(button.sizeHint().height())
-        # button.setIcon(QIcon(icon_path("pen.svg")))
+        # button.setIcon(QIcon(icon_path("pen-padded.svg")))
         # button.setIconSize(QSize(16, 16))  # 24x24 pixels
         # button.clicked.connect(lambda: self.edit())
         # self.tabs_inputs_outputs.set_top_right_widget(button)
@@ -414,21 +414,21 @@ class UITx_Viewer(UITx_Base):
         self.button_back = add_to_buttonbox(
             self.buttonBox,
             "",
-            icon_name="bi--arrow-left-short.svg",
+            icon_name="bi--arrow-left-short-padded.svg",
             on_clicked=self.navigate_tab_history_backward,
             role=QDialogButtonBox.ButtonRole.ResetRole,
         )
         self.button_save_local_tx = add_to_buttonbox(
             self.buttonBox,
             "",
-            "offline_tx.svg",
+            "offline_tx-padded.svg",
             on_clicked=self.save_local_tx,
             role=QDialogButtonBox.ButtonRole.NoRole,
         )
         self.button_send = SpinningButton(
             "",
             signal_stop_spinning=self.signal_broadcast_finished,
-            enabled_icon=svg_tools.get_QIcon("bi--send.svg"),
+            enabled_icon=svg_tools.get_QIcon("bi--send-padded.svg"),
             timeout=BROADCAST_SPINNER_TIMEOUT_SECONDS,
             svg_tools=svg_tools,
         )
@@ -617,13 +617,13 @@ class UITx_Viewer(UITx_Base):
             (self.button_edit_tx, button_info(ButtonInfoType.edit).icon_name),
             (self.button_cpfp_tx, button_info(ButtonInfoType.cpfp).icon_name),
             (self.button_rbf, button_info(ButtonInfoType.rbf).icon_name),
-            (self.button_back, "bi--arrow-left-short.svg"),
-            (self.button_save_local_tx, "offline_tx.svg"),
+            (self.button_back, "bi--arrow-left-short-padded.svg"),
+            (self.button_save_local_tx, "offline_tx-padded.svg"),
         ]
         for button, icon_name in button_icons:
             button.setIcon(svg_tools.get_QIcon(icon_name))
         if not self._broadcast_requests:
-            self.button_send.enabled_icon = svg_tools.get_QIcon("bi--send.svg")
+            self.button_send.enabled_icon = svg_tools.get_QIcon("bi--send-padded.svg")
             self.button_send.setIcon(self.button_send.enabled_icon)
 
     def _refresh_theme_icons(self) -> None:
@@ -915,7 +915,7 @@ class UITx_Viewer(UITx_Base):
         if self.data.data_type == DataType.PSBT and isinstance(self.data.data, bdk.Psbt):
             title = self.tr("PSBT {txid}").format(txid=short_tx_id(txid))
             tooltip = self.tr("PSBT {txid}").format(txid=txid)
-            icon_text = "bi--qr-code.svg"
+            icon_text = "bi--qr-code-padded.svg"
         elif self.data.data_type == DataType.Tx and isinstance(self.data.data, bdk.Transaction):
             title = self.tr("Transaction {txid}").format(txid=short_tx_id(txid))
             tooltip = self.tr("Transaction {txid}").format(txid=txid)

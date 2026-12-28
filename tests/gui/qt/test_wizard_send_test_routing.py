@@ -30,15 +30,17 @@
 from __future__ import annotations
 
 from contextlib import nullcontext
+from datetime import timedelta
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import bdkpython as bdk
 import pytest
 from bitcoin_safe_lib.bitcoin_data.data import DataType
-from PyQt6.QtCore import QObject, Qt, pyqtSignal
+from PyQt6.QtCore import QObject, QPoint, Qt, pyqtSignal
 from PyQt6.QtWidgets import QDialogButtonBox, QPushButton, QVBoxLayout, QWidget
 
+from bitcoin_safe.client import ProgressInfo, SyncStatus
 from bitcoin_safe.gui.qt.card_base import CardExpansionMode, CardList
 from bitcoin_safe.gui.qt.main import MainWindow
 from bitcoin_safe.gui.qt.send_test_schedule import (
@@ -54,6 +56,7 @@ from bitcoin_safe.gui.qt.wizard.wizard_step_cards import (
     completed_tx_subtitle,
     pending_tx_subtitle,
 )
+from bitcoin_safe.pythonbdk_types import BlockchainType
 from bitcoin_safe.tx import HiddenTxUiInfos, PostBroadcastEnum, PostCreateEnum, TxBuilderInfos
 from tests.helpers import TestConfig as WizardTestConfig
 from tests.non_gui.test_psbt_util import tr_psbt_singlesig
@@ -789,6 +792,85 @@ def test_receive_create_uses_single_card_list_for_recognized_transaction(qtbot) 
     assert step.tx_card.header_subtitle.text() == "Waiting for funds to arrive in the wallet..."
     assert step.tx_card.header_icon.pixmap() is not None
     assert step.check_button.isVisible()
+
+
+def test_receive_sync_card_tracks_progress_and_visibility(qtbot) -> None:
+    class DummyQuickReceive(QWidget):
+        signal_manage_categories_requested = pyqtSignal()
+        signal_add_category_requested = pyqtSignal()
+
+        def __init__(self, wallet_signals, wallet, signals_min, parent=None):
+            super().__init__(parent)
+
+        def set_manage_categories_visible(self, enabled: bool) -> None:
+            pass
+
+        def update_content(self, update_filter) -> None:
+            pass
+
+        def updateUi(self) -> None:
+            pass
+
+    class DummyWalletSignals(QObject):
+        signal_progress_info = pyqtSignal(object)
+        signal_request_open_network_map = pyqtSignal()
+
+    step = _make_receive_step()
+    config = step.refs.qtwalletbase.config
+    config.network_config.server_type = BlockchainType.CompactBlockFilter
+
+    def progress(value: float, status: SyncStatus) -> ProgressInfo:
+        return ProgressInfo(value, timedelta(seconds=10), timedelta(seconds=10), "Syncing", status)
+
+    qt_wallet = DummyWalletSignals()
+    qt_wallet.config = config
+    qt_wallet.wallet = SimpleNamespace(
+        client=SimpleNamespace(progress_info=progress(0.5, SyncStatus.syncing)),
+        get_all_utxos=lambda include_not_mine=False: [],
+    )
+    qt_wallet.wallet_signals = None
+    qt_wallet.signals = None
+    qt_wallet.category_manager = SimpleNamespace(show=Mock(), add_category=Mock())
+    step.refs.qt_wallet = qt_wallet
+
+    with patch("bitcoin_safe.gui.qt.wizard.wizard_step_receive.BitcoinQuickReceive", DummyQuickReceive):
+        tutorial_widget = step.create()
+    qtbot.addWidget(step.refs.container)
+    qtbot.addWidget(tutorial_widget)
+    tutorial_widget.resize(1000, 700)
+    tutorial_widget.show()
+    qtbot.waitExposed(tutorial_widget)
+
+    assert step.tx_card_list is not None
+    assert step.tx_card is not None
+    assert step.sync_card is not None
+    assert step.tx_card_list.cards() == [step.tx_card, step.sync_card]
+    assert step.sync_card.header_title.text() == "Synchronizing"
+    assert step.sync_card.isVisible()
+    assert step.sync_card.progress_bar.value() == 50
+    viewport = step.tx_card_list.scroll_area.viewport()
+    assert viewport is not None
+    qtbot.waitUntil(
+        lambda: step.sync_card.mapTo(viewport, QPoint()).y() + step.sync_card.height() <= viewport.height()
+    )
+    with qtbot.waitSignal(qt_wallet.signal_request_open_network_map):
+        step.sync_card.progress_bar.actions()[0].trigger()
+
+    syncing_height = step.tx_card_list.sizeHint().height()
+    assert step.tx_section is not None
+    section_height = step.tx_section.sizeHint().height()
+    qt_wallet.signal_progress_info.emit(progress(1.0, SyncStatus.synced))
+    assert not step.sync_card.isVisible()
+    assert step.tx_card_list.sizeHint().height() < syncing_height
+    qtbot.waitUntil(lambda: step.tx_section.sizeHint().height() < section_height)
+    qt_wallet.signal_progress_info.emit(progress(0.25, SyncStatus.syncing))
+    assert step.sync_card.isVisible()
+    assert step.tx_card_list.sizeHint().height() == syncing_height
+    qtbot.waitUntil(lambda: step.tx_section.sizeHint().height() == section_height)
+    assert step.sync_card.progress_bar.value() == 25
+    config.network_config.server_type = BlockchainType.Electrum
+    qt_wallet.signal_progress_info.emit(progress(0.25, SyncStatus.syncing))
+    assert not step.sync_card.isVisible()
 
 
 def test_receive_check_wallet_for_utxos_shows_shared_completed_card(qtbot) -> None:

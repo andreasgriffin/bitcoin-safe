@@ -115,7 +115,7 @@ class RegisterMultisigInteractionWidget(HardwareSignerInteractionWidget):
             self.add_button(self.export_qr_button)
 
             self.simple_button_export_qr = QPushButton(self)
-            self.simple_button_export_qr.setIcon(svg_tools.get_QIcon("bi--qr-code.svg"))
+            self.simple_button_export_qr.setIcon(svg_tools.get_QIcon("bi--qr-code-padded.svg"))
             self.simple_button_export_qr.clicked.connect(
                 partial(self.export_qr_button.show_export_widget, preferred_qr_type)
             )

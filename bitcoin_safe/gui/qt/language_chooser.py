@@ -36,7 +36,7 @@ from functools import partial
 import bitcoin_safe_lib.caching
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
 from PyQt6.QtCore import QLibraryInfo, QLocale, QObject, Qt, QTranslator
-from PyQt6.QtGui import QFont, QIcon, QPainter, QPixmap
+from PyQt6.QtGui import QFont, QIcon, QPainter, QPalette, QPixmap
 from PyQt6.QtWidgets import (
     QApplication,
     QComboBox,
@@ -48,7 +48,7 @@ from PyQt6.QtWidgets import (
 
 from bitcoin_safe.config import UserConfig
 from bitcoin_safe.constants import LOGO_NAME
-from bitcoin_safe.gui.qt.util import configure_combobox_popup, svg_tools
+from bitcoin_safe.gui.qt.util import configure_combobox_popup, palette_changed, svg_tools
 from bitcoin_safe.gui.qt.wrappers import Menu
 
 from ...execute_config import DEFAULT_LANG_CODE
@@ -117,14 +117,19 @@ FLAGS = {
 }
 
 
-def create_language_combobox(languages: dict[str, str]) -> QComboBox:
-    """Create language combobox."""
-    cb = QComboBox()
-    configure_combobox_popup(cb)
-    for lang, name in languages.items():
-        icon = LanguageChooser.create_flag_icon(FLAGS[lang]) if lang in FLAGS else QIcon()
-        cb.addItem(icon, name, lang)
-    return cb
+class LanguageComboBox(QComboBox):
+    def __init__(self, languages: dict[str, str]) -> None:
+        super().__init__()
+        configure_combobox_popup(self)
+        for lang, name in languages.items():
+            self.addItem(name, lang)
+        palette_changed().connect(self._refresh_flags)
+        self._refresh_flags()
+
+    def _refresh_flags(self) -> None:
+        for index in range(self.count()):
+            if flag := FLAGS.get(self.itemData(index)):
+                self.setItemIcon(index, LanguageChooser.create_flag_icon(flag))
 
 
 class LanguageDialog(QDialog):
@@ -133,7 +138,7 @@ class LanguageDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Select Language")
         self._layout = QVBoxLayout(self)
-        self.comboBox = create_language_combobox(languages)
+        self.comboBox = LanguageComboBox(languages)
         self._layout.addWidget(self.comboBox)
 
         # Add dialog buttons
@@ -199,6 +204,7 @@ class LanguageChooser(QObject):
 
         # Set up the QPainter to draw the flag
         painter = QPainter(pixmap)
+        painter.setPen(QApplication.palette().color(QPalette.ColorRole.WindowText))
         font = QFont()
         font.setPointSize(int(size * 0.7))  # Adjust font size relative to the icon size
         painter.setFont(font)

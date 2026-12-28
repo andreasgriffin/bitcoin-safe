@@ -632,7 +632,7 @@ class DescriptorUI(QWidget):
         self.button_box.addButton(discard_button, QDialogButtonBox.ButtonRole.ResetRole)
 
         apply_button = QPushButton(self.tr("Apply"), self.button_box)
-        apply_button.setIcon(svg_tools.get_QIcon("checkmark.svg"))
+        apply_button.setIcon(svg_tools.get_QIcon("checkmark-padded.svg"))
         apply_button.clicked.connect(self.signal_qtwallet_apply_setting_changes.emit)
         self.button_box.addButton(apply_button, QDialogButtonBox.ButtonRole.AcceptRole)
 

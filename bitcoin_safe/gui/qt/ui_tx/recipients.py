@@ -171,9 +171,6 @@ class RecipientWidget(QWidget):
             dismiss_label_on_focus_loss=False,
         )
 
-        self.amount_container = QWidget(self)
-        self.amount_layout = QHBoxLayout(self.amount_container)
-        set_no_margins(self.amount_layout)
         language_switch = cast(SignalProtocol[[]], self.wallet_functions.signals.language_switch)
         self.amount_spin_box = BTCSpinBox(
             network=network,
@@ -190,11 +187,6 @@ class RecipientWidget(QWidget):
         self.signal_tracker.connect(
             cast(SignalProtocol[[]], self.send_max_checkbox.clicked), self.on_send_max_button_click
         )
-        self.amount_layout.addWidget(self.amount_spin_box)
-        self.amount_layout.addWidget(self.label_unit)
-        self.amount_layout.addWidget(self.send_max_checkbox)
-        self.amount_layout.addStretch()
-
         self.address_label = QLabel()
         self.address_label.setAlignment(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight)
         self.label_txlabel = QLabel()
@@ -202,7 +194,6 @@ class RecipientWidget(QWidget):
         self.amount_label = QLabel()
         self.amount_label.setAlignment(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight)
 
-        self.fiat_layout = QHBoxLayout()
         self.fiat_label = QLabel()
         self.fiat_unit = QLabel()
         self.fiat_label.setAlignment(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight)
@@ -211,10 +202,6 @@ class RecipientWidget(QWidget):
             signal_currency_changed=wallet_functions.signals.currency_switch,
             signal_language_switch=wallet_functions.signals.language_switch,
         )
-
-        self.fiat_layout.addWidget(self.fiat_spin_box)
-        self.fiat_layout.addWidget(self.fiat_unit)
-        self.fiat_layout.addStretch()
 
         w = max(self.amount_spin_box.sizeHint().width(), self.fiat_spin_box.sizeHint().width())
         self.amount_spin_box.setFixedWidth(w)
@@ -226,8 +213,8 @@ class RecipientWidget(QWidget):
 
         self.form_layout.addRow(self.address_label, self.address_edit)
         self.form_layout.addRow(self.label_txlabel, self.label_line_edit)
-        self.form_layout.addRow(self.fiat_label, self.fiat_layout)
-        self.form_layout.addRow(self.amount_label, self.amount_container)
+        self._add_amount_row(self.fiat_label, self.fiat_spin_box, self.fiat_unit)
+        self._add_amount_row(self.amount_label, self.amount_spin_box, self.label_unit, self.send_max_checkbox)
 
         self.set_allow_edit(allow_edit)
         self.label_line_edit.set_label_readonly(not allow_label_edit)
@@ -238,6 +225,16 @@ class RecipientWidget(QWidget):
         self.signal_tracker.connect(wallet_functions.signals.any_wallet_updated, self.update_with_filter)
         self.signal_tracker.connect(self.wallet_functions.signals.language_switch, self.updateUi)
         self.signal_tracker.connect(self.wallet_functions.signals.currency_switch, self.updateUi)
+
+    def _add_amount_row(self, label: QLabel, *fields: QWidget) -> None:
+        # A widget gives both rows the platform's normal spacing between the spin box and unit.
+        container = QWidget(self)
+        layout = QHBoxLayout(container)
+        set_no_margins(layout)
+        for field in fields:
+            layout.addWidget(field)
+        layout.addStretch()
+        self.form_layout.addRow(label, container)
 
     def update_with_filter(self, update_filter: UpdateFilter) -> None:
         """Update with filter."""
@@ -292,19 +289,11 @@ class RecipientWidget(QWidget):
         """Set category visible."""
         self.label_line_edit.set_category_visible(value)
 
-    def set_fiat_value(self):
-        """Set fiat value."""
-        self.fiat_label.setHidden(not self.fx)
-        self.fiat_spin_box.setHidden(not self.fx)
-        if not self.fx:
-            return
-
-        fiat_value = self.fx.btc_to_fiat(amount=self.amount)
-        if fiat_value is None:
-            self.fiat_label.setHidden(True)
-            self.fiat_spin_box.setHidden(True)
-            return
-        self.fiat_spin_box.setValue(fiat_value)
+    def set_fiat_value(self) -> None:
+        fiat_value = self.fx.btc_to_fiat(amount=self.amount) if self.fx else None
+        self.form_layout.setRowVisible(self.fiat_label, fiat_value is not None)
+        if fiat_value is not None:
+            self.fiat_spin_box.setValue(fiat_value)
 
     def on_address_bip21_input(self, data: Data) -> None:
         """On address bip21 input."""
@@ -461,7 +450,7 @@ class NotificationBarRecipient(NotificationBar):
         short_description = description[:100] + "…" if len(description) > 100 else description
         self.icon_label.setText(escape(short_description))
         self.icon_label.setToolTip(f"<p>{escape(description)}</p>")
-        self.set_icon("bi--text-left.svg")
+        self.set_icon("bi--text-left-padded.svg")
 
 
 class HiddenRecipientsPlaceholder(QWidget):
@@ -731,7 +720,7 @@ class Recipients(QWidget):
 
     def setup_header_widget(self):
         """Setup header widget."""
-        self.header_widget.set_icon("bi--recipients.svg")
+        self.header_widget.set_icon("bi--recipients-padded.svg")
         self.header_widget.label_title.setText(self.tr("Recipients"))
 
         self.add_recipient_button = QPushButton("")
@@ -844,19 +833,19 @@ class Recipients(QWidget):
     def updateUi(self) -> None:
         """UpdateUi."""
         self.add_recipient_button.setText(self.tr("Add Recipient"))
-        self.add_recipient_button.setIcon(svg_tools.get_QIcon("bi--person-add.svg"))
+        self.add_recipient_button.setIcon(svg_tools.get_QIcon("bi--person-add-padded.svg"))
         if self.header_widget:
             self.update_recipient_title()
 
-        self.toolbutton_csv.setIcon(svg_tools.get_QIcon("bi--filetype-csv.svg"))
+        self.toolbutton_csv.setIcon(svg_tools.get_QIcon("bi--filetype-csv-padded.svg"))
         self.toolbutton_csv.setText(self.tr("Import/Export") if self.allow_edit else self.tr("Export"))
 
-        self.action_export_csv_template.setIcon(svg_tools.get_QIcon("bi--layout-three-columns.svg"))
+        self.action_export_csv_template.setIcon(svg_tools.get_QIcon("bi--layout-three-columns-padded.svg"))
         self.action_export_csv_template.setText(self.tr("Export CSV Template"))
-        self.action_import_csv.setIcon(svg_tools.get_QIcon("bi--upload.svg"))
+        self.action_import_csv.setIcon(svg_tools.get_QIcon("bi--upload-padded.svg"))
         self.action_import_csv.setText(self.tr("Import CSV file"))
 
-        self.action_export_csv.setIcon(svg_tools.get_QIcon("bi--download.svg"))
+        self.action_export_csv.setIcon(svg_tools.get_QIcon("bi--download-padded.svg"))
         self.action_export_csv.setText(self.tr("Export as CSV file"))
         for placeholder in self._hidden_recipient_placeholders:
             placeholder.updateUi()

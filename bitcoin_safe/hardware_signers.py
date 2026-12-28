@@ -160,7 +160,7 @@ class HardwareSigner:
     @property
     def icon_name(self) -> str:
         """Icon name."""
-        return self.icon_filename if self.icon_filename else f"{self.id}-icon.svg"
+        return self.icon_filename if self.icon_filename else f"{self.id}-icon-padded.svg"
 
 
 class HardwareSigners:
@@ -171,7 +171,7 @@ class HardwareSigners:
         qr_types=[DescriptorQrExportTypes.default, *QrExportTypes.as_list()],
         descriptor_export_types=DescriptorExportTypes.as_list(),
         usb=FeatureLevel.capable,
-        icon_filename="generic-hardware-wallet-icon.svg",
+        icon_filename="generic-hardware-wallet-icon-padded.svg",
         info_url=SUPPORTED_HARDWARE_SIGNERS_URL,
         bluetooth=FeatureLevel.supported,
     )
@@ -183,7 +183,7 @@ class HardwareSigners:
         descriptor_export_types=[DescriptorExportTypes.coldcard],
         usb=FeatureLevel.supported,
         info_url=None,
-        icon_filename="coldcard-icon.svg",
+        icon_filename="coldcard-icon-padded.svg",
         screenshot_name="coldcard",
         release_date=date(2022, 4, 1),
     )
@@ -195,7 +195,7 @@ class HardwareSigners:
         descriptor_export_types=[DescriptorExportTypes.coldcard],
         usb=FeatureLevel.supported,
         info_url=None,
-        icon_filename="coldcard-icon.svg",
+        icon_filename="coldcard-icon-padded.svg",
         screenshot_name="coldcard",
         release_date=date(2026, 3, 10),
     )
@@ -212,7 +212,7 @@ class HardwareSigners:
         descriptor_export_types=[DescriptorExportTypes.coldcard],
         usb=FeatureLevel.supported,
         info_url=_signer_info_url("coldcard-q"),
-        icon_filename="q-icon.svg",
+        icon_filename="q-icon-padded.svg",
         screenshot_name="q",
         release_date=date(2024, 3, 1),
     )
@@ -224,7 +224,7 @@ class HardwareSigners:
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
         info_url=_signer_info_url("bitbox02"),
-        icon_filename="bitbox02-icon.svg",
+        icon_filename="bitbox02-icon-padded.svg",
         screenshot_name="bitbox02",
         release_date=date(2019, 9, 25),
     )
@@ -236,7 +236,7 @@ class HardwareSigners:
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
         info_url=_signer_info_url("bitbox02"),
-        icon_filename="bitbox02-icon.svg",
+        icon_filename="bitbox02-icon-padded.svg",
         screenshot_name="bitbox02",
         release_date=date(2025, 6, 20),
     )
@@ -249,7 +249,7 @@ class HardwareSigners:
         usb=FeatureLevel.supported,
         bluetooth=FeatureLevel.supported,
         info_url=_signer_info_url("jade"),
-        icon_filename="jade-icon.svg",
+        icon_filename="jade-icon-padded.svg",
         screenshot_name="jade",
         release_date=date(2021, 1, 3),
     )
@@ -262,7 +262,7 @@ class HardwareSigners:
         usb=FeatureLevel.supported,
         bluetooth=FeatureLevel.supported,
         info_url=_signer_info_url("jade-plus"),
-        icon_filename="jade-plus-icon.svg",
+        icon_filename="jade-plus-icon-padded.svg",
         screenshot_name="jade",
         release_date=date(2025, 1, 3),
     )
@@ -275,7 +275,7 @@ class HardwareSigners:
         usb=FeatureLevel.supported,
         bluetooth=FeatureLevel.supported,
         info_url=_signer_info_url("jade-core"),
-        icon_filename="jade-core-icon.svg",
+        icon_filename="jade-core-icon-padded.svg",
         release_date=date(2026, 4, 28),
     )
     metrovault = HardwareSigner(
@@ -292,7 +292,7 @@ class HardwareSigners:
         descriptor_export_types=[DescriptorExportTypes.default, DescriptorExportTypes.text],
         usb=FeatureLevel.not_capable,
         info_url=METROVAULT_REPOSITORY_URL,
-        icon_filename="metrovault-icon.svg",
+        icon_filename="metrovault-icon-padded.svg",
         release_date=date(2025, 12, 7),
     )
     passport = HardwareSigner(
@@ -303,7 +303,7 @@ class HardwareSigners:
         descriptor_export_types=[DescriptorExportTypes.default],
         usb=FeatureLevel.not_capable,
         info_url=_signer_info_url("passport"),
-        icon_filename="passport-icon.svg",
+        icon_filename="passport-icon-padded.svg",
         screenshot_name="passport-core",
         release_date=date(2022, 4, 1),
     )
@@ -315,7 +315,7 @@ class HardwareSigners:
         descriptor_export_types=[DescriptorExportTypes.default],
         usb=FeatureLevel.not_capable,
         info_url=_signer_info_url("passport-prime"),
-        icon_filename="passport-prime-icon.svg",
+        icon_filename="passport-prime-icon-padded.svg",
         screenshot_name="passport-prime",
         release_date=date(2026, 3, 1),
     )
@@ -327,7 +327,7 @@ class HardwareSigners:
         descriptor_export_types=[DescriptorExportTypes.default],
         usb=FeatureLevel.not_capable,
         info_url=_signer_info_url("keystone"),
-        icon_filename="keystone-icon.svg",
+        icon_filename="keystone-icon-padded.svg",
         screenshot_name="keystone",
         release_date=date(2021, 6, 1),
     )
@@ -339,7 +339,7 @@ class HardwareSigners:
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
         info_url=_signer_info_url("trezor"),
-        icon_filename="trezor-icon.svg",
+        icon_filename="trezor-icon-padded.svg",
         screenshot_name="trezor",
         release_date=date(2024, 6, 14),
     )
@@ -351,7 +351,7 @@ class HardwareSigners:
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
         info_url=_signer_info_url("trezor"),
-        icon_filename="trezor-icon.svg",
+        icon_filename="trezor-icon-padded.svg",
         screenshot_name="trezor",
         release_date=date(2023, 10, 12),
     )
@@ -363,7 +363,7 @@ class HardwareSigners:
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
         info_url=_signer_info_url("trezor"),
-        icon_filename="trezor-icon.svg",
+        icon_filename="trezor-icon-padded.svg",
         screenshot_name="trezor",
         release_date=date(2025, 10, 21),
     )
@@ -375,7 +375,7 @@ class HardwareSigners:
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
         info_url=_signer_info_url("ledger"),
-        icon_filename="ledgernano-icon.svg",
+        icon_filename="ledgernano-icon-padded.svg",
         screenshot_name="ledger",
         release_date=date(2016, 6, 1),
     )
@@ -387,7 +387,7 @@ class HardwareSigners:
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
         info_url=_signer_info_url("ledger"),
-        icon_filename="ledgernano-icon.svg",
+        icon_filename="ledgernano-icon-padded.svg",
         screenshot_name="ledger",
         release_date=date(2022, 4, 1),
     )
@@ -399,7 +399,7 @@ class HardwareSigners:
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
         info_url=_signer_info_url("ledger"),
-        icon_filename="ledgernano-icon.svg",
+        icon_filename="ledgernano-icon-padded.svg",
         screenshot_name="ledger",
         release_date=date(2024, 7, 26),
     )
@@ -411,7 +411,7 @@ class HardwareSigners:
         descriptor_export_types=[],
         usb=FeatureLevel.supported,
         info_url=_signer_info_url("ledger"),
-        icon_filename="ledgernano-icon.svg",
+        icon_filename="ledgernano-icon-padded.svg",
         screenshot_name="ledger",
         release_date=date(2019, 5, 15),
     )
@@ -423,7 +423,7 @@ class HardwareSigners:
         descriptor_export_types=[DescriptorExportTypes.specterdiy],
         usb=FeatureLevel.not_capable,
         info_url=_signer_info_url("specter"),
-        icon_filename="specterdiy-icon.svg",
+        icon_filename="specterdiy-icon-padded.svg",
         screenshot_name="specterdiy",
         release_date=date(2020, 2, 27),
     )
@@ -437,7 +437,7 @@ class HardwareSigners:
         descriptor_export_types=[],
         usb=FeatureLevel.not_capable,
         info_url=_signer_info_url("seedsigner"),
-        icon_filename="seedsigner-icon.svg",
+        icon_filename="seedsigner-icon-padded.svg",
         screenshot_name="seedsigner",
         release_date=date(2020, 12, 20),
     )
@@ -465,7 +465,7 @@ class HardwareSigners:
         descriptor_export_types=[],
         usb=FeatureLevel.not_capable,
         info_url=_signer_info_url("krux"),
-        icon_filename="krux-icon.svg",
+        icon_filename="krux-icon-padded.svg",
         screenshot_name="krux",
         release_date=date(2022, 3, 31),
     )
@@ -477,7 +477,7 @@ class HardwareSigners:
         descriptor_export_types=[DescriptorExportTypes.default],
         usb=FeatureLevel.supported,
         info_url=_signer_info_url("keycard-shell"),
-        icon_filename="keycard-icon.svg",
+        icon_filename="keycard-icon-padded.svg",
         release_date=date(2025, 10, 1),
     )
 

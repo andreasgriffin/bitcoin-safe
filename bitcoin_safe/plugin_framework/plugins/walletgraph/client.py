@@ -96,7 +96,7 @@ class WalletGraphClient(PluginClient):
         self, signals: Signals, network: bdk.Network, enabled: bool = False, parent: QWidget | None = None
     ) -> None:
         """Initialize instance."""
-        super().__init__(enabled=enabled, icon="wallet-graph-icon.svg", parent=parent)
+        super().__init__(enabled=enabled, icon="wallet-graph-icon-padded.svg", parent=parent)
         self.signals = signals
         self.network = network
         self.wallet_id: str | None = None

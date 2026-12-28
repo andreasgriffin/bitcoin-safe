@@ -36,7 +36,7 @@ from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
 from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtWidgets import QComboBox, QWidget
 
-from bitcoin_safe.gui.qt.util import configure_combobox_popup, svg_tools
+from bitcoin_safe.gui.qt.util import configure_combobox_popup, network_icon_name, svg_tools
 
 
 class NetworkComboBox(QComboBox):
@@ -49,7 +49,7 @@ class NetworkComboBox(QComboBox):
 
         for current_network in bdk.Network:
             self.addItem(
-                svg_tools.get_QIcon(f"bitcoin-{current_network.name.lower()}.svg"),
+                svg_tools.get_QIcon(network_icon_name(current_network)),
                 current_network.name,
                 userData=current_network,
             )

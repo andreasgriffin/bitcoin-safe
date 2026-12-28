@@ -249,7 +249,7 @@ class USBRegisterMultisigWidget(USBValidateAddressWidget):
             Message(
                 self.tr("Successfully registered multisig wallet on hardware signer"),
                 type=MessageType.Info,
-                icon=svg_tools.get_QIcon("checkmark.svg"),
+                icon=svg_tools.get_QIcon("checkmark-padded.svg"),
                 parent=self,
             )
         return result

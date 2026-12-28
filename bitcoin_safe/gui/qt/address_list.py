@@ -66,8 +66,8 @@ from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTracker
 from bitcoin_safe_lib.storage import BaseSaveableClass
 from bitcoin_safe_lib.util import fast_version, time_logger
 from bitcoin_safe_lib.util_os import webopen
-from PyQt6.QtCore import QMimeData, QModelIndex, QPoint, Qt, pyqtSignal
-from PyQt6.QtGui import QBrush, QColor, QDropEvent, QFont, QIcon, QStandardItem
+from PyQt6.QtCore import QMimeData, QModelIndex, QPoint, QSize, Qt, pyqtSignal
+from PyQt6.QtGui import QBrush, QColor, QDropEvent, QFont, QIcon, QPixmap, QStandardItem
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
@@ -136,15 +136,17 @@ class ImportLabelMenu(Menu):
         self.wallet_signals = wallet_signals
 
         self.action_import = self.add_action(
-            "", self.wallet_signals.import_labels.emit, icon=svg_tools.get_QIcon("bi--upload.svg")
+            "", self.wallet_signals.import_labels.emit, icon=svg_tools.get_QIcon("bi--upload-padded.svg")
         )
         self.action_bip329_import = self.add_action(
-            "", self.wallet_signals.import_bip329_labels.emit, icon=svg_tools.get_QIcon("bi--upload.svg")
+            "",
+            self.wallet_signals.import_bip329_labels.emit,
+            icon=svg_tools.get_QIcon("bi--upload-padded.svg"),
         )
         self.action_electrum_import = self.add_action(
             "",
             self.wallet_signals.import_electrum_wallet_labels.emit,
-            icon=svg_tools.get_QIcon("bi--upload.svg"),
+            icon=svg_tools.get_QIcon("bi--upload-padded.svg"),
         )
         self.action_nostr_import = self.add_action(
             "",
@@ -178,10 +180,12 @@ class ExportLabelMenu(Menu):
         self.wallet_signals = wallet_signals
 
         self.action_export_full = self.add_action(
-            "", self.wallet_signals.export_labels.emit, icon=svg_tools.get_QIcon("bi--download.svg")
+            "", self.wallet_signals.export_labels.emit, icon=svg_tools.get_QIcon("bi--download-padded.svg")
         )
         self.action_bip329 = self.add_action(
-            "", self.wallet_signals.export_bip329_labels.emit, icon=svg_tools.get_QIcon("bi--download.svg")
+            "",
+            self.wallet_signals.export_bip329_labels.emit,
+            icon=svg_tools.get_QIcon("bi--download-padded.svg"),
         )
         self.updateUi()
 
@@ -290,6 +294,15 @@ class AddressUsageStateFilter(IntEnum):
             self.FUNDED_OR_UNUSED: translate("address_list", "Funded or Unused"),
         }[self]
 
+    def icon_name(self) -> str:
+        return {
+            self.ALL: "bi--funnel-padded.svg",
+            self.UNUSED: "bi--circle.svg",
+            self.FUNDED: "bi--wallet2.svg",
+            self.USED_AND_EMPTY: "bi--dash-circle.svg",
+            self.FUNDED_OR_UNUSED: "bi--check-circle.svg",
+        }[self]
+
 
 class AddressTypeFilter(IntEnum):
     ALL = 0
@@ -302,6 +315,13 @@ class AddressTypeFilter(IntEnum):
             self.ALL: translate("address_list", "All types"),
             self.RECEIVING: translate("address_list", "Receiving"),
             self.CHANGE: translate("address_list", "Change"),
+        }[self]
+
+    def background_color(self) -> QColor | None:
+        return {
+            self.ALL: None,
+            self.RECEIVING: ColorScheme.GREEN.as_color(background=True),
+            self.CHANGE: ColorScheme.YELLOW.as_color(background=True),
         }[self]
 
 
@@ -735,13 +755,13 @@ class AddressList(MyTreeView[str]):
             item[self.Columns.INDEX].setData(address_info_min.index, MyItemDataRole.ROLE_CLIPBOARD_DATA)
             item[self.Columns.INDEX].setData(sort_tuple, MyItemDataRole.ROLE_SORT_ORDER)
             if address_info_min.is_change():
-                item[self.Columns.TYPE].setText(self.tr("change"))
-                item[self.Columns.TYPE].setData(self.tr("change"), MyItemDataRole.ROLE_CLIPBOARD_DATA)
-                item[self.Columns.TYPE].setBackground(ColorScheme.YELLOW.as_color(True))
+                address_type, type_text = AddressTypeFilter.CHANGE, self.tr("change")
             else:
-                item[self.Columns.TYPE].setText(self.tr("receiving"))
-                item[self.Columns.TYPE].setData(self.tr("receiving"), MyItemDataRole.ROLE_CLIPBOARD_DATA)
-                item[self.Columns.TYPE].setBackground(ColorScheme.GREEN.as_color(True))
+                address_type, type_text = AddressTypeFilter.RECEIVING, self.tr("receiving")
+            item[self.Columns.TYPE].setText(type_text)
+            item[self.Columns.TYPE].setData(type_text, MyItemDataRole.ROLE_CLIPBOARD_DATA)
+            if color := address_type.background_color():
+                item[self.Columns.TYPE].setBackground(color)
             item[self.key_column].setData(address, MyItemDataRole.ROLE_KEY)
             item[self.Columns.TYPE].setData(
                 sort_tuple,
@@ -858,7 +878,7 @@ class AddressList(MyTreeView[str]):
                 menu.add_action(
                     self.tr("View on block explorer"),
                     partial(webopen, addr_URL),
-                    icon=svg_tools.get_QIcon("lucide--external-link.svg"),
+                    icon=svg_tools.get_QIcon("lucide--external-link-padded.svg"),
                 )
 
         menu.add_action(
@@ -895,7 +915,7 @@ class AddressList(MyTreeView[str]):
                 "\n".join(address_list),
                 title=self.tr("{n} addresses have ben copied").format(n=len(address_list)),
             ),
-            icon=svg_tools.get_QIcon("bi--filetype-csv.svg"),
+            icon=svg_tools.get_QIcon("bi--filetype-csv-padded.svg"),
         )
 
         menu.add_action(
@@ -904,7 +924,7 @@ class AddressList(MyTreeView[str]):
                 self.copyRowsToClipboardAsCSV,
                 address_list,
             ),
-            icon=svg_tools.get_QIcon("bi--filetype-csv.svg"),
+            icon=svg_tools.get_QIcon("bi--filetype-csv-padded.svg"),
         )
 
         menu.addSeparator()
@@ -1091,13 +1111,13 @@ class AddressListWithToolbar(TreeViewWithToolbar):
             self.change_button.addItem(addr_type.ui_text(), addr_type)
 
         self.used_button = QComboBox(self)
+        self.used_button.setIconSize(QSize(12, 12))
         configure_combobox_popup(self.used_button)
         self.used_button.currentIndexChanged.connect(self.address_list.set_filter_used)
         for addr_usage_state in AddressUsageStateFilter:
             self.used_button.addItem(addr_usage_state.ui_text(), addr_usage_state)
 
         self.button_create_address = QPushButton()
-        self.button_create_address.setIcon(svg_tools.get_QIcon("bi--plus-lg.svg"))
         self.button_create_address.clicked.connect(self.on_create_address)
         self.button_create_address_label = QLabel()
 
@@ -1162,11 +1182,17 @@ class AddressListWithToolbar(TreeViewWithToolbar):
         )
 
     def _update_filter_combobox_texts(self) -> None:
-        """Refresh translated filter labels after a language switch."""
+        """Refresh translated filter labels and theme-colored icons."""
+        ColorScheme.update_from_widget(self)
         for index, addr_type in enumerate(AddressTypeFilter):
             self.change_button.setItemText(index, addr_type.ui_text())
+            if color := addr_type.background_color():
+                square = QPixmap(12, 12)
+                square.fill(color)
+                self.change_button.setItemIcon(index, QIcon(square))
         for index, addr_usage_state in enumerate(AddressUsageStateFilter):
             self.used_button.setItemText(index, addr_usage_state.ui_text())
+            self.used_button.setItemIcon(index, svg_tools.get_QIcon(addr_usage_state.icon_name()))
 
     def update_with_filter(self, update_filter: UpdateFilter):
         """Update with filter."""
@@ -1185,8 +1211,10 @@ class AddressListWithToolbar(TreeViewWithToolbar):
             if isinstance(sub, (ExportLabelMenu, ImportLabelMenu, LabelSnapshotMenu)):
                 sub.updateUi()
 
+        self.button_create_address.setIcon(svg_tools.get_QIcon("bi--plus-lg-padded.svg"))
         self.button_create_address.setText(self.tr("Create new address"))
         self.button_create_address_label.setText(self.tr("for"))
+        self.action_manage_categories.setIcon(svg_tools.get_QIcon("categories-padded.svg"))
         self.action_manage_categories.setText(self.tr("Manage Categories"))
         if self.snapshot_menu:
             self.snapshot_menu.updateUi()
@@ -1231,9 +1259,7 @@ class AddressListWithToolbar(TreeViewWithToolbar):
         self.balance_label.setFont(font)
 
         self.menu.addSeparator()
-        self.action_manage_categories = self.menu.add_action(
-            "",
-        )
+        self.action_manage_categories = self.menu.add_action()
 
         self.menu.addSeparator()
         self._menu_import_export = self.address_list.recreate_export_import_menu(self.menu)

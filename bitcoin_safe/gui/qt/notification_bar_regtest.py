@@ -41,6 +41,7 @@ from bitcoin_safe.network_config import get_testnet_faucet
 from bitcoin_safe.signals import SignalsMin
 
 from .testnet_faucet import open_testnet_faucet
+from .util import network_icon_name
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +65,7 @@ class NotificationBarRegtest(NotificationBar):
         self.network = network
         self.signals_min = signals_min
         self.set_background_base_color(QColor("lightblue"))
-        self.set_icon(f"bitcoin-{network.name.lower()}.svg")
+        self.set_icon(network_icon_name(network))
         self.optionalButton.setHidden(False)
 
         self.faucet = get_testnet_faucet(network=self.network)
@@ -84,7 +85,7 @@ class NotificationBarRegtest(NotificationBar):
         """UpdateUi."""
         super().updateUi()
         self.set_background_base_color(QColor("lightblue"))
-        self.set_icon(f"bitcoin-{self.network.name.lower()}.svg")
+        self.set_icon(network_icon_name(self.network))
         self.faucet_button.setText(self.tr("Get {testnet} coins").format(testnet=self.network.name.lower()))
         self.faucet_button.setHidden(not bool(self.faucet))
         self.optionalButton.setText(self.tr("Open Network Settings"))

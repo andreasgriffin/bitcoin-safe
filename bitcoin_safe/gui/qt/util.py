@@ -61,6 +61,7 @@ from PyQt6.QtCore import (
     QTime,
     QTimer,
     QUrl,
+    pyqtBoundSignal,
 )
 from PyQt6.QtGui import (
     QColor,
@@ -77,6 +78,7 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtWidgets import (
+    QAbstractButton,
     QApplication,
     QBoxLayout,
     QComboBox,
@@ -233,6 +235,13 @@ def should_process_theme_change(
     return consume_theme_state(target, state_source=state_source)
 
 
+def palette_changed() -> pyqtBoundSignal:
+    """Return the application palette signal omitted from PyQt6's type stubs."""
+    app = QApplication.instance()
+    assert isinstance(app, QApplication)
+    return app.paletteChanged  # pyright: ignore[reportAttributeAccessIssue]
+
+
 def propagate_theme_change_to_descendants(root: QWidget) -> None:
     """Forward an application palette change to descendant widgets.
 
@@ -265,14 +274,20 @@ TRANSACTION_FILE_EXTENSION_FILTER_SEPARATE = (
 )
 
 
+def network_icon_name(network: bdk.Network) -> str:
+    if network == bdk.Network.TESTNET4:
+        return "bitcoin-testnet4.svg"
+    return f"bitcoin-{network.name.lower()}-padded.svg"
+
+
 TX_ICONS: list[str] = [
-    "clock0.svg",
-    "clock1.svg",
-    "clock2.svg",
-    "clock3.svg",
-    "clock4.svg",
-    "clock5.svg",
-    "confirmed.svg",
+    "clock0-padded.svg",
+    "clock1-padded.svg",
+    "clock2-padded.svg",
+    "clock3-padded.svg",
+    "clock4-padded.svg",
+    "clock5-padded.svg",
+    "confirmed-padded.svg",
 ]
 
 
@@ -383,7 +398,7 @@ class QtWalletBase(QWidget):
 def sort_id_to_icon(sort_id: int) -> str:
     """Sort id to icon."""
     if sort_id < 0:
-        return "offline_tx.svg"
+        return "offline_tx-padded.svg"
     if sort_id > len(TX_ICONS) - 1:
         sort_id = len(TX_ICONS) - 1
 
@@ -1159,13 +1174,33 @@ def clipboard_contains_address(network: bdk.Network) -> bool:
     return ConverterAddress.is_bitcoin_address(clipboard.text(), network)
 
 
-def do_copy(text: str, title: str | None = None, parent: QWidget | None = None) -> None:
+def _show_copy_confirmation(button: QAbstractButton) -> None:
+    timer = button.findChild(QTimer, "copyConfirmation")
+    if timer is None:
+        timer = QTimer(button)
+        timer.setObjectName("copyConfirmation")
+        timer.setSingleShot(True)
+        timer.timeout.connect(
+            lambda: QAbstractButton.setIcon(button, svg_tools.get_QIcon("bi--copy-padded.svg"))
+        )
+    # Change only the displayed icon so custom buttons retain their theme and hover state.
+    QAbstractButton.setIcon(button, svg_tools.get_QIcon("checkmark-padded.svg"))
+    timer.start(2000)
+
+
+def do_copy(
+    text: str, title: str | None = None, parent: QWidget | None = None, button: QAbstractButton | None = None
+) -> None:
     """Do copy."""
     clipboard = QApplication.clipboard()
     if not clipboard:
         show_tooltip_after_delay("Clipboard not available")
         return
     clipboard.setText(str(text))
+    if button is not None:
+        if clipboard.text() != str(text):
+            return
+        _show_copy_confirmation(button)
     message = (
         translate("d", "Text copied to Clipboard")
         if title is None
@@ -1627,7 +1662,7 @@ def button_info(name: ButtonInfoType) -> ButtonInfo:
         return ButtonInfo(
             text=translate("util", "Edit"),
             tooltip=translate("util", "Prefill the sending dialog with this transactions information."),
-            icon_name="pen.svg",
+            icon_name="pen-padded.svg",
         )
     if name == ButtonInfoType.rbf:
         return ButtonInfo(
@@ -1638,7 +1673,7 @@ def button_info(name: ButtonInfoType) -> ButtonInfo:
                 "\nUse it to speed up confirmation when the original is still unconfirmed."
                 "\nRequires the original transaction to signal RBF and your wallet to own a change output.",
             ),
-            icon_name="rbf.svg",
+            icon_name="rbf-padded.svg",
         )
     if name == ButtonInfoType.cpfp:
         return ButtonInfo(
@@ -1649,7 +1684,7 @@ def button_info(name: ButtonInfoType) -> ButtonInfo:
                 "\nwith a higher fee to pull both into a block."
                 "\nWorks only if you have an available change output and raise the combined fee rate.",
             ),
-            icon_name="cpfp.svg",
+            icon_name="cpfp-padded.svg",
         )
     if name == ButtonInfoType.cancel_with_rbf:
         return ButtonInfo(
@@ -1659,7 +1694,7 @@ def button_info(name: ButtonInfoType) -> ButtonInfo:
                 "Attempts to double-spend the original transaction with a higher fee."
                 "\nOnly works on RBF-signaled transactions and is not guaranteed to succeed.",
             ),
-            icon_name="pen.svg",
+            icon_name="pen-padded.svg",
         )
 
 

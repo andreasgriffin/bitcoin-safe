@@ -139,7 +139,7 @@ class UpdateNotificationBar(NotificationBar):
         logger.debug("Installation method: %s", self.installation.method.value)
         self.check_state = CheckState.not_checked
         self.upstream_version: str | None = None
-        self.refresh_icon = svg_tools.get_QIcon("bi--arrow-clockwise.svg")
+        self.refresh_icon = svg_tools.get_QIcon("bi--arrow-clockwise-padded.svg")
         self.optionalButton.setIcon(self.refresh_icon)
 
         self.verifyer = SignatureVerifyer(list_of_known_keys=[self.key], proxies=self.proxies)

@@ -506,7 +506,7 @@ class SignAndVerifyMessage(QWidget):
         """Widget that combines message signing and verification."""
         super().__init__(parent)
         self.signals_min = signals_min
-        self.setWindowIcon(svg_tools.get_QIcon("material-symbols--signature.svg"))
+        self.setWindowIcon(svg_tools.get_QIcon("material-symbols--signature-padded.svg"))
 
         self.verify_message_edit = QPlainTextEdit()
         self.verify_address_edit = AddressEdit(

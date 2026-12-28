@@ -35,15 +35,17 @@ import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
+from bitcoin_safe_lib.gui.qt.satoshis import format_number
 from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtGui import QImage, QPalette
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QWidget
 from pytestqt.qtbot import QtBot
 
+from bitcoin_safe.gui.qt.language_chooser import FLAGS, LanguageComboBox
 from bitcoin_safe.gui.qt.ui_tx.columns import SourceToggleButton
 from bitcoin_safe.pythonbdk_types import Balance
 from bitcoin_safe.signals import UpdateFilter, UpdateFilterReason
@@ -68,6 +70,52 @@ def _images_differ(left: QImage, right: QImage) -> bool:
 def _stub_wallet_balance_queries(monkeypatch) -> None:
     """Keep palette-switch tests focused on UI refresh instead of backend balance calls."""
     monkeypatch.setattr(Wallet, "get_balance", lambda self: Balance())
+
+
+def test_amount_reformatted_during_native_theme_switch(qapp: QApplication) -> None:
+    original = qapp.palette()
+    hints = qapp.styleHints()
+    assert hints is not None
+
+    def amount() -> str:
+        return format_number(1516185, color_formatting="rich")
+
+    try:
+        apply_theme_mode(qapp, ThemeMode.LIGHT)
+        light = amount()
+        # Native controls can redraw before the new application palette is installed.
+        with (
+            patch("bitcoin_safe.theme.sys", platform="win32"),
+            patch.object(hints, "setColorScheme", side_effect=lambda scheme: amount()) as switch,
+        ):
+            apply_theme_mode(qapp, ThemeMode.DARK)
+            switch.assert_called_once_with(Qt.ColorScheme.Dark)
+        assert amount() != light
+    finally:
+        apply_theme_mode(qapp, ThemeMode.SYSTEM)
+        qapp.setPalette(original)
+
+
+def test_language_flag_text_follows_palette(
+    qapp: QApplication, qtbot: QtBot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Simulate a system that displays country letters instead of a color emoji.
+    monkeypatch.setitem(FLAGS, "en_US", "US")
+    original = qapp.palette()
+    combo = LanguageComboBox({"en_US": "American English"})
+    qtbot.addWidget(combo)
+    combo.show()
+    try:
+        for palette in (create_dark_palette(original), create_light_palette(original)):
+            qapp.setPalette(palette)
+            expected = palette.color(QPalette.ColorRole.WindowText).rgba()
+            qapp.processEvents()
+            image = combo.itemIcon(0).pixmap(32, 32).toImage()
+            assert any(
+                image.pixel(x, y) == expected for x in range(image.width()) for y in range(image.height())
+            )
+    finally:
+        qapp.setPalette(original)
 
 
 @pytest.mark.parametrize("expanded", [False, True])
@@ -271,7 +319,24 @@ def test_wallet_tabs_retheme_on_palette_change(
                 0
             ].recipient_widget
 
-        descriptor_edit = qt_wallet.wallet_descriptor_ui.edit_descriptor.edit.input_field
+        sync_button = qt_wallet.history_list_with_toolbar.sync_button
+        descriptor = qt_wallet.wallet_descriptor_ui.edit_descriptor
+        descriptor_edit = descriptor.edit.input_field
+
+        def toolbar_icons() -> dict[str, QImage]:
+            return {
+                name: button.icon().pixmap(24, 24).toImage()
+                for name, button in (
+                    ("History sync", sync_button),
+                    ("Create new address", qt_wallet.address_list_with_toolbar.button_create_address),
+                    ("Close update notification", main_window.update_notification_bar.closeButton),
+                    ("Import", descriptor.import_button),
+                    ("Export", descriptor.export_button),
+                    ("Recovery Sheet", descriptor.pdf_button),
+                    ("Register", descriptor.register_button),
+                )
+            }
+
         tab_nodes = {
             "history": qt_wallet.hist_node,
             "addresses": qt_wallet.address_node,
@@ -286,6 +351,12 @@ def test_wallet_tabs_retheme_on_palette_change(
             qtbot.wait(50)
 
             light_images: dict[str, QImage] = {}
+            sync_button.enable_button()
+            light_icons = toolbar_icons()
+            light_total = qt_wallet.balance_label.text()
+            light_categories = {
+                group.category: group.balance.text() for group in qt_wallet.quick_receive.group_boxes
+            }
             light_descriptor_base = descriptor_edit.palette().color(QPalette.ColorRole.Base).name()
             qt_wallet.send_node.select()
             qtbot.wait(50)
@@ -315,6 +386,7 @@ def test_wallet_tabs_retheme_on_palette_change(
             qtbot.wait(50)
             light_settings_path = shutter.save_screenshot(main_window.settings, qtbot, shutter.name)
             light_settings_image = QImage(str(light_settings_path))
+            sync_button.start_spin()
 
             apply_theme_mode(qapp, ThemeMode.DARK)
             qtbot.waitUntil(
@@ -348,6 +420,19 @@ def test_wallet_tabs_retheme_on_palette_change(
             dark_settings_path = shutter.save_screenshot(main_window.settings, qtbot, shutter.name)
             dark_settings_image = QImage(str(dark_settings_path))
 
+            sync_button.start_spin()
+            sync_button.rotate_svg()
+            spinner = sync_button.icon().pixmap(24, 24).toImage()
+            assert any(
+                spinner.pixelColor(x, y).lightness() > 200
+                for x in range(spinner.width())
+                for y in range(spinner.height())
+            )
+            sync_button.enable_button()
+            dark_icons = toolbar_icons()
+            assert qt_wallet.balance_label.text() != light_total
+            for group in qt_wallet.quick_receive.group_boxes:
+                assert group.balance.text() != light_categories[group.category]
             dark_descriptor_base = descriptor_edit.palette().color(QPalette.ColorRole.Base).name()
             dark_recipient_widget = current_recipient_widget()
             dark_label_base = (
@@ -372,6 +457,8 @@ def test_wallet_tabs_retheme_on_palette_change(
             assert _images_differ(light_images[name], dark_images[name]), name
 
         assert _images_differ(light_settings_image, dark_settings_image)
+        for name, icon in light_icons.items():
+            assert _images_differ(icon, dark_icons[name]), name
         assert dark_descriptor_base != light_descriptor_base
         assert dark_label_base != light_label_base
         assert dark_category_base != light_category_base

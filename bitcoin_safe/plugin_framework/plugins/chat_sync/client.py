@@ -87,13 +87,13 @@ class BackupNsecNotificationBar(NotificationBar):
         self.nsec = ""
         self.wallet_id = ""
         self.set_background_color(adjust_bg_color_for_darkmode(QColor("lightblue")))
-        self.optionalButton.setIcon(svg_tools.get_QIcon("bi--download.svg"))
-        self.set_icon("bi--download.svg")
+        self.optionalButton.setIcon(svg_tools.get_QIcon("bi--download-padded.svg"))
+        self.set_icon("bi--download-padded.svg")
         self.setVisible(False)
         self.icon_label.textLabel.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
 
         self.import_button = QPushButton()
-        self.import_button.setIcon(svg_tools.get_QIcon("bi--upload.svg"))
+        self.import_button.setIcon(svg_tools.get_QIcon("bi--upload-padded.svg"))
         self.add_styled_widget(self.import_button)
 
     def on_optional_button(self):

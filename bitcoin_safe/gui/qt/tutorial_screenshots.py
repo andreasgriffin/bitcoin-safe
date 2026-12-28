@@ -120,7 +120,7 @@ class SeedWarningBar(NotificationBar):
             parent=parent,
         )
         self.set_background_base_color(QColor("#FFDF00"))
-        self.set_icon("warning.svg")
+        self.set_icon("warning-padded.svg")
 
         self.optionalButton.setVisible(False)
 
