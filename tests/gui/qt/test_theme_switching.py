@@ -35,9 +35,10 @@ import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
+from bitcoin_safe_lib.gui.qt.satoshis import format_number
 from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtGui import QImage, QPalette
 from PyQt6.QtTest import QTest
@@ -69,6 +70,30 @@ def _images_differ(left: QImage, right: QImage) -> bool:
 def _stub_wallet_balance_queries(monkeypatch) -> None:
     """Keep palette-switch tests focused on UI refresh instead of backend balance calls."""
     monkeypatch.setattr(Wallet, "get_balance", lambda self: Balance())
+
+
+def test_amount_reformatted_during_native_theme_switch(qapp: QApplication) -> None:
+    original = qapp.palette()
+    hints = qapp.styleHints()
+    assert hints is not None
+
+    def amount() -> str:
+        return format_number(1516185, color_formatting="rich")
+
+    try:
+        apply_theme_mode(qapp, ThemeMode.LIGHT)
+        light = amount()
+        # Native controls can redraw before the new application palette is installed.
+        with (
+            patch("bitcoin_safe.theme.sys", platform="win32"),
+            patch.object(hints, "setColorScheme", side_effect=lambda scheme: amount()) as switch,
+        ):
+            apply_theme_mode(qapp, ThemeMode.DARK)
+            switch.assert_called_once_with(Qt.ColorScheme.Dark)
+        assert amount() != light
+    finally:
+        apply_theme_mode(qapp, ThemeMode.SYSTEM)
+        qapp.setPalette(original)
 
 
 def test_language_flag_text_follows_palette(

@@ -97,8 +97,6 @@ def create_light_palette(base_palette: QPalette | None = None) -> QPalette:
 
 def apply_theme_mode(app: QApplication, theme_mode: ThemeMode) -> None:
     """Apply the configured theme mode to the application palette."""
-    # The locked library caches formatted amounts, including their digit colors.
-    clear_cache()
     if sys.platform in ("win32", "darwin"):
         # Native Windows and macOS controls use the color scheme as well as the palette.
         hints = app.styleHints()
@@ -113,13 +111,13 @@ def apply_theme_mode(app: QApplication, theme_mode: ThemeMode) -> None:
         )
 
     if theme_mode == ThemeMode.SYSTEM:
-        # Clear any app-level override so Qt can follow the desktop palette again.
-        app.setPalette(QPalette())
-        return
+        palette = QPalette()
+    elif theme_mode == ThemeMode.DARK:
+        palette = create_dark_palette(_standard_palette(app))
+    else:
+        palette = create_light_palette(_standard_palette(app))
 
-    if theme_mode == ThemeMode.DARK:
-        standard_palette = _standard_palette(app)
-        app.setPalette(create_dark_palette(standard_palette))
-        return
-
-    app.setPalette(create_light_palette(_standard_palette(app)))
+    # Native scheme changes can redraw amounts with the previous palette.
+    # Discard those cached colors just before the wallet labels refresh.
+    clear_cache()
+    app.setPalette(palette)
