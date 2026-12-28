@@ -93,7 +93,11 @@ def test_pdf_exports_preserve_content_and_glyphs(tmp_path: Path, language: str, 
         expected = ["abcdef123456", "0123456789abcdef" * 5, "Gift & savings <family>", "Payment <test>"]
     elif kind == "statement":
         pdf = create_pdf_statement(sample, language)
-        expected = [str(sample.multipath_descriptor), "0.00125000", "Gift & savings <family>"]
+        expected = [
+            str(sample.multipath_descriptor),
+            QLocale(language).toString(0.00125, "f", 8),
+            "Gift & savings <family>",
+        ]
     elif kind == "recovery":
         pdf = BitcoinWalletRecoveryPDF(language)
         pdf.create_pdf(
