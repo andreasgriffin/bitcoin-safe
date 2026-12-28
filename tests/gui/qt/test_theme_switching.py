@@ -328,6 +328,10 @@ def test_wallet_tabs_retheme_on_palette_change(
             light_images: dict[str, QImage] = {}
             sync_button.enable_button()
             light_icons = toolbar_icons()
+            light_total = qt_wallet.balance_label.text()
+            light_categories = {
+                group.category: group.balance.text() for group in qt_wallet.quick_receive.group_boxes
+            }
             light_descriptor_base = descriptor_edit.palette().color(QPalette.ColorRole.Base).name()
             qt_wallet.send_node.select()
             qtbot.wait(50)
@@ -401,6 +405,9 @@ def test_wallet_tabs_retheme_on_palette_change(
             )
             sync_button.enable_button()
             dark_icons = toolbar_icons()
+            assert qt_wallet.balance_label.text() != light_total
+            for group in qt_wallet.quick_receive.group_boxes:
+                assert group.balance.text() != light_categories[group.category]
             dark_descriptor_base = descriptor_edit.palette().color(QPalette.ColorRole.Base).name()
             dark_recipient_widget = current_recipient_widget()
             dark_label_base = (

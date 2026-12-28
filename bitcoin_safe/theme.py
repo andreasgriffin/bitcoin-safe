@@ -33,6 +33,7 @@ import enum
 import logging
 import sys
 
+from bitcoin_safe_lib.caching import clear_cache
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QApplication
@@ -96,6 +97,8 @@ def create_light_palette(base_palette: QPalette | None = None) -> QPalette:
 
 def apply_theme_mode(app: QApplication, theme_mode: ThemeMode) -> None:
     """Apply the configured theme mode to the application palette."""
+    # The locked library caches formatted amounts, including their digit colors.
+    clear_cache()
     if sys.platform in ("win32", "darwin"):
         # Native Windows and macOS controls use the color scheme as well as the palette.
         hints = app.styleHints()

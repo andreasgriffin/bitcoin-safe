@@ -30,9 +30,11 @@
 from __future__ import annotations
 
 import logging
+from typing import cast
 
 import bdkpython as bdk
 from bitcoin_safe_lib.gui.qt.satoshis import Satoshis
+from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
 from PyQt6.QtGui import QShowEvent
 
 from bitcoin_safe.pythonbdk_types import AddressInfoMin, python_utxo_balance
@@ -40,6 +42,7 @@ from bitcoin_safe.wallet import Wallet
 
 from ...signals import SignalsMin, UpdateFilter, UpdateFilterReason, WalletSignals
 from .qr_components.quick_receive import QuickReceive, ReceiveGroup
+from .util import palette_changed
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +71,7 @@ class BitcoinQuickReceive(
         self.wallet_signals.updated.connect(self.update_content)
         self.signals_min.language_switch.connect(self.updateUi)
         self.signals_min.currency_switch.connect(self.update_balances)
+        self.signal_tracker.connect(cast(SignalProtocol[[]], palette_changed()), self.update_balances)
 
     def set_address(self, category: str, address_info: bdk.AddressInfo) -> ReceiveGroup:
         """Set address."""

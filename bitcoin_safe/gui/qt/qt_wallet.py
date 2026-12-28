@@ -135,6 +135,7 @@ from .util import (
     NotificationEventType,
     WalletTxMessageContent,
     caught_exception_message,
+    palette_changed,
     set_margins,
 )
 from .wallet_balance_chart import WalletBalanceChart
@@ -528,6 +529,7 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         self.signal_tracker.connect(self.signals.language_switch, self.wallet_signals.language_switch)
         self.signal_tracker.connect(self.signals.currency_switch, self.wallet_signals.currency_switch)
         self.signal_tracker.connect(self.signals.currency_switch, self.update_display_balance)
+        self.signal_tracker.connect(cast(SignalProtocol[[]], palette_changed()), self.update_display_balance)
         self.quick_receive.signal_manage_categories_requested.connect(self.signal_show_manage_categories)
         self.quick_receive.signal_add_category_requested.connect(self.category_manager.add_category)
         self.signal_tracker.connect(self.signal_show_manage_categories, self.category_manager.show)
