@@ -33,6 +33,7 @@ import json
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+from bitcoin_safe.constants import APP_NAME
 from bitcoin_safe.packaging_screenshots import COUNTS_PATH, PACKAGES, screenshot_url
 
 
@@ -42,7 +43,7 @@ def screenshot_count(package: str) -> int:
         url = screenshot_url(package, index)
         try:
             with urlopen(
-                Request(url, headers={"User-Agent": "Bitcoin-Safe packaging"}, method="HEAD"), timeout=10
+                Request(url, headers={"User-Agent": f"{APP_NAME} packaging"}, method="HEAD"), timeout=10
             ) as response:
                 if not response.headers.get_content_type().startswith("image/"):
                     raise ValueError(f"Expected an image at {url}")
