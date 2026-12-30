@@ -53,9 +53,9 @@ def validate_bundle(root: Path) -> None:
     if root.is_symlink() or not root.is_dir():
         raise RuntimeError("Gallery directory is missing or is a symlink")
     total = 0
-    found: dict[str, set[str]] = {"images": set(), "thumbnails": set()}
+    found: dict[str, set[str]] = {"images": set(), "thumbnails": set(), "videos": set()}
     entries = list(root.iterdir())
-    if {entry.name for entry in entries} - {"index.html", "images", "thumbnails"}:
+    if {entry.name for entry in entries} - {"index.html", *found}:
         raise RuntimeError("Unexpected gallery content")
     index = root / "index.html"
     if index.is_symlink() or not index.is_file():
@@ -69,12 +69,10 @@ def validate_bundle(root: Path) -> None:
             continue
         if directory.is_symlink() or not directory.is_dir():
             raise RuntimeError("Invalid gallery image directory")
+        video = folder == "videos"
+        pattern = r"[0-9a-f]{64}\.mp4" if video else r"[0-9a-f]{64}\.png"
         for image in directory.iterdir():
-            if (
-                image.is_symlink()
-                or not image.is_file()
-                or not re.fullmatch(r"[0-9a-f]{64}\.png", image.name)
-            ):
+            if image.is_symlink() or not image.is_file() or not re.fullmatch(pattern, image.name):
                 raise RuntimeError("Invalid gallery image path")
             names.add(image.name)
             if len(names) > min(limits.max_screenshots, MAX_PAGES_SCREENSHOTS):
@@ -85,9 +83,12 @@ def validate_bundle(root: Path) -> None:
             if total > limits.max_output_bytes:
                 raise RuntimeError("Gallery output size limit exceeded")
             with image.open("rb") as stream:
-                if stream.read(len(PNG_HEADER)) != PNG_HEADER:
+                header = stream.read(12)
+                if video and header[4:] != b"ftypisom":
+                    raise RuntimeError("Invalid gallery MP4")
+                if not video and not header.startswith(PNG_HEADER):
                     raise RuntimeError("Gallery contains a non-PNG image")
-                if folder == "images":
+                if folder != "thumbnails":
                     stream.seek(0)
                     if hashlib.file_digest(stream, "sha256").hexdigest() != image.stem:
                         raise RuntimeError("Gallery image hash mismatch")

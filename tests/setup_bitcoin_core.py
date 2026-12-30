@@ -269,13 +269,13 @@ def is_bitcoind_running(bitcoin_bin_dir: Path) -> bool:
         except FileNotFoundError:
             return False
 
-    result = subprocess.run(
+    probe = subprocess.run(
         ["pgrep", "-f", str(bitcoind_path)],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
         check=False,
     )
-    return result.returncode == 0
+    return probe.returncode == 0
 
 
 def stop_bitcoind(

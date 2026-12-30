@@ -30,7 +30,6 @@
 from __future__ import annotations
 
 import logging
-import platform
 
 import bdkpython as bdk
 from bitcoin_safe_lib.gui.qt.satoshis import BitcoinSymbol, Satoshis
@@ -68,6 +67,10 @@ class SankeyBitcoin(SankeyWidget):
         self.wallet_functions = wallet_functions
         self.signals = wallet_functions.signals
         self.network = network
+        # Resolve glyphs on the GUI thread before set_tx builds labels in the worker.
+        metrics = self.fontMetrics()
+        self.left_arrow = "←" if metrics.inFont("←") else "<-"
+        self.right_arrow = "→" if metrics.inFont("→") else "->"
         self.tx: bdk.Transaction | None = None
         self.fee_info: FeeInfo | None = None
         self.txouts: list[TxOut] = []
@@ -137,12 +140,8 @@ class SankeyBitcoin(SankeyWidget):
             display_label = ""
             tooltip = ""
 
-            system_name = platform.system()  # macOS
-            left_arrow = "◁" if system_name == "Darwin" else "⮜"
-            right_arrow = "▷" if system_name == "Darwin" else "⮞"
-
             if connect_left:
-                display_label += f"{left_arrow} "
+                display_label += f"{self.left_arrow} "
 
             if label:
                 display_label += label + "\n"
@@ -162,7 +161,7 @@ class SankeyBitcoin(SankeyWidget):
                 )
 
             if connect_right:
-                display_label += f" {right_arrow}"
+                display_label += f" {self.right_arrow}"
             return display_label.strip("\n"), ""  # html_f(tooltip,add_html_and_body=True,)
 
         self.fee_info = fee_info

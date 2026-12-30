@@ -146,6 +146,22 @@ def platform_status(jobs: list[dict], platform: str) -> str:
     return ", ".join(sorted(set(results)))
 
 
+def latest_artifact(artifacts: list[dict], prefix: str, attempt: int) -> tuple[int, dict] | None:
+    """Reuse earlier successful uploads when a later attempt reruns only failed jobs."""
+    matches = []
+    for artifact in artifacts:
+        match = re.fullmatch(re.escape(prefix) + r"-([1-9][0-9]*)", artifact["name"])
+        if match and not artifact["expired"] and (number := int(match[1])) <= attempt:
+            matches.append((number, artifact))
+    if not matches:
+        return None
+    latest = max(number for number, _ in matches)
+    selected = [artifact for number, artifact in matches if number == latest]
+    if len(selected) > 1:
+        raise RuntimeError(f"Duplicate artifact: {prefix}-{latest}")
+    return latest, selected[0]
+
+
 def prepare(run: dict, pr: dict, destination: Path) -> None:
     from gallery import Platform, render
     from limits import GalleryLimits
@@ -153,6 +169,13 @@ def prepare(run: dict, pr: dict, destination: Path) -> None:
     limits = GalleryLimits.from_environment()
     downloaded = 0
     jobs = pages(f"/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs", "jobs")
+    jobs_by_attempt = {run["run_attempt"]: jobs}
+
+    def matching_jobs(attempt: int, pattern: str) -> list[dict]:
+        if attempt not in jobs_by_attempt:
+            jobs_by_attempt[attempt] = pages(f"/actions/runs/{run['id']}/attempts/{attempt}/jobs", "jobs")
+        return [job for job in jobs_by_attempt[attempt] if re.fullmatch(pattern, job["name"], re.IGNORECASE)]
+
     artifacts = pages(f"/actions/runs/{run['id']}/artifacts", "artifacts")
     names = [
         ("Linux", "linux", "ubuntu-22.04"),
@@ -162,20 +185,50 @@ def prepare(run: dict, pr: dict, destination: Path) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         platforms: list[Platform] = []
-        for title, key, os_name in names:
-            name = f"cbf-screenshots-3.12-{os_name}-{run['run_attempt']}"
-            matches = [a for a in artifacts if a["name"] == name and not a["expired"]]
-            if len(matches) > 1:
-                raise RuntimeError(f"Duplicate artifact: {name}")
+        sources = [
+            (
+                title,
+                key,
+                f"cbf-screenshots-3.12-{os_name}",
+                platform_status(jobs, key),
+                rf"tests / {key}-tests \(cbf(?:, 3\.12)?\) / test",
+            )
+            for title, key, os_name in names
+        ]
+        for key, title, job_pattern in (
+            ("appimage", "AppImage", r"builds / linux / test \(appimage\)"),
+            ("deb", "Debian", r"builds / linux / test \(deb\)"),
+            ("flatpak", "Flatpak", r"builds / flatpak / test"),
+            ("win-portable", "Windows portable", r"builds / windows / test-windows \(portable\)"),
+            ("win-setup", "Windows installer", r"builds / windows / test-windows \(setup\)"),
+            ("mac-arm64", "macOS Apple Silicon", r"builds / mac / test \(arm64, [^)]+\)"),
+            ("mac-x86_64", "macOS Intel", r"builds / mac / test \(x86_64, [^)]+\)"),
+        ):
+            sources.append((title, key, f"wallet-tour-{key}", "captured", job_pattern))
+        for title, key, prefix, status, job_pattern in sources:
+            match = latest_artifact(artifacts, prefix, run["run_attempt"])
+            if match and match[0] < run["run_attempt"]:
+                # An attempt 1 artifact is stale if its job ran again in attempt 2,
+                # even when attempt 3 reran only unrelated jobs.
+                if len(matching_jobs(match[0], job_pattern)) != 1 or any(
+                    matching_jobs(later_attempt, job_pattern)
+                    for later_attempt in range(match[0] + 1, run["run_attempt"] + 1)
+                ):
+                    match = None
+            if not match and prefix.startswith("wallet-tour-"):
+                continue
             archive = root / f"{key}.zip"
-            if matches:
+            platform: Platform = {"name": title, "status": status, "archive": str(archive)}
+            if match:
+                artifact_attempt, artifact = match
                 remaining = limits.max_download_bytes - downloaded
-                if matches[0]["size_in_bytes"] > remaining:
+                if artifact["size_in_bytes"] > remaining:
                     raise RuntimeError("Gallery artifact download limit exceeded")
-                data = request(f"/actions/artifacts/{matches[0]['id']}/zip", max_bytes=remaining)
+                data = request(f"/actions/artifacts/{artifact['id']}/zip", max_bytes=remaining)
                 downloaded += len(data)
                 archive.write_bytes(data)
-            platforms.append({"name": title, "status": platform_status(jobs, key), "archive": str(archive)})
+                platform["artifact_attempt"] = artifact_attempt
+            platforms.append(platform)
         render(
             destination, pr["number"], run["head_sha"], run["html_url"], run["run_attempt"], platforms, limits
         )
@@ -287,8 +340,39 @@ def main() -> None:
         if not pr or not eligible(run, pr["number"]):
             return
         number = pr["number"]
-        url = verify_alias(os.environ["PREVIEW_URL"], number, os.environ["PAGES_SUBDOMAIN"])
-        body = f"{MARKER}\n### CBF GUI screenshots\n\n[Browse the screenshot gallery]({url}) for commit `{run['head_sha'][:12]}` ([Actions run]({run['html_url']}), attempt {run['run_attempt']})."
+        subdomain = os.environ["PAGES_SUBDOMAIN"]
+        url = verify_alias(os.environ["PREVIEW_URL"], number, subdomain)
+        deployment = urllib.parse.urlsplit(os.environ["DEPLOYMENT_URL"])
+        if (
+            deployment.scheme != "https"
+            or not re.fullmatch(r"[a-f0-9]{8}\." + re.escape(subdomain), deployment.netloc)
+            or deployment.path not in ("", "/")
+            or deployment.query
+            or deployment.fragment
+        ):
+            raise RuntimeError("Unexpected Cloudflare deployment URL")
+        sha = run["head_sha"]
+        entries = {}
+        for comment in pages(f"/issues/{number}/comments"):
+            if comment["user"]["login"] != "github-actions[bot]" or MARKER not in comment["body"]:
+                continue
+            if f"<!-- gallery-commit: {sha} -->" not in comment["body"]:
+                continue
+            pattern = (
+                r"^- \[Run (\d+), attempt (\d+)\]"
+                r"\((https://[a-f0-9]{8}\." + re.escape(subdomain) + r"/)\)$"
+            )
+            for match in re.finditer(pattern, comment["body"], re.MULTILINE):
+                entries[int(match[1]), int(match[2])] = match[3]
+        entries[run["id"], run["run_attempt"]] = deployment.geturl().rstrip("/") + "/"
+        body = (
+            f"{MARKER}\n<!-- gallery-commit: {sha} -->\n### CBF GUI screenshots\n\n"
+            f"Commit `{sha[:12]}` · [Latest gallery]({url})\n\n"
+            + "\n".join(
+                f"- [Run {run_id}, attempt {attempt}]({link})"
+                for (run_id, attempt), link in sorted(entries.items(), reverse=True)
+            )
+        )
         update_comment(number, body)
     else:
         raise ValueError(f"Unknown action: {action}")

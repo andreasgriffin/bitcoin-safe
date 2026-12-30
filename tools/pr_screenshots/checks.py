@@ -31,6 +31,7 @@
 
 import io
 import json
+import shutil
 import subprocess
 import sys
 import urllib.request
@@ -50,6 +51,7 @@ from bundle import validate_bundle, validate_workspace
 from collect import collect
 from gallery import render, screenshots
 from limits import GalleryBudget, GalleryLimits
+from video import CAPTURE_FILTER, VIDEO_ENCODING
 
 with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_TOKEN": "test"}):
     from publish import (
@@ -58,6 +60,7 @@ with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_TOKEN": 
         cloudflare_project,
         current_run,
         eligible,
+        latest_artifact,
         main,
         platform_status,
         prepare,
@@ -74,6 +77,247 @@ def png(color: str, size: tuple[int, int] = (5, 5)) -> bytes:
 
 
 class GalleryTests(unittest.TestCase):
+    def test_wallet_tour_artifact_is_rendered_and_validated(self) -> None:
+        import imageio_ffmpeg
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            video = root / "demo.mp4"
+            # Exercise both encoding passes with the chart color and subtle row shading.
+            colors = [(255, 255, 0), (254, 240, 224), (247, 247, 247), (255, 255, 255)]
+            frame = Image.new("RGB", (128, 75))
+            for i, color in enumerate(colors):
+                frame.paste(color, (32 * i, 0, 32 * (i + 1), frame.height))
+            frame.save(root / "frame.png")
+            ffmpeg = [imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error"]
+            subprocess.run(
+                [
+                    *ffmpeg,
+                    "-framerate",
+                    "12",
+                    "-i",
+                    str(root / "frame.png"),
+                    "-vf",
+                    CAPTURE_FILTER,
+                    *VIDEO_ENCODING,
+                    str(video),
+                ],
+                check=True,
+            )
+            image = io.BytesIO()
+            Image.new("RGB", (50, 50), "red").save(image, format="JPEG")
+            archive = root / "media.zip"
+            with ZipFile(archive, "w") as zipped:
+                zipped.writestr("flatpak/01.jpg", image.getvalue())
+                zipped.writestr("flatpak/other.jpg", image.getvalue())
+                zipped.write(video, "flatpak/demo.mp4")
+                zipped.write(video, "screenshots_demo/private.mp4")
+            artifact = {
+                "name": "wallet-tour-flatpak-2",
+                "expired": False,
+                "id": 9,
+                "size_in_bytes": archive.stat().st_size,
+            }
+            with (
+                patch("publish.pages", side_effect=[[], [artifact]]),
+                patch("publish.request", return_value=archive.read_bytes()),
+            ):
+                prepare(
+                    {"id": 8, "run_attempt": 2, "head_sha": "abcdef", "html_url": "https://example.org"},
+                    {"number": 7},
+                    root / "page",
+                )
+            page = (root / "page/index.html").read_text()
+            self.assertIn("Flatpak", page)
+            self.assertIn("Cold Wallet", page)
+            self.assertIn("01.jpg", page)
+            self.assertNotIn("other.jpg", page)
+            self.assertEqual(page.count("<video controls"), 1)
+            validate_bundle(root / "page")
+            published = next((root / "page/videos").glob("*.mp4"))
+            decoded = subprocess.check_output(
+                [*ffmpeg, "-i", str(published), "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+            )
+            self.assertEqual(len(decoded), 128 * 76 * 3)
+            for i, color in enumerate(colors):
+                offset = (32 * 128 + 32 * i + 16) * 3
+                for actual, expected in zip(decoded[offset : offset + 3], color, strict=True):
+                    self.assertAlmostEqual(actual, expected, delta=3)
+
+            video_only = root / "video-only.zip"
+            with ZipFile(video_only, "w") as zipped:
+                zipped.write(video, "flatpak/demo.mp4")
+            render(
+                root / "video-page",
+                7,
+                "abcdef",
+                "https://example.org",
+                2,
+                [{"name": "Flatpak", "status": "captured", "archive": str(video_only)}],
+            )
+            video_page = (root / "video-page/index.html").read_text()
+            self.assertIn("0 screenshots · 1 video", video_page)
+            self.assertIn("<video controls", video_page)
+            self.assertNotIn("No screenshots were produced.", video_page)
+
+            with published.open("ab") as stream:
+                stream.write(b"unexpected")
+            with self.assertRaisesRegex(RuntimeError, "hash mismatch"):
+                validate_bundle(root / "page")
+
+    def test_prepare_reuses_latest_available_attempt_for_each_platform(self) -> None:
+        artifacts = [
+            {"name": name, "expired": expired, "size_in_bytes": 1, "id": artifact_id}
+            for name, expired, artifact_id in (
+                ("cbf-screenshots-3.12-ubuntu-22.04-1", False, 1),
+                ("cbf-screenshots-3.12-ubuntu-22.04-2", False, 2),
+                ("wallet-tour-flatpak-1", False, 3),
+                ("wallet-tour-mac-x86_64-1", False, 4),
+                ("wallet-tour-mac-x86_64-2", True, 5),
+                ("wallet-tour-flatpak-3", False, 6),
+                ("wallet-tour-flatpak-02", False, 7),
+            )
+        ]
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch(
+                "publish.pages",
+                side_effect=[
+                    [],
+                    artifacts,
+                    [
+                        {"name": "builds / flatpak / test"},
+                        {"name": "builds / mac / test (x86_64, macos-15-intel, dmgs-x86_64)"},
+                    ],
+                ],
+            ),
+            patch("publish.request", return_value=b"x") as download,
+            patch("gallery.render") as render_gallery,
+        ):
+            prepare(
+                {"id": 8, "run_attempt": 2, "head_sha": "abcdef", "html_url": "https://example.org"},
+                {"number": 7},
+                Path(tmp) / "page",
+            )
+            self.assertEqual(
+                [call.args[0] for call in download.call_args_list],
+                ["/actions/artifacts/2/zip", "/actions/artifacts/3/zip", "/actions/artifacts/4/zip"],
+            )
+            platforms = render_gallery.call_args.args[5]
+            self.assertEqual(
+                {platform["name"]: platform.get("artifact_attempt") for platform in platforms},
+                {"Linux": 2, "Windows": None, "macOS": None, "Flatpak": 1, "macOS Intel": 1},
+            )
+
+        duplicate = {"name": "wallet-tour-flatpak-1", "expired": False, "id": 8}
+        with self.assertRaisesRegex(RuntimeError, "Duplicate artifact: wallet-tour-flatpak-1"):
+            latest_artifact([artifacts[2], duplicate], "wallet-tour-flatpak", 2)
+
+    def test_prepare_reuses_media_only_if_producer_was_not_rerun(self) -> None:
+        producer = {"name": "builds / flatpak / test", "conclusion": "success"}
+        failed = {"name": producer["name"], "conclusion": "failure"}
+        skipped = {"name": producer["name"], "conclusion": "skipped"}
+        original = {"name": "wallet-tour-flatpak-1", "expired": False, "size_in_bytes": 1, "id": 1}
+        newer = {"name": "wallet-tour-flatpak-3", "expired": False, "size_in_bytes": 1, "id": 3}
+        cases: tuple[tuple[str, dict[int, list[dict]], list[dict], list[int]], ...] = (
+            ("unrelated reruns", {1: [producer], 2: [], 3: []}, [original], [1]),
+            ("intermediate failed capture", {1: [producer], 2: [failed], 3: []}, [original], []),
+            ("latest failed capture", {1: [producer], 2: [], 3: [failed]}, [original], []),
+            ("latest skipped capture", {1: [producer], 2: [], 3: [skipped]}, [original], []),
+            ("unknown producer", {1: [], 2: [], 3: []}, [original], []),
+            ("new capture", {1: [producer], 2: [failed], 3: [producer]}, [original, newer], [3]),
+        )
+        for description, attempts, artifacts, expected in cases:
+            with self.subTest(description=description), tempfile.TemporaryDirectory() as tmp:
+
+                def list_pages(path: str, key: str) -> list[dict]:
+                    if key == "artifacts":
+                        return artifacts
+                    return attempts[int(path.split("/attempts/")[1].split("/")[0])]
+
+                with (
+                    patch("publish.pages", side_effect=list_pages),
+                    patch("publish.request", return_value=b"x") as download,
+                    patch("gallery.render"),
+                ):
+                    prepare(
+                        {"id": 8, "run_attempt": 3, "head_sha": "abcdef", "html_url": "https://example.org"},
+                        {"number": 7},
+                        Path(tmp) / "page",
+                    )
+                self.assertEqual(
+                    [call.args[0] for call in download.call_args_list],
+                    [f"/actions/artifacts/{artifact_id}/zip" for artifact_id in expected],
+                )
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is needed to exercise the gallery filter")
+    def test_gallery_filter_searches_video_metadata_and_platform(self) -> None:
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch(
+                "gallery.screenshots",
+                return_value={
+                    "Cold Wallet": [("Wallet tour", "videos/example.mp4"), ("01.jpg", "images/a.png")]
+                },
+            ),
+        ):
+            root = Path(tmp)
+            render(
+                root,
+                7,
+                "abcdef",
+                "https://example.org",
+                1,
+                [{"name": "Flatpak", "status": "captured", "archive": "unused"}],
+            )
+            page = (root / "index.html").read_text()
+            self.assertIn('data-platform="flatpak"', page)
+            self.assertIn('data-search="video demo.mp4"', page)
+            script = page.split("<script>", 1)[1].split("</script>", 1)[0]
+            harness = (
+                """
+const video = {dataset: {search: 'video demo.mp4'}, textContent: 'Download wallet tour (MP4)'};
+const image = {dataset: {}, textContent: '01.jpg'};
+const test = {dataset: {test: 'cold wallet'}, closest: () => ({dataset: {platform: 'flatpak'}}),
+              querySelectorAll: () => [video, image]};
+let filter;
+const document = {
+  querySelector: () => ({addEventListener: (_, callback) => { filter = callback; }}),
+  querySelectorAll: () => [test]
+};
+"""
+                + script
+                + """
+for (const [query, videoHidden, imageHidden] of [
+  ['video', false, true], ['demo.mp4', false, true], ['FLATPAK', false, false],
+  ['cold wallet', false, false], ['01.jpg', true, false], ['missing', true, true], ['', false, false]
+]) {
+  filter({target: {value: query}});
+  if (video.hidden !== videoHidden || image.hidden !== imageHidden || test.hidden !== (videoHidden && imageHidden))
+    throw Error('Incorrect filter results for ' + query);
+}
+"""
+            )
+            node = shutil.which("node")
+            assert node is not None
+            subprocess.run([node, "-e", harness], check=True, capture_output=True, text=True)
+
+    def test_gallery_labels_media_from_an_earlier_attempt(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive = root / "screenshots.zip"
+            with ZipFile(archive, "w") as zipped:
+                zipped.writestr("screenshots_test/image.png", png("red"))
+            render(
+                root / "page",
+                7,
+                "abcdef",
+                "https://example.org",
+                2,
+                [{"name": "Linux", "status": "success", "archive": str(archive), "artifact_attempt": 1}],
+            )
+            self.assertIn("media from attempt 1", (root / "page/index.html").read_text())
+
     def test_packaging_screenshots_are_collected_and_rendered(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

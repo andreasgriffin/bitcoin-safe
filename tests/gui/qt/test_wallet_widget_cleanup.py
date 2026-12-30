@@ -35,11 +35,13 @@ import bdkpython as bdk
 import pytest
 from PyQt6 import sip
 from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QBrush, QColor, QStandardItem
 from PyQt6.QtWidgets import QCheckBox
 from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.category_info import CategoryInfo
 from bitcoin_safe.fx import FX
+from bitcoin_safe.gui.qt.address_list import AddressList
 from bitcoin_safe.gui.qt.category_manager.category_core import CategoryCore
 from bitcoin_safe.gui.qt.category_manager.category_list import CategoryList, CategoryListWithToolbar
 from bitcoin_safe.gui.qt.category_manager.category_manager import CategoryManager
@@ -52,6 +54,61 @@ from bitcoin_safe.pythonbdk_types import OutPoint
 from bitcoin_safe.signals import Signals, UpdateFilter, WalletFunctions, WalletSignals
 from bitcoin_safe.wallet import Wallet
 from tests.helpers import TestConfig as ConfigForTest
+
+
+def test_category_balances_reset_foreground_when_funded(qtbot: QtBot) -> None:
+    config = ConfigForTest()
+    signals = Signals()
+    wallet_signals = WalletSignals()
+    wallet = Mock(spec=Wallet)
+    wallet.network = bdk.Network.REGTEST
+    categories = [CategoryInfo("Savings", 0, 0, 0, 0, 0)]
+    wallet_signals.get_category_infos.connect(lambda: categories)
+    fx = FX(config=config, loop_in_thread=None, update_rates=False)
+    core = CategoryCore(wallet=wallet, signals=signals, wallet_signals=wallet_signals)
+    tree = CategoryList(config=config, fx=fx, category_core=core, signals=signals)
+    qtbot.addWidget(tree)
+    tree.force_full_ui_creation()
+    columns = (tree.Columns.TXO_BALANCE, tree.Columns.UTXO_BALANCE, tree.Columns.FIAT_UTXO_BALANCE)
+
+    for balance in (0, 1234, 0):
+        categories[0] = CategoryInfo("Savings", 0, 0, 0, balance, balance)
+        tree.refresh_row(categories[0], 0)
+        for column in columns:
+            item = tree._source_model.item(0, column)
+            assert item is not None
+            expected = None if balance else QBrush(QColor(127, 127, 127))
+            assert item.data(Qt.ItemDataRole.ForegroundRole) == expected
+
+    tree.close()
+    fx.close()
+
+
+def test_address_balances_reset_foreground_when_funded(qtbot: QtBot) -> None:
+    config = ConfigForTest()
+    signals = Signals()
+    fx = FX(config=config, loop_in_thread=None, update_rates=False)
+    tree = AddressList(config=config, fx=fx, wallet_functions=WalletFunctions(signals))
+    qtbot.addWidget(tree)
+    tree._source_model.appendRow([QStandardItem() for _ in tree.Columns])
+    wallet = Mock(spec=Wallet)
+    wallet.network = bdk.Network.REGTEST
+    wallet.labels = Mock()
+    wallet.labels.get_category.return_value = ""
+    wallet.get_label_for_address.return_value = ""
+    wallet.get_involved_txids.return_value = []
+
+    for balance in (0, 1234, 0):
+        wallet.get_addr_balance.return_value.total = balance
+        tree.refresh_row("address", 0, wallet=wallet, dict_fulltxdetail={})
+        for column in (tree.Columns.COIN_BALANCE, tree.Columns.FIAT_BALANCE):
+            item = tree._source_model.item(0, column)
+            assert item is not None
+            expected = None if balance else QBrush(QColor(127, 127, 127))
+            assert item.data(Qt.ItemDataRole.ForegroundRole) == expected
+
+    tree.close()
+    fx.close()
 
 
 def test_closing_recipient_disconnects_label_editor(qtbot: QtBot) -> None:

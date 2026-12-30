@@ -207,6 +207,7 @@ bitcoin_safe.dist-info
 *.xcf
 
 screenshots*/
+/packaging_screenshots/
 .codex-artifacts/
 .DS_Store
 

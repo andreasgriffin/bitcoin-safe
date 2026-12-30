@@ -498,16 +498,20 @@ class MyItemDelegate(QStyledItemDelegate):
         if not option:
             return
         option.displayAlignment = self.tv.column_alignment(index.column())
-        # Use the palette's lighter selected text for selected rows with dark text.
         if (
             option.state & QStyle.StateFlag.State_Selected
             and index.data(Qt.ItemDataRole.ForegroundRole) is None
-            and option.palette.color(QPalette.ColorRole.Text).lightness()
-            < option.palette.color(QPalette.ColorRole.HighlightedText).lightness()
         ):
-            option.palette.setColor(
-                QPalette.ColorRole.Text, option.palette.color(QPalette.ColorRole.HighlightedText)
-            )
+            for group in (
+                QPalette.ColorGroup.Active,
+                QPalette.ColorGroup.Inactive,
+                QPalette.ColorGroup.Disabled,
+            ):
+                option.palette.setBrush(
+                    group,
+                    QPalette.ColorRole.Text,
+                    option.palette.brush(group, QPalette.ColorRole.HighlightedText),
+                )
 
     def createEditor(
         self, parent: QWidget | None, option: QStyleOptionViewItem, index: QtCore.QModelIndex

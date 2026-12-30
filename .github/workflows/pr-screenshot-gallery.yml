@@ -39,7 +39,7 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.12'
-      - run: python -m pip install Pillow==13.0.0
+      - run: python -m pip install Pillow==13.0.0 imageio-ffmpeg==0.8.2
       - name: Check gallery logic
         run: python -m unittest discover -s tools/pr_screenshots -p checks.py -v
       - name: Prepare gallery from untrusted artifacts
@@ -70,6 +70,7 @@ jobs:
       ready: ${{ steps.verify.outputs.ready }}
       subdomain: ${{ steps.verify.outputs.subdomain }}
       url: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+      deployment_url: ${{ steps.deploy.outputs.pages-deployment-url }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -118,4 +119,5 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PAGES_SUBDOMAIN: ${{ needs.deploy.outputs.subdomain }}
           PREVIEW_URL: ${{ needs.deploy.outputs.url }}
+          DEPLOYMENT_URL: ${{ needs.deploy.outputs.deployment_url }}
         run: python tools/pr_screenshots/publish.py comment

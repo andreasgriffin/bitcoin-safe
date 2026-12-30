@@ -349,3 +349,20 @@ def test_transaction_pdf_translates_title_with_file_button_context(qapp: object,
         button.close()
         QLocale.setDefault(previous_locale)
         qapp.removeTranslator(translator)
+
+
+def test_multiline_diagram_label_fits_output_edge(qapp: object) -> None:
+    from bitcoin_safe.gui.qt.sankey_widget import FlowIndex, FlowType, SankeyWidget
+
+    diagram = SankeyWidget()
+    diagram.resize(600, 200)
+    output = FlowIndex(FlowType.OutFlow, 0)
+    diagram.set([100], [100], labels={output: "Savings\n0.0725 tBTC"})
+    diagram.grab()
+    lines = diagram._label_lines
+    assert len(lines) == 2
+    assert lines[0][0].y() < lines[1][0].y()
+    for position, label in lines:
+        right = position.x() + diagram.fontMetrics().horizontalAdvance(label.text())
+        assert abs(right - (diagram.width() - 5)) < 1
+    diagram.close()

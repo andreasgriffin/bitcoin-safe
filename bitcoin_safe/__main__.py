@@ -32,6 +32,7 @@ import logging
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 # all import must be absolute, because this is the entry script for pyinstaller
 from bitcoin_safe.logging_setup import setup_logging
@@ -65,12 +66,16 @@ class StartupArgs:
     profile: bool
     trace_startup_windows: bool
     open_files_at_startup: list[str]
+    package_demo: Path | None = None
 
 
 def create_parser() -> argparse.ArgumentParser:
     """Create the startup parser."""
     parser = argparse.ArgumentParser(description=APP_NAME, allow_abbrev=False)
     parser.add_argument("--network", help=f"Choose the network: {', '.join(NETWORK_ARG_NAMES)}")
+    parser.add_argument(
+        "--package-demo", type=Path, metavar="DIRECTORY", help="Run the package demo (regtest only)."
+    )
     parser.add_argument(
         "--profile", action="store_true", help="Enable profiling. VIsualize with snakeviz .prof_stats"
     )
@@ -112,17 +117,24 @@ def parse_args(argv: Sequence[str] | None = None) -> StartupArgs:
     if unknown_args:
         logger.warning("Ignoring unknown startup arguments: %s", unknown_args)
 
+    network = sanitize_network_arg(namespace.network)
+    if namespace.package_demo is not None and network != bdk.Network.REGTEST:
+        parser.error("--package-demo requires --network regtest")
+
     return StartupArgs(
-        network=sanitize_network_arg(namespace.network),
+        network=network,
         profile=namespace.profile,
         trace_startup_windows=namespace.trace_startup_windows,
         open_files_at_startup=list(namespace.open_files_at_startup),
+        package_demo=namespace.package_demo,
     )
 
 
 def main(args: StartupArgs | None = None) -> None:
     """Main."""
     startup_args = args if args is not None else parse_args()
+    if startup_args.package_demo is not None and startup_args.network != bdk.Network.REGTEST:
+        raise ValueError("package_demo requires regtest")
 
     sys.excepthook = custom_exception_handler
     app = QApplication(sys.argv)
@@ -131,6 +143,12 @@ def main(args: StartupArgs | None = None) -> None:
     app.setApplicationName(APP_NAME)
 
     check_compatibility()
+    if startup_args.package_demo is not None:
+        from bitcoin_safe.gui.qt.package_demo import run_demo
+
+        sys.excepthook = sys.__excepthook__
+        run_demo(app, str(startup_args.package_demo))
+        return
 
     config = UserConfig.from_file() if UserConfig.exists() else None
     apply_theme_mode(app, config.theme_mode if config else UserConfig().theme_mode)
