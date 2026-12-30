@@ -34,6 +34,8 @@ import html
 import io
 import re
 import stat
+import subprocess
+import tempfile
 from collections import defaultdict
 from decimal import Decimal
 from pathlib import Path, PurePosixPath
@@ -56,6 +58,75 @@ class Platform(TypedDict):
     archive: str
 
 
+def clean_video(data: bytes, destination: Path, budget: GalleryBudget) -> str | None:
+    """Decode only H.264 from a pipe and publish a fresh silent MP4 without input metadata."""
+    import imageio_ffmpeg
+
+    with tempfile.TemporaryDirectory() as temp:
+        video = Path(temp) / "tour.mp4"
+        try:
+            subprocess.run(
+                [
+                    imageio_ffmpeg.get_ffmpeg_exe(),
+                    "-v",
+                    "error",
+                    "-xerror",
+                    "-nostdin",
+                    "-protocol_whitelist",
+                    "pipe",
+                    "-f",
+                    "mov",
+                    "-codec_whitelist",
+                    "h264",
+                    "-max_pixels",
+                    "9000000",
+                    "-threads",
+                    "2",
+                    "-i",
+                    "pipe:0",
+                    "-map",
+                    "0:v:0",
+                    "-map_metadata",
+                    "-1",
+                    "-map_chapters",
+                    "-1",
+                    "-an",
+                    "-vf",
+                    "fps=12,scale=1200:900:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1",
+                    "-frames:v",
+                    "720",
+                    "-t",
+                    "60",
+                    "-c:v",
+                    "libx264",
+                    "-threads",
+                    "2",
+                    "-pix_fmt",
+                    "yuv420p",
+                    "-movflags",
+                    "+faststart",
+                    "-fs",
+                    str(MAX_PAGES_FILE_BYTES),
+                    str(video),
+                ],
+                input=data,
+                env={},
+                timeout=60,
+                check=True,
+            )
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            print("Rejected invalid wallet tour")
+            return None
+        if not 0 < video.stat().st_size <= MAX_PAGES_FILE_BYTES:
+            raise RuntimeError("Gallery video exceeds Cloudflare Pages limit")
+        encoded = video.read_bytes()
+    budget.add_output(len(encoded))
+    name = hashlib.sha256(encoded).hexdigest() + ".mp4"
+    destination.mkdir(exist_ok=True, parents=True)
+    (destination / name).write_bytes(encoded)
+    return "videos/" + name
+
+
 def screenshots(
     archive: Path, output: Path, budget: GalleryBudget | None = None
 ) -> dict[str, list[tuple[str, str]]]:
@@ -64,19 +135,22 @@ def screenshots(
     if not archive.exists():
         return groups
     check_archive(archive, budget)
+    seen_video = False
     with ZipFile(archive) as zipped:
         for entry in sorted(zipped.infolist(), key=lambda item: item.filename):
             name = entry.filename
             path = PurePosixPath(name)
             mode = entry.external_attr >> 16
-            # Only Shutter's direct children are eligible, never config_dir descendants.
+            # Wallet tours are uploaded alongside the direct Shutter images.
+            tour = re.fullmatch(r"(source|appimage|deb|flatpak|mac|win)/(0[1-7]\.jpg|demo\.mp4)", name)
             if (
                 "\\" in name
                 or len(name) > 1024
                 or len(path.parts) != 2
-                or not path.parts[0].startswith("screenshots_")
+                or not (
+                    tour or (path.parts[0].startswith("screenshots_") and path.name.lower().endswith(".png"))
+                )
                 or any(part in (".", "..") for part in name.split("/"))
-                or not path.name.lower().endswith(".png")
                 or entry.is_dir()
                 or (stat.S_IFMT(mode) not in (0, stat.S_IFREG))
             ):
@@ -86,7 +160,14 @@ def screenshots(
             budget.add_input(entry.file_size)
             try:
                 data = zipped.read(entry)
-                with Image.open(io.BytesIO(data), formats=["PNG"]) as image:
+                if tour and path.name == "demo.mp4":
+                    if seen_video:
+                        raise RuntimeError("Duplicate wallet tour")
+                    seen_video = True
+                    if url := clean_video(data, output.parent / "videos", budget):
+                        groups["Cold Wallet"].append(("Wallet tour", url))
+                    continue
+                with Image.open(io.BytesIO(data), formats=["JPEG" if tour else "PNG"]) as image:
                     if image.width * image.height > MAX_IMAGE_PIXELS:
                         raise RuntimeError("Screenshot pixel limit exceeded")
                     budget.add_pixels(image.width * image.height)
@@ -113,6 +194,9 @@ def screenshots(
             thumbnails = output.parent / "thumbnails"
             thumbnails.mkdir(parents=True, exist_ok=True)
             (thumbnails / f"{digest}.png").write_bytes(thumbnail.getvalue())
+            if tour:
+                groups["Cold Wallet"].append((path.name, f"images/{digest}.png"))
+                continue
             scenario = re.sub(r"^screenshots_(?:\d+(?:\.\d+)?_)?", "", path.parts[0])
             match = re.match(r"^\d+(?:\.\d+)?_(test_.*?)_screenshot_", path.name)
             test = match.group(1) if match else scenario
@@ -148,14 +232,16 @@ def render(
     budget = GalleryBudget(limits or GalleryLimits.from_environment())
     for platform in platforms:
         groups = screenshots(Path(platform["archive"]), destination / "images", budget)
-        count = sum(map(len, groups.values()))
+        count = sum(url.endswith(".png") for group in groups.values() for _, url in group)
         status = platform["status"]
         note = "" if count else ("No screenshots were produced." if status != "not run" else "Not run.")
         tests = []
         for test, images in sorted(groups.items()):
             images.sort(key=screenshot_order)
             cards = "".join(
-                f'<a class="card" href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">'
+                f'<div class="card" style="grid-column:1/-1"><video controls aria-label="Cold Wallet tour" preload="metadata" style="display:block;width:100%;max-width:960px;margin:auto" src="{url}"></video><a href="{url}" download>Download wallet tour (MP4)</a></div>'
+                if url.endswith(".mp4")
+                else f'<a class="card" href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">'
                 f'<img src="{html.escape(url.replace("images/", "thumbnails/"), quote=True)}" loading="lazy" alt="{html.escape(test, quote=True)}">'
                 f"<span>{html.escape(name)}</span></a>"
                 for name, url in images

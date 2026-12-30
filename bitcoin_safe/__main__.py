@@ -29,6 +29,7 @@
 
 import argparse
 import logging
+import os
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -131,6 +132,12 @@ def main(args: StartupArgs | None = None) -> None:
     app.setApplicationName(APP_NAME)
 
     check_compatibility()
+    if startup_args.network == bdk.Network.REGTEST and os.environ.get("BITCOIN_SAFE_DEMO"):
+        from bitcoin_safe.gui.qt.package_demo import run_demo
+
+        sys.excepthook = sys.__excepthook__
+        run_demo(app, os.environ["BITCOIN_SAFE_DEMO"])
+        return
 
     config = UserConfig.from_file() if UserConfig.exists() else None
     apply_theme_mode(app, config.theme_mode if config else UserConfig().theme_mode)

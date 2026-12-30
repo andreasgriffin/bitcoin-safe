@@ -104,8 +104,7 @@ class SankeyWidget(QWidget):
         self.labels: dict[FlowIndex, str] | None = None
         self.text_outline = True
         self.text_rects: list[tuple[QRectF, FlowIndex]] = []
-        self._label_texts: dict[FlowIndex, QStaticText] = {}
-        self._label_positions: dict[FlowIndex, QPointF] = {}
+        self._label_lines: list[tuple[QPointF, QStaticText]] = []
         self._labels_need_update = False
 
         self.node_width: float = 0
@@ -252,26 +251,16 @@ class SankeyWidget(QWidget):
             diagram.close()
         return image
 
-    def _create_label_texts(self) -> None:
-        """Prepare multiline labels without creating child widgets."""
-        self._label_texts = {}
-        for flow_index, text in (self.labels or {}).items():
-            if not text:
-                continue
-            static_text = QStaticText(text)
-            static_text.setTextFormat(Qt.TextFormat.PlainText)
-            self._label_texts[flow_index] = static_text
-
     def _update_label_positions(self) -> None:
         """Position label overlays according to the current diagram geometry."""
         self.text_rects.clear()
-        self._label_positions.clear()
-        if not self._label_texts or self.width() <= 0 or self.height() <= 0:
+        self._label_lines.clear()
+        if not self.labels or self.width() <= 0 or self.height() <= 0:
             self._labels_need_update = False
             return
 
         # QStaticText.size() crashes in some Flatpak Qt builds, so measure the
-        # (already ascii-only) text with QFontMetricsF instead.
+        # text with QFontMetricsF instead.
         font_metrics = QFontMetricsF(self.font())
         positions = (
             (FlowType.InFlow, self.in_flow_y_positions, False),
@@ -282,20 +271,32 @@ class SankeyWidget(QWidget):
             direction = -1 if reverse else 1
             for index, y_position in enumerate(y_positions):
                 flow_index = FlowIndex(flow_type, index)
-                static_text = self._label_texts.get(flow_index)
-                if static_text is None:
+                label = self.labels.get(flow_index)
+                if not label:
                     continue
 
-                text_size = font_metrics.boundingRect(
-                    QRectF(), int(Qt.TextFlag.TextExpandTabs), static_text.text()
+                # QStaticText flattens newlines. Keep "Savings" above its amount
+                # and align each line to the corresponding edge of the diagram.
+                lines = label.splitlines()
+                height = font_metrics.lineSpacing()
+                y = y_position - len(lines) * height
+                edge = image_left + 5 * direction
+                width = 0.0
+                for line in lines:
+                    text = QStaticText(line)
+                    text.setTextFormat(Qt.TextFormat.PlainText)
+                    line_width = font_metrics.horizontalAdvance(line)
+                    width = max(width, line_width)
+                    self._label_lines.append((QPointF(edge - line_width if reverse else edge, y), text))
+                    y += height
+                rect = QRectF(
+                    edge - width if reverse else edge,
+                    y_position - len(lines) * height,
+                    width,
+                    len(lines) * height,
                 )
-                x_position = image_left + 5 * direction
-                if reverse:
-                    x_position -= text_size.width()
-                y_position -= text_size.height()
-                position = QPointF(x_position, y_position)
-                self._label_positions[flow_index] = position
-                self.text_rects.append((QRectF(position, text_size.size()), flow_index))
+                self.text_rects.append((rect, flow_index))
+        self._labels_need_update = False
 
     def resizeEvent(self, a0: QResizeEvent | None) -> None:
         super().resizeEvent(a0)
@@ -422,7 +423,6 @@ class SankeyWidget(QWidget):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
         if self._labels_need_update:
-            self._create_label_texts()
             self._update_label_positions()
 
         self.gradient_dict.clear()
@@ -445,10 +445,8 @@ class SankeyWidget(QWidget):
         )
         painter.save()
         painter.setClipRect(self.rect())
-        for flow_index, position in self._label_positions.items():
-            static_text = self._label_texts.get(flow_index)
-            if static_text is not None:
-                self._draw_label(painter, position, static_text)
+        for position, text in self._label_lines:
+            self._draw_label(painter, position, text)
         painter.restore()
 
     def _draw_label(self, painter: QPainter, position: QPointF, text: QStaticText) -> None:

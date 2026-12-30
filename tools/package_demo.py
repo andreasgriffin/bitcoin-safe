@@ -1,0 +1,184 @@
+#
+# Bitcoin-Safe
+# Copyright (C) 2026 Andreas Griffin
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of version 3 of the GNU General Public License as
+# published by the Free Software Foundation.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see https://www.gnu.org/licenses/gpl-3.0.html
+#
+# The above copyright notice and this permission notice shall be
+# included in all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+# BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+# ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+# CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+#
+
+"""Run a packaged Bitcoin Safe against a disposable, pre-funded regtest chain."""
+
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+import imageio_ffmpeg
+
+from tests.setup_bitcoin_core import BITCOIN_BIN_DIR, download_bitcoin
+
+
+def prepare_chain(cli: list[str], root: Path, port: int) -> None:
+    def rpc(*args: str) -> str:
+        return subprocess.check_output([*cli, *args], text=True, timeout=30).strip()
+
+    # Each entry gives minutes before the tip, category and amount in satoshis.
+    # A pair of same-day invoices and gaps between deposits break up the staircase.
+    payments = [
+        (28_934, "Default", 8_432_500),
+        (26_721, "Business", 428_315),
+        (26_645, "Business", 1_745_921),
+        (21_182, "College Fund", 3_500_000),
+        (17_391, "Default", 2_412_876),
+        (16_909, "College Fund", 184_099),
+        (9_044, "Business", 5_456_350),
+        (6_821, "Default", 6_266_764),
+        (5_398, "College Fund", 4_466_000),
+        (372, "Default", 317_500),
+    ]
+    categories = list(dict.fromkeys(category for _, category, _ in payments))
+    now = int(time.time())
+    rpc("-rpcwait", "-rpcwaittimeout=20", "setmocktime", str(now - (payments[0][0] + 1440) * 60))
+    rpc("createwallet", "miner")
+    miner = rpc("getnewaddress", "", "bech32m")
+    rpc("createwallet", "demo")
+    descriptors = json.loads(rpc("-rpcwallet=demo", "listdescriptors"))["descriptors"]
+    descriptor = next(d["desc"] for d in descriptors if d["desc"].startswith("wpkh(") and not d["internal"])
+    rpc("unloadwallet", "demo")
+    addresses = json.loads(rpc("deriveaddresses", descriptor, f"[0,{len(categories) - 1}]"))
+    recipients = dict(zip(categories, addresses, strict=True))
+    rpc("generatetoaddress", "101", miner)
+    for minutes, category, sats in payments:
+        rpc("setmocktime", str(now - minutes * 60))
+        rpc("sendtoaddress", recipients[category], f"{sats / 1e8:.8f}")
+        rpc("generatetoaddress", "1", miner)
+    rpc("setmocktime", "0")
+    rpc("generatetoaddress", "6", miner)
+    (root / "scenario.json").write_text(
+        json.dumps(
+            dict(
+                descriptor=descriptor,
+                balance=sum(sats for _, _, sats in payments),
+                recipients=recipients,
+                port=port,
+            )
+        )
+    )
+
+
+def local_port() -> int:
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        return int(listener.getsockname()[1])
+
+
+def main() -> None:
+    package, *command = sys.argv[1:]
+    if package == "source":
+        command = [sys.executable, "-m", "bitcoin_safe"]
+    if not shutil.which("bitcoind") or not shutil.which("bitcoin-cli"):
+        download_bitcoin()
+        os.environ["PATH"] = str(BITCOIN_BIN_DIR) + os.pathsep + os.environ["PATH"]
+    workspace = Path("tests/output")
+    workspace.mkdir(exist_ok=True, parents=True)
+    with tempfile.TemporaryDirectory(dir=workspace) as temp:
+        root = Path(temp).resolve()
+        port = local_port()
+        options = ["-regtest", f"-datadir={root}", f"-rpcport={local_port()}"]
+        cli = ["bitcoin-cli", *options]
+        node = subprocess.Popen(
+            [
+                "bitcoind",
+                *options,
+                "-fallbackfee=0.0001",
+                f"-port={port}",
+                "-bind=127.0.0.1",
+                "-listenonion=0",
+                "-connect=0",
+                "-listen=1",
+                "-peerblockfilters",
+                "-blockfilterindex",
+                "-printtoconsole=0",
+            ]
+        )
+        try:
+            prepare_chain(cli, root, port)
+            if package == "flatpak":
+                command = [
+                    "dbus-run-session",
+                    "--",
+                    "flatpak",
+                    "run",
+                    f"--filesystem={root}",
+                    f"--env=BITCOIN_SAFE_DEMO={root}",
+                    "org.bitcoin_safe.BitcoinSafe",
+                ]
+            subprocess.run(
+                [*command, "--network", "regtest"],
+                env=dict(os.environ, BITCOIN_SAFE_DEMO=str(root)),
+                check=True,
+                timeout=180,
+            )
+        finally:
+            if node.poll() is None:
+                try:
+                    subprocess.run([*cli, "stop"], timeout=5)
+                    node.wait(timeout=15)
+                finally:
+                    if node.poll() is None:
+                        node.kill()
+                        node.wait()
+        output = Path("packaging_screenshots") / package
+        output.mkdir(parents=True, exist_ok=True)
+        for i in range(1, 8):
+            shutil.copyfile(root / "media" / f"{i:02}.jpg", output / f"{i:02}.jpg")
+        subprocess.run(
+            [
+                imageio_ffmpeg.get_ffmpeg_exe(),
+                "-loglevel",
+                "error",
+                "-y",
+                "-framerate",
+                "12",
+                "-i",
+                str(root / "media" / "frame%04d.jpg"),
+                "-vf",
+                "pad=ceil(iw/2)*2:ceil(ih/2)*2",
+                "-pix_fmt",
+                "yuv420p",
+                "-movflags",
+                "+faststart",
+                str(output / "demo.mp4"),
+            ],
+            check=True,
+        )
+
+
+if __name__ == "__main__":
+    main()

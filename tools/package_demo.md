@@ -1,0 +1,33 @@
+# Cold Wallet screenshots and video
+
+From a Poetry development environment with a graphical session, run
+
+```sh
+poetry run python -m pip install imageio-ffmpeg==0.8.2
+poetry run python -m tools.package_demo source
+```
+
+On headless Linux, prefix the second command with `xvfb-run -a`. The output in
+`packaging_screenshots/source/` contains the dashboard, three-input PSBT diagram,
+setup wizard, plugin selection, addresses, send form and wallet graph as
+`01.jpg` through `07.jpg`, plus a silent `demo.mp4`.
+
+For a built application, replace `source` with `appimage`, `deb`, `mac` or `win`
+followed by the executable path. Use `flatpak` alone for the installed Flatpak.
+The application must include the capture code. It requires both the temporary
+demo directory in `BITCOIN_SAFE_DEMO` and explicit regtest startup.
+
+The driver uses local Bitcoin Core binaries when present and otherwise downloads
+the verified test release. A temporary node mines the payments in
+`prepare_chain`. Only the public receiving descriptor goes into the watch-only
+wallet. The tour stops at transaction preview. Qt records the app window with a
+pointer highlight, excluding native window borders and the rest of the desktop.
+
+CBF jobs record the source tour. PR package jobs also record their own tours
+when the existing build conditions are met. For manual builds, enable
+`capture_demo` and the startup tests. The package artifacts use names starting
+with `wallet-tour-`. Capture failures are non-blocking.
+
+The **CBF GUI screenshots** PR gallery shows the tours for the current run
+attempt. Its publisher runs from the default branch, so gallery changes take
+effect after merge. Manual build artifacts remain available in Actions.

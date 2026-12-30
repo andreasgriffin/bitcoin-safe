@@ -50,8 +50,9 @@ def download_verified(url: str, archive: Path, expected_sha256: str) -> None:
 
     if valid(archive):
         return
-    with tempfile.NamedTemporaryFile(dir=archive.parent, delete=False) as file:
-        temporary = Path(file.name)
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=archive.parent, delete=False) as pending:
+        temporary = Path(pending.name)
     try:
         with temporary.open("wb") as file, requests.get(url, stream=True, timeout=(15, 120)) as response:
             response.raise_for_status()
@@ -81,9 +82,9 @@ def extract_verified(archive: Path, destination: Path) -> None:
                     raise ValueError(f"Unsafe archive member: {item.filename}")
             source.extractall(root)
     else:
-        with tarfile.open(archive, "r:gz") as source:
-            for item in source.getmembers():
-                check_path(item.name)
-                if not (item.isfile() or item.isdir()):
-                    raise ValueError(f"Unsafe archive member: {item.name}")
-            source.extractall(root, filter="data")
+        with tarfile.open(archive, "r:gz") as tar:
+            for member in tar.getmembers():
+                check_path(member.name)
+                if not (member.isfile() or member.isdir()):
+                    raise ValueError(f"Unsafe archive member: {member.name}")
+            tar.extractall(root, filter="data")

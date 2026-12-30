@@ -162,11 +162,27 @@ def prepare(run: dict, pr: dict, destination: Path) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         platforms: list[Platform] = []
-        for title, key, os_name in names:
-            name = f"cbf-screenshots-3.12-{os_name}-{run['run_attempt']}"
+        sources = [
+            (title, key, f"cbf-screenshots-3.12-{os_name}", platform_status(jobs, key))
+            for title, key, os_name in names
+        ]
+        for key, title in (
+            ("appimage", "AppImage"),
+            ("deb", "Debian"),
+            ("flatpak", "Flatpak"),
+            ("win-portable", "Windows portable"),
+            ("win-setup", "Windows installer"),
+            ("mac-arm64", "macOS Apple Silicon"),
+            ("mac-x86_64", "macOS Intel"),
+        ):
+            sources.append((title, key, f"wallet-tour-{key}", "captured"))
+        for title, key, prefix, status in sources:
+            name = f"{prefix}-{run['run_attempt']}"
             matches = [a for a in artifacts if a["name"] == name and not a["expired"]]
             if len(matches) > 1:
                 raise RuntimeError(f"Duplicate artifact: {name}")
+            if not matches and prefix.startswith("wallet-tour-"):
+                continue
             archive = root / f"{key}.zip"
             if matches:
                 remaining = limits.max_download_bytes - downloaded
@@ -175,7 +191,7 @@ def prepare(run: dict, pr: dict, destination: Path) -> None:
                 data = request(f"/actions/artifacts/{matches[0]['id']}/zip", max_bytes=remaining)
                 downloaded += len(data)
                 archive.write_bytes(data)
-            platforms.append({"name": title, "status": platform_status(jobs, key), "archive": str(archive)})
+            platforms.append({"name": title, "status": status, "archive": str(archive)})
         render(
             destination, pr["number"], run["head_sha"], run["html_url"], run["run_attempt"], platforms, limits
         )

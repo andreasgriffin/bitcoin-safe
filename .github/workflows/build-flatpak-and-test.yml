@@ -5,6 +5,10 @@ permissions:
 on:
   workflow_dispatch:
     inputs:
+      capture_demo:
+        description: Generate wallet screenshots and video after the startup test
+        type: boolean
+        default: false
       commitHash:
         description: "Enter the commit hash to build (leave empty to use the default branch or the branch that triggered the workflow)"
         required: false
@@ -21,6 +25,10 @@ on:
         type: boolean
   workflow_call:
     inputs:
+      capture_demo:
+        description: Generate wallet screenshots and video after the startup test
+        type: boolean
+        default: false
       commitHash:
         required: false
         type: string
@@ -184,6 +192,14 @@ jobs:
             exit 1
           fi
           bash tools/build_linux/flathub_flatpak/install_and_smoke_test_bundle.sh "$BUNDLE_PATH" org.bitcoin_safe.BitcoinSafe
+
+      - name: Capture packaged wallet tour
+        if: inputs.capture_demo
+        continue-on-error: true
+        uses: ./.github/actions/package-demo
+        with:
+          package: flatpak
+          artifact: ${{ inputs.artifact_name_prefix }}wallet-tour-flatpak
 
       - name: Collect Flatpak startup logs
         if: always()

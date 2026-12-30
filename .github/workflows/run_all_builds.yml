@@ -5,6 +5,10 @@ permissions:
 on:
   workflow_dispatch:
     inputs:
+      capture_demo:
+        description: Generate wallet screenshots and video after the startup tests
+        type: boolean
+        default: false
       signing-policy-slug:
         description: 'signing-policy-slug  ("" for no signing, "test-signing", "release-signing" for valid signing)'
         type: choice
@@ -23,18 +27,24 @@ jobs:
     needs: lockfile-changes
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Build-Relevant') || needs.lockfile-changes.outputs.changed == 'true')) }}
     uses: ./.github/workflows/build-and-test-mac.yml
+    with:
+      capture_demo: ${{ github.event_name == 'pull_request' || inputs.capture_demo }}
     secrets: inherit
 
   linux:
     needs: lockfile-changes
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Build-Relevant') || needs.lockfile-changes.outputs.changed == 'true')) }}
     uses: ./.github/workflows/build-appimage-and-test.yml
+    with:
+      capture_demo: ${{ github.event_name == 'pull_request' || inputs.capture_demo }}
     secrets: inherit
 
   flatpak:
     needs: lockfile-changes
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Build-Relevant') || needs.lockfile-changes.outputs.changed == 'true')) }}
     uses: ./.github/workflows/build-flatpak-and-test.yml
+    with:
+      capture_demo: ${{ github.event_name == 'pull_request' || inputs.capture_demo }}
     secrets: inherit
 
   flathub-files:
@@ -50,5 +60,6 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.labels.*.name, 'Build-Relevant') || needs.lockfile-changes.outputs.changed == 'true')) }}
     uses: ./.github/workflows/build-windows-and-test.yml
     with:
+      capture_demo: ${{ github.event_name == 'pull_request' || inputs.capture_demo }}
       signing-policy-slug: ${{ github.event.inputs.signing-policy-slug || '' }}
     secrets: inherit

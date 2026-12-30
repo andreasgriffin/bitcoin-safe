@@ -1,0 +1,260 @@
+#
+# Bitcoin-Safe
+# Copyright (C) 2026 Andreas Griffin
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of version 3 of the GNU General Public License as
+# published by the Free Software Foundation.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see https://www.gnu.org/licenses/gpl-3.0.html
+#
+# The above copyright notice and this permission notice shall be
+# included in all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+# BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+# ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+# CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+#
+
+"""Fixed, regtest-only tour for packaged application screenshots."""
+
+import json
+from pathlib import Path
+from time import monotonic
+from typing import TypedDict
+
+import bdkpython as bdk
+from PyQt6.QtCore import QEventLoop, Qt, QTimer
+from PyQt6.QtGui import QColor, QPainter
+from PyQt6.QtWidgets import QApplication, QSplitter, QWidget
+
+from bitcoin_safe.config import UserConfig
+from bitcoin_safe.gui.qt.main import MainWindow
+from bitcoin_safe.gui.qt.my_treeview import MyItemDataRole
+from bitcoin_safe.gui.qt.qt_wallet import QTWallet
+from bitcoin_safe.gui.qt.ui_tx.ui_tx_viewer import UITx_Viewer
+from bitcoin_safe.gui.qt.wizard.wizard import TutorialStep, Wizard
+from bitcoin_safe.hardware_signers import HardwareSigners
+from bitcoin_safe.network_config import Peer, PeerSelectionMode
+from bitcoin_safe.plugin_framework.plugins.walletgraph.client import WalletGraphClient
+from bitcoin_safe.pythonbdk_types import BlockchainType
+from bitcoin_safe.theme import ThemeMode, apply_theme_mode
+from bitcoin_safe.wallet import ProtoWallet, Wallet
+
+WALLET_NAME = "Cold Wallet"
+
+
+class Scenario(TypedDict):
+    descriptor: str
+    recipients: dict[str, str]
+    balance: int
+    port: int
+
+
+def wait(ms: int) -> None:
+    loop = QEventLoop()
+    QTimer.singleShot(ms, loop.quit)
+    loop.exec()
+
+
+class Recorder:
+    def __init__(self, window: MainWindow, media: Path):
+        self.window = window
+        self.media = media
+        self.position = window.rect().center()
+        self.index = 0
+
+    def frame(self, screenshot: int = 0) -> None:
+        if self.window.notification_bar_testnet.isVisible():
+            raise RuntimeError("Regtest banner still visible")
+        image = self.window.grab()
+        if screenshot and not image.save(str(self.media / f"{screenshot:02}.jpg"), "JPEG", 96):
+            raise OSError("Failed to save screenshot")
+        painter = QPainter(image)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(QColor("#1976d2"))
+        painter.setBrush(QColor(25, 118, 210, 65))
+        painter.drawEllipse(self.position, 10, 10)
+        painter.end()
+        if not image.save(str(self.media / f"frame{self.index:04}.jpg"), "JPEG", 92):
+            raise OSError("Failed to save video frame")
+        self.index += 1
+
+    def move(self, target: QWidget) -> None:
+        start = self.position
+        end = target.mapTo(self.window, target.rect().center())
+        for i in range(1, 13):
+            t = i / 12
+            self.position = start + (end - start) * (t * t * (3 - 2 * t))
+            self.frame()
+            wait(60)
+
+    def hold(self, screenshot: int = 0, seconds: int = 3) -> None:
+        for i in range(seconds * 12):
+            self.frame(screenshot if i == seconds * 12 - 1 else 0)
+            wait(60)
+
+
+def tour(window: MainWindow, root: Path, scenario: Scenario) -> None:
+    window.notification_bar_testnet.close()
+    recorder = Recorder(window, root / "media")
+    setup = window.open_qtprotowallet_setup((1, 1), WALLET_NAME, show_tutorial=True)
+    if not setup:
+        raise RuntimeError("Could not open setup wizard")
+    window.welcome_screen.remove_me()
+    recorder.hold(3)
+    window.close_tab(setup.tabs)
+    tab = open_funded_wallet(window, root, scenario)
+    recorder.move(tab.wallet_balance_chart)
+    recorder.hold(1)
+    recorder.move(tab.quick_receive)
+    recorder.hold(seconds=2)
+    recorder.move(tab.address_node.header_row)
+    tab.address_node.select()
+    recorder.hold(5)
+    preview_payment(tab, recorder, scenario["recipients"]["Default"])
+    show_plugins(tab, recorder)
+
+
+def open_funded_wallet(window: MainWindow, root: Path, scenario: Scenario) -> QTWallet:
+    proto = ProtoWallet.from_descriptor(WALLET_NAME, scenario["descriptor"], bdk.Network.REGTEST)
+    wallet = Wallet.from_protowallet(proto, window.config, window.loop_in_thread, default_category="Default")
+    wallet.keystores[0].hardware_signer_id = HardwareSigners.jade_plus.id
+    for category, address in scenario["recipients"].items():
+        wallet.labels.add_category(category)
+        wallet.labels.set_addr_category(address, category)
+    tab = QTWallet(
+        wallet,
+        window.config,
+        window.wallet_functions,
+        window.mempool_manager,
+        window.fx,
+        window.loop_in_thread,
+        file_path=str(root / f"{WALLET_NAME}.wallet"),
+        parent=window,
+        external_registry=window.external_registry,
+    )
+    tab.save_to(tab.file_path)
+    window.add_qt_wallet(tab)
+    window.welcome_screen.remove_me()
+    tab.sync()
+    deadline = monotonic() + 90
+    while wallet.get_balance().confirmed != scenario["balance"] or tab.should_show_initial_sync_placeholder():
+        if monotonic() > deadline:
+            raise TimeoutError(f"Demo wallet sync failed: {wallet.get_balance()}")
+        wait(250)
+    wait(1500)
+    splitter = tab.history_tab.findChild(QSplitter)
+    if splitter:
+        splitter.setSizes([310, 450])
+    return tab
+
+
+def preview_payment(tab: QTWallet, recorder: Recorder, funding_address: str) -> None:
+    wallet = tab.wallet
+    recorder.move(tab.send_node.header_row)
+    tab.send_node.select()
+    recorder.hold(seconds=1)
+    creator = tab.uitx_creator
+    recipient = creator.recipients.get_recipient_group_boxes()[0]
+    recorder.move(recipient)
+    recipient.address = str(wallet.get_address(force_new=True).address)
+    recorder.hold(seconds=1)
+    recipient.label = "Savings"
+    recipient.amount = 7_250_000
+    recorder.move(creator.button_toggle_source)
+    creator.button_toggle_source.click()
+    recorder.hold(seconds=1)
+    creator.column_inputs.checkBox_manual_coin_select.setChecked(True)
+    wait(400)
+    # Use the three largest deposits in Default, keeping other categories separate.
+    coins = sorted(
+        (coin for coin in wallet.get_all_utxos() if coin.address == funding_address),
+        key=lambda coin: coin.txout.value.to_sat(),
+        reverse=True,
+    )
+    creator.utxo_list.select_rows(
+        [coin.outpoint for coin in coins[:3]],
+        creator.utxo_list.key_column,
+        role=MyItemDataRole.ROLE_KEY,
+        scroll_to_last=True,
+    )
+    recorder.hold(6)
+    recorder.move(creator.button_ok)
+    creator.button_ok.click()
+    deadline = monotonic() + 15
+    while not (viewer := recorder.window.findChild(UITx_Viewer)) or not viewer.isVisible():
+        if monotonic() > deadline:
+            raise TimeoutError("PSBT viewer did not open")
+        wait(100)
+    if len(viewer.extract_tx().input()) != 3:
+        raise RuntimeError("Expected a three-input PSBT")
+    recorder.hold(seconds=2)
+    diagram = next(button for button in viewer.header_button_group.buttons() if button.text() == "Diagram")
+    recorder.move(diagram)
+    diagram.click()
+    recorder.hold(2)
+
+
+def show_plugins(tab: QTWallet, recorder: Recorder) -> None:
+    if not tab.plugin_manager or not isinstance(tab.wizard, Wizard):
+        raise RuntimeError("Wallet plugins or setup wizard unavailable")
+    graph = next(
+        client for client in tab.plugin_manager.listable_clients if isinstance(client, WalletGraphClient)
+    )
+    graph.set_enabled(True)
+    recorder.move(graph.node.header_row)
+    graph.node.select()
+    wait(600)
+    graph.graph_view.fitInView(graph.graph_view.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)
+    recorder.hold(7)
+    recorder.move(tab.hist_node.header_row)
+    tab.hist_node.select()
+    recorder.hold(seconds=1)
+    tab.wizard.set_current_index(tab.wizard.index_of_step(TutorialStep.plugins))
+    tab.wizard.set_visibilities()
+    tab.wizard.node.select()
+    recorder.hold(4)
+    recorder.move(tab.hist_node.header_row)
+    tab.wizard.toggle_tutorial()
+    tab.hist_node.select()
+    recorder.hold()
+
+
+def run_demo(app: QApplication, directory: str) -> None:
+    root = Path(directory)
+    (root / "media").mkdir()
+    UserConfig.config_dir = root / "profile"
+    UserConfig.config_dir.mkdir()
+    UserConfig.config_file = UserConfig.config_dir / "demo.conf"
+    UserConfig.window_properties_config_file = UserConfig.config_dir / "window.conf"
+    config = UserConfig()
+    config.network = bdk.Network.REGTEST
+    config.theme_mode = ThemeMode.LIGHT
+    config.language_code = "en"
+    scenario: Scenario = json.loads((root / "scenario.json").read_text())
+    network = config.network_config
+    network.server_type = BlockchainType.CompactBlockFilter
+    network.cbf_connections = 1
+    network.peer_selection_mode = PeerSelectionMode.only_configured
+    network.configured_peers.append(Peer.parse(url=f"127.0.0.1:{scenario['port']}", network=config.network))
+    apply_theme_mode(app, config.theme_mode)
+    window = MainWindow(config=config)
+    window.resize(1200, 760)
+    window.show()
+    try:
+        wait(500)
+        tour(window, root, scenario)
+    finally:
+        window.close()

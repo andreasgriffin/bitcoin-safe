@@ -74,6 +74,65 @@ def png(color: str, size: tuple[int, int] = (5, 5)) -> bytes:
 
 
 class GalleryTests(unittest.TestCase):
+    def test_wallet_tour_artifact_is_rendered_and_validated(self) -> None:
+        import imageio_ffmpeg
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            video = root / "demo.mp4"
+            subprocess.run(
+                [
+                    imageio_ffmpeg.get_ffmpeg_exe(),
+                    "-loglevel",
+                    "error",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "color=size=120x76:rate=12",
+                    "-frames:v",
+                    "3",
+                    "-movflags",
+                    "+faststart",
+                    str(video),
+                ],
+                check=True,
+            )
+            image = io.BytesIO()
+            Image.new("RGB", (50, 50), "red").save(image, format="JPEG")
+            archive = root / "media.zip"
+            with ZipFile(archive, "w") as zipped:
+                zipped.writestr("flatpak/01.jpg", image.getvalue())
+                zipped.writestr("flatpak/other.jpg", image.getvalue())
+                zipped.write(video, "flatpak/demo.mp4")
+                zipped.write(video, "screenshots_demo/private.mp4")
+            artifact = {
+                "name": "wallet-tour-flatpak-2",
+                "expired": False,
+                "id": 9,
+                "size_in_bytes": archive.stat().st_size,
+            }
+            with (
+                patch("publish.pages", side_effect=[[], [artifact]]),
+                patch("publish.request", return_value=archive.read_bytes()),
+            ):
+                prepare(
+                    {"id": 8, "run_attempt": 2, "head_sha": "abcdef", "html_url": "https://example.org"},
+                    {"number": 7},
+                    root / "page",
+                )
+            page = (root / "page/index.html").read_text()
+            self.assertIn("Flatpak", page)
+            self.assertIn("Cold Wallet", page)
+            self.assertIn("01.jpg", page)
+            self.assertNotIn("other.jpg", page)
+            self.assertEqual(page.count("<video controls"), 1)
+            validate_bundle(root / "page")
+            published = next((root / "page/videos").glob("*.mp4"))
+            with published.open("ab") as stream:
+                stream.write(b"unexpected")
+            with self.assertRaisesRegex(RuntimeError, "hash mismatch"):
+                validate_bundle(root / "page")
+
     def test_packaging_screenshots_are_collected_and_rendered(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
