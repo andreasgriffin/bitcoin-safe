@@ -146,6 +146,22 @@ def platform_status(jobs: list[dict], platform: str) -> str:
     return ", ".join(sorted(set(results)))
 
 
+def latest_artifact(artifacts: list[dict], prefix: str, attempt: int) -> tuple[int, dict] | None:
+    """Reuse earlier successful uploads when a later attempt reruns only failed jobs."""
+    matches = []
+    for artifact in artifacts:
+        match = re.fullmatch(re.escape(prefix) + r"-([1-9][0-9]*)", artifact["name"])
+        if match and not artifact["expired"] and (number := int(match[1])) <= attempt:
+            matches.append((number, artifact))
+    if not matches:
+        return None
+    latest = max(number for number, _ in matches)
+    selected = [artifact for number, artifact in matches if number == latest]
+    if len(selected) > 1:
+        raise RuntimeError(f"Duplicate artifact: {prefix}-{latest}")
+    return latest, selected[0]
+
+
 def prepare(run: dict, pr: dict, destination: Path) -> None:
     from gallery import Platform, render
     from limits import GalleryLimits
@@ -177,21 +193,21 @@ def prepare(run: dict, pr: dict, destination: Path) -> None:
         ):
             sources.append((title, key, f"wallet-tour-{key}", "captured"))
         for title, key, prefix, status in sources:
-            name = f"{prefix}-{run['run_attempt']}"
-            matches = [a for a in artifacts if a["name"] == name and not a["expired"]]
-            if len(matches) > 1:
-                raise RuntimeError(f"Duplicate artifact: {name}")
-            if not matches and prefix.startswith("wallet-tour-"):
+            match = latest_artifact(artifacts, prefix, run["run_attempt"])
+            if not match and prefix.startswith("wallet-tour-"):
                 continue
             archive = root / f"{key}.zip"
-            if matches:
+            platform: Platform = {"name": title, "status": status, "archive": str(archive)}
+            if match:
+                artifact_attempt, artifact = match
                 remaining = limits.max_download_bytes - downloaded
-                if matches[0]["size_in_bytes"] > remaining:
+                if artifact["size_in_bytes"] > remaining:
                     raise RuntimeError("Gallery artifact download limit exceeded")
-                data = request(f"/actions/artifacts/{matches[0]['id']}/zip", max_bytes=remaining)
+                data = request(f"/actions/artifacts/{artifact['id']}/zip", max_bytes=remaining)
                 downloaded += len(data)
                 archive.write_bytes(data)
-            platforms.append({"name": title, "status": status, "archive": str(archive)})
+                platform["artifact_attempt"] = artifact_attempt
+            platforms.append(platform)
         render(
             destination, pr["number"], run["head_sha"], run["html_url"], run["run_attempt"], platforms, limits
         )

@@ -39,7 +39,7 @@ import tempfile
 from collections import defaultdict
 from decimal import Decimal
 from pathlib import Path, PurePosixPath
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 from zipfile import BadZipFile, ZipFile
 
 from PIL import Image
@@ -57,6 +57,7 @@ class Platform(TypedDict):
     name: str
     status: str
     archive: str
+    artifact_attempt: NotRequired[int]
 
 
 def clean_video(data: bytes, destination: Path, budget: GalleryBudget) -> str | None:
@@ -228,8 +229,16 @@ def render(
     for platform in platforms:
         groups = screenshots(Path(platform["archive"]), destination / "images", budget)
         count = sum(url.endswith(".png") for group in groups.values() for _, url in group)
+        videos = sum(url.endswith(".mp4") for group in groups.values() for _, url in group)
         status = platform["status"]
-        note = "" if count else ("No screenshots were produced." if status != "not run" else "Not run.")
+        note = (
+            ""
+            if count or videos
+            else ("No screenshots were produced." if status != "not run" else "Not run.")
+        )
+        video_count = f" · {videos} video{'s' if videos != 1 else ''}" if videos else ""
+        artifact_attempt = platform.get("artifact_attempt", attempt)
+        source = f" · media from attempt {artifact_attempt}" if artifact_attempt != attempt else ""
         tests = []
         for test, images in sorted(groups.items()):
             images.sort(key=screenshot_order)
@@ -246,7 +255,7 @@ def render(
             )
         sections.append(
             f'<section class="platform"><h2>{html.escape(platform["name"])}</h2>'
-            f'<p class="meta">Test status: <strong>{html.escape(status)}</strong> · {count} screenshots · '
+            f'<p class="meta">Test status: <strong>{html.escape(status)}</strong> · {count} screenshots{video_count}{source} · '
             f"PR #{pr} · commit <code>{html.escape(commit[:12])}</code> · "
             f'<a href="{html.escape(run_url, quote=True)}">run, attempt {attempt}</a></p>'
             f"<p>{html.escape(note)}</p>{''.join(tests)}</section>"

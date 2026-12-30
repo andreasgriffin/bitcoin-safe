@@ -59,6 +59,7 @@ with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_TOKEN": 
         cloudflare_project,
         current_run,
         eligible,
+        latest_artifact,
         main,
         platform_status,
         prepare,
@@ -141,10 +142,81 @@ class GalleryTests(unittest.TestCase):
                 offset = (32 * 128 + 32 * i + 16) * 3
                 for actual, expected in zip(decoded[offset : offset + 3], color, strict=True):
                     self.assertAlmostEqual(actual, expected, delta=3)
+
+            video_only = root / "video-only.zip"
+            with ZipFile(video_only, "w") as zipped:
+                zipped.write(video, "flatpak/demo.mp4")
+            render(
+                root / "video-page",
+                7,
+                "abcdef",
+                "https://example.org",
+                2,
+                [{"name": "Flatpak", "status": "captured", "archive": str(video_only)}],
+            )
+            video_page = (root / "video-page/index.html").read_text()
+            self.assertIn("0 screenshots · 1 video", video_page)
+            self.assertIn("<video controls", video_page)
+            self.assertNotIn("No screenshots were produced.", video_page)
+
             with published.open("ab") as stream:
                 stream.write(b"unexpected")
             with self.assertRaisesRegex(RuntimeError, "hash mismatch"):
                 validate_bundle(root / "page")
+
+    def test_prepare_reuses_latest_available_attempt_for_each_platform(self) -> None:
+        artifacts = [
+            {"name": name, "expired": expired, "size_in_bytes": 1, "id": artifact_id}
+            for name, expired, artifact_id in (
+                ("cbf-screenshots-3.12-ubuntu-22.04-1", False, 1),
+                ("cbf-screenshots-3.12-ubuntu-22.04-2", False, 2),
+                ("wallet-tour-flatpak-1", False, 3),
+                ("wallet-tour-mac-x86_64-1", False, 4),
+                ("wallet-tour-mac-x86_64-2", True, 5),
+                ("wallet-tour-flatpak-3", False, 6),
+                ("wallet-tour-flatpak-02", False, 7),
+            )
+        ]
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch("publish.pages", side_effect=[[], artifacts]),
+            patch("publish.request", return_value=b"x") as download,
+            patch("gallery.render") as render_gallery,
+        ):
+            prepare(
+                {"id": 8, "run_attempt": 2, "head_sha": "abcdef", "html_url": "https://example.org"},
+                {"number": 7},
+                Path(tmp) / "page",
+            )
+            self.assertEqual(
+                [call.args[0] for call in download.call_args_list],
+                ["/actions/artifacts/2/zip", "/actions/artifacts/3/zip", "/actions/artifacts/4/zip"],
+            )
+            platforms = render_gallery.call_args.args[5]
+            self.assertEqual(
+                {platform["name"]: platform.get("artifact_attempt") for platform in platforms},
+                {"Linux": 2, "Windows": None, "macOS": None, "Flatpak": 1, "macOS Intel": 1},
+            )
+
+        duplicate = {"name": "wallet-tour-flatpak-1", "expired": False, "id": 8}
+        with self.assertRaisesRegex(RuntimeError, "Duplicate artifact: wallet-tour-flatpak-1"):
+            latest_artifact([artifacts[2], duplicate], "wallet-tour-flatpak", 2)
+
+    def test_gallery_labels_media_from_an_earlier_attempt(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive = root / "screenshots.zip"
+            with ZipFile(archive, "w") as zipped:
+                zipped.writestr("screenshots_test/image.png", png("red"))
+            render(
+                root / "page",
+                7,
+                "abcdef",
+                "https://example.org",
+                2,
+                [{"name": "Linux", "status": "success", "archive": str(archive), "artifact_attempt": 1}],
+            )
+            self.assertIn("media from attempt 1", (root / "page/index.html").read_text())
 
     def test_packaging_screenshots_are_collected_and_rendered(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
