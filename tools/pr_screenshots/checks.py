@@ -77,6 +77,13 @@ def png(color: str, size: tuple[int, int] = (5, 5)) -> bytes:
 
 
 class GalleryTests(unittest.TestCase):
+    def test_workflow_passes_wrangler_deployment_url_to_comment(self) -> None:
+        workflow = (
+            Path(__file__).resolve().parents[2] / ".github/workflows/pr-screenshot-gallery.yml"
+        ).read_text()
+        self.assertIn("deployment_url: ${{ steps.deploy.outputs.deployment-url }}", workflow)
+        self.assertIn("DEPLOYMENT_URL: ${{ needs.deploy.outputs.deployment_url }}", workflow)
+
     def test_wallet_tour_artifact_is_rendered_and_validated(self) -> None:
         import imageio_ffmpeg
 
