@@ -211,8 +211,9 @@ class MainWindow(UnlockableMainWindow):
             logger.debug("UserConfig will be created new")
         self.config = config if config else UserConfig.from_file()
         self.config.network = network if network else self.config.network
+        self.package_demo = package_demo and self.config.network == bdk.Network.REGTEST
         self.show_network = self.config.network != bdk.Network.BITCOIN and not (
-            DEMO_MODE or (package_demo and self.config.network == bdk.Network.REGTEST)
+            DEMO_MODE or self.package_demo
         )
         app = QApplication.instance()
         if isinstance(app, QApplication):
@@ -1742,7 +1743,8 @@ class MainWindow(UnlockableMainWindow):
         """Init tray."""
         self.tray_controller = TrayController(parent=self)
         self.tray_controller.signal_on_close.connect(self.close)
-        self.signals.notification.connect(self.tray_controller.show_message)
+        if not self.package_demo:
+            self.signals.notification.connect(self.tray_controller.show_message)
 
     def _show_settings_window(self):
         self.settings.set_update_status(self._get_update_status())

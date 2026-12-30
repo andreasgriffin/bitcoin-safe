@@ -52,12 +52,15 @@ flatpak-app:
 
 	install -Dm755 "$(FLATHUB_ASSET_DIR)/run-bitcoin-safe.sh" /app/bin/run-bitcoin-safe.sh
 	install -d /app/etc/bitcoin-safe-fontconfig/conf.d
-	cp -a /etc/fonts/conf.d/. /app/etc/bitcoin-safe-fontconfig/conf.d/
+	# Copy the actual rules, not symlinks relative to the runtime font directory.
+	cp -aL /etc/fonts/conf.d/. /app/etc/bitcoin-safe-fontconfig/conf.d/
 	find /app/etc/bitcoin-safe-fontconfig -type f \
 	    -exec sed -i -e '/\/run\/host\/user-fonts-cache/d' -e '/\/run\/host\/fonts-cache/d' {} +
-	sed -e 's#<include ignore_missing="yes">conf.d</include>#<include ignore_missing="yes">/app/etc/bitcoin-safe-fontconfig/conf.d</include>#' \
+	sed -e '/\/run\/host\/user-fonts-cache/d' -e '/\/run\/host\/fonts-cache/d' \
+	    -e 's#<include ignore_missing="yes">conf.d</include>#<include ignore_missing="yes">/app/etc/bitcoin-safe-fontconfig/conf.d</include>#' \
 	    /etc/fonts/fonts.conf > /app/etc/bitcoin-safe-fontconfig/fonts.conf
 	grep -q '<include ignore_missing="yes">/app/etc/bitcoin-safe-fontconfig/conf.d</include>' /app/etc/bitcoin-safe-fontconfig/fonts.conf
+	if grep -rE '/run/host/(user-fonts-cache|fonts-cache)' /app/etc/bitcoin-safe-fontconfig; then exit 1; fi
 	install -Dm644 "$(FLATHUB_ASSET_DIR)/org.bitcoin_safe.BitcoinSafe.svg" /app/share/icons/hicolor/scalable/apps/org.bitcoin_safe.BitcoinSafe.svg
 	install -Dm644 tools/resources/icon-128.png /app/share/icons/hicolor/128x128/apps/org.bitcoin_safe.BitcoinSafe.png
 	install -Dm644 "$(FLATHUB_ASSET_DIR)/org.bitcoin_safe.BitcoinSafe.metainfo.xml" /app/share/metainfo/org.bitcoin_safe.BitcoinSafe.metainfo.xml
