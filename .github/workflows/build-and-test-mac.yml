@@ -282,6 +282,19 @@ jobs:
             exit 1
           fi
                 
+      - name: Close the startup test app before recording
+        if: inputs.capture_demo
+        shell: bash
+        run: |
+          # Only stop the executable launched from this mounted DMG.
+          pattern="^${DEMO_EXECUTABLE}([[:space:]]|$)"
+          if pkill -TERM -f "$pattern"; then
+            for i in {1..50}; do
+              if ! pgrep -f "$pattern" >/dev/null; then break; fi
+              sleep 0.1
+            done
+          fi
+
       - name: Capture packaged wallet tour
         if: inputs.capture_demo
         continue-on-error: true

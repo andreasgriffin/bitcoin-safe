@@ -77,19 +77,29 @@ class Recorder:
 
     def framed_window(self) -> QPixmap:
         """Capture the native frame for both gallery stills and video."""
-        screen = self.window.screen()
-        frame = self.window.frameGeometry()
-        if not screen or not screen.geometry().contains(frame) or frame == self.window.geometry():
-            raise RuntimeError("Capture requires a window manager and room for the whole window")
-        if not self.window.isActiveWindow() or QApplication.activeModalWidget():
-            raise RuntimeError("Cannot capture an obscured wallet window")
-        origin = frame.topLeft() - screen.geometry().topLeft()
-        for _ in range(20):
+        # macOS can temporarily move focus away while the wallet opens.
+        failure = "Wallet capture timed out"
+        for attempt in range(50):
+            if attempt:
+                wait(100)
+            if modal := QApplication.activeModalWidget():
+                failure = f"Wallet blocked by {type(modal).__name__}"
+                continue
+            if not self.window.isActiveWindow():
+                failure = "Wallet window did not regain focus"
+                self.window.raise_()
+                self.window.activateWindow()
+                continue
+            screen = self.window.screen()
+            frame = self.window.frameGeometry()
+            if not screen or not screen.geometry().contains(frame) or frame == self.window.geometry():
+                raise RuntimeError("Capture requires a window manager and room for the whole window")
+            origin = frame.topLeft() - screen.geometry().topLeft()
             image = screen.grabWindow(x=origin.x(), y=origin.y(), width=frame.width(), height=frame.height())
             if not image.isNull():
                 return image
-            wait(100)
-        raise RuntimeError(f"Native screen capture returned a null pixmap ({QApplication.platformName()})")
+            failure = "Native screen capture returned a null pixmap"
+        raise RuntimeError(f"{failure} ({QApplication.platformName()})")
 
     @staticmethod
     def save_ppm(image: QPixmap, path: Path) -> None:
