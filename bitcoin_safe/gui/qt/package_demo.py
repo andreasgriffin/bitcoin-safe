@@ -91,12 +91,24 @@ class Recorder:
             wait(100)
         raise RuntimeError(f"Native screen capture returned a null pixmap ({QApplication.platformName()})")
 
+    @staticmethod
+    def save_ppm(image: QPixmap, path: Path) -> None:
+        # Avoid packaged Qt image codecs for both stills and video.
+        rgb = image.toImage().convertToFormat(QImage.Format.Format_RGB888)
+        width, height = rgb.width(), rgb.height()
+        stride = rgb.bytesPerLine()
+        data = rgb.constBits().asstring(rgb.sizeInBytes())
+        with path.open("wb") as stream:
+            stream.write(f"P6\n{width} {height}\n255\n".encode("ascii"))
+            for row in range(height):
+                stream.write(data[row * stride : row * stride + width * 3])
+
     def frame(self, screenshot: int = 0) -> None:
         if self.window.notification_bar_testnet.isVisible():
             raise RuntimeError("Regtest banner still visible")
         image = self.framed_window()
-        if screenshot and not image.save(str(self.media / f"{screenshot:02}.jpg"), "JPEG", 96):
-            raise OSError("Failed to save screenshot")
+        if screenshot:
+            self.save_ppm(image, self.media / f"{screenshot:02}.ppm")
         offset = self.window.geometry().topLeft() - self.window.frameGeometry().topLeft()
         painter = QPainter(image)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -104,16 +116,7 @@ class Recorder:
         painter.setBrush(QColor(25, 118, 210, 65))
         painter.drawEllipse(self.position + offset, 10, 10)
         painter.end()
-        # Write lossless RGB frames without relying on packaged Qt image codecs.
-        rgb = image.toImage().convertToFormat(QImage.Format.Format_RGB888)
-        width, height = rgb.width(), rgb.height()
-        stride = rgb.bytesPerLine()
-        data = rgb.constBits().asstring(rgb.sizeInBytes())
-        path = self.media / f"frame{self.index:04}.ppm"
-        with path.open("wb") as stream:
-            stream.write(f"P6\n{width} {height}\n255\n".encode("ascii"))
-            for row in range(height):
-                stream.write(data[row * stride : row * stride + width * 3])
+        self.save_ppm(image, self.media / f"frame{self.index:04}.ppm")
         self.index += 1
 
     def move(self, target: QWidget) -> None:

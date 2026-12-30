@@ -193,7 +193,22 @@ def main() -> None:
         output = Path("packaging_screenshots") / package
         output.mkdir(parents=True, exist_ok=True)
         for i in range(1, 8):
-            shutil.copyfile(root / "media" / f"{i:02}.jpg", output / f"{i:02}.jpg")
+            subprocess.run(
+                [
+                    imageio_ffmpeg.get_ffmpeg_exe(),
+                    "-loglevel",
+                    "error",
+                    "-y",
+                    "-i",
+                    str(root / "media" / f"{i:02}.ppm"),
+                    "-frames:v",
+                    "1",
+                    "-q:v",
+                    "2",
+                    str(output / f"{i:02}.jpg"),
+                ],
+                check=True,
+            )
         subprocess.run(
             [
                 imageio_ffmpeg.get_ffmpeg_exe(),
