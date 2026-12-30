@@ -36,6 +36,7 @@ from urllib.request import Request, urlopen
 
 import tomlkit
 from tools.build_linux.flathub_flatpak.tracked_repo_files import refresh_tracked_files
+from tools.populate_screenshots import populate_screenshots
 
 from bitcoin_safe import __version__
 from bitcoin_safe.app_metadata import APP_METADATA
@@ -114,7 +115,10 @@ def update_poetry_version(file_path: Path, new_version: str) -> None:
         data = tomlkit.load(file)
 
     if "tool" in data and "poetry" in data["tool"] and "version" in data["tool"]["poetry"]:
-        if data["tool"]["poetry"]["version"] != new_version or "--refresh-checkpoints" in sys.argv:
+        version_changed = data["tool"]["poetry"]["version"] != new_version
+        if version_changed or "--refresh-screenshots" in sys.argv:
+            populate_screenshots()
+        if version_changed or "--refresh-checkpoints" in sys.argv:
             refresh_cbf_checkpoint()
         data["tool"]["poetry"]["version"] = new_version
 

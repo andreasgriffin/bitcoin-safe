@@ -3,6 +3,7 @@ libsecp256k1.2.dylib
 compact-filters-*
 *.psbt
 *.json
+!bitcoin_safe/screenshot_counts.json
 *.csv
 *.tx
 *.jsonl

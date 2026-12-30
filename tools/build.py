@@ -211,6 +211,7 @@ class Builder:
                 desktop_file_id=desktop_file_name,
                 appstream_component_id=APP_METADATA.flatpak_app_id,
                 appstream_metainfo_content=APP_METADATA.render_metainfo(
+                    package="deb",
                     launchable_desktop_id=desktop_file_name,
                     release_date=release_date,
                 ),

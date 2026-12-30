@@ -46,6 +46,7 @@ from bitcoin_safe.constants import (
     MACOS_BUNDLE_NAME,
     WINDOWS_INSTALL_IDENTITY,
 )
+from bitcoin_safe.packaging_screenshots import gallery
 
 RELEASE_ENTRY_PATTERN = re.compile(r'(<release\b[^>]*\bversion=")([^"]+)(".*?\bdate=")([^"]+)(".*?/>)')
 MANAGED_METAINFO_TAGS = frozenset(
@@ -68,15 +69,6 @@ MANAGED_METAINFO_TAGS = frozenset(
     }
 )
 PRESERVED_METAINFO_TAGS = frozenset({"releases"})
-
-
-@dataclass(frozen=True)
-class PackagingScreenshotPlaceholders:
-    windows: tuple[str, ...]
-    flatpak: tuple[str, ...]
-    appimage: tuple[str, ...]
-    deb: tuple[str, ...]
-    mac: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -103,7 +95,6 @@ class ApplicationMetadata:
     source_repository: str
     brand_color_light: str
     brand_color_dark: str
-    packaging_screenshot_placeholders: PackagingScreenshotPlaceholders
 
     @property
     def version(self) -> str:
@@ -128,10 +119,6 @@ class ApplicationMetadata:
     @property
     def macos_dmg_volume_name(self) -> str:
         return self.application_name
-
-    @property
-    def appstream_screenshot_urls(self) -> tuple[str, ...]:
-        return self.packaging_screenshot_placeholders.flatpak
 
     def render_debian_copyright(self, package_name: str) -> str:
         return (
@@ -167,13 +154,13 @@ class ApplicationMetadata:
         ]
         return "\n".join(lines) + "\n"
 
-    def render_metainfo(self, launchable_desktop_id: str, release_date: str) -> str:
+    def render_metainfo(self, launchable_desktop_id: str, release_date: str, package: str = "flatpak") -> str:
         paragraphs = "\n".join(f"    <p>{escape(paragraph)}</p>" for paragraph in self.description_paragraphs)
         categories = "\n".join(
             f"    <category>{escape(category)}</category>" for category in self.desktop_categories
         )
         keywords = "\n".join(f"    <keyword>{escape(keyword)}</keyword>" for keyword in self.search_keywords)
-        screenshots = self._render_metainfo_screenshots()
+        screenshots = self._render_metainfo_screenshots(gallery(package))
         return (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             '<component type="desktop-application">\n'
@@ -208,12 +195,12 @@ class ApplicationMetadata:
             "</component>\n"
         )
 
-    def _render_metainfo_screenshots(self) -> str:
-        if not self.appstream_screenshot_urls:
+    def _render_metainfo_screenshots(self, urls: tuple[str, ...]) -> str:
+        if not urls:
             return ""
 
         screenshot_entries: list[str] = []
-        for index, image_url in enumerate(self.appstream_screenshot_urls):
+        for index, image_url in enumerate(urls):
             screenshot_type_attribute = ' type="default"' if index == 0 else ""
             screenshot_entries.extend(
                 (
@@ -457,31 +444,4 @@ APP_METADATA = ApplicationMetadata(
     source_repository="https://github.com/andreasgriffin/bitcoin-safe",
     brand_color_light="#f7931a",
     brand_color_dark="#f7931a",
-    packaging_screenshot_placeholders=PackagingScreenshotPlaceholders(
-        windows=(
-            "https://bitcoin-safe.org/packaging_screenshots/win/screenshots%2001.png",
-            "https://bitcoin-safe.org/packaging_screenshots/win/screenshots%2002.png",
-            "https://bitcoin-safe.org/packaging_screenshots/win/screenshots%2003.png",
-            "https://bitcoin-safe.org/packaging_screenshots/win/screenshots%2004.png",
-        ),
-        flatpak=(
-            "https://bitcoin-safe.org/packaging_screenshots/flatpak/flatpak%201.png",
-            "https://bitcoin-safe.org/packaging_screenshots/flatpak/flatpak%202.png",
-            "https://bitcoin-safe.org/packaging_screenshots/flatpak/flatpak%203.png",
-            "https://bitcoin-safe.org/packaging_screenshots/flatpak/flatpak%204.png",
-        ),
-        appimage=(
-            "https://bitcoin-safe.org/packaging_screenshots/flatpak/flatpak%201.png",
-            "https://bitcoin-safe.org/packaging_screenshots/flatpak/flatpak%202.png",
-            "https://bitcoin-safe.org/packaging_screenshots/flatpak/flatpak%203.png",
-            "https://bitcoin-safe.org/packaging_screenshots/flatpak/flatpak%204.png",
-        ),
-        deb=(
-            "https://bitcoin-safe.org/packaging_screenshots/flatpak/flatpak%201.png",
-            "https://bitcoin-safe.org/packaging_screenshots/flatpak/flatpak%202.png",
-            "https://bitcoin-safe.org/packaging_screenshots/flatpak/flatpak%203.png",
-            "https://bitcoin-safe.org/packaging_screenshots/flatpak/flatpak%204.png",
-        ),
-        mac=("https://bitcoin-safe.org/packaging_screenshots/mac/1.png",),
-    ),
 )
