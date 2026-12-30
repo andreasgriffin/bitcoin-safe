@@ -32,10 +32,10 @@ wallet. The demo uses the mainnet mempool.space explorer for live fee estimates.
 The tour stops at transaction preview. Screenshots and video include the native
 window frame. Only the video includes a pointer highlight.
 
-On macOS the tour requests a 1440 × 900 window, limited to the available
-desktop. On GitHub Actions it first requests a larger supported display mode for
-the runner session; if unavailable, capture uses the existing desktop size. The
-CBF GUI screenshot job makes the same request before running its tests.
+The tour requests a 1200 × 760 window on every platform, limited to the available
+desktop. On macOS GitHub Actions it first requests a larger supported display
+mode for the runner session; if unavailable, capture uses the existing desktop
+size. The CBF GUI screenshot job makes the same request before running its tests.
 
 CBF jobs record the source tour. PR package jobs also record their own tours
 when the existing build conditions are met. For manual builds, enable

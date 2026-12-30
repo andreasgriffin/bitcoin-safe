@@ -70,7 +70,7 @@ jobs:
       ready: ${{ steps.verify.outputs.ready }}
       subdomain: ${{ steps.verify.outputs.subdomain }}
       url: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
-      deployment_url: ${{ steps.deploy.outputs.pages-deployment-url }}
+      deployment_url: ${{ steps.deploy.outputs.deployment-url }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
