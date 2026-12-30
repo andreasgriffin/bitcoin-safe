@@ -56,7 +56,18 @@
     <release version="2.5.0" date="2026-12-09">
       <description>
         <ul>
-          <li>Improve QR detection rate from 25% to 46% while reducing cpu usage by 44%</li>
+          <li>🏠 Redesigned wallet dashboard</li>
+          <li>📷 Improved QR detection rate from 25% to 46% while reducing cpu usage by 44%</li>
+          <li>🪙 Simpler sending and coin selection</li>
+          <li>Keep the inputs panel collapsed for a simpler payment workflow, or expand it for detailed UTXO selection.</li>
+          <li>Select spending categories directly from the Send screen.</li>
+          <li>🔑 Hardware signer improvements</li>
+          <li>Added support for Goldfish and Jade Core.</li>
+          <li>Check signer firmware and available updates from the signer menu.</li>
+          <li>📄 Redesigned recovery sheet</li>
+          <li>⚡ Performance and reliability</li>
+          <li>Faster wallet list updates, address lookups, and category controls.</li>
+          <li>📦 Added Homebrew installation option on macOS</li>
         </ul>
       </description>
     </release>
