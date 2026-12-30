@@ -70,6 +70,7 @@ jobs:
       ready: ${{ steps.verify.outputs.ready }}
       subdomain: ${{ steps.verify.outputs.subdomain }}
       url: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+      deployment_url: ${{ steps.deploy.outputs.pages-deployment-url }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -118,4 +119,5 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PAGES_SUBDOMAIN: ${{ needs.deploy.outputs.subdomain }}
           PREVIEW_URL: ${{ needs.deploy.outputs.url }}
+          DEPLOYMENT_URL: ${{ needs.deploy.outputs.deployment_url }}
         run: python tools/pr_screenshots/publish.py comment

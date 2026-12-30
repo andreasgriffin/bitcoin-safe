@@ -303,8 +303,39 @@ def main() -> None:
         if not pr or not eligible(run, pr["number"]):
             return
         number = pr["number"]
-        url = verify_alias(os.environ["PREVIEW_URL"], number, os.environ["PAGES_SUBDOMAIN"])
-        body = f"{MARKER}\n### CBF GUI screenshots\n\n[Browse the screenshot gallery]({url}) for commit `{run['head_sha'][:12]}` ([Actions run]({run['html_url']}), attempt {run['run_attempt']})."
+        subdomain = os.environ["PAGES_SUBDOMAIN"]
+        url = verify_alias(os.environ["PREVIEW_URL"], number, subdomain)
+        deployment = urllib.parse.urlsplit(os.environ["DEPLOYMENT_URL"])
+        if (
+            deployment.scheme != "https"
+            or not re.fullmatch(r"[a-f0-9]{8}\." + re.escape(subdomain), deployment.netloc)
+            or deployment.path not in ("", "/")
+            or deployment.query
+            or deployment.fragment
+        ):
+            raise RuntimeError("Unexpected Cloudflare deployment URL")
+        sha = run["head_sha"]
+        entries = {}
+        for comment in pages(f"/issues/{number}/comments"):
+            if comment["user"]["login"] != "github-actions[bot]" or MARKER not in comment["body"]:
+                continue
+            if f"<!-- gallery-commit: {sha} -->" not in comment["body"]:
+                continue
+            pattern = (
+                r"^- \[Run (\d+), attempt (\d+)\]"
+                r"\((https://[a-f0-9]{8}\." + re.escape(subdomain) + r"/)\)$"
+            )
+            for match in re.finditer(pattern, comment["body"], re.MULTILINE):
+                entries[int(match[1]), int(match[2])] = match[3]
+        entries[run["id"], run["run_attempt"]] = deployment.geturl().rstrip("/") + "/"
+        body = (
+            f"{MARKER}\n<!-- gallery-commit: {sha} -->\n### CBF GUI screenshots\n\n"
+            f"Commit `{sha[:12]}` · [Latest gallery]({url})\n\n"
+            + "\n".join(
+                f"- [Run {run_id}, attempt {attempt}]({link})"
+                for (run_id, attempt), link in sorted(entries.items(), reverse=True)
+            )
+        )
         update_comment(number, body)
     else:
         raise ValueError(f"Unknown action: {action}")
