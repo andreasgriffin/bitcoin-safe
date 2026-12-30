@@ -299,12 +299,10 @@ class CategoryList(MyTreeView[CategoryInfo]):
         ]:
             txo_balance_text = str(Satoshis(balance, self.category_core.wallet.network))
             items[column].setText(txo_balance_text)
-            color = (
-                self.palette().color(self.foregroundRole())
-                if balance
-                else QColor(255 // 2, 255 // 2, 255 // 2)
+            items[column].setData(
+                None if balance else QBrush(QColor(255 // 2, 255 // 2, 255 // 2)),
+                Qt.ItemDataRole.ForegroundRole,
             )
-            items[column].setForeground(QBrush(color))
             items[column].setData(balance, MyItemDataRole.ROLE_SORT_ORDER)
             items[column].setData(balance, MyItemDataRole.ROLE_CLIPBOARD_DATA)
 
@@ -312,13 +310,11 @@ class CategoryList(MyTreeView[CategoryInfo]):
         fiat_balance_str = (
             self.fx.fiat_to_str(fiat_value, use_currency_symbol=False) if fiat_value is not None else ""
         )
-        fiat_color = (
-            self.palette().color(self.foregroundRole())
-            if key.utxo_balance
-            else QColor(255 // 2, 255 // 2, 255 // 2)
-        )
         items[self.Columns.FIAT_UTXO_BALANCE].setText(fiat_balance_str)
-        items[self.Columns.FIAT_UTXO_BALANCE].setForeground(QBrush(fiat_color))
+        items[self.Columns.FIAT_UTXO_BALANCE].setData(
+            None if key.utxo_balance else QBrush(QColor(255 // 2, 255 // 2, 255 // 2)),
+            Qt.ItemDataRole.ForegroundRole,
+        )
         items[self.Columns.FIAT_UTXO_BALANCE].setData(fiat_value, MyItemDataRole.ROLE_SORT_ORDER)
         items[self.Columns.FIAT_UTXO_BALANCE].setData(fiat_value, MyItemDataRole.ROLE_CLIPBOARD_DATA)
 
