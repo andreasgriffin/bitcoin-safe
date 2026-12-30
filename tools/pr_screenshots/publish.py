@@ -169,6 +169,13 @@ def prepare(run: dict, pr: dict, destination: Path) -> None:
     limits = GalleryLimits.from_environment()
     downloaded = 0
     jobs = pages(f"/actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs", "jobs")
+    jobs_by_attempt = {run["run_attempt"]: jobs}
+
+    def matching_jobs(attempt: int, pattern: str) -> list[dict]:
+        if attempt not in jobs_by_attempt:
+            jobs_by_attempt[attempt] = pages(f"/actions/runs/{run['id']}/attempts/{attempt}/jobs", "jobs")
+        return [job for job in jobs_by_attempt[attempt] if re.fullmatch(pattern, job["name"], re.IGNORECASE)]
+
     artifacts = pages(f"/actions/runs/{run['id']}/artifacts", "artifacts")
     names = [
         ("Linux", "linux", "ubuntu-22.04"),
@@ -179,21 +186,35 @@ def prepare(run: dict, pr: dict, destination: Path) -> None:
         root = Path(tmp)
         platforms: list[Platform] = []
         sources = [
-            (title, key, f"cbf-screenshots-3.12-{os_name}", platform_status(jobs, key))
+            (
+                title,
+                key,
+                f"cbf-screenshots-3.12-{os_name}",
+                platform_status(jobs, key),
+                rf"tests / {key}-tests \(cbf(?:, 3\.12)?\) / test",
+            )
             for title, key, os_name in names
         ]
-        for key, title in (
-            ("appimage", "AppImage"),
-            ("deb", "Debian"),
-            ("flatpak", "Flatpak"),
-            ("win-portable", "Windows portable"),
-            ("win-setup", "Windows installer"),
-            ("mac-arm64", "macOS Apple Silicon"),
-            ("mac-x86_64", "macOS Intel"),
+        for key, title, job_pattern in (
+            ("appimage", "AppImage", r"builds / linux / test \(appimage\)"),
+            ("deb", "Debian", r"builds / linux / test \(deb\)"),
+            ("flatpak", "Flatpak", r"builds / flatpak / test"),
+            ("win-portable", "Windows portable", r"builds / windows / test-windows \(portable\)"),
+            ("win-setup", "Windows installer", r"builds / windows / test-windows \(setup\)"),
+            ("mac-arm64", "macOS Apple Silicon", r"builds / mac / test \(arm64, [^)]+\)"),
+            ("mac-x86_64", "macOS Intel", r"builds / mac / test \(x86_64, [^)]+\)"),
         ):
-            sources.append((title, key, f"wallet-tour-{key}", "captured"))
-        for title, key, prefix, status in sources:
+            sources.append((title, key, f"wallet-tour-{key}", "captured", job_pattern))
+        for title, key, prefix, status, job_pattern in sources:
             match = latest_artifact(artifacts, prefix, run["run_attempt"])
+            if match and match[0] < run["run_attempt"]:
+                # An attempt 1 artifact is stale if its job ran again in attempt 2,
+                # even when attempt 3 reran only unrelated jobs.
+                if len(matching_jobs(match[0], job_pattern)) != 1 or any(
+                    matching_jobs(later_attempt, job_pattern)
+                    for later_attempt in range(match[0] + 1, run["run_attempt"] + 1)
+                ):
+                    match = None
             if not match and prefix.startswith("wallet-tour-"):
                 continue
             archive = root / f"{key}.zip"

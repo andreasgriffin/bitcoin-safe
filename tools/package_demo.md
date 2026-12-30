@@ -42,6 +42,9 @@ when the existing build conditions are met. For manual builds, enable
 `capture_demo` and the startup tests. The package artifacts use names starting
 with `wallet-tour-`. Capture failures are non-blocking.
 
-The **CBF GUI screenshots** PR gallery shows the tours for the current run
-attempt. Its publisher runs from the default branch, so gallery changes take
-effect after merge. Manual build artifacts remain available in Actions.
+The **CBF GUI screenshots** PR gallery only collects artifacts from the
+triggering PR merge-gate run. It may reuse artifacts from an earlier attempt
+of that run when the producing job has not been rerun. Package tours from
+independent manual or other workflow runs are available in Actions, but are not
+added to the PR gallery, even when they use the same commit. The publisher runs
+from the default branch, so gallery changes take effect after merge.

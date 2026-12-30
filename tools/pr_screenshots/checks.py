@@ -31,6 +31,7 @@
 
 import io
 import json
+import shutil
 import subprocess
 import sys
 import urllib.request
@@ -179,7 +180,17 @@ class GalleryTests(unittest.TestCase):
         ]
         with (
             tempfile.TemporaryDirectory() as tmp,
-            patch("publish.pages", side_effect=[[], artifacts]),
+            patch(
+                "publish.pages",
+                side_effect=[
+                    [],
+                    artifacts,
+                    [
+                        {"name": "builds / flatpak / test"},
+                        {"name": "builds / mac / test (x86_64, macos-15-intel, dmgs-x86_64)"},
+                    ],
+                ],
+            ),
             patch("publish.request", return_value=b"x") as download,
             patch("gallery.render") as render_gallery,
         ):
@@ -201,6 +212,95 @@ class GalleryTests(unittest.TestCase):
         duplicate = {"name": "wallet-tour-flatpak-1", "expired": False, "id": 8}
         with self.assertRaisesRegex(RuntimeError, "Duplicate artifact: wallet-tour-flatpak-1"):
             latest_artifact([artifacts[2], duplicate], "wallet-tour-flatpak", 2)
+
+    def test_prepare_reuses_media_only_if_producer_was_not_rerun(self) -> None:
+        producer = {"name": "builds / flatpak / test", "conclusion": "success"}
+        failed = {"name": producer["name"], "conclusion": "failure"}
+        skipped = {"name": producer["name"], "conclusion": "skipped"}
+        original = {"name": "wallet-tour-flatpak-1", "expired": False, "size_in_bytes": 1, "id": 1}
+        newer = {"name": "wallet-tour-flatpak-3", "expired": False, "size_in_bytes": 1, "id": 3}
+        cases: tuple[tuple[str, dict[int, list[dict]], list[dict], list[int]], ...] = (
+            ("unrelated reruns", {1: [producer], 2: [], 3: []}, [original], [1]),
+            ("intermediate failed capture", {1: [producer], 2: [failed], 3: []}, [original], []),
+            ("latest failed capture", {1: [producer], 2: [], 3: [failed]}, [original], []),
+            ("latest skipped capture", {1: [producer], 2: [], 3: [skipped]}, [original], []),
+            ("unknown producer", {1: [], 2: [], 3: []}, [original], []),
+            ("new capture", {1: [producer], 2: [failed], 3: [producer]}, [original, newer], [3]),
+        )
+        for description, attempts, artifacts, expected in cases:
+            with self.subTest(description=description), tempfile.TemporaryDirectory() as tmp:
+
+                def list_pages(path: str, key: str) -> list[dict]:
+                    if key == "artifacts":
+                        return artifacts
+                    return attempts[int(path.split("/attempts/")[1].split("/")[0])]
+
+                with (
+                    patch("publish.pages", side_effect=list_pages),
+                    patch("publish.request", return_value=b"x") as download,
+                    patch("gallery.render"),
+                ):
+                    prepare(
+                        {"id": 8, "run_attempt": 3, "head_sha": "abcdef", "html_url": "https://example.org"},
+                        {"number": 7},
+                        Path(tmp) / "page",
+                    )
+                self.assertEqual(
+                    [call.args[0] for call in download.call_args_list],
+                    [f"/actions/artifacts/{artifact_id}/zip" for artifact_id in expected],
+                )
+
+    @unittest.skipUnless(shutil.which("node"), "Node.js is needed to exercise the gallery filter")
+    def test_gallery_filter_searches_video_metadata_and_platform(self) -> None:
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch(
+                "gallery.screenshots",
+                return_value={
+                    "Cold Wallet": [("Wallet tour", "videos/example.mp4"), ("01.jpg", "images/a.png")]
+                },
+            ),
+        ):
+            root = Path(tmp)
+            render(
+                root,
+                7,
+                "abcdef",
+                "https://example.org",
+                1,
+                [{"name": "Flatpak", "status": "captured", "archive": "unused"}],
+            )
+            page = (root / "index.html").read_text()
+            self.assertIn('data-platform="flatpak"', page)
+            self.assertIn('data-search="video demo.mp4"', page)
+            script = page.split("<script>", 1)[1].split("</script>", 1)[0]
+            harness = (
+                """
+const video = {dataset: {search: 'video demo.mp4'}, textContent: 'Download wallet tour (MP4)'};
+const image = {dataset: {}, textContent: '01.jpg'};
+const test = {dataset: {test: 'cold wallet'}, closest: () => ({dataset: {platform: 'flatpak'}}),
+              querySelectorAll: () => [video, image]};
+let filter;
+const document = {
+  querySelector: () => ({addEventListener: (_, callback) => { filter = callback; }}),
+  querySelectorAll: () => [test]
+};
+"""
+                + script
+                + """
+for (const [query, videoHidden, imageHidden] of [
+  ['video', false, true], ['demo.mp4', false, true], ['FLATPAK', false, false],
+  ['cold wallet', false, false], ['01.jpg', true, false], ['missing', true, true], ['', false, false]
+]) {
+  filter({target: {value: query}});
+  if (video.hidden !== videoHidden || image.hidden !== imageHidden || test.hidden !== (videoHidden && imageHidden))
+    throw Error('Incorrect filter results for ' + query);
+}
+"""
+            )
+            node = shutil.which("node")
+            assert node is not None
+            subprocess.run([node, "-e", harness], check=True, capture_output=True, text=True)
 
     def test_gallery_labels_media_from_an_earlier_attempt(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
