@@ -46,7 +46,7 @@ from bitcoin_safe.gui.qt.qt_wallet import QTWallet
 from bitcoin_safe.gui.qt.ui_tx.ui_tx_viewer import UITx_Viewer
 from bitcoin_safe.gui.qt.wizard.wizard import TutorialStep, Wizard
 from bitcoin_safe.hardware_signers import HardwareSigners
-from bitcoin_safe.network_config import Peer, PeerSelectionMode
+from bitcoin_safe.network_config import Peer, PeerSelectionMode, get_mempool_url
 from bitcoin_safe.plugin_framework.plugins.walletgraph.client import WalletGraphClient
 from bitcoin_safe.pythonbdk_types import BlockchainType
 from bitcoin_safe.theme import ThemeMode, apply_theme_mode
@@ -178,14 +178,13 @@ def preview_payment(tab: QTWallet, recorder: Recorder, funding_address: str) -> 
     recorder.hold(seconds=1)
     creator.column_inputs.checkBox_manual_coin_select.setChecked(True)
     wait(400)
-    # Use the three largest deposits in Default, keeping other categories separate.
-    coins = sorted(
+    # Use the largest deposit in Default, keeping other categories separate.
+    largest = max(
         (coin for coin in wallet.get_all_utxos() if coin.address == funding_address),
         key=lambda coin: coin.txout.value.to_sat(),
-        reverse=True,
     )
     creator.utxo_list.select_rows(
-        [coin.outpoint for coin in coins[:3]],
+        [largest.outpoint],
         creator.utxo_list.key_column,
         role=MyItemDataRole.ROLE_KEY,
         scroll_to_last=True,
@@ -198,8 +197,8 @@ def preview_payment(tab: QTWallet, recorder: Recorder, funding_address: str) -> 
         if monotonic() > deadline:
             raise TimeoutError("PSBT viewer did not open")
         wait(100)
-    if len(viewer.extract_tx().input()) != 3:
-        raise RuntimeError("Expected a three-input PSBT")
+    if len(viewer.extract_tx().input()) != 1:
+        raise RuntimeError("Expected a single-input PSBT")
     recorder.hold(seconds=2)
     diagram = next(button for button in viewer.header_button_group.buttons() if button.text() == "Diagram")
     recorder.move(diagram)
@@ -245,6 +244,8 @@ def run_demo(app: QApplication, directory: str) -> None:
     config.language_code = "en"
     scenario: Scenario = json.loads((root / "scenario.json").read_text())
     network = config.network_config
+    # Show live mainnet fees while the wallet syncs only with the local regtest node.
+    network.mempool_url = get_mempool_url(bdk.Network.BITCOIN)["default"]
     network.server_type = BlockchainType.CompactBlockFilter
     network.cbf_connections = 1
     network.peer_selection_mode = PeerSelectionMode.only_configured

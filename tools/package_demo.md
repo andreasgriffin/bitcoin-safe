@@ -8,7 +8,7 @@ poetry run python -m tools.package_demo source
 ```
 
 On headless Linux, prefix the second command with `xvfb-run -a`. The output in
-`packaging_screenshots/source/` contains the dashboard, three-input PSBT diagram,
+`packaging_screenshots/source/` contains the dashboard, single-input PSBT diagram,
 setup wizard, plugin selection, addresses, send form and wallet graph as
 `01.jpg` through `07.jpg`, plus a silent `demo.mp4`.
 
@@ -20,7 +20,8 @@ demo directory in `BITCOIN_SAFE_DEMO` and explicit regtest startup.
 The driver uses local Bitcoin Core binaries when present and otherwise downloads
 the verified test release. A temporary node mines the payments in
 `prepare_chain`. Only the public receiving descriptor goes into the watch-only
-wallet. The tour stops at transaction preview. Qt records the app window with a
+wallet. The demo uses the mainnet mempool.space explorer for live fee estimates.
+The tour stops at transaction preview. Qt records the app window with a
 pointer highlight, excluding native window borders and the rest of the desktop.
 
 CBF jobs record the source tour. PR package jobs also record their own tours
