@@ -34,7 +34,7 @@ from pathlib import Path
 
 import pytest
 from PyQt6.QtCore import QEvent, QModelIndex, Qt
-from PyQt6.QtGui import QColor, QPalette, QStandardItem
+from PyQt6.QtGui import QBrush, QColor, QPalette, QStandardItem
 from PyQt6.QtWidgets import QApplication, QStyle, QStyleOptionViewItem
 from pytestqt.qtbot import QtBot
 
@@ -127,9 +127,11 @@ def test_selected_text_uses_palette_without_overriding_custom_colors(
         return option.palette.color(QPalette.ColorRole.Text)
 
     assert text_color(False) == QColor(text)
-    assert text_color(True) == QColor("#ffffff")
-    item.setData(QColor("red"), Qt.ItemDataRole.ForegroundRole)
-    assert text_color(True) == QColor("red")
+    assert text_color(True) == QColor(highlighted_text)
+    for foreground in (QColor("red"), QBrush(QColor("red"))):
+        item.setData(foreground, Qt.ItemDataRole.ForegroundRole)
+        assert text_color(False) == QColor("red")
+        assert text_color(True) == QColor("red")
 
 
 def test_treeview_with_toolbar_re_renders_theme_icon_on_palette_change(

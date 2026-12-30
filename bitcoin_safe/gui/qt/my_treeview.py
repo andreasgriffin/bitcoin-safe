@@ -498,7 +498,10 @@ class MyItemDelegate(QStyledItemDelegate):
         if not option:
             return
         option.displayAlignment = self.tv.column_alignment(index.column())
-        if option.state & QStyle.StateFlag.State_Selected:
+        if (
+            option.state & QStyle.StateFlag.State_Selected
+            and index.data(Qt.ItemDataRole.ForegroundRole) is None
+        ):
             for group in (
                 QPalette.ColorGroup.Active,
                 QPalette.ColorGroup.Inactive,
