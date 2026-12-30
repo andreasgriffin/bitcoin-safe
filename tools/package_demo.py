@@ -37,6 +37,8 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import imageio_ffmpeg
@@ -51,16 +53,16 @@ def prepare_chain(cli: list[str], root: Path, port: int) -> None:
     # Each entry gives minutes before the tip, category and amount in satoshis.
     # A pair of same-day invoices and gaps between deposits break up the staircase.
     payments = [
-        (28_934, "Default", 8_432_500),
-        (26_721, "Business", 428_315),
-        (26_645, "Business", 1_745_921),
-        (21_182, "College Fund", 3_500_000),
-        (17_391, "Default", 2_412_876),
-        (16_909, "College Fund", 184_099),
+        (28_934, "Default", 2_412_876),
+        (26_721, "Default", 8_432_500),
+        (21_182, "Default", 317_500),
+        (17_391, "Default", 6_266_764),
+        (13_923, "Business", 428_315),
+        (13_847, "Business", 1_745_921),
         (9_044, "Business", 5_456_350),
-        (6_821, "Default", 6_266_764),
-        (5_398, "College Fund", 4_466_000),
-        (372, "Default", 317_500),
+        (6_821, "College Fund", 3_500_000),
+        (5_398, "College Fund", 184_099),
+        (372, "College Fund", 4_466_000),
     ]
     categories = list(dict.fromkeys(category for _, category, _ in payments))
     now = int(time.time())
@@ -98,6 +100,19 @@ def local_port() -> int:
         return int(listener.getsockname()[1])
 
 
+@contextmanager
+def window_manager() -> Iterator[None]:
+    """Give the otherwise bare CI Xvfb display a native title bar."""
+    if sys.platform != "linux" or not os.environ.get("GITHUB_ACTIONS"):
+        yield
+        return
+    with subprocess.Popen(["fluxbox", "-no-slit", "-no-toolbar"]) as manager:
+        try:
+            yield
+        finally:
+            manager.terminate()
+
+
 def main() -> None:
     package, *command = sys.argv[1:]
     if package == "source":
@@ -107,7 +122,7 @@ def main() -> None:
         os.environ["PATH"] = str(BITCOIN_BIN_DIR) + os.pathsep + os.environ["PATH"]
     workspace = Path("tests/output")
     workspace.mkdir(exist_ok=True, parents=True)
-    with tempfile.TemporaryDirectory(dir=workspace) as temp:
+    with window_manager(), tempfile.TemporaryDirectory(dir=workspace) as temp:
         root = Path(temp).resolve()
         port = local_port()
         options = ["-regtest", f"-datadir={root}", f"-rpcport={local_port()}"]

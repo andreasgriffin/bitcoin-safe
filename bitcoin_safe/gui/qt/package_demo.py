@@ -36,7 +36,7 @@ from typing import TypedDict
 
 import bdkpython as bdk
 from PyQt6.QtCore import QEventLoop, Qt, QTimer
-from PyQt6.QtGui import QColor, QPainter
+from PyQt6.QtGui import QColor, QPainter, QPixmap
 from PyQt6.QtWidgets import QApplication, QSplitter, QWidget
 
 from bitcoin_safe.config import UserConfig
@@ -75,12 +75,23 @@ class Recorder:
         self.position = window.rect().center()
         self.index = 0
 
+    def framed_window(self) -> QPixmap:
+        """Include the native window manager decorations in gallery stills."""
+        screen = self.window.screen()
+        frame = self.window.frameGeometry()
+        if not screen or not screen.geometry().contains(frame) or frame == self.window.geometry():
+            raise RuntimeError("Capture requires a window manager and room for the whole window")
+        if not self.window.isActiveWindow() or QApplication.activeModalWidget():
+            raise RuntimeError("Cannot capture an obscured wallet window")
+        origin = frame.topLeft() - screen.geometry().topLeft()
+        return screen.grabWindow(x=origin.x(), y=origin.y(), width=frame.width(), height=frame.height())
+
     def frame(self, screenshot: int = 0) -> None:
         if self.window.notification_bar_testnet.isVisible():
             raise RuntimeError("Regtest banner still visible")
-        image = self.window.grab()
-        if screenshot and not image.save(str(self.media / f"{screenshot:02}.jpg"), "JPEG", 96):
+        if screenshot and not self.framed_window().save(str(self.media / f"{screenshot:02}.jpg"), "JPEG", 96):
             raise OSError("Failed to save screenshot")
+        image = self.window.grab()
         painter = QPainter(image)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setPen(QColor("#1976d2"))
@@ -155,6 +166,8 @@ def open_funded_wallet(window: MainWindow, root: Path, scenario: Scenario) -> QT
             raise TimeoutError(f"Demo wallet sync failed: {wallet.get_balance()}")
         wait(250)
     wait(1500)
+    # Read the deposit groups top to bottom in the same order as the chart.
+    tab.history_list.sortByColumn(tab.history_list.Columns.STATUS, Qt.SortOrder.AscendingOrder)
     splitter = tab.history_tab.findChild(QSplitter)
     if splitter:
         splitter.setSizes([310, 450])
@@ -254,8 +267,18 @@ def run_demo(app: QApplication, directory: str) -> None:
     window = MainWindow(config=config)
     window.resize(1200, 760)
     window.show()
+    window.raise_()
+    window.activateWindow()
     try:
         wait(500)
+        # Leave room for native borders even on smaller Windows runner desktops.
+        if screen := window.screen():
+            available = screen.availableGeometry()
+            decorations = window.frameGeometry().size() - window.size()
+            window.resize(window.size().boundedTo(available.size() - decorations))
+            frame = window.frameGeometry()
+            frame.moveCenter(available.center())
+            window.move(frame.topLeft())
         tour(window, root, scenario)
     finally:
         window.close()

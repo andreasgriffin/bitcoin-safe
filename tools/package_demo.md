@@ -7,7 +7,14 @@ poetry run python -m pip install imageio-ffmpeg==0.8.2
 poetry run python -m tools.package_demo source
 ```
 
-On headless Linux, prefix the second command with `xvfb-run -a`. The output in
+On headless Linux, start a window manager on the virtual display as CI does.
+For example, with Fluxbox installed, use
+
+```sh
+xvfb-run -a sh -c 'fluxbox -no-slit -no-toolbar & poetry run python -m tools.package_demo source'
+```
+
+Keep the window unobscured while recording. The output in
 `packaging_screenshots/source/` contains the dashboard, single-input PSBT diagram,
 setup wizard, plugin selection, addresses, send form and wallet graph as
 `01.jpg` through `07.jpg`, plus a silent `demo.mp4`.
@@ -21,8 +28,8 @@ The driver uses local Bitcoin Core binaries when present and otherwise downloads
 the verified test release. A temporary node mines the payments in
 `prepare_chain`. Only the public receiving descriptor goes into the watch-only
 wallet. The demo uses the mainnet mempool.space explorer for live fee estimates.
-The tour stops at transaction preview. Qt records the app window with a
-pointer highlight, excluding native window borders and the rest of the desktop.
+The tour stops at transaction preview. Screenshots include the native window
+frame. The video shows the application content with a pointer highlight.
 
 CBF jobs record the source tour. PR package jobs also record their own tours
 when the existing build conditions are met. For manual builds, enable

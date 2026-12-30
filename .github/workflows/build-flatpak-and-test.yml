@@ -146,7 +146,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             imagemagick \
-            xvfb \
+            fluxbox xvfb \
             dbus-x11 \
             x11-apps \
             libxkbcommon-x11-0 \
@@ -171,7 +171,7 @@ jobs:
 
       - name: Start Xvfb
         run: |
-          Xvfb "$DISPLAY" -screen 0 1280x720x24 &
+          Xvfb "$DISPLAY" -screen 0 1280x900x24 &
           echo $! > xvfb.pid
           sleep 3
 
