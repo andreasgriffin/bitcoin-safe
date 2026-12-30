@@ -130,6 +130,11 @@ def main() -> None:
     package, *command = sys.argv[1:]
     if package == "source":
         command = [sys.executable, "-m", "bitcoin_safe"]
+    if sys.platform == "darwin" and os.environ.get("GITHUB_ACTIONS"):
+        # A session-scoped mode change also applies to the subsequently launched app.
+        result = subprocess.run(["swift", "tools/build_mac/demo_display.swift"], check=False, timeout=60)
+        if result.returncode:
+            print("Could not enlarge macOS display; using the current desktop", flush=True)
     if not shutil.which("bitcoind") or not shutil.which("bitcoin-cli"):
         download_bitcoin()
         os.environ["PATH"] = str(BITCOIN_BIN_DIR) + os.pathsep + os.environ["PATH"]

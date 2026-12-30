@@ -119,6 +119,11 @@ jobs:
         pip install poetry==2.5.1
         poetry install  
 
+    - name: Enlarge macOS display for CBF screenshots
+      if: runner.os == 'macOS' && inputs.backend == 'cbf'
+      continue-on-error: true
+      run: swift tools/build_mac/demo_display.swift
+
     - name: Run General Tests
       run: |
         poetry run pytest -m 'not marker_qt_1 and not marker_qt_2 and not marker_qt_3 and not integration' -vvv --log-cli-level=DEBUG --setup-show --maxfail=1 --${{ inputs.backend }}

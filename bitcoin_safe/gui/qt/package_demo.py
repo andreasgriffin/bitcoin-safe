@@ -30,6 +30,7 @@
 """Fixed, regtest-only tour for packaged application screenshots."""
 
 import json
+import sys
 from pathlib import Path
 from time import monotonic
 from typing import TypedDict
@@ -289,7 +290,10 @@ def run_demo(app: QApplication, directory: str) -> None:
     network.configured_peers.append(Peer.parse(url=f"127.0.0.1:{scenario['port']}", network=config.network))
     apply_theme_mode(app, config.theme_mode)
     window = MainWindow(config=config, package_demo=True)
-    window.resize(1200, 760)
+    if sys.platform == "darwin":
+        window.resize(1440, 900)
+    else:
+        window.resize(1200, 760)
     window.show()
     window.raise_()
     window.activateWindow()
@@ -303,6 +307,7 @@ def run_demo(app: QApplication, directory: str) -> None:
             frame = window.frameGeometry()
             frame.moveCenter(available.center())
             window.move(frame.topLeft())
+            print(f"Wallet tour window: {window.width()}x{window.height()}, available: {available.size()}")
         tour(window, root, scenario)
     finally:
         window.close()
