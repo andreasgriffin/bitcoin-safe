@@ -137,15 +137,9 @@ class Recorder:
 def tour(window: MainWindow, root: Path, scenario: Scenario) -> None:
     window.notification_bar_testnet.close()
     recorder = Recorder(window, root / "media")
-    setup = window.open_qtprotowallet_setup((1, 1), WALLET_NAME, show_tutorial=True)
-    if not setup:
-        raise RuntimeError("Could not open setup wizard")
-    window.welcome_screen.remove_me()
-    recorder.hold(3)
-    window.close_tab(setup.tabs)
     tab = open_funded_wallet(window, root, scenario)
-    recorder.move(tab.wallet_balance_chart)
     recorder.hold(1)
+    recorder.move(tab.wallet_balance_chart)
     recorder.move(tab.quick_receive)
     recorder.hold(seconds=2)
     recorder.move(tab.address_node.header_row)
@@ -153,6 +147,11 @@ def tour(window: MainWindow, root: Path, scenario: Scenario) -> None:
     recorder.hold(5)
     preview_payment(tab, recorder, scenario["recipients"]["Default"])
     show_plugins(tab, recorder)
+    setup = window.open_qtprotowallet_setup((1, 1), WALLET_NAME, show_tutorial=True)
+    if not setup:
+        raise RuntimeError("Could not open setup wizard")
+    recorder.hold(3)
+    window.close_tab(setup.tabs)
 
 
 def open_funded_wallet(window: MainWindow, root: Path, scenario: Scenario) -> QTWallet:
