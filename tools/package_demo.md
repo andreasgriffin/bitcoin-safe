@@ -21,8 +21,9 @@ setup wizard, plugin selection, addresses, send form and wallet graph as
 
 For a built application, replace `source` with `appimage`, `deb`, `mac` or `win`
 followed by the executable path. Use `flatpak` alone for the installed Flatpak.
-The application must include the capture code. It requires both the temporary
-demo directory in `BITCOIN_SAFE_DEMO` and explicit regtest startup.
+The application must include the capture code. The driver launches it with
+`--network regtest --package-demo DIRECTORY`, where `DIRECTORY` is the temporary
+demo directory. Package demo mode requires explicit regtest startup.
 
 The driver uses local Bitcoin Core binaries when present and otherwise downloads
 the verified test release. A temporary node mines the payments in

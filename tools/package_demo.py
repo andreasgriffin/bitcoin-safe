@@ -174,12 +174,10 @@ def main() -> None:
                     f"--filesystem={root}:rw",
                     "--socket=x11",
                     "--env=QT_QPA_PLATFORM=xcb",
-                    f"--env=BITCOIN_SAFE_DEMO={root}",
                     "org.bitcoin_safe.BitcoinSafe",
                 ]
             subprocess.run(
-                [*command, "--network", "regtest"],
-                env=dict(os.environ, BITCOIN_SAFE_DEMO=str(root)),
+                [*command, "--network", "regtest", "--package-demo", str(root)],
                 check=True,
                 timeout=180,
             )
