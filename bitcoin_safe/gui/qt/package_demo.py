@@ -166,8 +166,6 @@ def open_funded_wallet(window: MainWindow, root: Path, scenario: Scenario) -> QT
             raise TimeoutError(f"Demo wallet sync failed: {wallet.get_balance()}")
         wait(250)
     wait(1500)
-    # Read the deposit groups top to bottom in the same order as the chart.
-    tab.history_list.sortByColumn(tab.history_list.Columns.STATUS, Qt.SortOrder.AscendingOrder)
     splitter = tab.history_tab.findChild(QSplitter)
     if splitter:
         splitter.setSizes([310, 450])
