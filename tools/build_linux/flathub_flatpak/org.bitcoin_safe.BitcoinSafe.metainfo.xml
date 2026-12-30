@@ -65,8 +65,7 @@
           <li>Added support for Goldfish and Jade Core.</li>
           <li>Check signer firmware and available updates from the signer menu.</li>
           <li>📄 Redesigned recovery sheet</li>
-          <li>⚡ Performance and reliability</li>
-          <li>Faster wallet list updates, address lookups, and category controls.</li>
+          <li>⚡ Faster wallet list updates, address lookups, and category controls.</li>
           <li>📦 Added Homebrew installation option on macOS</li>
         </ul>
       </description>
