@@ -11,7 +11,7 @@ On headless Linux, start a window manager on the virtual display as CI does.
 For example, with Fluxbox installed, use
 
 ```sh
-xvfb-run -a sh -c 'fluxbox -no-slit -no-toolbar & poetry run python -m tools.package_demo source'
+XVFB_RUN_DEMO=1 xvfb-run -a poetry run python -m tools.package_demo source
 ```
 
 Keep the window unobscured while recording. The output in

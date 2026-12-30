@@ -101,12 +101,20 @@ def local_port() -> int:
 
 
 @contextmanager
-def window_manager() -> Iterator[None]:
+def window_manager(root: Path) -> Iterator[None]:
     """Give the otherwise bare CI Xvfb display a native title bar."""
-    if sys.platform != "linux" or not os.environ.get("GITHUB_ACTIONS"):
+    if sys.platform != "linux" or not (os.environ.get("GITHUB_ACTIONS") or os.environ.get("XVFB_RUN_DEMO")):
         yield
         return
-    with subprocess.Popen(["fluxbox", "-no-slit", "-no-toolbar"]) as manager:
+    # Fluxbox rewrites its startup file. Keep those changes in the disposable profile.
+    config = root / "fluxbox.init"
+    theme = Path(__file__).with_name("resources") / "fluxbox-demo.cfg"
+    config.write_text(
+        f"session.styleFile: {theme.resolve()}\n"
+        "session.screen0.titlebar.left: MenuIcon\n"
+        "session.screen0.titlebar.right: Minimize Maximize Close\n"
+    )
+    with subprocess.Popen(["fluxbox", "-rc", str(config), "-no-slit", "-no-toolbar"]) as manager:
         try:
             yield
         finally:
@@ -122,7 +130,7 @@ def main() -> None:
         os.environ["PATH"] = str(BITCOIN_BIN_DIR) + os.pathsep + os.environ["PATH"]
     workspace = Path("tests/output")
     workspace.mkdir(exist_ok=True, parents=True)
-    with window_manager(), tempfile.TemporaryDirectory(dir=workspace) as temp:
+    with tempfile.TemporaryDirectory(dir=workspace) as temp, window_manager(Path(temp)):
         root = Path(temp).resolve()
         port = local_port()
         options = ["-regtest", f"-datadir={root}", f"-rpcport={local_port()}"]
