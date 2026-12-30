@@ -50,6 +50,7 @@ from bundle import validate_bundle, validate_workspace
 from collect import collect
 from gallery import render, screenshots
 from limits import GalleryBudget, GalleryLimits
+from video import CAPTURE_FILTER, VIDEO_ENCODING
 
 with patch.dict(os.environ, {"GITHUB_REPOSITORY": "owner/repo", "GITHUB_TOKEN": "test"}):
     from publish import (
@@ -80,19 +81,23 @@ class GalleryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             video = root / "demo.mp4"
+            # Exercise both encoding passes with the chart color and subtle row shading.
+            colors = [(255, 255, 0), (254, 240, 224), (247, 247, 247), (255, 255, 255)]
+            frame = Image.new("RGB", (128, 75))
+            for i, color in enumerate(colors):
+                frame.paste(color, (32 * i, 0, 32 * (i + 1), frame.height))
+            frame.save(root / "frame.png")
+            ffmpeg = [imageio_ffmpeg.get_ffmpeg_exe(), "-loglevel", "error"]
             subprocess.run(
                 [
-                    imageio_ffmpeg.get_ffmpeg_exe(),
-                    "-loglevel",
-                    "error",
-                    "-f",
-                    "lavfi",
+                    *ffmpeg,
+                    "-framerate",
+                    "12",
                     "-i",
-                    "color=size=120x76:rate=12",
-                    "-frames:v",
-                    "3",
-                    "-movflags",
-                    "+faststart",
+                    str(root / "frame.png"),
+                    "-vf",
+                    CAPTURE_FILTER,
+                    *VIDEO_ENCODING,
                     str(video),
                 ],
                 check=True,
@@ -128,6 +133,14 @@ class GalleryTests(unittest.TestCase):
             self.assertEqual(page.count("<video controls"), 1)
             validate_bundle(root / "page")
             published = next((root / "page/videos").glob("*.mp4"))
+            decoded = subprocess.check_output(
+                [*ffmpeg, "-i", str(published), "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+            )
+            self.assertEqual(len(decoded), 128 * 76 * 3)
+            for i, color in enumerate(colors):
+                offset = (32 * 128 + 32 * i + 16) * 3
+                for actual, expected in zip(decoded[offset : offset + 3], color, strict=True):
+                    self.assertAlmostEqual(actual, expected, delta=3)
             with published.open("ab") as stream:
                 stream.write(b"unexpected")
             with self.assertRaisesRegex(RuntimeError, "hash mismatch"):

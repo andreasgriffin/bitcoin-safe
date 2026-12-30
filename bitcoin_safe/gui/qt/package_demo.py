@@ -76,7 +76,7 @@ class Recorder:
         self.index = 0
 
     def framed_window(self) -> QPixmap:
-        """Include the native window manager decorations in gallery stills."""
+        """Capture the native frame for both gallery stills and video."""
         screen = self.window.screen()
         frame = self.window.frameGeometry()
         if not screen or not screen.geometry().contains(frame) or frame == self.window.geometry():
@@ -89,16 +89,17 @@ class Recorder:
     def frame(self, screenshot: int = 0) -> None:
         if self.window.notification_bar_testnet.isVisible():
             raise RuntimeError("Regtest banner still visible")
-        if screenshot and not self.framed_window().save(str(self.media / f"{screenshot:02}.jpg"), "JPEG", 96):
+        image = self.framed_window()
+        if screenshot and not image.save(str(self.media / f"{screenshot:02}.jpg"), "JPEG", 96):
             raise OSError("Failed to save screenshot")
-        image = self.window.grab()
+        offset = self.window.geometry().topLeft() - self.window.frameGeometry().topLeft()
         painter = QPainter(image)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setPen(QColor("#1976d2"))
         painter.setBrush(QColor(25, 118, 210, 65))
-        painter.drawEllipse(self.position, 10, 10)
+        painter.drawEllipse(self.position + offset, 10, 10)
         painter.end()
-        if not image.save(str(self.media / f"frame{self.index:04}.jpg"), "JPEG", 92):
+        if not image.save(str(self.media / f"frame{self.index:04}.png"), "PNG"):
             raise OSError("Failed to save video frame")
         self.index += 1
 
@@ -262,7 +263,7 @@ def run_demo(app: QApplication, directory: str) -> None:
     network.peer_selection_mode = PeerSelectionMode.only_configured
     network.configured_peers.append(Peer.parse(url=f"127.0.0.1:{scenario['port']}", network=config.network))
     apply_theme_mode(app, config.theme_mode)
-    window = MainWindow(config=config)
+    window = MainWindow(config=config, package_demo=True)
     window.resize(1200, 760)
     window.show()
     window.raise_()

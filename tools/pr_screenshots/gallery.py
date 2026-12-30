@@ -46,6 +46,7 @@ from PIL import Image
 
 from archive import check_archive
 from limits import MAX_PAGES_FILE_BYTES, GalleryBudget, GalleryLimits
+from video import VIDEO_ENCODING
 
 MAX_IMAGE_PIXELS = 40_000_000
 Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
@@ -92,19 +93,13 @@ def clean_video(data: bytes, destination: Path, budget: GalleryBudget) -> str | 
                     "-1",
                     "-an",
                     "-vf",
-                    "fps=12,scale=1200:900:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1",
+                    "fps=12,scale=w='min(1280,iw)':h='min(900,ih)':force_original_aspect_ratio=decrease:"
+                    "force_divisible_by=2:out_color_matrix=bt709:out_range=tv,setsar=1",
                     "-frames:v",
                     "720",
                     "-t",
                     "60",
-                    "-c:v",
-                    "libx264",
-                    "-threads",
-                    "2",
-                    "-pix_fmt",
-                    "yuv420p",
-                    "-movflags",
-                    "+faststart",
+                    *VIDEO_ENCODING,
                     "-fs",
                     str(MAX_PAGES_FILE_BYTES),
                     str(video),

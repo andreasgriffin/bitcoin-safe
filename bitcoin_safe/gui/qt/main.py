@@ -196,6 +196,7 @@ class MainWindow(UnlockableMainWindow):
         network: bdk.Network | None = None,
         config: UserConfig | None = None,
         open_files_at_startup: list[str] | None = None,
+        package_demo: bool = False,
         **kwargs,
     ) -> None:
         "If network == None, then the network from the user config will be taken"
@@ -210,6 +211,9 @@ class MainWindow(UnlockableMainWindow):
             logger.debug("UserConfig will be created new")
         self.config = config if config else UserConfig.from_file()
         self.config.network = network if network else self.config.network
+        self.show_network = self.config.network != bdk.Network.BITCOIN and not (
+            DEMO_MODE or (package_demo and self.config.network == bdk.Network.REGTEST)
+        )
         app = QApplication.instance()
         if isinstance(app, QApplication):
             apply_theme_mode(app, self.config.theme_mode)
@@ -516,7 +520,7 @@ class MainWindow(UnlockableMainWindow):
     def set_title(self) -> None:
         """Set title."""
         title = APP_NAME
-        if self.config.network != bdk.Network.BITCOIN and not DEMO_MODE:
+        if self.show_network:
             title += f" - {self.config.network.name}"
         if self.app_is_locked:
             title += f" - {self.tr('Locked')}"
@@ -561,9 +565,7 @@ class MainWindow(UnlockableMainWindow):
             network=self.config.network, parent=self.sidebar_search_tree.bottom_controls_container
         )
         self.sidebar_search_tree.bottom_controls_layout.addWidget(self.sidebar_network_combobox)
-        self.sidebar_network_combobox.setVisible(
-            (self.config.network != bdk.Network.BITCOIN) and not DEMO_MODE
-        )
+        self.sidebar_network_combobox.setVisible(self.show_network)
 
         self.tab_wallets.setObjectName(f"member of {self.__class__.__name__}")
         self.tab_wallets.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)

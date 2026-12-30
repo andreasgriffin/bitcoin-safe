@@ -44,6 +44,7 @@ from pathlib import Path
 import imageio_ffmpeg
 
 from tests.setup_bitcoin_core import BITCOIN_BIN_DIR, download_bitcoin
+from tools.pr_screenshots.video import CAPTURE_FILTER, VIDEO_ENCODING
 
 
 def prepare_chain(cli: list[str], root: Path, port: int) -> None:
@@ -106,15 +107,19 @@ def window_manager(root: Path) -> Iterator[None]:
     if sys.platform != "linux" or not (os.environ.get("GITHUB_ACTIONS") or os.environ.get("XVFB_RUN_DEMO")):
         yield
         return
-    # Fluxbox rewrites its startup file. Keep those changes in the disposable profile.
-    config = root / "fluxbox.init"
+    # On a fresh runner Fluxbox overwrites even a custom -rc file when ~/.fluxbox
+    # is missing. Populate its normal profile in a private home before starting it.
+    config = root / ".fluxbox" / "init"
+    config.parent.mkdir()
     theme = Path(__file__).with_name("resources") / "fluxbox-demo.cfg"
     config.write_text(
         f"session.styleFile: {theme.resolve()}\n"
         "session.screen0.titlebar.left: MenuIcon\n"
         "session.screen0.titlebar.right: Minimize Maximize Close\n"
     )
-    with subprocess.Popen(["fluxbox", "-rc", str(config), "-no-slit", "-no-toolbar"]) as manager:
+    env = dict(os.environ, HOME=str(root.resolve()))
+    env.setdefault("XAUTHORITY", str(Path.home() / ".Xauthority"))
+    with subprocess.Popen(["fluxbox", "-no-slit", "-no-toolbar"], env=env) as manager:
         try:
             yield
         finally:
@@ -190,13 +195,10 @@ def main() -> None:
                 "-framerate",
                 "12",
                 "-i",
-                str(root / "media" / "frame%04d.jpg"),
+                str(root / "media" / "frame%04d.png"),
                 "-vf",
-                "pad=ceil(iw/2)*2:ceil(ih/2)*2",
-                "-pix_fmt",
-                "yuv420p",
-                "-movflags",
-                "+faststart",
+                CAPTURE_FILTER,
+                *VIDEO_ENCODING,
                 str(output / "demo.mp4"),
             ],
             check=True,
