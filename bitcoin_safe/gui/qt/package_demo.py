@@ -36,7 +36,7 @@ from typing import TypedDict
 
 import bdkpython as bdk
 from PyQt6.QtCore import QEventLoop, Qt, QTimer
-from PyQt6.QtGui import QColor, QPainter, QPixmap
+from PyQt6.QtGui import QColor, QImage, QPainter, QPixmap
 from PyQt6.QtWidgets import QApplication, QSplitter, QWidget
 
 from bitcoin_safe.config import UserConfig
@@ -84,7 +84,12 @@ class Recorder:
         if not self.window.isActiveWindow() or QApplication.activeModalWidget():
             raise RuntimeError("Cannot capture an obscured wallet window")
         origin = frame.topLeft() - screen.geometry().topLeft()
-        return screen.grabWindow(x=origin.x(), y=origin.y(), width=frame.width(), height=frame.height())
+        for _ in range(20):
+            image = screen.grabWindow(x=origin.x(), y=origin.y(), width=frame.width(), height=frame.height())
+            if not image.isNull():
+                return image
+            wait(100)
+        raise RuntimeError(f"Native screen capture returned a null pixmap ({QApplication.platformName()})")
 
     def frame(self, screenshot: int = 0) -> None:
         if self.window.notification_bar_testnet.isVisible():
@@ -99,8 +104,16 @@ class Recorder:
         painter.setBrush(QColor(25, 118, 210, 65))
         painter.drawEllipse(self.position + offset, 10, 10)
         painter.end()
-        if not image.save(str(self.media / f"frame{self.index:04}.png"), "PNG"):
-            raise OSError("Failed to save video frame")
+        # Write lossless RGB frames without relying on packaged Qt image codecs.
+        rgb = image.toImage().convertToFormat(QImage.Format.Format_RGB888)
+        width, height = rgb.width(), rgb.height()
+        stride = rgb.bytesPerLine()
+        data = rgb.constBits().asstring(rgb.sizeInBytes())
+        path = self.media / f"frame{self.index:04}.ppm"
+        with path.open("wb") as stream:
+            stream.write(f"P6\n{width} {height}\n255\n".encode("ascii"))
+            for row in range(height):
+                stream.write(data[row * stride : row * stride + width * 3])
         self.index += 1
 
     def move(self, target: QWidget) -> None:

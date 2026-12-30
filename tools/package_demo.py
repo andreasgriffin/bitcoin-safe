@@ -156,6 +156,14 @@ def main() -> None:
             ]
         )
         try:
+            cookie = root / "regtest" / ".cookie"
+            deadline = time.monotonic() + 60
+            while not cookie.is_file() or not cookie.stat().st_size:
+                if node.poll() is not None:
+                    raise RuntimeError(f"Bitcoin Core exited during startup: {node.returncode}")
+                if time.monotonic() >= deadline:
+                    raise TimeoutError(f"Bitcoin Core RPC cookie not created: {cookie}")
+                time.sleep(0.2)
             prepare_chain(cli, root, port)
             if package == "flatpak":
                 command = [
@@ -163,7 +171,9 @@ def main() -> None:
                     "--",
                     "flatpak",
                     "run",
-                    f"--filesystem={root}",
+                    f"--filesystem={root}:rw",
+                    "--socket=x11",
+                    "--env=QT_QPA_PLATFORM=xcb",
                     f"--env=BITCOIN_SAFE_DEMO={root}",
                     "org.bitcoin_safe.BitcoinSafe",
                 ]
@@ -195,7 +205,7 @@ def main() -> None:
                 "-framerate",
                 "12",
                 "-i",
-                str(root / "media" / "frame%04d.png"),
+                str(root / "media" / "frame%04d.ppm"),
                 "-vf",
                 CAPTURE_FILTER,
                 *VIDEO_ENCODING,
