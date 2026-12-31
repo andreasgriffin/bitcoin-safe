@@ -90,7 +90,7 @@ from bitcoin_safe.gui.qt.wrappers import Menu
 from bitcoin_safe.plugin_framework.plugins.chat_sync.constants import SYNC_CHAT_ICON_NAME
 from bitcoin_safe.pythonbdk_types import Balance, PythonUtxo
 from bitcoin_safe.tx import TxInputInfo, TxUiInfos
-from bitcoin_safe.wallet import TxStatus, Wallet
+from bitcoin_safe.wallet import Wallet
 
 from ...config import UserConfig
 from ...i18n import translate
@@ -804,7 +804,7 @@ class AddressList(MyTreeView[str]):
         fulltxdetails = [fulltxdetails_dict.get(txid) for txid in txids]
         txs_involed = [fulltxdetail.tx for fulltxdetail in fulltxdetails if fulltxdetail]
 
-        statuses = [TxStatus.from_wallet(tx.txid, wallet) for tx in txs_involed]
+        statuses = [wallet.get_tx_status(tx.txid) for tx in txs_involed]
         min_status = min(statuses, key=lambda status: status.sort_id(), default=None)
         icon_path = sort_id_to_icon(min_status.sort_id()) if min_status else None
         num = len(txs_involed)

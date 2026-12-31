@@ -79,7 +79,7 @@ def test_txstatus_states():
     confirmed_status = TxStatus(
         tx=None,
         chain_position=confirmed_cp,
-        get_height=lambda: 10,
+        height=10,
     )
     assert confirmed_status.is_confirmed()
     assert confirmed_status.confirmations() == 6
@@ -91,7 +91,7 @@ def test_txstatus_states():
     unconfirmed_status = TxStatus(
         tx=None,
         chain_position=unconfirmed_cp,
-        get_height=lambda: 0,
+        height=0,
     )
     assert unconfirmed_status.is_unconfirmed()
     assert unconfirmed_status.confirmations() == 0
@@ -103,7 +103,7 @@ def test_txstatus_states():
     local_status = TxStatus(
         tx=None,
         chain_position=local_cp,
-        get_height=lambda: 0,
+        height=0,
     )
     assert local_status.is_local()
     assert local_status.can_do_initial_broadcast()

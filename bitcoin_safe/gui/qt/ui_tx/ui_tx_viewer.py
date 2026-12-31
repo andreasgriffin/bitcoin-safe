@@ -781,7 +781,7 @@ class UITx_Viewer(UITx_Base):
             )
             return
 
-        tx_status = TxStatus.from_wallet(txid=txid, wallet=wallet)
+        tx_status = wallet.get_tx_status(txid)
         if tx_details and tx_status.is_local():
             Message(
                 self.tr("Please remove the existing local transaction of the wallet first."),
@@ -821,7 +821,7 @@ class UITx_Viewer(UITx_Base):
             )
             return
 
-        tx_status = TxStatus.from_wallet(txid=txid, wallet=wallet)
+        tx_status = wallet.get_tx_status(txid)
         TxTools.rbf_tx(
             replace_tx=tx_details.transaction,
             txinfos=txinfos,
@@ -1673,7 +1673,7 @@ class UITx_Viewer(UITx_Base):
         return TxStatus(
             tx=tx,
             chain_position=chain_position,
-            get_height=self._get_robust_height,
+            height=self._get_robust_height(),
             fallback_confirmation_status=(
                 TxConfirmationStatus.PSBT
                 if self.data.data_type == DataType.PSBT

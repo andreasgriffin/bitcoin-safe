@@ -111,7 +111,6 @@ from bitcoin_safe.util import SATOSHIS_PER_BTC, filename_clean
 from bitcoin_safe.wallet import (
     DeltaCacheListTransactions,
     ProtoWallet,
-    TxStatus,
     Wallet,
     get_wallets,
 )
@@ -2453,7 +2452,7 @@ class QTWallet(QtWalletBase, BaseSaveableClass):
         self.refresh_caches_and_ui_lists(force_ui_refresh=False)
 
     def apply_evicted_txs(self, txids: list[str], last_seen: int):
-        statuses = [TxStatus.from_wallet(txid=txid, wallet=self.wallet) for txid in txids]
+        statuses = [self.wallet.get_tx_status(txid) for txid in txids]
 
         if any(status.is_unconfirmed() for status in statuses) and not question_dialog(
             text=self.tr(
