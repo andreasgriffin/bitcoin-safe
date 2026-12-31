@@ -35,12 +35,14 @@ import platform
 import shutil
 import socket
 import webbrowser
+from _thread import LockType
 from concurrent.futures import Future
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from functools import partial
 from html import escape
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from threading import Lock
 from types import TracebackType
 from typing import Any, cast
 from urllib.parse import parse_qs, urljoin, urlparse
@@ -95,11 +97,45 @@ class CallbackServerState:
     port: int
     started_at: datetime
     invoice_url: str | None = None
+    _lock: LockType = field(default_factory=Lock, init=False, repr=False)
+    _received_at: datetime | None = field(default=None, init=False)
+    _closed: bool = field(default=False, init=False)
+
+    def record_callback(self) -> datetime | None:
+        """Record receipt before the GUI can process an expiry event."""
+        with self._lock:
+            if self._closed:
+                return None
+            if self._received_at is not None:
+                return self._received_at
+            now = datetime.now()
+            if now - self.started_at > INVOICE_TIMEOUT:
+                return None
+            self._received_at = now
+            return now
+
+    def is_pending(self, received_at: datetime) -> bool:
+        with self._lock:
+            return not self._closed and self._received_at == received_at
+
+    def expire(self) -> bool:
+        with self._lock:
+            if self._received_at is not None or self._closed:
+                return False
+            self._closed = True
+            return True
+
+    def close(self) -> None:
+        with self._lock:
+            self._closed = True
 
 
 class BTCPayWebButton(QPushButton):
     signal_payment_completed = cast(SignalProtocol[[BtcPayInvoiceDetails]], pyqtSignal(BtcPayInvoiceDetails))
     signal_update_status = cast(SignalProtocol[[str]], pyqtSignal(str))
+    signal_callback_received = cast(
+        SignalProtocol[[BtcPayInvoiceDetails, datetime]], pyqtSignal(BtcPayInvoiceDetails, object)
+    )
 
     def __init__(
         self,
@@ -108,6 +144,7 @@ class BTCPayWebButton(QPushButton):
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
+        self.signal_callback_received.connect(self._handle_callback_request)
         self.config = config
         self.amount: int | None = None
         self.loop_in_thread = loop_in_thread
@@ -292,9 +329,17 @@ class BTCPayWebButton(QPushButton):
         self._callback_timeout_timer.start(int(INVOICE_TIMEOUT.total_seconds() * 1000))
 
     def _on_callback_timeout(self) -> None:
-        if not self._callback_server_state:
+        state = self._callback_server_state
+        if not state:
             return
-        invoice_url = self._callback_server_state.invoice_url
+        remaining = (state.started_at + INVOICE_TIMEOUT - datetime.now()).total_seconds()
+        if remaining > 0:
+            if self._callback_timeout_timer is not None:
+                self._callback_timeout_timer.start(max(1, int(remaining * 1000)))
+            return
+        if not state.expire():
+            return
+        invoice_url = state.invoice_url
         self._stop_callback_server()
         if invoice_url:
             self.signal_update_status.emit(
@@ -334,7 +379,20 @@ class BTCPayWebButton(QPushButton):
                     self.send_error(400, "Unknown invoice")
                     return
 
-                parent._handle_callback_request(invoice_details)
+                state = parent._callback_server_state
+                if not state or state.invoice_details is not invoice_details:
+                    self.send_error(410, "Invoice is no longer available")
+                    return
+                received_at = state.record_callback()
+                if received_at is None:
+                    self.send_error(410, "Invoice has expired")
+                    return
+                try:
+                    parent.signal_callback_received.emit(invoice_details, received_at)
+                except RuntimeError:
+                    # The button may have been destroyed while this request arrived.
+                    self.send_error(410, "Invoice is no longer available")
+                    return
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html")
                 self.end_headers()
@@ -344,7 +402,6 @@ class BTCPayWebButton(QPushButton):
                         f"<p>You can return to {APP_NAME}.</p></body></html>"
                     ).encode()
                 )
-                parent._request_stop_callback_server()
 
             def log_message(self, format: str, *args: Any) -> None:
                 logger.debug("Donation callback server: " + format % args)
@@ -393,15 +450,15 @@ class BTCPayWebButton(QPushButton):
     def _consume_callback_server_state(
         self, state: CallbackServerState | None = None
     ) -> CallbackServerState | None:
-        if self._callback_timeout_timer is not None:
-            self._callback_timeout_timer.stop()
-
         if state is None:
             state = self._callback_server_state
+        if state is None:
+            return None
+        if self._callback_server_state is state:
+            if self._callback_timeout_timer is not None:
+                self._callback_timeout_timer.stop()
             self._callback_server_state = None
-        elif self._callback_server_state is state:
-            self._callback_server_state = None
-
+        state.close()
         return state
 
     async def _shutdown_callback_server(self, state: CallbackServerState) -> None:
@@ -422,16 +479,10 @@ class BTCPayWebButton(QPushButton):
             except Exception:
                 logger.exception("Failed while waiting for callback server thread to stop")
 
-    def _handle_callback_request(self, invoice_details: BtcPayInvoiceDetails) -> None:
+    def _handle_callback_request(self, invoice_details: BtcPayInvoiceDetails, received_at: datetime) -> None:
         state = self._callback_server_state
-        if not state or state.invoice_details.id != invoice_details.id:
+        if not state or state.invoice_details is not invoice_details or not state.is_pending(received_at):
             return
-        if datetime.now() - state.started_at > INVOICE_TIMEOUT:
-            self.signal_update_status.emit(
-                self.tr("A browser callback arrived after the invoice expired. Please try again.")
-            )
-            return
-        self._callback_server_state = None
         self._request_stop_callback_server(state)
         self.signal_update_status.emit(self.tr("Payment confirmed via browser callback. Thank you!"))
 

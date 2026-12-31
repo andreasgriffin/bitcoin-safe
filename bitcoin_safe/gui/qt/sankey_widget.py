@@ -89,7 +89,6 @@ class FlowIndex:
 
 class SankeyWidget(QWidget):
     signal_on_label_click = cast(SignalProtocol[[FlowIndex]], pyqtSignal(FlowIndex))
-    signal_data_changed = pyqtSignal()
 
     center_color = ColorScheme.Purple.as_color()
     border_color = ColorScheme.Purple.as_color()
@@ -114,11 +113,6 @@ class SankeyWidget(QWidget):
         # self.signal_on_label_click.connect(lambda flow_index: print(flow_index))
 
         self.gradient_dict: dict[str, tuple[QColor, QColor]] = {}
-        self.signal_data_changed.connect(self._on_data_changed)
-
-    def _on_data_changed(self) -> None:
-        """Schedule repainting on the GUI thread after worker-thread updates."""
-        self.update()
 
     @property
     def has_data(self) -> bool:
@@ -216,11 +210,9 @@ class SankeyWidget(QWidget):
 
         self.node_width = 0
         self.x_offset = 0
-        # set_tx() can run on the asyncio worker thread.  Do not touch Qt GUI
-        # objects here; labels are prepared by draw_content() on the GUI thread.
         self._has_data = True
         self._labels_need_update = True
-        self.signal_data_changed.emit()
+        self.update()
 
     def render_for_pdf(self) -> QImage | None:
         """Render the diagram at a print size, even when this widget is collapsed."""
@@ -521,6 +513,8 @@ class SankeyWidget(QWidget):
         self,
     ) -> None:
         """Export to svg."""
+        if not self.has_data:
+            return
         default_filename = "diagram.svg"
         file_path, _ = QFileDialog.getSaveFileName(
             self, self.tr("Export svg"), default_filename, self.tr("All Files (*);;Text Files (*.svg)")
@@ -532,6 +526,8 @@ class SankeyWidget(QWidget):
 
     def _export_to_svg(self, filename: Path) -> None:
         """Export to svg."""
+        if not self.has_data:
+            return
         self.workaround_for_svg = True
         width, height = self.width(), self.height()
         generator = QSvgGenerator()
