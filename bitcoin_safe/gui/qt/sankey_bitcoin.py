@@ -289,6 +289,8 @@ class SankeyBitcoin(SankeyWidget):
         self.fee_info: FeeInfo | None = None
         self.addresses: list[str] = []
         self.txo_dict: dict[str, PythonUtxo] = {}
+        self._calculation_pending = False
+        self._refresh_after_calculation = False
         self.signal_tracker = SignalTracker()
 
         self.signal_tracker.connect(self.signals.any_wallet_updated, self.refresh)
@@ -297,6 +299,12 @@ class SankeyBitcoin(SankeyWidget):
     def refresh(self, update_filter: UpdateFilter):
         """Refresh."""
         if not self.tx:
+            return
+
+        if self._calculation_pending and update_filter.addresses:
+            # The new transaction's addresses are not known until the result arrives.
+            # Coalesce address updates and rebuild before displaying that result.
+            self._refresh_after_calculation = True
             return
 
         should_update = False
@@ -343,6 +351,8 @@ class SankeyBitcoin(SankeyWidget):
         self.tx = tx
         self.fee_info = fee_info
         self.txo_dict = txo_dict or {}
+        self._calculation_pending = True
+        self._refresh_after_calculation = False
         wallets = get_wallets(self.wallet_functions)
         return SankeyBuilder(
             network=self.network,
@@ -353,14 +363,19 @@ class SankeyBitcoin(SankeyWidget):
             fee_label=self.tr("Fee"),
         )
 
-    def apply_data(self, data: SankeyData | None) -> None:
-        """Apply a complete diagram on the GUI thread."""
+    def apply_data(self, data: SankeyData | None) -> bool:
+        """Apply the diagram, or request a rebuild and return False if it became stale."""
+        self._calculation_pending = False
+        if self._refresh_after_calculation:
+            self._refresh_after_calculation = False
+            self.signal_refresh_requested.emit()
+            return False
         self._has_data = False
         self.addresses = data.addresses if data else []
         if data is None or data.in_flows is None:
             self.text_rects.clear()
             self.update()
-            return
+            return True
         self.set(
             in_flows=data.in_flows,
             out_flows=data.out_flows,
@@ -368,6 +383,7 @@ class SankeyBitcoin(SankeyWidget):
             labels=data.labels,
             tooltips=data.tooltips,
         )
+        return True
 
     def get_python_txo(self, outpoint: str, wallets: list[Wallet] | None = None) -> PythonUtxo | None:
         """Get python txo."""

@@ -143,10 +143,10 @@ def test_sankey_results_are_applied_on_gui_thread_only_if_current(
     sankey = viewer.column_sankey.sankey_bitcoin
     apply_data = sankey.apply_data
 
-    def apply(data: SankeyData | None) -> None:
+    def apply(data: SankeyData | None) -> bool:
         assert data is not None and data.in_flows is not None
         applied.append((get_ident(), data.in_flows[0]))
-        apply_data(data)
+        return apply_data(data)
 
     monkeypatch.setattr(SankeyBuilder, "build", build)
     monkeypatch.setattr(sankey, "apply_data", apply)
@@ -169,6 +169,72 @@ def test_sankey_results_are_applied_on_gui_thread_only_if_current(
     viewer.close()
     qtbot.wait(50)
     assert applied == [(get_ident(), 2), (get_ident(), 3)]
+
+
+@pytest.mark.parametrize("result_queued", [False, True])
+def test_address_update_during_sankey_calculation_rebuilds_latest_labels(
+    viewer: UITx_Viewer,
+    qtbot: QtBot,
+    loop_in_thread: LoopInThread,
+    monkeypatch: pytest.MonkeyPatch,
+    result_queued: bool,
+) -> None:
+    started, release = Event(), Event()
+    label = ["old"]
+    calculated_labels: list[str] = []
+    displayed_labels: list[str] = []
+    sankey = viewer.column_sankey.sankey_bitcoin
+    previous_tx = p2wsh_psbt_0_1of1.extract_tx_unchecked_fee_rate()
+    current_tx = tr_psbt_singlesig.extract_tx_unchecked_fee_rate()
+    flow = FlowIndex(FlowType.OutFlow, 0)
+    sankey.prepare_update(previous_tx, None, {})
+    sankey.apply_data(SankeyData(["previous-address"], [100], [100], {}, {flow: "previous"}, {}))
+
+    def build(
+        self: SankeyBuilder,
+        serialized_tx: bytes,
+        known_fee: int | None,
+        txo_data: dict[str, tuple[int, bool]],
+    ) -> SankeyData:
+        captured_label = label[0]
+        calculated_labels.append(captured_label)
+        if len(calculated_labels) == 1:
+            started.set()
+            if not result_queued:
+                release.wait(timeout=10)
+        return SankeyData(["current-address"], [100], [100], {}, {flow: captured_label}, {})
+
+    apply_data = sankey.apply_data
+
+    def apply(data: SankeyData | None) -> bool:
+        applied = apply_data(data)
+        if applied and data:
+            displayed_labels.append(data.labels[flow])
+        return applied
+
+    monkeypatch.setattr(SankeyBuilder, "build", build)
+    monkeypatch.setattr(sankey, "apply_data", apply)
+    try:
+        viewer.set_sankey(current_tx)
+        if result_queued:
+            # Finish the worker without processing its queued GUI callback.
+            loop_in_thread.run_background(asyncio.sleep(0)).result(timeout=10)
+            assert started.is_set()
+        else:
+            qtbot.waitUntil(started.is_set, timeout=5_000)
+        label[0] = "new"
+        sankey.refresh(UpdateFilter(addresses={"current-address"}))
+        sankey.refresh(UpdateFilter(addresses={"another-address"}))
+    finally:
+        release.set()
+
+    qtbot.waitUntil(lambda: sankey.labels == {flow: "new"}, timeout=5_000)
+    assert calculated_labels == ["old", "new"]
+    assert displayed_labels == ["new"]
+
+    sankey.refresh(UpdateFilter(addresses={"unrelated-address"}))
+    qtbot.wait(50)
+    assert calculated_labels == ["old", "new"]
 
 
 def test_sankey_stays_interactive_during_same_transaction_refresh(
@@ -338,9 +404,10 @@ def test_wallet_refresh_preserves_selection_unless_diagram_becomes_unavailable(
     applied: list[bool] = []
     apply_data = sankey.apply_data
 
-    def apply(data: SankeyData | None) -> None:
-        apply_data(data)
+    def apply(data: SankeyData | None) -> bool:
+        result = apply_data(data)
         applied.append(True)
+        return result
 
     def build(
         self: SankeyBuilder,

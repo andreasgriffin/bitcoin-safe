@@ -1596,18 +1596,18 @@ class UITx_Viewer(UITx_Base):
     ):
         """Set sankey."""
 
-        self._sankey_generation += 1
-        generation = self._sankey_generation
         sankey = self.column_sankey.sankey_bitcoin
-        was_available = sankey.has_data
-        builder = sankey.prepare_update(tx, fee_info, txo_dict)
-        if was_available != sankey.has_data:
-            self._update_sankey_availability(was_available)
         serialized_tx = tx.serialize()
         known_fee = fee_info.fee_amount if fee_info and not fee_info.fee_amount_is_estimated else None
         txo_snapshot = {
             outpoint: (utxo.value, bool(utxo.is_spent_by_txid)) for outpoint, utxo in (txo_dict or {}).items()
         }
+        self._sankey_generation += 1
+        generation = self._sankey_generation
+        was_available = sankey.has_data
+        builder = sankey.prepare_update(tx, fee_info, txo_dict)
+        if was_available != sankey.has_data:
+            self._update_sankey_availability(was_available)
 
         async def do() -> SankeyData | None:
             """Do."""
@@ -1623,7 +1623,8 @@ class UITx_Viewer(UITx_Base):
                 return
             was_available = sankey.has_data
             try:
-                sankey.apply_data(data)
+                if not sankey.apply_data(data):
+                    return
             except Exception:
                 logger.exception("Could not display transaction diagram")
                 sankey.apply_data(None)
@@ -1632,6 +1633,7 @@ class UITx_Viewer(UITx_Base):
         def on_error(packed_error_info: ExcInfo | None) -> None:
             """On error."""
             logger.warning(str(packed_error_info))
+            on_success(None)
 
         self.loop_in_thread.run_task(
             do(),
