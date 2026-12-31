@@ -43,6 +43,7 @@ from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTools
 from bitcoin_safe_lib.gui.qt.spinning_button import SpinningButton
 from bitcoin_safe_lib.gui.qt.util import question_dialog
 from bitcoin_safe_lib.tx_util import serialized_to_hex
+from PyQt6 import sip
 from PyQt6.QtCore import QEvent, Qt, pyqtSignal
 from PyQt6.QtGui import QAction, QColor, QResizeEvent, QShowEvent
 from PyQt6.QtWidgets import (
@@ -68,6 +69,7 @@ from bitcoin_safe.gui.qt.labeledit import WalletLabelAndCategoryEdit
 from bitcoin_safe.gui.qt.my_treeview import needs_frequent_flag
 from bitcoin_safe.gui.qt.notification_bar import NotificationBar
 from bitcoin_safe.gui.qt.packaged_tx_like import UiElements
+from bitcoin_safe.gui.qt.sankey_bitcoin import SankeyData
 from bitcoin_safe.gui.qt.transaction_pdf_export import ViewerTransactionPDFExporter
 from bitcoin_safe.gui.qt.tx_export import TxExport
 from bitcoin_safe.gui.qt.tx_signing_steps import TxSigningSteps
@@ -238,6 +240,9 @@ class UITx_Viewer(UITx_Base):
         self.chain_position = chain_position
         self._forced_update = False
         self._pending_update = True
+        self._viewer_closed = False
+        self._sankey_generation = 0
+        self._poisoning_generation = 0
         self.hidden_tx_infos = hidden_tx_infos
         self.post_broadcast_action = PostBroadcastEnum.open_hist_list
         self._post_broadcast_consumed_txid: str | None = None
@@ -325,6 +330,7 @@ class UITx_Viewer(UITx_Base):
 
         # sankey
         self.column_sankey = ColumnSankey(wallet_functions=self.wallet_functions, fx=self.fx, parent=self)
+        self.column_sankey.sankey_bitcoin.signal_refresh_requested.connect(self._refresh_sankey)
         set_margins(
             self.column_sankey._layout,
             {
@@ -1395,6 +1401,9 @@ class UITx_Viewer(UITx_Base):
                     continue
                 all_addresses.add(address)
 
+        self._poisoning_generation += 1
+        generation = self._poisoning_generation
+
         async def do() -> list[tuple[str, str, FuzzyMatch]]:
             """Do."""
             start_time = time()
@@ -1412,9 +1421,9 @@ class UITx_Viewer(UITx_Base):
 
         def on_success(poisonous_matches: list[tuple[str, str, FuzzyMatch]] | None) -> None:
             """On success."""
-            if not poisonous_matches:
+            if self._viewer_closed or sip.isdeleted(self) or generation != self._poisoning_generation:
                 return
-            self.address_poisoning_warning_bar.set_poisonous_matches(poisonous_matches)
+            self.address_poisoning_warning_bar.set_poisonous_matches(poisonous_matches or [])
 
         def on_error(packed_error_info: ExcInfo | None) -> None:
             """On error."""
@@ -1587,23 +1596,32 @@ class UITx_Viewer(UITx_Base):
     ):
         """Set sankey."""
 
-        async def do() -> bool:
+        self._sankey_generation += 1
+        generation = self._sankey_generation
+        sankey = self.column_sankey.sankey_bitcoin
+        builder = sankey.prepare_update(tx, fee_info, txo_dict)
+        serialized_tx = tx.serialize()
+        known_fee = fee_info.fee_amount if fee_info and not fee_info.fee_amount_is_estimated else None
+        txo_snapshot = {
+            outpoint: (utxo.value, bool(utxo.is_spent_by_txid)) for outpoint, utxo in (txo_dict or {}).items()
+        }
+
+        async def do() -> SankeyData | None:
             """Do."""
             try:
-                return self.column_sankey.sankey_bitcoin.set_tx(tx, fee_info=fee_info, txo_dict=txo_dict)
+                return builder.build(serialized_tx, known_fee, txo_snapshot)
             except Exception as e:
                 logger.warning(str(e))
-            return False
+            return None
 
-        def on_done(success: bool | None) -> None:
-            """On done."""
-            pass
-
-        def on_success(success: bool | None) -> None:
+        def on_success(data: SankeyData | None) -> None:
             """On success."""
+            if self._viewer_closed or sip.isdeleted(self) or generation != self._sankey_generation:
+                return
+            sankey.apply_data(data)
             self.export_data_simple.button_export_file.refresh_menu()
             self.fill_button_group()
-            if not success:
+            if not sankey.has_data:
                 self.set_tab_focus(UiElements.default)
 
         def on_error(packed_error_info: ExcInfo | None) -> None:
@@ -1612,12 +1630,16 @@ class UITx_Viewer(UITx_Base):
 
         self.loop_in_thread.run_task(
             do(),
-            on_done=on_done,
             on_success=on_success,
             on_error=on_error,
             key=f"{id(self)}set_sankey",
             multiple_strategy=MultipleStrategy.CANCEL_OLD_TASK,
         )
+
+    def _refresh_sankey(self) -> None:
+        sankey = self.column_sankey.sankey_bitcoin
+        if sankey.tx is not None:
+            self.set_sankey(sankey.tx, fee_info=sankey.fee_info, txo_dict=sankey.txo_dict)
 
     def set_tab_focus(self, focus_ui_element: UiElements):
         """Set tab focus."""
@@ -1787,6 +1809,9 @@ class UITx_Viewer(UITx_Base):
 
     def close(self):
         """Close."""
+        self._viewer_closed = True
+        self._sankey_generation += 1
+        self._poisoning_generation += 1
         self.signal_tracker.disconnect_all()
         SignalTools.disconnect_all_signals_from(self)
         self.label_line_edit.close()

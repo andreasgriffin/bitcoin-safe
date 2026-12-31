@@ -100,6 +100,7 @@ class CallbackServerState:
 class BTCPayWebButton(QPushButton):
     signal_payment_completed = cast(SignalProtocol[[BtcPayInvoiceDetails]], pyqtSignal(BtcPayInvoiceDetails))
     signal_update_status = cast(SignalProtocol[[str]], pyqtSignal(str))
+    signal_callback_received = cast(SignalProtocol[[BtcPayInvoiceDetails]], pyqtSignal(BtcPayInvoiceDetails))
 
     def __init__(
         self,
@@ -108,6 +109,7 @@ class BTCPayWebButton(QPushButton):
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
+        self.signal_callback_received.connect(self._handle_callback_request)
         self.config = config
         self.amount: int | None = None
         self.loop_in_thread = loop_in_thread
@@ -334,7 +336,12 @@ class BTCPayWebButton(QPushButton):
                     self.send_error(400, "Unknown invoice")
                     return
 
-                parent._handle_callback_request(invoice_details)
+                try:
+                    parent.signal_callback_received.emit(invoice_details)
+                except RuntimeError:
+                    # The button may have been destroyed while this request arrived.
+                    self.send_error(410, "Invoice is no longer available")
+                    return
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html")
                 self.end_headers()
@@ -344,7 +351,6 @@ class BTCPayWebButton(QPushButton):
                         f"<p>You can return to {APP_NAME}.</p></body></html>"
                     ).encode()
                 )
-                parent._request_stop_callback_server()
 
             def log_message(self, format: str, *args: Any) -> None:
                 logger.debug("Donation callback server: " + format % args)
@@ -424,9 +430,10 @@ class BTCPayWebButton(QPushButton):
 
     def _handle_callback_request(self, invoice_details: BtcPayInvoiceDetails) -> None:
         state = self._callback_server_state
-        if not state or state.invoice_details.id != invoice_details.id:
+        if not state or state.invoice_details is not invoice_details:
             return
         if datetime.now() - state.started_at > INVOICE_TIMEOUT:
+            self._stop_callback_server(state)
             self.signal_update_status.emit(
                 self.tr("A browser callback arrived after the invoice expired. Please try again.")
             )

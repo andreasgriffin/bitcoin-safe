@@ -1,0 +1,185 @@
+#
+# Bitcoin-Safe
+# Copyright (C) 2026 Andreas Griffin
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of version 3 of the GNU General Public License as
+# published by the Free Software Foundation.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see https://www.gnu.org/licenses/gpl-3.0.html
+#
+# The above copyright notice and this permission notice shall be
+# included in all copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+# EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+# MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+# NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+# BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+# ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+# CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+#
+
+import asyncio
+from threading import get_ident
+from unittest.mock import Mock
+
+import bdkpython as bdk
+import pytest
+from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
+from bitcoin_safe_lib.bitcoin_data.data import Data
+from pytestqt.qtbot import QtBot
+
+from bitcoin_safe.address_comparer import AddressComparer, FuzzyMatch
+from bitcoin_safe.fx import FX
+from bitcoin_safe.gui.qt.qt_wallet import create_tx_viewer
+from bitcoin_safe.gui.qt.sankey_bitcoin import SankeyBuilder, SankeyData
+from bitcoin_safe.gui.qt.sankey_widget import FlowIndex, FlowType
+from bitcoin_safe.gui.qt.ui_tx.ui_tx_viewer import UITx_Viewer
+from bitcoin_safe.mempool_manager import MempoolManager
+from bitcoin_safe.pythonbdk_types import OutPoint, PythonUtxo, TxOut
+from bitcoin_safe.signals import Signals, UpdateFilter, WalletFunctions, WalletSignals
+from bitcoin_safe.wallet import Wallet
+from tests.helpers import TestConfig as ConfigForTest
+from tests.non_gui.test_psbt_util import p2wsh_psbt_0_1of1
+
+
+@pytest.fixture
+def viewer(qtbot: QtBot, loop_in_thread: LoopInThread) -> UITx_Viewer:
+    config = ConfigForTest()
+    config.network = bdk.Network.REGTEST
+    signals = Signals()
+    fx = FX(config=config, loop_in_thread=loop_in_thread, update_rates=False)
+    mempool = MempoolManager(config.network_config, signals, loop_in_thread)
+    widget = create_tx_viewer(
+        config,
+        WalletFunctions(signals),
+        fx,
+        mempool,
+        bdk.Network.REGTEST,
+        Data.from_psbt(p2wsh_psbt_0_1of1, bdk.Network.REGTEST),
+        None,
+        None,
+    )
+    qtbot.addWidget(widget)
+    loop_in_thread.run_background(asyncio.sleep(0)).result(timeout=10)
+    qtbot.wait(50)
+    yield widget
+    widget.close()
+    mempool.close()
+    fx.close()
+
+
+def test_sankey_builder_reconstructs_unknown_input_from_exact_fee() -> None:
+    tx = p2wsh_psbt_0_1of1.extract_tx_unchecked_fee_rate()
+    builder = SankeyBuilder(bdk.Network.REGTEST, [], "BTC", "<-", "->", "Fee")
+    data = builder.build(tx.serialize(), 500, {})
+
+    assert data is not None
+    total_outputs = sum(output.value.to_sat() for output in tx.output())
+    assert data.in_flows == [total_outputs + 500]
+    assert data.out_flows == [*(output.value.to_sat() for output in tx.output()), 500]
+    assert data.labels[FlowIndex(FlowType.OutFlow, len(tx.output()))] == "Fee"
+    incomplete = builder.build(tx.serialize(), None, {})
+    assert incomplete.in_flows is None
+    assert incomplete.addresses
+
+
+def test_sankey_builder_uses_known_wallet_input() -> None:
+    tx = p2wsh_psbt_0_1of1.extract_tx_unchecked_fee_rate()
+    total_outputs = sum(output.value.to_sat() for output in tx.output())
+    outpoint = OutPoint.from_bdk(tx.input()[0].previous_output)
+    txout = TxOut(value=bdk.Amount.from_sat(total_outputs + 500), script_pubkey=tx.output()[0].script_pubkey)
+    wallet = Mock(spec=Wallet)
+    wallet.get_label_for_address.return_value = None
+    wallet.is_my_address_with_peek.return_value = None
+    wallet.get_all_txos_dict.return_value = {str(outpoint): PythonUtxo("", outpoint, txout)}
+    builder = SankeyBuilder(bdk.Network.REGTEST, [(wallet, WalletSignals())], "BTC", "<-", "->", "Fee")
+
+    data = builder.build(tx.serialize(), None, {})
+
+    assert data.in_flows == [total_outputs + 500]
+    assert data.out_flows[-1] == 500
+
+
+def test_sankey_results_are_applied_on_gui_thread_only_if_current(
+    viewer: UITx_Viewer, qtbot: QtBot, loop_in_thread: LoopInThread, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    threads: list[int] = []
+    calls: list[int] = []
+    applied: list[tuple[int, int]] = []
+
+    def build(
+        self: SankeyBuilder,
+        serialized_tx: bytes,
+        known_fee: int | None,
+        txo_data: dict[str, tuple[int, bool]],
+    ) -> SankeyData:
+        threads.append(get_ident())
+        calls.append(len(calls) + 1)
+        value = calls[-1]
+        return SankeyData([], [value], [value], {}, {}, {})
+
+    sankey = viewer.column_sankey.sankey_bitcoin
+    apply_data = sankey.apply_data
+
+    def apply(data: SankeyData | None) -> None:
+        assert data is not None and data.in_flows is not None
+        applied.append((get_ident(), data.in_flows[0]))
+        apply_data(data)
+
+    monkeypatch.setattr(SankeyBuilder, "build", build)
+    monkeypatch.setattr(sankey, "apply_data", apply)
+    tx = p2wsh_psbt_0_1of1.extract_tx_unchecked_fee_rate()
+
+    # Queue the first result without processing GUI events, then request a new one.
+    viewer.set_sankey(tx)
+    loop_in_thread.run_background(asyncio.sleep(0)).result(timeout=10)
+    viewer.set_sankey(tx)
+    qtbot.waitUntil(lambda: bool(applied), timeout=10_000)
+    assert applied == [(get_ident(), 2)]
+    assert len(threads) == 2 and all(thread != get_ident() for thread in threads)
+
+    sankey.refresh(UpdateFilter(refresh_all=True))
+    qtbot.waitUntil(lambda: len(applied) == 2, timeout=10_000)
+    assert applied == [(get_ident(), 2), (get_ident(), 3)]
+
+    viewer.set_sankey(tx)
+    loop_in_thread.run_background(asyncio.sleep(0)).result(timeout=10)
+    viewer.close()
+    qtbot.wait(50)
+    assert applied == [(get_ident(), 2), (get_ident(), 3)]
+
+
+def test_poisoning_results_are_discarded_after_refresh_or_close(
+    viewer: UITx_Viewer, qtbot: QtBot, loop_in_thread: LoopInThread, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    found = [("old", "similar", FuzzyMatch(False, 1, []))]
+    applied: list[list[tuple[str, str, FuzzyMatch]]] = []
+    bar = viewer.address_poisoning_warning_bar
+    apply_matches = bar.set_poisonous_matches
+
+    def apply(matches: list[tuple[str, str, FuzzyMatch]]) -> None:
+        applied.append(matches)
+        apply_matches(matches)
+
+    monkeypatch.setattr(AddressComparer, "poisonous", lambda addresses: found if "old" in addresses else [])
+    monkeypatch.setattr(bar, "set_poisonous_matches", apply)
+    viewer.set_poisoning_warning_bar([], ["old"])
+    loop_in_thread.run_background(asyncio.sleep(0)).result(timeout=10)
+    viewer.set_poisoning_warning_bar([], ["new"])
+    qtbot.waitUntil(lambda: bool(applied), timeout=10_000)
+    assert applied == [[]]
+
+    viewer.set_poisoning_warning_bar([], ["old"])
+    loop_in_thread.run_background(asyncio.sleep(0)).result(timeout=10)
+    viewer.close()
+    qtbot.wait(50)
+    assert applied == [[]]

@@ -30,17 +30,19 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
+from typing import cast
 
 import bdkpython as bdk
 from bitcoin_safe_lib.gui.qt.satoshis import BitcoinSymbol, Satoshis
-from bitcoin_safe_lib.gui.qt.signal_tracker import SignalTools, SignalTracker
+from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol, SignalTools, SignalTracker
+from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtGui import QColor
 
 from bitcoin_safe.gui.qt.address_edit import AddressEdit
 from bitcoin_safe.gui.qt.packaged_tx_like import PackagedTxLike, UiElements
 from bitcoin_safe.gui.qt.sankey_widget import FlowIndex, FlowType, SankeyWidget
 from bitcoin_safe.html_utils import html_f
-from bitcoin_safe.labels import LabelType
 from bitcoin_safe.psbt_util import FeeInfo
 from bitcoin_safe.pythonbdk_types import (
     OutPoint,
@@ -49,31 +51,239 @@ from bitcoin_safe.pythonbdk_types import (
     get_prev_outpoints,
     robust_address_str_from_txout,
 )
-from bitcoin_safe.signals import UpdateFilter, WalletFunctions
+from bitcoin_safe.signals import UpdateFilter, WalletFunctions, WalletSignals
 from bitcoin_safe.wallet import (
     Wallet,
-    get_label_from_any_wallet,
-    get_wallet_of_address,
     get_wallets,
 )
 
 logger = logging.getLogger(__name__)
 
 
+@dataclass
+class SankeyData:
+    addresses: list[str]
+    in_flows: list[int] | None
+    out_flows: list[int]
+    colors: dict[FlowIndex, QColor]
+    labels: dict[FlowIndex, str]
+    tooltips: dict[FlowIndex, str]
+
+
+@dataclass
+class SankeyBuilder:
+    """Build a diagram from wallet data without accessing its widget."""
+
+    network: bdk.Network
+    wallets: list[tuple[Wallet, WalletSignals]]
+    btc_symbol: str
+    left_arrow: str
+    right_arrow: str
+    fee_label: str
+
+    def build(
+        self,
+        serialized_tx: bytes,
+        known_fee: int | None,
+        txo_data: dict[str, tuple[int, bool]],
+    ) -> SankeyData:
+        tx = bdk.Transaction(serialized_tx)
+
+        def get_label(
+            value: int | None,
+            label: str | None,
+            connect_right: bool = False,
+            connect_left: bool = False,
+        ) -> str:
+            display_label = ""
+
+            if connect_left:
+                display_label += f"{self.left_arrow} "
+
+            if label:
+                display_label += label + "\n"
+
+            if value is not None:
+                display_label += Satoshis(value, self.network).str_with_unit(
+                    color_formatting=None,
+                    btc_symbol=self.btc_symbol,
+                )
+
+            if connect_right:
+                display_label += f" {self.right_arrow}"
+            return display_label.strip("\n")
+
+        addresses: list[str] = []
+        wallets = self.wallets
+
+        labels: dict[FlowIndex, str] = {}
+        tooltips: dict[FlowIndex, str] = {}
+        colors: dict[FlowIndex, QColor] = {}
+
+        # output
+        txouts = [TxOut.from_bdk(txout) for txout in tx.output()]
+        out_flows: list[int] = [txout.value.to_sat() for txout in txouts]
+        for vout, txout in enumerate(txouts):
+            flow_index = FlowIndex(flow_type=FlowType.OutFlow, i=vout)
+            address = robust_address_str_from_txout(txout, network=self.network)
+            addresses.append(address)
+
+            label = self.get_address_label(address)
+            color = self.get_address_color(address)
+
+            outpoint = txo_data.get(str(OutPoint(txid=tx.compute_txid(), vout=vout)))
+            labels[flow_index] = get_label(
+                value=txout.value.to_sat(),
+                label=label,
+                connect_right=bool(outpoint and outpoint[1]),
+            )
+            tooltips[flow_index] = ""
+
+            if color:
+                colors[flow_index] = color
+
+        outpoint_dict = {
+            outpoint_str: python_utxo
+            for wallet, _ in wallets
+            for outpoint_str, python_utxo in wallet.get_all_txos_dict().items()
+        }
+
+        # input
+        in_flows: list[int | None] = []
+        prev_outpoints = get_prev_outpoints(tx)
+        for vout, outpoint in enumerate(prev_outpoints):
+            outpoint_str = str(outpoint)
+            flow_index = FlowIndex(flow_type=FlowType.InFlow, i=vout)
+
+            if outpoint_str in outpoint_dict:
+                python_utxo = outpoint_dict[outpoint_str]
+                address = python_utxo.address
+                value = python_utxo.value
+                in_flows.append(value)
+
+                # add labels and colors
+                addresses.append(address)
+
+                label = self.get_address_label(address)
+                color = self.get_address_color(address)
+                labels[flow_index] = get_label(
+                    value=value,
+                    label=label,
+                    connect_left=bool(
+                        python_utxo
+                    ),  # if a python utxo is available, it means I know the previous tx
+                )
+                tooltips[flow_index] = ""
+                if color:
+                    colors[flow_index] = color
+            elif outpoint_str in txo_data:
+                value = txo_data[outpoint_str][0]
+                in_flows.append(value)
+                labels[flow_index] = get_label(value=value, label=None)
+                tooltips[flow_index] = ""
+            else:
+                # ensure all inputs are known
+                in_flows.append(None)
+                continue
+
+        # handle cases where i have sufficient info to still construct a diagram
+        if None in in_flows and known_fee is not None:
+            num_unknown_inputs = in_flows.count(None)
+            # For example, 10,000 sats in outputs plus a 500 sat fee implies
+            # a 10,500 sat input when exactly one input value is missing.
+            missing_inflows = sum(out_flows) + known_fee - sum(v for v in in_flows if v is not None)
+            # if there is only 1 input unknown, I can still construct a diagram, if the fee is known
+            if num_unknown_inputs == 1:
+                for vout, in_flow in enumerate(in_flows):
+                    if in_flow is None:
+                        in_flows[vout] = missing_inflows
+                        flow_index = FlowIndex(flow_type=FlowType.InFlow, i=vout)
+                        labels[flow_index] = get_label(value=missing_inflows, label=None)
+                        tooltips[flow_index] = ""
+                        break
+
+            elif num_unknown_inputs > 1:
+                # if there is fee info, but the inputs are unknown
+                # I can make the unknown inputs half transparent
+                # to indicate an unknown amount
+                remaining_missing_inflows = missing_inflows
+                remaining_unknown_inputs = num_unknown_inputs
+                for vout, in_flow in enumerate(in_flows):
+                    if in_flow is None and remaining_unknown_inputs > 0:
+                        amount = remaining_missing_inflows // remaining_unknown_inputs
+                        remaining_missing_inflows -= amount
+                        remaining_unknown_inputs -= 1
+
+                        in_flows[vout] = amount
+                        flow_index = FlowIndex(flow_type=FlowType.InFlow, i=vout)
+                        colors[flow_index] = QColor("#00000000")
+
+                if sum(out_flows) + known_fee != sum(v for v in in_flows if v is not None):
+                    logger.warning(
+                        "Error in sankey bitcoin widget.  "
+                        "There should be enough info to construct a partial diagram."
+                    )
+                    return SankeyData(addresses, None, [], {}, {}, {})
+
+        if None in in_flows:
+            return SankeyData(addresses, None, [], {}, {}, {})
+
+        pure_in_flows = [v for v in in_flows if v is not None]
+        in_sum = sum(pure_in_flows)
+
+        # other
+        fee = int(in_sum - sum(out_flows))
+        if fee > 0:
+            out_flows.append(fee)
+            flow_index = FlowIndex(FlowType.OutFlow, i=len(txouts))
+            labels[flow_index] = self.fee_label
+            tooltips[flow_index] = html_f(
+                labels[flow_index]
+                + "<br>"
+                + Satoshis(fee, self.network).str_with_unit(btc_symbol=self.btc_symbol),
+                add_html_and_body=True,
+            )
+
+        return SankeyData(
+            addresses=addresses,
+            in_flows=pure_in_flows,
+            out_flows=out_flows,
+            colors=colors,
+            labels=labels,
+            tooltips=tooltips,
+        )
+
+    def get_address_label(self, address: str) -> str | None:
+        for wallet, _ in self.wallets:
+            label = wallet.get_label_for_address(address, autofill_from_txs=False, verbose_label=False)
+            if label:
+                return label
+        return None
+
+    def get_address_color(self, address: str) -> QColor | None:
+        if not address:
+            return None
+        for wallet, signals in self.wallets:
+            if wallet.is_my_address_with_peek(address):
+                return AddressEdit.color_address(address, wallet, wallet_signals=signals)
+        return None
+
+
 class SankeyBitcoin(SankeyWidget):
+    signal_refresh_requested = cast(SignalProtocol[[]], pyqtSignal())
+
     def __init__(self, network: bdk.Network, wallet_functions: WalletFunctions):
         """Initialize instance."""
         super().__init__()
         self.wallet_functions = wallet_functions
         self.signals = wallet_functions.signals
         self.network = network
-        # Resolve glyphs on the GUI thread before set_tx builds labels in the worker.
+        # Resolve glyphs on the GUI thread before building labels in the worker.
         metrics = self.fontMetrics()
         self.left_arrow = "←" if metrics.inFont("←") else "<-"
         self.right_arrow = "→" if metrics.inFont("→") else "->"
         self.tx: bdk.Transaction | None = None
         self.fee_info: FeeInfo | None = None
-        self.txouts: list[TxOut] = []
         self.addresses: list[str] = []
         self.txo_dict: dict[str, PythonUtxo] = {}
         self.signal_tracker = SignalTracker()
@@ -102,7 +312,7 @@ class SankeyBitcoin(SankeyWidget):
             return
 
         logger.debug(f"{self.__class__.__name__} update_with_filter")
-        self.set_tx(self.tx, fee_info=self.fee_info, txo_dict=self.txo_dict)
+        self.signal_refresh_requested.emit()
 
     @property
     def outpoints(self) -> list[OutPoint]:
@@ -119,223 +329,40 @@ class SankeyBitcoin(SankeyWidget):
             return []
         return [OutPoint.from_bdk(inp.previous_output) for inp in self.tx.input()]
 
-    def set_tx(
-        self,
-        tx: bdk.Transaction,
-        fee_info: FeeInfo | None = None,
-        txo_dict: dict[str, PythonUtxo] | None = None,
-    ) -> bool:
-        """Set tx."""
-        self._has_data = False
-
-        def get_label_and_tooltip(
-            value: int | None,
-            label: str | None,
-            address: str | None,
-            count: int,
-            connect_right=False,
-            connect_left=False,
-        ):
-            """Get label and tooltip."""
-            display_label = ""
-            tooltip = ""
-
-            if connect_left:
-                display_label += f"{self.left_arrow} "
-
-            if label:
-                display_label += label + "\n"
-                tooltip += label + "\n"
-            elif address:
-                # display_label += address
-                tooltip += address + "\n"
-
-            if value is not None:
-                # if count<10 :
-                display_label += Satoshis(value, self.network).str_with_unit(
-                    color_formatting=None,
-                    btc_symbol=self.wallet_functions.signals.get_btc_symbol() or BitcoinSymbol.ISO.value,
-                )
-                tooltip += Satoshis(value, self.network).str_with_unit(
-                    btc_symbol=self.wallet_functions.signals.get_btc_symbol() or BitcoinSymbol.ISO.value
-                )
-
-            if connect_right:
-                display_label += f" {self.right_arrow}"
-            return display_label.strip("\n"), ""  # html_f(tooltip,add_html_and_body=True,)
-
-        self.fee_info = fee_info
+    def prepare_update(
+        self, tx: bdk.Transaction, fee_info: FeeInfo | None, txo_dict: dict[str, PythonUtxo] | None
+    ) -> SankeyBuilder:
+        """Capture GUI-owned settings before building the diagram in a worker."""
         self.tx = tx
-        self.txo_dict = txo_dict if txo_dict else {}
-        self.addresses = []
+        self.fee_info = fee_info
+        self.txo_dict = txo_dict or {}
+        self._has_data = False
+        self.text_rects.clear()
+        self.update()
         wallets = get_wallets(self.wallet_functions)
+        return SankeyBuilder(
+            network=self.network,
+            wallets=[(wallet, self.wallet_functions.wallet_signals[wallet.id]) for wallet in wallets],
+            btc_symbol=self.signals.get_btc_symbol() or BitcoinSymbol.ISO.value,
+            left_arrow=self.left_arrow,
+            right_arrow=self.right_arrow,
+            fee_label=self.tr("Fee"),
+        )
 
-        labels: dict[FlowIndex, str] = {}
-        tooltips: dict[FlowIndex, str] = {}
-        colors: dict[FlowIndex, QColor] = {}
-
-        # output
-        self.txouts = [TxOut.from_bdk(txout) for txout in tx.output()]
-        out_flows: list[int] = [txout.value.to_sat() for txout in self.txouts]
-        for vout, txout in enumerate(self.txouts):
-            flow_index = FlowIndex(flow_type=FlowType.OutFlow, i=vout)
-            address = robust_address_str_from_txout(txout, network=self.network)
-            self.addresses.append(address)
-
-            label = get_label_from_any_wallet(
-                label_type=LabelType.addr,
-                ref=address,
-                wallet_functions=self.wallet_functions,
-                wallets=wallets,
-                autofill_from_txs=False,
-            )
-            color = self.get_address_color(address, wallets=wallets)
-
-            outpoint = self.txo_dict.get(str(OutPoint(txid=self.tx.compute_txid(), vout=vout)))
-            labels[flow_index], tooltips[flow_index] = get_label_and_tooltip(
-                value=txout.value.to_sat(),
-                label=label,
-                address=address,
-                count=len(self.txouts),
-                connect_right=bool(outpoint and outpoint.is_spent_by_txid),
-            )
-
-            if color:
-                colors[flow_index] = color
-
-        wallets = get_wallets(self.wallet_functions)
-        outpoint_dict = {
-            outpoint_str: (python_utxo, wallet)
-            for wallet in wallets
-            for outpoint_str, python_utxo in wallet.get_all_txos_dict().items()
-        }
-
-        # input
-        in_flows: list[int | None] = []
-        prev_outpoints = get_prev_outpoints(tx)
-        for vout, outpoint in enumerate(prev_outpoints):
-            outpoint_str = str(outpoint)
-            flow_index = FlowIndex(flow_type=FlowType.InFlow, i=vout)
-
-            if outpoint_str in outpoint_dict:
-                python_utxo, wallet = outpoint_dict[outpoint_str]
-                address = python_utxo.address
-                value = python_utxo.value
-                in_flows.append(value)
-
-                # add labels and colors
-                self.addresses.append(address)
-
-                label = get_label_from_any_wallet(
-                    label_type=LabelType.addr,
-                    ref=address,
-                    wallet_functions=self.wallet_functions,
-                    wallets=wallets,
-                    autofill_from_txs=False,
-                )
-                color = self.get_address_color(address, wallets=wallets)
-                labels[flow_index], tooltips[flow_index] = get_label_and_tooltip(
-                    value=value,
-                    label=label,
-                    address=address,
-                    count=len(prev_outpoints),
-                    connect_left=bool(
-                        python_utxo
-                    ),  # if a python utxo is available, it means I know the previous tx
-                )
-                if color:
-                    colors[flow_index] = color
-            elif outpoint_str in self.txo_dict:
-                value = self.txo_dict[outpoint_str].value
-                in_flows.append(value)
-                labels[flow_index], tooltips[flow_index] = get_label_and_tooltip(
-                    value=value, label=None, address=None, count=len(prev_outpoints)
-                )
-            else:
-                # ensure all inputs are known
-                in_flows.append(None)
-                continue
-
-        # handle cases where i have sufficient info to still construct a diagram
-        if (None in in_flows) and fee_info and not fee_info.fee_amount_is_estimated:
-            num_unknown_inputs = in_flows.count(None)
-            missing_inflows = sum(out_flows) + fee_info.fee_amount - sum(v for v in in_flows if v is not None)
-            # if there is only 1 input unknown, I can still construct a diagram, if the fee is known
-            if num_unknown_inputs == 1:
-                for vout, in_flow in enumerate(in_flows):
-                    if in_flow is None:
-                        in_flows[vout] = missing_inflows
-                        flow_index = FlowIndex(flow_type=FlowType.InFlow, i=vout)
-                        labels[flow_index], tooltips[flow_index] = get_label_and_tooltip(
-                            value=missing_inflows, label=None, address=None, count=len(in_flows)
-                        )
-                        break
-
-            elif num_unknown_inputs > 1:
-                # if there is fee info, but the inputs are unknown
-                # I can make the unknown inputs half transparent
-                # to indicate an unknown amount
-                remaining_missing_inflows = missing_inflows
-                remaining_unknown_inputs = num_unknown_inputs
-                for vout, in_flow in enumerate(in_flows):
-                    if in_flow is None and remaining_unknown_inputs > 0:
-                        amount = remaining_missing_inflows // remaining_unknown_inputs
-                        remaining_missing_inflows -= amount
-                        remaining_unknown_inputs -= 1
-
-                        in_flows[vout] = amount
-                        flow_index = FlowIndex(flow_type=FlowType.InFlow, i=vout)
-                        colors[flow_index] = QColor("#00000000")
-
-                if sum(out_flows) + fee_info.fee_amount != sum(v for v in in_flows if v is not None):
-                    logger.warning(
-                        "Error in sankey bitcoin widget.  "
-                        "There should be enough info to construct a partial diagram."
-                    )
-                    return False
-
-        if None in in_flows:
-            return False
-
-        pure_in_flows = [v for v in in_flows if v is not None]
-        in_sum = sum(pure_in_flows)
-
-        # other
-        fee = int(in_sum - sum(out_flows))
-        if fee > 0:
-            out_flows.append(fee)
-            flow_index = FlowIndex(FlowType.OutFlow, i=len(self.txouts))
-            labels[flow_index] = self.tr("Fee")
-            tooltips[flow_index] = html_f(
-                labels[flow_index]
-                + "<br>"
-                + Satoshis(fee, self.network).str_with_unit(
-                    btc_symbol=self.wallet_functions.signals.get_btc_symbol() or BitcoinSymbol.ISO.value
-                ),
-                add_html_and_body=True,
-            )
-
+    def apply_data(self, data: SankeyData | None) -> None:
+        """Apply a complete diagram on the GUI thread."""
+        self._has_data = False
+        self.addresses = data.addresses if data else []
+        if data is None or data.in_flows is None:
+            self.update()
+            return
         self.set(
-            in_flows=pure_in_flows,
-            out_flows=out_flows,
-            colors=colors,
-            labels=labels,
-            tooltips=tooltips,
+            in_flows=data.in_flows,
+            out_flows=data.out_flows,
+            colors=data.colors,
+            labels=data.labels,
+            tooltips=data.tooltips,
         )
-        return True
-
-    def get_address_color(self, address: str, wallets: list[Wallet]) -> QColor | None:
-        """Get address color."""
-        wallet = get_wallet_of_address(address=address, wallet_functions=self.wallet_functions)
-        if not wallet:
-            return None
-        color = AddressEdit.color_address(
-            address, wallet, wallet_signals=self.wallet_functions.wallet_signals[wallet.id]
-        )
-        if not color:
-            logger.error("This should not happen, since wallet should only be found if the address is mine.")
-            return None
-        return color
 
     def get_python_txo(self, outpoint: str, wallets: list[Wallet] | None = None) -> PythonUtxo | None:
         """Get python txo."""

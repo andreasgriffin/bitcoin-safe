@@ -33,10 +33,14 @@ import asyncio
 import threading
 from datetime import datetime
 from unittest.mock import Mock
+from urllib.request import urlopen
 
+import pytest
+from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
 from btcpay_tools.btcpay_subscription_api.models import StoreInfoResponse
 from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtGui import QCloseEvent
+from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.config import BtcPayInvoiceDetails, UserConfig
 from bitcoin_safe.constants import SUPPORT_EMAIL
@@ -289,13 +293,61 @@ def test_duplicate_callback_is_ignored_after_state_is_consumed(qtbot, loop_in_th
         lambda captured_state=None: stop_requests.append(captured_state.invoice_details.id),
     )
 
-    invoice = BtcPayInvoiceDetails(id="invoice-id", url=None, bitcoin_address=None, amount=None)
+    invoice = state.invoice_details
     button._handle_callback_request(invoice)
     button._handle_callback_request(invoice)
 
     assert completed == [invoice]
     assert stop_requests == ["invoice-id"]
     assert button._callback_server_state is None
+
+
+def test_browser_callback_stops_timer_on_gui_thread(
+    qtbot: QtBot, loop_in_thread: LoopInThread, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    button = _payment_button(qtbot=qtbot, loop_in_thread=loop_in_thread)
+    invoice = BtcPayInvoiceDetails(id="invoice-id", url=None, bitcoin_address=None, amount=100)
+    callback_url = button._start_callback_server(invoice)
+    assert callback_url
+    timer = button._callback_timeout_timer
+    assert timer and timer.isActive()
+    stop_threads: list[int] = []
+    stop = timer.stop
+
+    def stop_timer() -> None:
+        stop_threads.append(threading.get_ident())
+        stop()
+
+    monkeypatch.setattr(timer, "stop", stop_timer)
+    responses: list[int] = []
+
+    def request_callback() -> None:
+        with urlopen(callback_url, timeout=5) as response:
+            responses.append(response.status)
+
+    request = threading.Thread(target=request_callback)
+    request.start()
+    qtbot.waitUntil(lambda: bool(responses) and invoice.paid, timeout=5_000)
+    request.join(timeout=5)
+    assert responses == [200]
+    assert stop_threads == [threading.get_ident()]
+    assert not timer.isActive()
+
+
+def test_callback_for_previous_invoice_cannot_stop_current_invoice(
+    qtbot: QtBot, loop_in_thread: LoopInThread
+) -> None:
+    button = _payment_button(qtbot=qtbot, loop_in_thread=loop_in_thread)
+    old = BtcPayInvoiceDetails(id="same-id", url=None, bitcoin_address=None, amount=100)
+    current = BtcPayInvoiceDetails(id="same-id", url=None, bitcoin_address=None, amount=100)
+    state = CallbackServerState(current, Mock(), Mock(), 1, datetime.now())
+    button._callback_server_state = state
+
+    button._handle_callback_request(old)
+
+    assert button._callback_server_state is state
+    assert not old.paid and not current.paid
+    button._callback_server_state = None
 
 
 def test_donation_widget_clears_stale_amount_when_conversion_returns_zero(qtbot, loop_in_thread) -> None:
