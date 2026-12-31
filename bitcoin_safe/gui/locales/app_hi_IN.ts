@@ -90,18 +90,6 @@
 		</message>
 	</context>
 	<context>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>Add new category</source>
-			<translation>नई श्रेणी जोड़ें</translation>
-		</message>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>KYC Exchange, Private, ...</source>
-			<translation>KYC एक्सचेंज, निजी, …</translation>
-		</message>
-	</context>
-	<context>
 		<name>AddPluginSourceDialog</name>
 		<message>
 			<source>Add Plugin Source</source>
@@ -568,13 +556,6 @@
 		</message>
 	</context>
 	<context>
-		<name>BitcoinQuickReceive</name>
-		<message>
-			<source>Receive addresses</source>
-			<translation>पते प्राप्त करें</translation>
-		</message>
-	</context>
-	<context>
 		<name>BlockingWaitingDialog</name>
 		<message>
 			<source>Please wait</source>
@@ -654,6 +635,11 @@ The combined parent+child fee rate should meet the target block.</source>
 		<message>
 			<source>Add category</source>
 			<translation>श्रेणी जोड़ें</translation>
+		</message>
+		<name>CategoryComboBox</name>
+		<message>
+			<source>Manage Categories</source>
+			<translation>श्रेणियाँ प्रबंधित करें</translation>
 		</message>
 	</context>
 	<context>
@@ -1136,7 +1122,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>पहले निःशुल्क ट्रायल शुरू करें, फिर यहां सदस्यता प्रबंधित या रीफ़्रेश करें।</translation>
+			<translation>वॉलेट का नाम</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1252,7 +1238,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>वॉलेट नाम</translation>
+			<translation>1. बैकअप शीट प्रिंट करें</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1262,12 +1248,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. हाँ, मैंने seed शब्दों को प्रिंटआउट से जोड़ दिया है</translation>
+			<translation>बैकअप शीट</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>बैकअप शीट</translation>
+			<translation>बैकअप शीट + seed शब्द</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1297,17 +1283,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>महत्वपूर्ण</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>स्थान</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>स्थान 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>स्थान 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1317,7 +1303,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>स्थान 2</translation>
+			<translation>इस साइनर पर seed शब्द देखने के निर्देश खोलें।</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1342,7 +1328,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>अपने बैकअप और साइनर सुरक्षित स्थानों पर रखें</translation>
+			<translation>seed शब्द संलग्न हैं</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1357,12 +1343,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>साइनर डिवाइस</translation>
+			<translation>प्रत्येक साइनर को उसकी बैकअप शीट और seed शब्दों के साथ उसी स्थान पर संग्रहीत करें।</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>प्रत्येक साइनर को उसकी बैकअप शीट और seed शब्दों के साथ उसी स्थान पर संग्रहीत करें।</translation>
+			<translation>साइनर डिवाइस और seed शब्दों वाली बैकअप शीट को अलग-अलग सुरक्षित स्थानों पर रखें।</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1955,6 +1941,11 @@ since the final size of the transaction is unknown.</source>
 		<message>
 			<source>Import labels and categories</source>
 			<translation>लेबल और श्रेणियों को आयात करें</translation>
+		</message>
+		<name>ImportLabelMenu</name>
+		<message>
+			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
+			<translation>कृपया सिंक टैब पर जाएं और वहां अपनी सिंक की आयात करें। फिर लेबल्स स्वचालित रूप से पुनर्स्थापित हो जाएंगे।</translation>
 		</message>
 		<name>ImportLabelMenu</name>
 		<message>
@@ -2939,11 +2930,6 @@ You can switch to Testnet to test {app_name} without using real Bitcoin.</source
 		<message>
 			<source>No, do a full scan</source>
 			<translation>नहीं, पूरा स्कैन करें</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>OK</source>
-			<translation>ठीक है</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -4800,18 +4786,13 @@ Do you want to remove it from the wallet anyway?</source>
 	<context>
 		<name>QuickReceive</name>
 		<message>
+			<source>Categories</source>
+			<translation>श्रेणियाँ</translation>
+		</message>
+		<name>QuickReceive</name>
+		<message>
 			<source>Manage Categories</source>
 			<translation>श्रेणियाँ प्रबंधित करें</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Open the category manager</source>
-			<translation>श्रेणी प्रबंधक खोलें</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Quick Receive</source>
-			<translation>क्विक रिसीव</translation>
 		</message>
 	</context>
 	<context>
@@ -4847,19 +4828,17 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveGroup</name>
 		<message>
-			<source>Magnify QR code</source>
-			<translation>QR कोड बड़ा करें</translation>
+			<source>Receive: {address}</source>
+			<translation>प्राप्त करें: {address}</translation>
 		</message>
 	</context>
 	<context>
 		<name>ReceiveTest</name>
 		<message>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
-                        To know if you control the funds, you have to test spending from the wallet.
-                        &lt;br&gt;
-                        So before you send a substantial amount of Bitcoin into the wallet, it is &lt;b&gt;crucial&lt;/b&gt; to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>&lt;br&gt;&lt;b&gt;क्यों?&lt;/b&gt; &lt;br&gt; यह जानने के लिए कि क्या आप धन पर नियंत्रण रखते हैं, आपको वॉलेट से खर्च करने का परीक्षण करना होगा। &lt;br&gt; इसलिए वॉलेट में Bitcoin की बड़ी राशि भेजने से पहले, वॉलेट से खर्च करना और सभी हस्ताक्षरकर्ताओं का परीक्षण करना &lt;b&gt;अत्यंत महत्वपूर्ण&lt;/b&gt; है।                        </translation>
+			<translation>                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4878,8 +4857,8 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
-			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount}) to 1 address of this wallet.&lt;br&gt;</source>
-			<translation>इस वॉलेट के 1 पते पर &lt;b&gt;छोटी&lt;/b&gt; राशि ({test_amount} से कम) प्राप्त करें।&lt;br&gt;</translation>
+			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount})&lt;br&gt;</source>
+			<translation>&lt;b&gt;छोटी&lt;/b&gt; राशि प्राप्त करें ({test_amount} से कम)&lt;br&gt;</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4895,6 +4874,11 @@ Outputs stay the same; only the fee changes.</source>
 		<message>
 			<source>Recognized Transaction</source>
 			<translation>पहचाना गया लेन-देन</translation>
+		</message>
+		<name>ReceiveTest</name>
+		<message>
+			<source>Synchronizing</source>
+			<translation>सिंक हो रहा है</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -5270,11 +5254,6 @@ If you make a mistake here, your money is lost!</source>
 			<source>Donate</source>
 			<translation>दान करें</translation>
 		</message>
-		<name>SidebarHelpLinks</name>
-		<message>
-			<source>Need help?</source>
-			<translation>सहायता चाहिए?</translation>
-		</message>
 	</context>
 	<context>
 		<name>SignAndVerifyMessage</name>
@@ -5581,6 +5560,45 @@ If you make a mistake here, your money is lost!</source>
 		<message>
 			<source>Recheck Installed Plugins</source>
 			<translation>इंस्टॉल किए गए प्लगइन्स फिर से जाँचें</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select</source>
+			<translation>चुनें</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select category</source>
+			<translation>श्रेणी चुनें</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXO selected</source>
+			<translation>{count} UTXO चुना गया</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXOs selected</source>
+			<translation>{count} UTXO चुने गए</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} categories</source>
+			<translation>{count} श्रेणियाँ</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Hide Inputs</source>
+			<translation>इनपुट छिपाएँ</translation>
+		</message>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Show Inputs</source>
+			<translation>इनपुट दिखाएँ</translation>
 		</message>
 	</context>
 	<context>
@@ -8799,13 +8817,6 @@ Country: {country}{tx_rate}</source>
 		</message>
 	</context>
 	<context>
-		<name>import</name>
-		<message>
-			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
-			<translation>कृपया सिंक टैब पर जाएं और वहां अपनी सिंक की आयात करें। फिर लेबल्स स्वचालित रूप से पुनर्स्थापित हो जाएंगे।</translation>
-		</message>
-	</context>
-	<context>
 		<name>importer</name>
 		<message>
 			<source>Import Signature</source>
@@ -8950,24 +8961,6 @@ Click here to learn more.</source>
 	<context>
 		<name>pdf</name>
 		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put each paper in a different secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signers either a) together with the corresponding paper seed backup, or b)   each  in yet another secure  location (if available)   
-                </source>
-			<translation>1. इस कागज पर 'रिकवरी शीट' ({number} शब्द) लगाएं या 12/24 शब्दों को इस कागज पर डुप्लिकेट करें।&lt;br/&gt; 2. नीचे की लाइन पर इस कागज को मोड़ें&lt;br/&gt; 3. प्रत्येक कागज को एक अलग सुरक्षित स्थान पर रखें, जहाँ केवल आपकी पहुँच हो&lt;br/&gt; 4. आप हार्डवेयर साइनर को या तो a) संबंधित कागजी बीज बैकअप के साथ मिलाकर, या b) प्रत्येक को किसी अन्य सुरक्षित स्थान पर रख सकते हैं (यदि उपलब्ध हो)                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put this paper in a secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signer either a) together with the paper seed backup, or b)   in another secure  location (if available)   
-                </source>
-			<translation>1. इस कागज पर 'रिकवरी शीट' ({number} शब्द) लगाएं या 12/24 शब्दों को इस कागज पर डुप्लिकेट करें।&lt;br/&gt; 2. नीचे की लाइन पर इस कागज को मोड़ें&lt;br/&gt; 3. इस कागज को एक सुरक्षित स्थान पर रखें, जहाँ केवल आपकी पहुँच हो&lt;br/&gt; 4. आप हार्डवेयर साइनर को या तो a) कागजी बीज बैकअप के साथ मिलाकर, या b) किसी अन्य सुरक्षित स्थान पर रख सकते हैं (यदि उपलब्ध हो)                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>1. Choose a wallet on the right of the following pages.</source>
 			<translation>1. अगले पृष्ठों के दाईं ओर एक वॉलेट चुनें।</translation>
 		</message>
@@ -9000,6 +8993,21 @@ Click here to learn more.</source>
 		<message>
 			<source>Address</source>
 			<translation>पता</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Any {required} of the {total} signers can authorize a payment.</source>
+			<translation>{total} हस्ताक्षरकर्ताओं में से कोई भी {required} हस्ताक्षरकर्ता भुगतान को अधिकृत कर सकते हैं।</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the completed recovery card here</source>
+			<translation>भरा हुआ रिकवरी कार्ड यहाँ संलग्न करें</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the recovery card for the signer shown on the left.</source>
+			<translation>बाईं ओर दिखाए गए हस्ताक्षरकर्ता का रिकवरी कार्ड संलग्न करें।</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9043,6 +9051,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Check the printed words and their order against your backup.</source>
+			<translation>प्रिंट किए गए शब्दों और उनके क्रम का अपने बैकअप से मिलान करें।</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Created with</source>
 			<translation>बनाया गया</translation>
 		</message>
@@ -9078,8 +9091,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Fingerprint</source>
+			<translation>फिंगरप्रिंट</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Fingerprint: {fingerprint}</source>
 			<translation>फ़िंगरप्रिंट: {fingerprint}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Fold along the dotted line with the words inside.</source>
+			<translation>बिंदीदार रेखा के साथ इस तरह मोड़ें कि शब्द अंदर रहें।</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9103,8 +9126,23 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.</source>
+			<translation>डिस्क्रिप्टर को Bitcoin Safe में इंपोर्ट करें। प्रत्येक आवश्यक हस्ताक्षरकर्ता को हार्डवेयर वॉलेट पर पुनर्स्थापित करें और यदि लागू हो तो उसके पासफ़्रेज़ का उपयोग करें। सत्यापित करें कि प्रत्येक फ़िंगरप्रिंट संबंधित हस्ताक्षरकर्ता के लिए प्रिंट किए गए फ़िंगरप्रिंट से मेल खाता है।</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Inheritance overview - {networks}</source>
 			<translation>उत्तराधिकार का अवलोकन - {networks}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Instructions for heirs</source>
+			<translation>उत्तराधिकारियों के लिए निर्देश</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Keep this sheet in a secure location.</source>
+			<translation>इस शीट को सुरक्षित स्थान पर रखें।</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9128,6 +9166,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Multi-Sig Wallet Recovery</source>
+			<translation>बहु-हस्ताक्षर वॉलेट की रिकवरी</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never photograph or scan seed words.</source>
+			<translation>सीड शब्दों की कभी फ़ोटो न लें और न ही उन्हें स्कैन करें।</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Never share seed words or passphrases, or enter them into a website.</source>
 			<translation>अपने सीड शब्द या पासफ़्रेज़ कभी साझा न करें और उन्हें किसी वेबसाइट पर दर्ज न करें।</translation>
 		</message>
@@ -9135,6 +9183,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Never take a picture of your seed words.</source>
 			<translation>अपने सीड शब्दों की कभी तस्वीर न लें।</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never type seed words into a computer or store them online.</source>
+			<translation>सीड शब्दों को कभी कंप्यूटर में टाइप न करें और न ही ऑनलाइन संग्रहीत करें।</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9153,6 +9206,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Notes for heirs</source>
+			<translation>उत्तराधिकारियों के लिए नोट्स</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>On rescanning this wallet, scan to at least address index {max_tip} to discover all funded addresses.</source>
 			<translation>इस वॉलेट को फिर से स्कैन करते समय, कम से कम पते के सूचकांक {max_tip} तक स्कैन करें ताकि सभी वित्तपोषित पते पता चल सकें।</translation>
 		</message>
@@ -9165,6 +9223,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Please fold here!</source>
 			<translation>कृपया यहाँ मोड़ें!</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Repeat for each signer. Store each sheet in a separate secure location.</source>
+			<translation>प्रत्येक हस्ताक्षरकर्ता के लिए दोहराएँ। प्रत्येक शीट को अलग-अलग सुरक्षित स्थानों पर रखें।</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9188,11 +9251,6 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>Secret seed words for a hardware signer: Never type into a computer. Never make a picture.</source>
-			<translation>हार्डवेयर साइनर के लिए गुप्त सीड शब्द: कभी भी कंप्यूटर में टाइप न करें। कभी चित्र न बनाएं।</translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>Seed backup location:</source>
 			<translation>सीड बैकअप का स्थान:</translation>
 		</message>
@@ -9208,6 +9266,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Setup instructions</source>
+			<translation>सेटअप के निर्देश</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Sheet {i} of {n}</source>
+			<translation>शीट {i} / {n}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Signer notes continued</source>
 			<translation>हस्ताक्षरकर्ता के नोट्स आगे जारी</translation>
 		</message>
@@ -9218,6 +9286,26 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Signing policy</source>
+			<translation>हस्ताक्षर नीति</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Single-Sig Wallet Recovery</source>
+			<translation>एकल-हस्ताक्षर वॉलेट की रिकवरी</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>THIS SIGNER</source>
+			<translation>यह हस्ताक्षरकर्ता</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>The descriptor lets you view balances and transactions without spending. Keep it private.</source>
+			<translation>डिस्क्रिप्टर आपको राशि खर्च किए बिना बैलेंस और लेन-देन देखने देता है। इसे गोपनीय रखें।</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need the secret {number} words (Seed).</source>
 			<translation>वॉलेट डेस्क्रिप्टर (QR कोड) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; आपको केवल-बैलेंस देखने वाला वॉलेट बनाने की अनुमति देता है। इससे खर्च करने के लिए आपको {number} गुप्त शब्दों (सीड) की आवश्यकता होती है।</translation>
 		</message>
@@ -9225,6 +9313,26 @@ Click here to learn more.</source>
 		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need {threshold} Seeds and the wallet descriptor.</source>
 			<translation>वॉलेट डिस्क्रिप्टर (क्यूआर कोड) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; आपको अपने बैलेंस को देखने के लिए वॉच-ओनली वॉलेट बनाने की अनुमति देता है। इससे खर्च करने के लिए आपको {threshold} सीड्स और वॉलेट डिस्क्रिप्टर की आवश्यकता होती है।</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This sheet</source>
+			<translation>यह शीट</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This single-signature wallet needs one signer to spend.</source>
+			<translation>इस एकल-हस्ताक्षर वॉलेट से राशि खर्च करने के लिए एक हस्ताक्षरकर्ता की आवश्यकता है।</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need 1 set of seed words and the wallet descriptor.</source>
+			<translation>राशि रिकवर करने के लिए आपको सीड शब्दों के 1 सेट और वॉलेट डिस्क्रिप्टर की आवश्यकता है।</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need {required} sets of seed words from different signers and the wallet descriptor.</source>
+			<translation>राशि रिकवर करने के लिए आपको अलग-अलग हस्ताक्षरकर्ताओं के सीड शब्दों के {required} सेट और वॉलेट डिस्क्रिप्टर की आवश्यकता है।</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9248,8 +9356,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Use the recovery words (usually 12 or 24) for {name}.</source>
+			<translation>{name} के रिकवरी शब्दों (आमतौर पर 12 या 24) का उपयोग करें।</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Used by {count} wallets</source>
 			<translation>{count} वॉलेट द्वारा उपयोग किया जाता है</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Wallet descriptor</source>
+			<translation>वॉलेट डिस्क्रिप्टर</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9283,18 +9401,8 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>{i}. Seed backup of a {threshold} of {m} Multi-Sig Wallet: "{id}"</source>
-			<translation>{i}. {threshold} का {m} मल्टी-सिग वॉलेट का सीड बैकअप: "{id}"</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instructions for the heirs:</source>
-			<translation>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;उत्तराधिकारियों के लिए निर्देश:</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label}: Fingerprint: {keystore_fingerprint}, Key origin: {keystore_key_origin}, {keystore_xpub}</source>
-			<translation>{keystore_label}: फिंगरप्रिंट: {keystore_fingerprint}, की ओरिजिन: {keystore_key_origin}, {keystore_xpub}</translation>
+			<source>{m} of {n}</source>
+			<translation>{n} में से {m}</translation>
 		</message>
 		<name>pdf</name>
 		<message>

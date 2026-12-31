@@ -90,18 +90,6 @@
 		</message>
 	</context>
 	<context>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>Add new category</source>
-			<translation>새 카테고리 추가</translation>
-		</message>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>KYC Exchange, Private, ...</source>
-			<translation>KYC 거래소, 개인, …</translation>
-		</message>
-	</context>
-	<context>
 		<name>AddPluginSourceDialog</name>
 		<message>
 			<source>Add Plugin Source</source>
@@ -568,13 +556,6 @@
 		</message>
 	</context>
 	<context>
-		<name>BitcoinQuickReceive</name>
-		<message>
-			<source>Receive addresses</source>
-			<translation>수신 주소</translation>
-		</message>
-	</context>
-	<context>
 		<name>BlockingWaitingDialog</name>
 		<message>
 			<source>Please wait</source>
@@ -655,6 +636,11 @@ The combined parent+child fee rate should meet the target block.</source>
 		<message>
 			<source>Add category</source>
 			<translation>카테고리 추가</translation>
+		</message>
+		<name>CategoryComboBox</name>
+		<message>
+			<source>Manage Categories</source>
+			<translation>카테고리 관리</translation>
 		</message>
 	</context>
 	<context>
@@ -1136,7 +1122,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>먼저 무료 체험을 시작한 다음 여기에서 구독을 관리하거나 새로고침하세요.</translation>
+			<translation>지갑 이름</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1252,7 +1238,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>지갑 이름</translation>
+			<translation>1. 백업 시트 인쇄</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1262,12 +1248,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. 예, 출력물에 seed 단어를 첨부했습니다</translation>
+			<translation>백업 시트</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>백업 시트</translation>
+			<translation>백업 시트 + seed 단어</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1297,17 +1283,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>중요</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>위치</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>위치 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>위치 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1317,7 +1303,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>위치 2</translation>
+			<translation>이 서명기에서 seed 단어를 보는 방법을 엽니다.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1342,7 +1328,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>백업과 서명자를 안전한 위치에 두세요</translation>
+			<translation>seed 단어 첨부됨</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1357,12 +1343,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>서명자 장치</translation>
+			<translation>각 서명자를 해당 백업 시트와 seed 단어와 함께 같은 위치에 보관하세요.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>각 서명자를 해당 백업 시트와 seed 단어와 함께 같은 위치에 보관하세요.</translation>
+			<translation>서명 장치와 seed 단어가 포함된 백업 시트를 서로 다른 안전한 장소에 보관하세요.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1954,6 +1940,11 @@ since the final size of the transaction is unknown.</source>
 		<message>
 			<source>Import labels and categories</source>
 			<translation>라벨 및 카테고리 가져오기</translation>
+		</message>
+		<name>ImportLabelMenu</name>
+		<message>
+			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
+			<translation>Sync 탭으로 이동하여 동기화 키를 가져오세요. 그러면 명칭이 자동으로 복원됩니다.</translation>
 		</message>
 		<name>ImportLabelMenu</name>
 		<message>
@@ -2941,11 +2932,6 @@ You can switch to Testnet to test {app_name} without using real Bitcoin.</source
 		<message>
 			<source>No, do a full scan</source>
 			<translation>아니요, 전체 스캔 수행</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>OK</source>
-			<translation>확인</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -4806,18 +4792,13 @@ Do you want to remove it from the wallet anyway?</source>
 	<context>
 		<name>QuickReceive</name>
 		<message>
+			<source>Categories</source>
+			<translation>카테고리</translation>
+		</message>
+		<name>QuickReceive</name>
+		<message>
 			<source>Manage Categories</source>
 			<translation>카테고리 관리</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Open the category manager</source>
-			<translation>카테고리 관리자 열기</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Quick Receive</source>
-			<translation>빠른 수신</translation>
 		</message>
 	</context>
 	<context>
@@ -4854,21 +4835,17 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveGroup</name>
 		<message>
-			<source>Magnify QR code</source>
-			<translation>QR 코드 확대</translation>
+			<source>Receive: {address}</source>
+			<translation>받기: {address}</translation>
 		</message>
 	</context>
 	<context>
 		<name>ReceiveTest</name>
 		<message>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
-                        To know if you control the funds, you have to test spending from the wallet.
-                        &lt;br&gt;
-                        So before you send a substantial amount of Bitcoin into the wallet, it is &lt;b&gt;crucial&lt;/b&gt; to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>&lt;br&gt;&lt;b&gt;왜 필요한가요?&lt;/b&gt; &lt;br&gt; 자금을 제어하고 있는지 확인하려면 지갑에서 지출을 테스트해야 합니다.
-&lt;br&gt; 따라서 지갑으로 상당한 양의 Bitcoin을 보내기 전에 지갑에서 지출해 보고 모든 서명자를 테스트하는 것이 &lt;b&gt;매우 중요&lt;/b&gt;합니다.
-                        </translation>
+			<translation>                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4887,8 +4864,8 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
-			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount}) to 1 address of this wallet.&lt;br&gt;</source>
-			<translation>이 지갑의 주소 1개로 &lt;b&gt;소액&lt;/b&gt;({test_amount} 미만)을 받으세요.&lt;br&gt;</translation>
+			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount})&lt;br&gt;</source>
+			<translation>&lt;b&gt;소액&lt;/b&gt; 받기 ({test_amount} 미만)&lt;br&gt;</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4904,6 +4881,11 @@ Outputs stay the same; only the fee changes.</source>
 		<message>
 			<source>Recognized Transaction</source>
 			<translation>인식된 거래</translation>
+		</message>
+		<name>ReceiveTest</name>
+		<message>
+			<source>Synchronizing</source>
+			<translation>동기화 중</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -5280,11 +5262,6 @@ If you make a mistake here, your money is lost!</source>
 			<source>Donate</source>
 			<translation>기부</translation>
 		</message>
-		<name>SidebarHelpLinks</name>
-		<message>
-			<source>Need help?</source>
-			<translation>도움이 필요하신가요?</translation>
-		</message>
 	</context>
 	<context>
 		<name>SignAndVerifyMessage</name>
@@ -5591,6 +5568,45 @@ If you make a mistake here, your money is lost!</source>
 		<message>
 			<source>Recheck Installed Plugins</source>
 			<translation>설치된 플러그인 다시 확인</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select</source>
+			<translation>선택</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select category</source>
+			<translation>카테고리 선택</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXO selected</source>
+			<translation>UTXO {count}개 선택됨</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXOs selected</source>
+			<translation>UTXO {count}개 선택됨</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} categories</source>
+			<translation>카테고리 {count}개</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Hide Inputs</source>
+			<translation>입력 숨기기</translation>
+		</message>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Show Inputs</source>
+			<translation>입력 표시</translation>
 		</message>
 	</context>
 	<context>
@@ -8811,13 +8827,6 @@ Country: {country}{tx_rate}</source>
 		</message>
 	</context>
 	<context>
-		<name>import</name>
-		<message>
-			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
-			<translation>Sync 탭으로 이동하여 동기화 키를 가져오세요. 그러면 명칭이 자동으로 복원됩니다.</translation>
-		</message>
-	</context>
-	<context>
 		<name>importer</name>
 		<message>
 			<source>Import Signature</source>
@@ -8964,24 +8973,6 @@ Click here to learn more.</source>
 	<context>
 		<name>pdf</name>
 		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put each paper in a different secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signers either a) together with the corresponding paper seed backup, or b)   each  in yet another secure  location (if available)   
-                </source>
-			<translation>1. 이 종이에 '복구 시트' ({number} 단어)를 붙이거나 12/24 단어를 이 종이에 복사하세요.&lt;br/&gt;                 2. 아래 줄에서 이 종이를 접으세요&lt;br/&gt;                 3. 각 종이를 당신만 접근할 수 있는 다른 안전한 장소에 두세요&lt;br/&gt;                 4. 하드웨어 서명자를 a) 해당 종이 씨드 백업과 함께 또는 b) 각각 다른 안전한 장소에 둘 수 있습니다 (가능한 경우)                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put this paper in a secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signer either a) together with the paper seed backup, or b)   in another secure  location (if available)   
-                </source>
-			<translation>1. 이 종이에 '복구 시트' ({number} 단어)를 붙이거나 12/24 단어를 이 종이에 복사하세요.&lt;br/&gt;                 2. 아래 줄에서 이 종이를 접으세요&lt;br/&gt;                 3. 이 종이를 당신만 접근할 수 있는 안전한 장소에 두세요&lt;br/&gt;                 4. 하드웨어 서명자를 a) 종이 씨드 백업과 함께 또는 b) 다른 안전한 장소에 둘 수 있습니다 (가능한 경우)                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>1. Choose a wallet on the right of the following pages.</source>
 			<translation>1. 다음 페이지의 오른쪽에서 지갑을 선택하세요.</translation>
 		</message>
@@ -9014,6 +9005,21 @@ Click here to learn more.</source>
 		<message>
 			<source>Address</source>
 			<translation>주소</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Any {required} of the {total} signers can authorize a payment.</source>
+			<translation>서명자 {total}명 중 임의의 {required}명이 결제를 승인할 수 있습니다.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the completed recovery card here</source>
+			<translation>작성한 복구 카드를 여기에 부착하세요</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the recovery card for the signer shown on the left.</source>
+			<translation>왼쪽에 표시된 서명자의 복구 카드를 부착하세요.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9057,6 +9063,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Check the printed words and their order against your backup.</source>
+			<translation>인쇄된 단어와 순서가 백업과 일치하는지 확인하세요.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Created with</source>
 			<translation>생성됨</translation>
 		</message>
@@ -9092,8 +9103,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Fingerprint</source>
+			<translation>지문(MFP)</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Fingerprint: {fingerprint}</source>
 			<translation>지문: {fingerprint}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Fold along the dotted line with the words inside.</source>
+			<translation>단어가 안쪽에 오도록 점선을 따라 접으세요.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9113,12 +9134,27 @@ Click here to learn more.</source>
 		<name>pdf</name>
 		<message>
 			<source>Hardware signer labels for {id}</source>
-			<translation>{ id }용 하드웨어 서명기기 라벨</translation>
+			<translation>{id}용 하드웨어 서명기기 라벨</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.</source>
+			<translation>디스크립터를 Bitcoin Safe로 가져오세요. 필요한 각 서명자를 하드웨어 지갑에서 복구하고, 해당하는 경우 패스프레이즈를 사용하세요. 각 지문이 해당 서명자에 대해 인쇄된 지문과 일치하는지 확인하세요.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
 			<source>Inheritance overview - {networks}</source>
 			<translation>상속 개요 - {networks}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Instructions for heirs</source>
+			<translation>상속인을 위한 안내</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Keep this sheet in a secure location.</source>
+			<translation>이 용지를 안전한 장소에 보관하세요.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9142,6 +9178,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Multi-Sig Wallet Recovery</source>
+			<translation>다중 서명 지갑 복구</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never photograph or scan seed words.</source>
+			<translation>시드 단어를 절대 촬영하거나 스캔하지 마세요.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Never share seed words or passphrases, or enter them into a website.</source>
 			<translation>시드 단어나 패스프레이즈를 절대 공유하거나 웹사이트에 입력하지 마세요.</translation>
 		</message>
@@ -9149,6 +9195,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Never take a picture of your seed words.</source>
 			<translation>시드 단어를 절대 사진으로 찍지 마세요.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never type seed words into a computer or store them online.</source>
+			<translation>시드 단어를 절대 컴퓨터에 입력하거나 온라인에 저장하지 마세요.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9167,6 +9218,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Notes for heirs</source>
+			<translation>상속인을 위한 메모</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>On rescanning this wallet, scan to at least address index {max_tip} to discover all funded addresses.</source>
 			<translation>이 지갑을 다시 스캔할 때는 모든 자금이 조달된 주소를 발견하기 위해 적어도 주소 인덱스 {max_tip}까지 스캔하세요.</translation>
 		</message>
@@ -9179,6 +9235,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Please fold here!</source>
 			<translation>여기에서 접으세요!</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Repeat for each signer. Store each sheet in a separate secure location.</source>
+			<translation>각 서명자에 대해 반복하세요. 각 용지를 서로 다른 안전한 장소에 보관하세요.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9202,11 +9263,6 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>Secret seed words for a hardware signer: Never type into a computer. Never make a picture.</source>
-			<translation>하드웨어 서명 기계를 위한 비밀 시드 단어: 컴퓨터에 입력하거나 사진을 찍지 마세요.</translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>Seed backup location:</source>
 			<translation>시드 백업 위치:</translation>
 		</message>
@@ -9222,6 +9278,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Setup instructions</source>
+			<translation>설정 안내</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Sheet {i} of {n}</source>
+			<translation>용지 {i}/{n}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Signer notes continued</source>
 			<translation>서명자 메모 계속</translation>
 		</message>
@@ -9232,6 +9298,26 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Signing policy</source>
+			<translation>서명 정책</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Single-Sig Wallet Recovery</source>
+			<translation>단일 서명 지갑 복구</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>THIS SIGNER</source>
+			<translation>이 서명자</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>The descriptor lets you view balances and transactions without spending. Keep it private.</source>
+			<translation>디스크립터를 사용하면 자금을 지출하지 않고 잔액과 거래 내역을 확인할 수 있습니다. 외부에 공개하지 마세요.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need the secret {number} words (Seed).</source>
 			<translation>지갑 설명자(QR 코드) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt;를 사용하면 잔액을 확인할 수 있는 보기 전용 지갑을 만들 수 있습니다. 여기서 지출하려면 {number}개의 비밀 단어(시드)가 필요합니다.</translation>
 		</message>
@@ -9239,6 +9325,26 @@ Click here to learn more.</source>
 		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need {threshold} Seeds and the wallet descriptor.</source>
 			<translation>지갑 디스크립터 (QR 코드) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt;를 사용하면 잔액을 확인할 수 있는 조회 전용 지갑을 생성할 수 있습니다. 그것에서 지출하려면 {threshold} 시드와 지갑 디스크립터가 필요합니다.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This sheet</source>
+			<translation>이 용지</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This single-signature wallet needs one signer to spend.</source>
+			<translation>이 단일 서명 지갑에서 자금을 지출하려면 서명자 한 명이 필요합니다.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need 1 set of seed words and the wallet descriptor.</source>
+			<translation>자금을 복구하려면 시드 단어 1세트와 지갑 디스크립터가 필요합니다.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need {required} sets of seed words from different signers and the wallet descriptor.</source>
+			<translation>자금을 복구하려면 서로 다른 서명자의 시드 단어 {required}세트와 지갑 디스크립터가 필요합니다.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9262,8 +9368,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Use the recovery words (usually 12 or 24) for {name}.</source>
+			<translation>{name}의 복구 단어(일반적으로 12개 또는 24개)를 사용하세요.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Used by {count} wallets</source>
 			<translation>{count}개의 지갑에서 사용</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Wallet descriptor</source>
+			<translation>지갑 디스크립터</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9297,18 +9413,8 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>{i}. Seed backup of a {threshold} of {m} Multi-Sig Wallet: "{id}"</source>
-			<translation>{i}. {m} 멀티시그 지갑의 {threshold}에 대한 시드 백업: "{id}"</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instructions for the heirs:</source>
-			<translation>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;상속인을 위한 지침:</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label}: Fingerprint: {keystore_fingerprint}, Key origin: {keystore_key_origin}, {keystore_xpub}</source>
-			<translation>{keystore_label}: 지문: {keystore_fingerprint}, 키 출처: {keystore_key_origin}, {keystore_xpub}</translation>
+			<source>{m} of {n}</source>
+			<translation>{n}명 중 {m}명</translation>
 		</message>
 		<name>pdf</name>
 		<message>

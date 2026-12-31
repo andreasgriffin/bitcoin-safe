@@ -90,18 +90,6 @@
 		</message>
 	</context>
 	<context>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>Add new category</source>
-			<translation>Tambahkan kategori baru</translation>
-		</message>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>KYC Exchange, Private, ...</source>
-			<translation>Pertukaran KYC, Pribadi, …</translation>
-		</message>
-	</context>
-	<context>
 		<name>AddPluginSourceDialog</name>
 		<message>
 			<source>Add Plugin Source</source>
@@ -568,13 +556,6 @@
 		</message>
 	</context>
 	<context>
-		<name>BitcoinQuickReceive</name>
-		<message>
-			<source>Receive addresses</source>
-			<translation>Alamat penerimaan</translation>
-		</message>
-	</context>
-	<context>
 		<name>BlockingWaitingDialog</name>
 		<message>
 			<source>Please wait</source>
@@ -655,6 +636,11 @@ Tarif biaya gabungan induk+anak harus memenuhi target blok.</translation>
 		<message>
 			<source>Add category</source>
 			<translation>Tambah kategori</translation>
+		</message>
+		<name>CategoryComboBox</name>
+		<message>
+			<source>Manage Categories</source>
+			<translation>Kelola Kategori</translation>
 		</message>
 	</context>
 	<context>
@@ -1138,7 +1124,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>Mulai uji coba gratis terlebih dahulu, lalu kelola atau segarkan langganan di sini.</translation>
+			<translation>Nama dompet</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1254,7 +1240,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>Nama dompet</translation>
+			<translation>1. Cetak lembar cadangan</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1264,12 +1250,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. Ya, saya melampirkan kata seed ke hasil cetak</translation>
+			<translation>Lembar cadangan</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>Lembar cadangan</translation>
+			<translation>Lembar cadangan + kata seed</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1299,17 +1285,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>Penting</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>Lokasi</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>Lokasi 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>Lokasi 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1319,7 +1305,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>Lokasi 2</translation>
+			<translation>Buka petunjuk untuk melihat kata seed pada penanda tangan ini.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1344,7 +1330,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>Letakkan cadangan dan penanda tangan Anda di lokasi yang aman</translation>
+			<translation>Kata seed terlampir</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1359,12 +1345,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>Perangkat penanda tangan</translation>
+			<translation>Simpan setiap penanda tangan bersama lembar cadangan dan kata seed-nya di lokasi yang sama.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>Simpan setiap penanda tangan bersama lembar cadangan dan kata seed-nya di lokasi yang sama.</translation>
+			<translation>Simpan perangkat penanda tangan dan lembar cadangan beserta kata seed di lokasi aman yang terpisah.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1956,6 +1942,11 @@ since the final size of the transaction is unknown.</source>
 		<message>
 			<source>Import labels and categories</source>
 			<translation>Impor label dan kategori</translation>
+		</message>
+		<name>ImportLabelMenu</name>
+		<message>
+			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
+			<translation>Harap buka Tab Sinkronisasi dan impor kunci Sinkronisasi Anda di sana. Label kemudian akan dipulihkan secara otomatis.</translation>
 		</message>
 		<name>ImportLabelMenu</name>
 		<message>
@@ -2943,11 +2934,6 @@ Anda dapat beralih ke Testnet untuk menguji {app_name} tanpa menggunakan Bitcoin
 		<message>
 			<source>No, do a full scan</source>
 			<translation>Tidak, lakukan pemindaian penuh</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>OK</source>
-			<translation>OK</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -4810,18 +4796,13 @@ Transaksi sudah disiarkan ke jaringan Bitcoin dan kemungkinan besar tetap akan t
 	<context>
 		<name>QuickReceive</name>
 		<message>
+			<source>Categories</source>
+			<translation>Kategori</translation>
+		</message>
+		<name>QuickReceive</name>
+		<message>
 			<source>Manage Categories</source>
 			<translation>Kelola Kategori</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Open the category manager</source>
-			<translation>Buka pengelola kategori</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Quick Receive</source>
-			<translation>Terima Cepat</translation>
 		</message>
 	</context>
 	<context>
@@ -4858,21 +4839,17 @@ Keluaran tetap sama; hanya biayanya yang berubah.</translation>
 		</message>
 		<name>ReceiveGroup</name>
 		<message>
-			<source>Magnify QR code</source>
-			<translation>Perbesar kode QR</translation>
+			<source>Receive: {address}</source>
+			<translation>Terima: {address}</translation>
 		</message>
 	</context>
 	<context>
 		<name>ReceiveTest</name>
 		<message>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
-                        To know if you control the funds, you have to test spending from the wallet.
-                        &lt;br&gt;
-                        So before you send a substantial amount of Bitcoin into the wallet, it is &lt;b&gt;crucial&lt;/b&gt; to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>&lt;br&gt;&lt;b&gt;Mengapa?&lt;/b&gt; &lt;br&gt; Untuk mengetahui apakah Anda mengontrol dana tersebut, Anda harus menguji pembelanjaan dari dompet.
-&lt;br&gt; Jadi sebelum Anda mengirim Bitcoin dalam jumlah besar ke dompet, sangat &lt;b&gt;penting&lt;/b&gt; untuk melakukan pembelanjaan dari dompet dan menguji semua penanda tangan.
-                        </translation>
+			<translation>                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4891,8 +4868,8 @@ Keluaran tetap sama; hanya biayanya yang berubah.</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
-			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount}) to 1 address of this wallet.&lt;br&gt;</source>
-			<translation>Terima sejumlah &lt;b&gt;kecil&lt;/b&gt; (kurang dari {test_amount}) ke 1 alamat dompet ini.&lt;br&gt;</translation>
+			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount})&lt;br&gt;</source>
+			<translation>Terima jumlah &lt;b&gt;kecil&lt;/b&gt; (kurang dari {test_amount})&lt;br&gt;</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4908,6 +4885,11 @@ Keluaran tetap sama; hanya biayanya yang berubah.</translation>
 		<message>
 			<source>Recognized Transaction</source>
 			<translation>Transaksi Dikenali</translation>
+		</message>
+		<name>ReceiveTest</name>
+		<message>
+			<source>Synchronizing</source>
+			<translation>Menyinkronkan</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -5284,11 +5266,6 @@ Jika Anda salah di sini, uang Anda hilang!</translation>
 			<source>Donate</source>
 			<translation>Donasi</translation>
 		</message>
-		<name>SidebarHelpLinks</name>
-		<message>
-			<source>Need help?</source>
-			<translation>Butuh bantuan?</translation>
-		</message>
 	</context>
 	<context>
 		<name>SignAndVerifyMessage</name>
@@ -5595,6 +5572,45 @@ Jika Anda salah di sini, uang Anda hilang!</translation>
 		<message>
 			<source>Recheck Installed Plugins</source>
 			<translation>Periksa Ulang Plugin Terpasang</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select</source>
+			<translation>Pilih</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select category</source>
+			<translation>Pilih kategori</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXO selected</source>
+			<translation>{count} UTXO dipilih</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXOs selected</source>
+			<translation>{count} UTXO dipilih</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} categories</source>
+			<translation>{count} kategori</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Hide Inputs</source>
+			<translation>Sembunyikan input</translation>
+		</message>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Show Inputs</source>
+			<translation>Tampilkan input</translation>
 		</message>
 	</context>
 	<context>
@@ -8816,13 +8832,6 @@ Country: {country}{tx_rate}</source>
 		</message>
 	</context>
 	<context>
-		<name>import</name>
-		<message>
-			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
-			<translation>Harap buka Tab Sinkronisasi dan impor kunci Sinkronisasi Anda di sana. Label kemudian akan dipulihkan secara otomatis.</translation>
-		</message>
-	</context>
-	<context>
 		<name>importer</name>
 		<message>
 			<source>Import Signature</source>
@@ -8969,26 +8978,6 @@ Klik di sini untuk mempelajari lebih lanjut.</translation>
 	<context>
 		<name>pdf</name>
 		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put each paper in a different secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signers either a) together with the corresponding paper seed backup, or b)   each  in yet another secure  location (if available)   
-                </source>
-			<translation>1. Lampirkan 'Lembar Pemulihan' ({number} kata) ke kertas ini atau duplikatkan 12/24 kata ke kertas ini.&lt;br/&gt;                 2. Lipat kertas ini pada garis di bawah &lt;br/&gt;                 3. Letakkan setiap kertas di lokasi aman yang berbeda, hanya Anda yang memiliki akses&lt;br/&gt;                 4. Anda dapat menempatkan penanda tangan perangkat keras a) bersama dengan cadangan seed kertas yang sesuai, atau b) masing-masing di lokasi aman lainnya (jika tersedia)   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put this paper in a secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signer either a) together with the paper seed backup, or b)   in another secure  location (if available)   
-                </source>
-			<translation>1. Lampirkan 'Lembar Pemulihan' ({number} kata) ke kertas ini atau duplikatkan 12/24 kata ke kertas ini.&lt;br/&gt;                 2. Lipat kertas ini pada garis di bawah &lt;br/&gt;                 3. Letakkan kertas ini di lokasi aman, hanya Anda yang memiliki akses&lt;br/&gt;                 4. Anda dapat menempatkan penanda tangan perangkat keras a) bersama dengan cadangan seed kertas, atau b) di lokasi aman lainnya (jika tersedia)   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>1. Choose a wallet on the right of the following pages.</source>
 			<translation>1. Pilih dompet di sisi kanan halaman-halaman berikutnya.</translation>
 		</message>
@@ -9021,6 +9010,21 @@ Klik di sini untuk mempelajari lebih lanjut.</translation>
 		<message>
 			<source>Address</source>
 			<translation>Alamat</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Any {required} of the {total} signers can authorize a payment.</source>
+			<translation>{required} dari {total} penanda tangan mana pun dapat mengotorisasi pembayaran.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the completed recovery card here</source>
+			<translation>Tempelkan kartu pemulihan yang telah diisi di sini</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the recovery card for the signer shown on the left.</source>
+			<translation>Tempelkan kartu pemulihan untuk penanda tangan yang ditampilkan di sebelah kiri.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9064,6 +9068,11 @@ Klik di sini untuk mempelajari lebih lanjut.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Check the printed words and their order against your backup.</source>
+			<translation>Periksa kata-kata yang tercetak beserta urutannya dengan membandingkannya dengan cadangan Anda.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Created with</source>
 			<translation>Dibuat dengan</translation>
 		</message>
@@ -9099,8 +9108,18 @@ Klik di sini untuk mempelajari lebih lanjut.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Fingerprint</source>
+			<translation>Sidik jari</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Fingerprint: {fingerprint}</source>
 			<translation>Sidik jari: {fingerprint}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Fold along the dotted line with the words inside.</source>
+			<translation>Lipat sepanjang garis putus-putus dengan kata-kata berada di bagian dalam.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9124,8 +9143,23 @@ Klik di sini untuk mempelajari lebih lanjut.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.</source>
+			<translation>Impor deskriptor ke Bitcoin Safe. Pulihkan setiap penanda tangan yang diperlukan pada dompet perangkat keras, menggunakan frasa sandinya jika berlaku. Pastikan setiap sidik jari cocok dengan yang tercetak untuk penanda tangan tersebut.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Inheritance overview - {networks}</source>
 			<translation>Ringkasan pewarisan - {networks}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Instructions for heirs</source>
+			<translation>Petunjuk untuk ahli waris</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Keep this sheet in a secure location.</source>
+			<translation>Simpan lembar ini di tempat yang aman.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9149,6 +9183,16 @@ Klik di sini untuk mempelajari lebih lanjut.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Multi-Sig Wallet Recovery</source>
+			<translation>Pemulihan Dompet Multitanda Tangan</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never photograph or scan seed words.</source>
+			<translation>Jangan pernah memotret atau memindai kata-kata pemulihan.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Never share seed words or passphrases, or enter them into a website.</source>
 			<translation>Jangan pernah membagikan kata-kata seed atau frasa sandi, atau memasukkannya ke situs web.</translation>
 		</message>
@@ -9156,6 +9200,11 @@ Klik di sini untuk mempelajari lebih lanjut.</translation>
 		<message>
 			<source>Never take a picture of your seed words.</source>
 			<translation>Jangan pernah memotret kata-kata seed Anda.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never type seed words into a computer or store them online.</source>
+			<translation>Jangan pernah mengetik kata-kata pemulihan di komputer atau menyimpannya secara daring.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9174,6 +9223,11 @@ Klik di sini untuk mempelajari lebih lanjut.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Notes for heirs</source>
+			<translation>Catatan untuk ahli waris</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>On rescanning this wallet, scan to at least address index {max_tip} to discover all funded addresses.</source>
 			<translation>Saat memindai ulang dompet ini, pindai hingga setidaknya indeks alamat {max_tip} untuk menemukan semua alamat yang memiliki dana.</translation>
 		</message>
@@ -9186,6 +9240,11 @@ Klik di sini untuk mempelajari lebih lanjut.</translation>
 		<message>
 			<source>Please fold here!</source>
 			<translation>Harap lipat di sini!</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Repeat for each signer. Store each sheet in a separate secure location.</source>
+			<translation>Ulangi untuk setiap penanda tangan. Simpan setiap lembar di tempat aman yang berbeda.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9209,11 +9268,6 @@ Klik di sini untuk mempelajari lebih lanjut.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>Secret seed words for a hardware signer: Never type into a computer. Never make a picture.</source>
-			<translation>Kata-kata seed rahasia untuk penanda tangan perangkat keras: Jangan pernah mengetik di komputer. Jangan pernah membuat gambar.</translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>Seed backup location:</source>
 			<translation>Lokasi cadangan seed:</translation>
 		</message>
@@ -9229,6 +9283,16 @@ Klik di sini untuk mempelajari lebih lanjut.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Setup instructions</source>
+			<translation>Petunjuk penyiapan</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Sheet {i} of {n}</source>
+			<translation>Lembar {i} dari {n}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Signer notes continued</source>
 			<translation>Lanjutan catatan penanda tangan</translation>
 		</message>
@@ -9239,6 +9303,26 @@ Klik di sini untuk mempelajari lebih lanjut.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Signing policy</source>
+			<translation>Kebijakan penandatanganan</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Single-Sig Wallet Recovery</source>
+			<translation>Pemulihan Dompet Tanda Tangan Tunggal</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>THIS SIGNER</source>
+			<translation>PENANDA TANGAN INI</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>The descriptor lets you view balances and transactions without spending. Keep it private.</source>
+			<translation>Deskriptor memungkinkan Anda melihat saldo dan transaksi tanpa dapat membelanjakan dana. Jaga kerahasiaannya.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need the secret {number} words (Seed).</source>
 			<translation>Deskriptor dompet (Kode QR) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; memungkinkan Anda membuat dompet hanya-tonton untuk melihat saldo Anda. Untuk membelanjakannya, Anda memerlukan {number} kata rahasia (Seed).</translation>
 		</message>
@@ -9246,6 +9330,26 @@ Klik di sini untuk mempelajari lebih lanjut.</translation>
 		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need {threshold} Seeds and the wallet descriptor.</source>
 			<translation>Deskriptor dompet (Kode QR) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; memungkinkan Anda membuat dompet watch-only untuk melihat saldo Anda. Untuk membelanjakannya, Anda memerlukan {threshold} Seed dan deskriptor dompet.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This sheet</source>
+			<translation>Lembar ini</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This single-signature wallet needs one signer to spend.</source>
+			<translation>Dompet tanda tangan tunggal ini memerlukan satu penanda tangan untuk membelanjakan dana.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need 1 set of seed words and the wallet descriptor.</source>
+			<translation>Untuk memulihkan dana, Anda memerlukan 1 set kata-kata pemulihan dan deskriptor dompet.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need {required} sets of seed words from different signers and the wallet descriptor.</source>
+			<translation>Untuk memulihkan dana, Anda memerlukan {required} set kata-kata pemulihan dari penanda tangan yang berbeda dan deskriptor dompet.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9269,8 +9373,18 @@ Klik di sini untuk mempelajari lebih lanjut.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Use the recovery words (usually 12 or 24) for {name}.</source>
+			<translation>Gunakan kata-kata pemulihan (biasanya 12 atau 24) untuk {name}.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Used by {count} wallets</source>
 			<translation>Digunakan oleh {count} dompet</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Wallet descriptor</source>
+			<translation>Deskriptor dompet</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9304,18 +9418,8 @@ Klik di sini untuk mempelajari lebih lanjut.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>{i}. Seed backup of a {threshold} of {m} Multi-Sig Wallet: "{id}"</source>
-			<translation>{i}. Cadangan Seed dari {threshold} dari {m} Dompet Multi-Sig: "{id}"</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instructions for the heirs:</source>
-			<translation>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instruksi untuk ahli waris:</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label}: Fingerprint: {keystore_fingerprint}, Key origin: {keystore_key_origin}, {keystore_xpub}</source>
-			<translation>{keystore_label}: Sidik jari: {keystore_fingerprint}, Asal Kunci: {keystore_key_origin}, {keystore_xpub}</translation>
+			<source>{m} of {n}</source>
+			<translation>{m} dari {n}</translation>
 		</message>
 		<name>pdf</name>
 		<message>

@@ -90,18 +90,6 @@
 		</message>
 	</context>
 	<context>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>Add new category</source>
-			<translation>افزودن دسته‌بندی جدید</translation>
-		</message>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>KYC Exchange, Private, ...</source>
-			<translation>صرافی KYC، خصوصی، …</translation>
-		</message>
-	</context>
-	<context>
 		<name>AddPluginSourceDialog</name>
 		<message>
 			<source>Add Plugin Source</source>
@@ -568,13 +556,6 @@
 		</message>
 	</context>
 	<context>
-		<name>BitcoinQuickReceive</name>
-		<message>
-			<source>Receive addresses</source>
-			<translation>آدرس‌های دریافت</translation>
-		</message>
-	</context>
-	<context>
 		<name>BlockingWaitingDialog</name>
 		<message>
 			<source>Please wait</source>
@@ -655,6 +636,11 @@ The combined parent+child fee rate should meet the target block.</source>
 		<message>
 			<source>Add category</source>
 			<translation>افزودن دسته‌بندی</translation>
+		</message>
+		<name>CategoryComboBox</name>
+		<message>
+			<source>Manage Categories</source>
+			<translation>مدیریت دسته‌بندی‌ها</translation>
 		</message>
 	</context>
 	<context>
@@ -1138,7 +1124,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>ابتدا دوره آزمایشی رایگان را شروع کنید، سپس اشتراک را از اینجا مدیریت یا تازه‌سازی کنید.</translation>
+			<translation>نام کیف پول</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1254,7 +1240,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>نام کیف پول</translation>
+			<translation>۱. برگه‌های پشتیبان را چاپ کنید</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1264,12 +1250,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. بله، من واژه‌های seed را به نسخه چاپی پیوست کردم</translation>
+			<translation>برگه پشتیبان</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>برگه پشتیبان</translation>
+			<translation>برگه پشتیبان + واژه‌های seed</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1299,17 +1285,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>مهم</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>مکان</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>مکان 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>مکان 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1319,7 +1305,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>مکان 2</translation>
+			<translation>دستورالعمل مشاهده واژه‌های seed در این امضاکننده را باز کنید.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1344,7 +1330,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>پشتیبان‌ها و امضاکنندگان خود را در مکان‌های امن قرار دهید</translation>
+			<translation>واژه‌های seed پیوست شده‌اند</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1359,12 +1345,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>دستگاه امضاکننده</translation>
+			<translation>هر امضاکننده را همراه با برگه پشتیبان و واژه‌های seed آن در همان مکان نگهداری کنید.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>هر امضاکننده را همراه با برگه پشتیبان و واژه‌های seed آن در همان مکان نگهداری کنید.</translation>
+			<translation>دستگاه امضاکننده و برگه پشتیبان همراه با واژه‌های seed را در مکان‌های امن جداگانه نگهداری کنید.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1956,6 +1942,11 @@ since the final size of the transaction is unknown.</source>
 		<message>
 			<source>Import labels and categories</source>
 			<translation>واردات برچسب‌ها و دسته‌ها</translation>
+		</message>
+		<name>ImportLabelMenu</name>
+		<message>
+			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
+			<translation>لطفاً به تب همگام‌سازی بروید و کلید همگام‌سازی خود را آنجا وارد کنید. برچسب‌ها به‌طور خودکار بازیابی خواهند شد.</translation>
 		</message>
 		<name>ImportLabelMenu</name>
 		<message>
@@ -2943,11 +2934,6 @@ You can switch to Testnet to test {app_name} without using real Bitcoin.</source
 		<message>
 			<source>No, do a full scan</source>
 			<translation>خیر، اسکن کامل انجام شود</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>OK</source>
-			<translation>تأیید</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -4809,18 +4795,13 @@ Do you want to remove it from the wallet anyway?</source>
 	<context>
 		<name>QuickReceive</name>
 		<message>
+			<source>Categories</source>
+			<translation>دسته‌بندی‌ها</translation>
+		</message>
+		<name>QuickReceive</name>
+		<message>
 			<source>Manage Categories</source>
 			<translation>مدیریت دسته‌بندی‌ها</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Open the category manager</source>
-			<translation>باز کردن مدیر دسته‌ها</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Quick Receive</source>
-			<translation>دریافت سریع</translation>
 		</message>
 	</context>
 	<context>
@@ -4857,21 +4838,17 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveGroup</name>
 		<message>
-			<source>Magnify QR code</source>
-			<translation>بزرگ‌نمایی کد QR</translation>
+			<source>Receive: {address}</source>
+			<translation>دریافت: {address}</translation>
 		</message>
 	</context>
 	<context>
 		<name>ReceiveTest</name>
 		<message>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
-                        To know if you control the funds, you have to test spending from the wallet.
-                        &lt;br&gt;
-                        So before you send a substantial amount of Bitcoin into the wallet, it is &lt;b&gt;crucial&lt;/b&gt; to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>&lt;br&gt;&lt;b&gt;چرا؟&lt;/b&gt; &lt;br&gt; برای اینکه بدانید کنترل وجوه را در اختیار دارید یا نه، باید خرج کردن از کیف پول را آزمایش کنید.
-&lt;br&gt; بنابراین پیش از آنکه مقدار قابل توجهی Bitcoin به کیف پول بفرستید، خرج کردن از کیف پول و آزمایش همه امضاکنندگان &lt;b&gt;حیاتی&lt;/b&gt; است.
-                        </translation>
+			<translation>                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4890,8 +4867,8 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
-			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount}) to 1 address of this wallet.&lt;br&gt;</source>
-			<translation>یک مبلغ &lt;b&gt;کوچک&lt;/b&gt; (کمتر از {test_amount}) به 1 آدرس این کیف پول دریافت کنید.&lt;br&gt;</translation>
+			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount})&lt;br&gt;</source>
+			<translation>مقدار &lt;b&gt;کمی&lt;/b&gt; دریافت کنید (کمتر از {test_amount})&lt;br&gt;</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4907,6 +4884,11 @@ Outputs stay the same; only the fee changes.</source>
 		<message>
 			<source>Recognized Transaction</source>
 			<translation>تراکنش شناسایی‌شده</translation>
+		</message>
+		<name>ReceiveTest</name>
+		<message>
+			<source>Synchronizing</source>
+			<translation>در حال همگام‌سازی</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -5283,11 +5265,6 @@ If you make a mistake here, your money is lost!</source>
 			<source>Donate</source>
 			<translation>کمک مالی</translation>
 		</message>
-		<name>SidebarHelpLinks</name>
-		<message>
-			<source>Need help?</source>
-			<translation>به راهنمایی نیاز دارید؟</translation>
-		</message>
 	</context>
 	<context>
 		<name>SignAndVerifyMessage</name>
@@ -5594,6 +5571,45 @@ If you make a mistake here, your money is lost!</source>
 		<message>
 			<source>Recheck Installed Plugins</source>
 			<translation>بررسی دوباره افزونه‌های نصب‌شده</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select</source>
+			<translation>انتخاب</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select category</source>
+			<translation>انتخاب دسته‌بندی</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXO selected</source>
+			<translation>{count} UTXO انتخاب شد</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXOs selected</source>
+			<translation>{count} UTXO انتخاب شد</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} categories</source>
+			<translation>{count} دسته‌بندی</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Hide Inputs</source>
+			<translation>پنهان کردن ورودی‌ها</translation>
+		</message>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Show Inputs</source>
+			<translation>نمایش ورودی‌ها</translation>
 		</message>
 	</context>
 	<context>
@@ -8814,13 +8830,6 @@ Country: {country}{tx_rate}</source>
 		</message>
 	</context>
 	<context>
-		<name>import</name>
-		<message>
-			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
-			<translation>لطفاً به تب همگام‌سازی بروید و کلید همگام‌سازی خود را آنجا وارد کنید. برچسب‌ها به‌طور خودکار بازیابی خواهند شد.</translation>
-		</message>
-	</context>
-	<context>
 		<name>importer</name>
 		<message>
 			<source>Import Signature</source>
@@ -8967,26 +8976,6 @@ Click here to learn more.</source>
 	<context>
 		<name>pdf</name>
 		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put each paper in a different secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signers either a) together with the corresponding paper seed backup, or b)   each  in yet another secure  location (if available)   
-                </source>
-			<translation>۱. «برگهٔ بازیابی» ({number} کلمه) را به این کاغذ بچسبانید یا ۱۲/۲۴ کلمه را روی این کاغذ کپی کنید.&lt;br/&gt;                 ۲. این کاغذ را در خط زیر تا کنید&lt;br/&gt;                 ۳. هر کاغذ را در مکان امن متفاوتی قرار دهید که فقط شما دسترسی دارید&lt;br/&gt;                 ۴. می‌توانید امضاکننده‌های سخت‌افزاری را الف) همراه با نسخهٔ پشتیبان سید کاغذ مربوطه یا ب) هر یک را در مکان امن دیگری (در صورت امکان) قرار دهید   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put this paper in a secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signer either a) together with the paper seed backup, or b)   in another secure  location (if available)   
-                </source>
-			<translation>۱. «برگهٔ بازیابی» ({number} کلمه) را به این کاغذ بچسبانید یا ۱۲/۲۴ کلمه را روی این کاغذ کپی کنید.&lt;br/&gt;                 ۲. این کاغذ را در خط زیر تا کنید&lt;br/&gt;                 ۳. این کاغذ را در مکانی امن قرار دهید که فقط شما دسترسی دارید&lt;br/&gt;                 ۴. می‌توانید امضاکنندهٔ سخت‌افزاری را الف) همراه با نسخهٔ پشتیبان سید کاغذی یا ب) در مکان امن دیگری (در صورت وجود) بگذارید   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>1. Choose a wallet on the right of the following pages.</source>
 			<translation>1. در سمت راست صفحات بعدی یک کیف پول انتخاب کنید.</translation>
 		</message>
@@ -9019,6 +9008,21 @@ Click here to learn more.</source>
 		<message>
 			<source>Address</source>
 			<translation>آدرس</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Any {required} of the {total} signers can authorize a payment.</source>
+			<translation>هر گروهی از {required} امضاکننده از میان {total} امضاکننده می‌تواند یک پرداخت را تأیید کند.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the completed recovery card here</source>
+			<translation>کارت بازیابی تکمیل‌شده را اینجا بچسبانید</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the recovery card for the signer shown on the left.</source>
+			<translation>کارت بازیابی امضاکننده‌ای را که در سمت چپ نشان داده شده است، بچسبانید.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9062,6 +9066,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Check the printed words and their order against your backup.</source>
+			<translation>کلمات چاپ‌شده و ترتیب آن‌ها را با نسخه پشتیبان خود مطابقت دهید.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Created with</source>
 			<translation>ایجاد شده با</translation>
 		</message>
@@ -9097,8 +9106,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Fingerprint</source>
+			<translation>اثرانگشت</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Fingerprint: {fingerprint}</source>
 			<translation>اثر انگشت: {fingerprint}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Fold along the dotted line with the words inside.</source>
+			<translation>در امتداد خط نقطه‌چین تا کنید، به‌طوری که کلمات در داخل قرار گیرند.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9122,8 +9141,23 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.</source>
+			<translation>توصیف‌گر را به Bitcoin Safe وارد کنید. هر امضاکننده موردنیاز را روی یک کیف پول سخت‌افزاری بازیابی کنید و در صورت وجود، از عبارت عبور او استفاده کنید. بررسی کنید که هر اثر انگشت با اثر انگشت چاپ‌شده برای امضاکننده مربوطه مطابقت داشته باشد.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Inheritance overview - {networks}</source>
 			<translation>نمای کلی ارث - {networks}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Instructions for heirs</source>
+			<translation>دستورالعمل‌ها برای وارثان</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Keep this sheet in a secure location.</source>
+			<translation>این برگه را در مکانی امن نگهداری کنید.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9147,6 +9181,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Multi-Sig Wallet Recovery</source>
+			<translation>بازیابی کیف پول چندامضایی</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never photograph or scan seed words.</source>
+			<translation>هرگز از کلمات بازیابی عکس نگیرید یا آن‌ها را اسکن نکنید.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Never share seed words or passphrases, or enter them into a website.</source>
 			<translation>هرگز واژه‌های سید یا عبارت‌های عبور خود را به اشتراک نگذارید یا در وب‌سایتی وارد نکنید.</translation>
 		</message>
@@ -9154,6 +9198,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Never take a picture of your seed words.</source>
 			<translation>هرگز از واژه‌های سید خود عکس نگیرید.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never type seed words into a computer or store them online.</source>
+			<translation>هرگز کلمات بازیابی را در رایانه تایپ نکنید یا به‌صورت آنلاین ذخیره نکنید.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9172,6 +9221,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Notes for heirs</source>
+			<translation>یادداشت‌ها برای وارثان</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>On rescanning this wallet, scan to at least address index {max_tip} to discover all funded addresses.</source>
 			<translation>هنگام اسکن مجدد این کیف پول، حداقل تا ایندکس آدرس {max_tip} اسکن کنید تا همهٔ آدرس‌های دارای موجودی نمایش داده شوند.</translation>
 		</message>
@@ -9184,6 +9238,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Please fold here!</source>
 			<translation>لطفاً اینجا تا کنید!</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Repeat for each signer. Store each sheet in a separate secure location.</source>
+			<translation>این کار را برای هر امضاکننده تکرار کنید. هر برگه را در مکانی امن و جداگانه نگهداری کنید.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9207,11 +9266,6 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>Secret seed words for a hardware signer: Never type into a computer. Never make a picture.</source>
-			<translation>کلمات سید محرمانه برای امضاکنندهٔ سخت‌افزاری: هرگز در رایانه تایپ نکنید. هرگز عکس نگیرید.</translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>Seed backup location:</source>
 			<translation>محل نسخه پشتیبان سید:</translation>
 		</message>
@@ -9227,6 +9281,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Setup instructions</source>
+			<translation>دستورالعمل‌های راه‌اندازی</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Sheet {i} of {n}</source>
+			<translation>برگه {i} از {n}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Signer notes continued</source>
 			<translation>ادامه یادداشت‌های امضاکننده</translation>
 		</message>
@@ -9237,6 +9301,26 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Signing policy</source>
+			<translation>سیاست امضا</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Single-Sig Wallet Recovery</source>
+			<translation>بازیابی کیف پول تک‌امضایی</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>THIS SIGNER</source>
+			<translation>این امضاکننده</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>The descriptor lets you view balances and transactions without spending. Keep it private.</source>
+			<translation>توصیف‌گر به شما امکان می‌دهد موجودی‌ها و تراکنش‌ها را بدون امکان خرج کردن وجوه مشاهده کنید. آن را محرمانه نگه دارید.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need the secret {number} words (Seed).</source>
 			<translation>توصیف‌گر کیف‌پول (کد QR) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; به شما اجازه می‌دهد یک کیف‌پول فقط‌خواندنی برای مشاهده موجودی خود بسازید. برای خرج کردن باید {number} کلمه محرمانه (Seed) را داشته باشید.</translation>
 		</message>
@@ -9244,6 +9328,26 @@ Click here to learn more.</source>
 		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need {threshold} Seeds and the wallet descriptor.</source>
 			<translation>توصیف‌گر کیف پول (کد QR) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; به شما اجازه می‌دهد یک کیف پول فقط-نمایشی بسازید تا موجودی را ببینید. برای خرج‌کردن از آن به {threshold} سید و توصیف‌گر کیف پول نیاز دارید.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This sheet</source>
+			<translation>این برگه</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This single-signature wallet needs one signer to spend.</source>
+			<translation>این کیف پول تک‌امضایی برای خرج کردن وجوه به یک امضاکننده نیاز دارد.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need 1 set of seed words and the wallet descriptor.</source>
+			<translation>برای بازیابی وجوه، به ۱ مجموعه از کلمات بازیابی و توصیف‌گر کیف پول نیاز دارید.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need {required} sets of seed words from different signers and the wallet descriptor.</source>
+			<translation>برای بازیابی وجوه، به {required} مجموعه از کلمات بازیابی امضاکنندگان مختلف و توصیف‌گر کیف پول نیاز دارید.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9267,8 +9371,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Use the recovery words (usually 12 or 24) for {name}.</source>
+			<translation>از کلمات بازیابی (معمولاً ۱۲ یا ۲۴ کلمه) مربوط به {name} استفاده کنید.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Used by {count} wallets</source>
 			<translation>استفاده‌شده توسط {count} کیف پول</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Wallet descriptor</source>
+			<translation>توصیف‌گر کیف پول</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9302,18 +9416,8 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>{i}. Seed backup of a {threshold} of {m} Multi-Sig Wallet: "{id}"</source>
-			<translation>{i}. نسخهٔ پشتیبان سید یک کیف پول چندامضایی {threshold} از {m}: «{id}»</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instructions for the heirs:</source>
-			<translation>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;دستورالعمل برای وراث:</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label}: Fingerprint: {keystore_fingerprint}, Key origin: {keystore_key_origin}, {keystore_xpub}</source>
-			<translation>{keystore_label}: فینگرپرینت: {keystore_fingerprint}، منشأ کلید: {keystore_key_origin}، {keystore_xpub}</translation>
+			<source>{m} of {n}</source>
+			<translation>{m} از {n}</translation>
 		</message>
 		<name>pdf</name>
 		<message>

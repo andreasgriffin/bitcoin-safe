@@ -90,18 +90,6 @@
 		</message>
 	</context>
 	<context>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>Add new category</source>
-			<translation>添加新类别</translation>
-		</message>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>KYC Exchange, Private, ...</source>
-			<translation>KYC 交易所，私密的，……</translation>
-		</message>
-	</context>
-	<context>
 		<name>AddPluginSourceDialog</name>
 		<message>
 			<source>Add Plugin Source</source>
@@ -568,13 +556,6 @@
 		</message>
 	</context>
 	<context>
-		<name>BitcoinQuickReceive</name>
-		<message>
-			<source>Receive addresses</source>
-			<translation>接收地址</translation>
-		</message>
-	</context>
-	<context>
 		<name>BlockingWaitingDialog</name>
 		<message>
 			<source>Please wait</source>
@@ -657,6 +638,11 @@ The combined parent+child fee rate should meet the target block.</source>
 		<message>
 			<source>Add category</source>
 			<translation>添加分类</translation>
+		</message>
+		<name>CategoryComboBox</name>
+		<message>
+			<source>Manage Categories</source>
+			<translation>管理类别</translation>
 		</message>
 	</context>
 	<context>
@@ -1140,7 +1126,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>请先开始免费试用，然后在此管理或刷新订阅。</translation>
+			<translation>钱包名称</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1259,7 +1245,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>钱包名称</translation>
+			<translation>1. 打印钱包恢复表</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1369,7 +1355,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>将每个签名器与其备份表和 seed 词一起存放在同一位置。</translation>
+			<translation>请将签名设备和附有助记词的钱包恢复表分别存放在不同的安全地点。</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1962,6 +1948,11 @@ since the final size of the transaction is unknown.</source>
 		<message>
 			<source>Import labels and categories</source>
 			<translation>导入标签和类别</translation>
+		</message>
+		<name>ImportLabelMenu</name>
+		<message>
+			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
+			<translation>请前往同步选项卡，并在那里导入您的同步密钥。标签将自动恢复。</translation>
 		</message>
 		<name>ImportLabelMenu</name>
 		<message>
@@ -2950,11 +2941,6 @@ You can switch to Testnet to test {app_name} without using real Bitcoin.</source
 		<message>
 			<source>No, do a full scan</source>
 			<translation>不，执行完整扫描</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>OK</source>
-			<translation>确定</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -4819,18 +4805,13 @@ Do you want to remove it from the wallet anyway?</source>
 	<context>
 		<name>QuickReceive</name>
 		<message>
+			<source>Categories</source>
+			<translation>类别</translation>
+		</message>
+		<name>QuickReceive</name>
+		<message>
 			<source>Manage Categories</source>
 			<translation>管理类别</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Open the category manager</source>
-			<translation>打开类别管理器</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Quick Receive</source>
-			<translation>快速接收</translation>
 		</message>
 	</context>
 	<context>
@@ -4867,23 +4848,17 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveGroup</name>
 		<message>
-			<source>Magnify QR code</source>
-			<translation>放大二维码</translation>
+			<source>Receive: {address}</source>
+			<translation>接收：{address}</translation>
 		</message>
 	</context>
 	<context>
 		<name>ReceiveTest</name>
 		<message>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
-                        To know if you control the funds, you have to test spending from the wallet.
-                        &lt;br&gt;
-                        So before you send a substantial amount of Bitcoin into the wallet, it is &lt;b&gt;crucial&lt;/b&gt; to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>&lt;br&gt;&lt;b&gt;为什么？&lt;/b&gt; &lt;br&gt;
-                        要确认是否控制着这些资金，必须测试从该钱包中进行花费。
-                        &lt;br&gt;
-                        因此，在向该钱包转入大额比特币之前，请&lt;b&gt;务必&lt;/b&gt;从该钱包中进行花费，并测试所有签名器。
-                        </translation>
+			<translation>                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4902,8 +4877,8 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
-			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount}) to 1 address of this wallet.&lt;br&gt;</source>
-			<translation>向此钱包的 1 个地址接收一笔&lt;b&gt;小额&lt;/b&gt;款项（少于 {test_amount}）。&lt;br&gt;</translation>
+			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount})&lt;br&gt;</source>
+			<translation>接收&lt;b&gt;小额&lt;/b&gt;资金（少于 {test_amount}）&lt;br&gt;</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4919,6 +4894,11 @@ Outputs stay the same; only the fee changes.</source>
 		<message>
 			<source>Recognized Transaction</source>
 			<translation>已识别的交易</translation>
+		</message>
+		<name>ReceiveTest</name>
+		<message>
+			<source>Synchronizing</source>
+			<translation>正在同步</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -5295,11 +5275,6 @@ If you make a mistake here, your money is lost!</source>
 			<source>Donate</source>
 			<translation>捐赠</translation>
 		</message>
-		<name>SidebarHelpLinks</name>
-		<message>
-			<source>Need help?</source>
-			<translation>需要帮助？</translation>
-		</message>
 	</context>
 	<context>
 		<name>SignAndVerifyMessage</name>
@@ -5606,6 +5581,45 @@ If you make a mistake here, your money is lost!</source>
 		<message>
 			<source>Recheck Installed Plugins</source>
 			<translation>重新检查已安装插件</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select</source>
+			<translation>选择</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select category</source>
+			<translation>选择类别</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXO selected</source>
+			<translation>已选择 {count} 个 UTXO</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXOs selected</source>
+			<translation>已选择 {count} 个 UTXO</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} categories</source>
+			<translation>{count} 个类别</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Hide Inputs</source>
+			<translation>隐藏输入</translation>
+		</message>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Show Inputs</source>
+			<translation>显示输入</translation>
 		</message>
 	</context>
 	<context>
@@ -8828,13 +8842,6 @@ Country: {country}{tx_rate}</source>
 		</message>
 	</context>
 	<context>
-		<name>import</name>
-		<message>
-			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
-			<translation>请前往同步选项卡，并在那里导入您的同步密钥。标签将自动恢复。</translation>
-		</message>
-	</context>
-	<context>
 		<name>importer</name>
 		<message>
 			<source>Import Signature</source>
@@ -8982,32 +8989,6 @@ Click here to learn more.</source>
 	<context>
 		<name>pdf</name>
 		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put each paper in a different secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signers either a) together with the corresponding paper seed backup, or b)   each  in yet another secure  location (if available)   
-                </source>
-			<translation>1. 将“钱包恢复表”（{number} 个单词）附加在这张纸上，或将 12 或 24 个单词抄写在这张纸上。&lt;br/&gt;
-                2. 沿着下方的折线折叠这张纸&lt;br/&gt;
-                3. 将每张纸分别存放在不同的安全地点，确保仅您本人能够访问&lt;br/&gt;
-                4. 您可以将硬件签名器：a) 与对应的纸质助记词备份一同存放，或 b) 各自存放在另一个安全地点（如果有的话）   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put this paper in a secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signer either a) together with the paper seed backup, or b)   in another secure  location (if available)   
-                </source>
-			<translation>1. 将“钱包恢复表”（{number} 个单词）附加在这张纸上，或将 12 或 24 个单词抄写在这张纸上。&lt;br/&gt;
-                2. 沿着下方的折线折叠这张纸&lt;br/&gt;
-                3. 将这张纸存放在安全的地方，确保仅您本人能够访问&lt;br/&gt;
-                4. 您可以将硬件签名器：a) 与该纸质助记词备份一同存放，或 b) 存放在其他安全的地方（如果有的话）   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>1. Choose a wallet on the right of the following pages.</source>
 			<translation>1. 在以下页面的右侧选择一个钱包。</translation>
 		</message>
@@ -9040,6 +9021,21 @@ Click here to learn more.</source>
 		<message>
 			<source>Address</source>
 			<translation>地址</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Any {required} of the {total} signers can authorize a payment.</source>
+			<translation>{total} 位签名者中的任意 {required} 位均可授权付款。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the completed recovery card here</source>
+			<translation>请在此处粘贴填写完整的恢复卡</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the recovery card for the signer shown on the left.</source>
+			<translation>请粘贴左侧所示签名者的恢复卡。</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9083,6 +9079,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Check the printed words and their order against your backup.</source>
+			<translation>将印刷的助记词及其顺序与您的备份进行核对。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Created with</source>
 			<translation>创建于</translation>
 		</message>
@@ -9118,8 +9119,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Fingerprint</source>
+			<translation>指纹</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Fingerprint: {fingerprint}</source>
 			<translation>指纹：{fingerprint}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Fold along the dotted line with the words inside.</source>
+			<translation>沿虚线折叠，使助记词位于内侧。</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9139,12 +9150,27 @@ Click here to learn more.</source>
 		<name>pdf</name>
 		<message>
 			<source>Hardware signer labels for {id}</source>
-			<translation>{ id } 的硬件签名器标签</translation>
+			<translation>{id} 的硬件签名器标签</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.</source>
+			<translation>将描述符导入 Bitcoin Safe。在硬件钱包上恢复每位所需的签名者，如有助记词密码（passphrase），请使用该密码。确认每个指纹均与对应签名者的印刷指纹一致。</translation>
 		</message>
 		<name>pdf</name>
 		<message>
 			<source>Inheritance overview - {networks}</source>
 			<translation>继承概览 - {networks}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Instructions for heirs</source>
+			<translation>继承人须知</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Keep this sheet in a secure location.</source>
+			<translation>请将此页存放在安全的地方。</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9168,6 +9194,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Multi-Sig Wallet Recovery</source>
+			<translation>多重签名钱包恢复</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never photograph or scan seed words.</source>
+			<translation>切勿拍摄或扫描助记词。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Never share seed words or passphrases, or enter them into a website.</source>
 			<translation>绝不要分享助记词或密码短语，也不要将它们输入任何网站。</translation>
 		</message>
@@ -9175,6 +9211,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Never take a picture of your seed words.</source>
 			<translation>绝不要拍摄助记词的照片。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never type seed words into a computer or store them online.</source>
+			<translation>切勿在电脑上输入助记词或将其存储在网上。</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9193,6 +9234,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Notes for heirs</source>
+			<translation>继承人备注</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>On rescanning this wallet, scan to at least address index {max_tip} to discover all funded addresses.</source>
 			<translation>重新扫描此钱包时，请至少扫描到地址索引的第 {max_tip} 位，以发现所有已注资的地址。</translation>
 		</message>
@@ -9205,6 +9251,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Please fold here!</source>
 			<translation>请在此处折叠！</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Repeat for each signer. Store each sheet in a separate secure location.</source>
+			<translation>对每位签名者重复此操作。将每页分别存放在不同的安全地点。</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9228,11 +9279,6 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>Secret seed words for a hardware signer: Never type into a computer. Never make a picture.</source>
-			<translation>硬件签名器的助记词：永不在计算机上输入。永不拍照。</translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>Seed backup location:</source>
 			<translation>助记词备份存放位置：</translation>
 		</message>
@@ -9248,6 +9294,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Setup instructions</source>
+			<translation>设置说明</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Sheet {i} of {n}</source>
+			<translation>第 {i} 页，共 {n} 页</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Signer notes continued</source>
 			<translation>签名者备注（续）</translation>
 		</message>
@@ -9258,6 +9314,26 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Signing policy</source>
+			<translation>签名策略</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Single-Sig Wallet Recovery</source>
+			<translation>单签名钱包恢复</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>THIS SIGNER</source>
+			<translation>此签名者</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>The descriptor lets you view balances and transactions without spending. Keep it private.</source>
+			<translation>描述符可让您查看余额和交易，但无法用于支出资金。请妥善保密。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need the secret {number} words (Seed).</source>
 			<translation>钱包描述符（二维码）&lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt;可用于创建观察钱包以查看您的余额。若要从中花费，您则需要 {number} 个单词（助记词）。</translation>
 		</message>
@@ -9265,6 +9341,26 @@ Click here to learn more.</source>
 		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need {threshold} Seeds and the wallet descriptor.</source>
 			<translation>钱包描述符（二维码）&lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt;可用于创建观察钱包以查看您的余额。若要从中花费，您则需要 {threshold} 个单词（助记词）和钱包描述符。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This sheet</source>
+			<translation>此页</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This single-signature wallet needs one signer to spend.</source>
+			<translation>此单签名钱包需要一位签名者才能支出资金。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need 1 set of seed words and the wallet descriptor.</source>
+			<translation>要恢复资金，您需要 1 组助记词和钱包描述符。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need {required} sets of seed words from different signers and the wallet descriptor.</source>
+			<translation>要恢复资金，您需要来自不同签名者的 {required} 组助记词以及钱包描述符。</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9288,8 +9384,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Use the recovery words (usually 12 or 24) for {name}.</source>
+			<translation>使用 {name} 的恢复助记词（通常为 12 或 24 个单词）。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Used by {count} wallets</source>
 			<translation>被 {count} 个钱包使用</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Wallet descriptor</source>
+			<translation>钱包描述符</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9323,18 +9429,8 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>{i}. Seed backup of a {threshold} of {m} Multi-Sig Wallet: "{id}"</source>
-			<translation>{i}。{threshold}/{m} 多重签名钱包的助记词备份：“{id}”</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instructions for the heirs:</source>
-			<translation>{keystore_label}（{keystore_fingerprint}）：{keystore_description}&lt;br/&gt;&lt;br/&gt;给继承者的指示：</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label}: Fingerprint: {keystore_fingerprint}, Key origin: {keystore_key_origin}, {keystore_xpub}</source>
-			<translation>{keystore_label}：指纹：{keystore_fingerprint}，派生路径：{keystore_key_origin}，{keystore_xpub}</translation>
+			<source>{m} of {n}</source>
+			<translation>{n} 选 {m}</translation>
 		</message>
 		<name>pdf</name>
 		<message>

@@ -90,18 +90,6 @@
 		</message>
 	</context>
 	<context>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>Add new category</source>
-			<translation>Добавить новую категорию</translation>
-		</message>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>KYC Exchange, Private, ...</source>
-			<translation>KYC Биржа, Частный, …</translation>
-		</message>
-	</context>
-	<context>
 		<name>AddPluginSourceDialog</name>
 		<message>
 			<source>Add Plugin Source</source>
@@ -568,13 +556,6 @@
 		</message>
 	</context>
 	<context>
-		<name>BitcoinQuickReceive</name>
-		<message>
-			<source>Receive addresses</source>
-			<translation>Адреса для получения</translation>
-		</message>
-	</context>
-	<context>
 		<name>BlockingWaitingDialog</name>
 		<message>
 			<source>Please wait</source>
@@ -655,6 +636,11 @@ The combined parent+child fee rate should meet the target block.</source>
 		<message>
 			<source>Add category</source>
 			<translation>Добавить категорию</translation>
+		</message>
+		<name>CategoryComboBox</name>
+		<message>
+			<source>Manage Categories</source>
+			<translation>Управление категориями</translation>
 		</message>
 	</context>
 	<context>
@@ -1138,7 +1124,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>Сначала начните бесплатный пробный период, затем управляйте подпиской или обновите ее здесь.</translation>
+			<translation>Название кошелька</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1254,7 +1240,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>Имя кошелька</translation>
+			<translation>1. Распечатайте резервные листы</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1264,12 +1250,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. Да, я прикрепил seed-слова к распечатке</translation>
+			<translation>Резервный лист</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>Резервный лист</translation>
+			<translation>Резервный лист + seed-слова</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1299,17 +1285,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>Важно</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>Место</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>Место 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>Место 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1319,7 +1305,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>Место 2</translation>
+			<translation>Откройте инструкции по просмотру seed-слов на этом подписывающем устройстве.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1344,7 +1330,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>Поместите свои резервные копии и подписывающие устройства в безопасные места</translation>
+			<translation>Seed-слова приложены</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1359,12 +1345,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>Подписывающее устройство</translation>
+			<translation>Храните каждое подписывающее устройство вместе с его резервным листом и seed-словами в одном месте.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>Храните каждое подписывающее устройство вместе с его резервным листом и seed-словами в одном месте.</translation>
+			<translation>Храните подписывающее устройство и резервный лист с seed-словами в разных безопасных местах.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1957,6 +1943,11 @@ since the final size of the transaction is unknown.</source>
 		<message>
 			<source>Import labels and categories</source>
 			<translation>Импорт меток и категорий</translation>
+		</message>
+		<name>ImportLabelMenu</name>
+		<message>
+			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
+			<translation>Пожалуйста, перейдите на вкладку Синхронизация и импортируйте там ваш ключ синхронизации. Затем метки будут автоматически восстановлены.</translation>
 		</message>
 		<name>ImportLabelMenu</name>
 		<message>
@@ -2944,11 +2935,6 @@ You can switch to Testnet to test {app_name} without using real Bitcoin.</source
 		<message>
 			<source>No, do a full scan</source>
 			<translation>Нет, выполнить полное сканирование</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>OK</source>
-			<translation>OK</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -4813,18 +4799,13 @@ Do you want to remove it from the wallet anyway?</source>
 	<context>
 		<name>QuickReceive</name>
 		<message>
+			<source>Categories</source>
+			<translation>Категории</translation>
+		</message>
+		<name>QuickReceive</name>
+		<message>
 			<source>Manage Categories</source>
 			<translation>Управление категориями</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Open the category manager</source>
-			<translation>Открыть менеджер категорий</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Quick Receive</source>
-			<translation>Быстрое получение</translation>
 		</message>
 	</context>
 	<context>
@@ -4861,21 +4842,17 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveGroup</name>
 		<message>
-			<source>Magnify QR code</source>
-			<translation>Увеличить QR‑код</translation>
+			<source>Receive: {address}</source>
+			<translation>Получить: {address}</translation>
 		</message>
 	</context>
 	<context>
 		<name>ReceiveTest</name>
 		<message>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
-                        To know if you control the funds, you have to test spending from the wallet.
-                        &lt;br&gt;
-                        So before you send a substantial amount of Bitcoin into the wallet, it is &lt;b&gt;crucial&lt;/b&gt; to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>&lt;br&gt;&lt;b&gt;Почему?&lt;/b&gt; &lt;br&gt; Чтобы узнать, контролируете ли вы средства, нужно протестировать расходование из кошелька.
-&lt;br&gt; Поэтому, прежде чем отправлять значительную сумму Bitcoin в кошелек, &lt;b&gt;крайне важно&lt;/b&gt; выполнить расходование из кошелька и проверить всех подписантов.
-                        </translation>
+			<translation>                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4894,8 +4871,8 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
-			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount}) to 1 address of this wallet.&lt;br&gt;</source>
-			<translation>Получите &lt;b&gt;небольшую&lt;/b&gt; сумму (меньше {test_amount}) на 1 адрес этого кошелька.&lt;br&gt;</translation>
+			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount})&lt;br&gt;</source>
+			<translation>Получите &lt;b&gt;небольшую&lt;/b&gt; сумму (менее {test_amount})&lt;br&gt;</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4911,6 +4888,11 @@ Outputs stay the same; only the fee changes.</source>
 		<message>
 			<source>Recognized Transaction</source>
 			<translation>Распознанная транзакция</translation>
+		</message>
+		<name>ReceiveTest</name>
+		<message>
+			<source>Synchronizing</source>
+			<translation>Синхронизация</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -5287,11 +5269,6 @@ If you make a mistake here, your money is lost!</source>
 			<source>Donate</source>
 			<translation>Пожертвовать</translation>
 		</message>
-		<name>SidebarHelpLinks</name>
-		<message>
-			<source>Need help?</source>
-			<translation>Нужна помощь?</translation>
-		</message>
 	</context>
 	<context>
 		<name>SignAndVerifyMessage</name>
@@ -5598,6 +5575,45 @@ If you make a mistake here, your money is lost!</source>
 		<message>
 			<source>Recheck Installed Plugins</source>
 			<translation>Повторно проверить установленные плагины</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select</source>
+			<translation>Выбрать</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select category</source>
+			<translation>Выбрать категорию</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXO selected</source>
+			<translation>Выбрано UTXO: {count}</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXOs selected</source>
+			<translation>Выбрано UTXO: {count}</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} categories</source>
+			<translation>Категорий: {count}</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Hide Inputs</source>
+			<translation>Скрыть входы</translation>
+		</message>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Show Inputs</source>
+			<translation>Показать входы</translation>
 		</message>
 	</context>
 	<context>
@@ -8819,13 +8835,6 @@ Country: {country}{tx_rate}</source>
 		</message>
 	</context>
 	<context>
-		<name>import</name>
-		<message>
-			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
-			<translation>Пожалуйста, перейдите на вкладку Синхронизация и импортируйте там ваш ключ синхронизации. Затем метки будут автоматически восстановлены.</translation>
-		</message>
-	</context>
-	<context>
 		<name>importer</name>
 		<message>
 			<source>Import Signature</source>
@@ -8972,26 +8981,6 @@ Click here to learn more.</source>
 	<context>
 		<name>pdf</name>
 		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put each paper in a different secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signers either a) together with the corresponding paper seed backup, or b)   each  in yet another secure  location (if available)   
-                </source>
-			<translation>1. Прикрепите "Лист восстановления" ({number} слов) к этой бумаге или скопируйте 12/24 слова на эту бумагу.&lt;br/&gt; 2. Сложите эту бумагу по линии ниже &lt;br/&gt; 3. Поместите каждую бумагу в разное безопасное место, куда только вы имеете доступ&lt;br/&gt; 4. Вы можете поместить аппаратных подписантов либо a) вместе с соответствующей бумажной резервной копией семян, либо b) каждый в другое безопасное место (если доступно)   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put this paper in a secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signer either a) together with the paper seed backup, or b)   in another secure  location (if available)   
-                </source>
-			<translation>1. Прикрепите "Лист восстановления" ({number} слов) к этой бумаге или скопируйте 12/24 слова на эту бумагу.&lt;br/&gt; 2. Сложите эту бумагу по линии ниже &lt;br/&gt; 3. Поместите эту бумагу в безопасное место, куда только вы имеете доступ&lt;br/&gt; 4. Вы можете поместить аппаратного подписанта либо a) вместе с бумажным резервным копированием семян, либо b) в другое безопасное место (если доступно)   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>1. Choose a wallet on the right of the following pages.</source>
 			<translation>1. Выберите кошелёк справа на следующих страницах.</translation>
 		</message>
@@ -9024,6 +9013,21 @@ Click here to learn more.</source>
 		<message>
 			<source>Address</source>
 			<translation>Адрес</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Any {required} of the {total} signers can authorize a payment.</source>
+			<translation>Любые {required} из {total} подписантов могут авторизовать платёж.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the completed recovery card here</source>
+			<translation>Прикрепите заполненную карточку восстановления здесь</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the recovery card for the signer shown on the left.</source>
+			<translation>Прикрепите карточку восстановления подписанта, указанного слева.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9067,6 +9071,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Check the printed words and their order against your backup.</source>
+			<translation>Сверьте напечатанные слова и их порядок с резервной копией.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Created with</source>
 			<translation>Создано с</translation>
 		</message>
@@ -9102,8 +9111,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Fingerprint</source>
+			<translation>Отпечаток</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Fingerprint: {fingerprint}</source>
 			<translation>Отпечаток: {fingerprint}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Fold along the dotted line with the words inside.</source>
+			<translation>Сложите по пунктирной линии так, чтобы слова оказались внутри.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9127,8 +9146,23 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.</source>
+			<translation>Импортируйте дескриптор в Bitcoin Safe. Восстановите каждого необходимого подписанта на аппаратном кошельке, используя его парольную фразу, если она предусмотрена. Убедитесь, что каждый отпечаток соответствует отпечатку, напечатанному для данного подписанта.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Inheritance overview - {networks}</source>
 			<translation>Обзор наследования - {networks}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Instructions for heirs</source>
+			<translation>Инструкции для наследников</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Keep this sheet in a secure location.</source>
+			<translation>Храните этот лист в безопасном месте.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9152,6 +9186,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Multi-Sig Wallet Recovery</source>
+			<translation>Восстановление кошелька с мультиподписью</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never photograph or scan seed words.</source>
+			<translation>Никогда не фотографируйте и не сканируйте слова сид-фразы.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Never share seed words or passphrases, or enter them into a website.</source>
 			<translation>Никогда не передавайте никому слова сид-фразы или парольные фразы и не вводите их на веб-сайтах.</translation>
 		</message>
@@ -9159,6 +9203,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Never take a picture of your seed words.</source>
 			<translation>Никогда не фотографируйте слова своей сид-фразы.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never type seed words into a computer or store them online.</source>
+			<translation>Никогда не вводите слова сид-фразы на компьютере и не храните их в интернете.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9177,6 +9226,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Notes for heirs</source>
+			<translation>Заметки для наследников</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>On rescanning this wallet, scan to at least address index {max_tip} to discover all funded addresses.</source>
 			<translation>При повторном сканировании этого кошелька сканируйте как минимум до индекса адреса {max_tip}, чтобы обнаружить все финансируемые адреса.</translation>
 		</message>
@@ -9189,6 +9243,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Please fold here!</source>
 			<translation>Пожалуйста, сложите здесь!</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Repeat for each signer. Store each sheet in a separate secure location.</source>
+			<translation>Повторите для каждого подписанта. Храните каждый лист в отдельном безопасном месте.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9212,11 +9271,6 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>Secret seed words for a hardware signer: Never type into a computer. Never make a picture.</source>
-			<translation>Секретные семенные слова для аппаратного подписанта: Никогда не вводите на компьютер. Никогда не делайте фотографию.</translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>Seed backup location:</source>
 			<translation>Место хранения резервной копии сид-фразы:</translation>
 		</message>
@@ -9232,6 +9286,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Setup instructions</source>
+			<translation>Инструкции по настройке</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Sheet {i} of {n}</source>
+			<translation>Лист {i} из {n}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Signer notes continued</source>
 			<translation>Продолжение примечаний о подписанте</translation>
 		</message>
@@ -9242,6 +9306,26 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Signing policy</source>
+			<translation>Политика подписания</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Single-Sig Wallet Recovery</source>
+			<translation>Восстановление кошелька с одной подписью</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>THIS SIGNER</source>
+			<translation>ЭТОТ ПОДПИСАНТ</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>The descriptor lets you view balances and transactions without spending. Keep it private.</source>
+			<translation>Дескриптор позволяет просматривать балансы и транзакции без возможности расходования средств. Храните его в тайне.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need the secret {number} words (Seed).</source>
 			<translation>Дескриптор кошелька (QR-код) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; позволяет создать кошелёк только для просмотра, чтобы видеть баланс. Чтобы потратить, нужны секретные {number} слов (Seed).</translation>
 		</message>
@@ -9249,6 +9333,26 @@ Click here to learn more.</source>
 		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need {threshold} Seeds and the wallet descriptor.</source>
 			<translation>Дескриптор кошелька (QR-код) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; позволяет вам создать кошелек только для просмотра, чтобы видеть ваш баланс. Чтобы потратить с него, вам нужно {threshold} семян и дескриптор кошелька.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This sheet</source>
+			<translation>Этот лист</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This single-signature wallet needs one signer to spend.</source>
+			<translation>Для расходования средств из этого кошелька с одной подписью требуется один подписант.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need 1 set of seed words and the wallet descriptor.</source>
+			<translation>Для восстановления средств вам понадобится 1 набор слов сид-фразы и дескриптор кошелька.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need {required} sets of seed words from different signers and the wallet descriptor.</source>
+			<translation>Для восстановления средств вам понадобится {required} наборов слов сид-фраз разных подписантов и дескриптор кошелька.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9272,8 +9376,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Use the recovery words (usually 12 or 24) for {name}.</source>
+			<translation>Используйте слова восстановления (обычно 12 или 24) для {name}.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Used by {count} wallets</source>
 			<translation>Используется в {count} кошельках</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Wallet descriptor</source>
+			<translation>Дескриптор кошелька</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9307,18 +9421,8 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>{i}. Seed backup of a {threshold} of {m} Multi-Sig Wallet: "{id}"</source>
-			<translation>{i}. Резервная копия семени для мультиподписного кошелька {threshold} из {m}: "{id}"</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instructions for the heirs:</source>
-			<translation>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Инструкции для наследников:</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label}: Fingerprint: {keystore_fingerprint}, Key origin: {keystore_key_origin}, {keystore_xpub}</source>
-			<translation>{keystore_label}: Отпечаток: {keystore_fingerprint}, Происхождение ключа: {keystore_key_origin}, {keystore_xpub}</translation>
+			<source>{m} of {n}</source>
+			<translation>{m} из {n}</translation>
 		</message>
 		<name>pdf</name>
 		<message>

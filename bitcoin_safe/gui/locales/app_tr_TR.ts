@@ -90,18 +90,6 @@
 		</message>
 	</context>
 	<context>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>Add new category</source>
-			<translation>Yeni kategori ekle</translation>
-		</message>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>KYC Exchange, Private, ...</source>
-			<translation>KYC Borsa, Özel, …</translation>
-		</message>
-	</context>
-	<context>
 		<name>AddPluginSourceDialog</name>
 		<message>
 			<source>Add Plugin Source</source>
@@ -568,13 +556,6 @@
 		</message>
 	</context>
 	<context>
-		<name>BitcoinQuickReceive</name>
-		<message>
-			<source>Receive addresses</source>
-			<translation>Alım adresleri</translation>
-		</message>
-	</context>
-	<context>
 		<name>BlockingWaitingDialog</name>
 		<message>
 			<source>Please wait</source>
@@ -655,6 +636,11 @@ Birleşik ebeveyn+çocuk ücret oranı hedef bloğu karşılamalıdır.</transla
 		<message>
 			<source>Add category</source>
 			<translation>Kategori ekle</translation>
+		</message>
+		<name>CategoryComboBox</name>
+		<message>
+			<source>Manage Categories</source>
+			<translation>Kategorileri Yönet</translation>
 		</message>
 	</context>
 	<context>
@@ -1138,7 +1124,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>Önce ücretsiz denemeyi başlatın, ardından aboneliği buradan yönetin veya yenileyin.</translation>
+			<translation>Cüzdan adı</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1254,7 +1240,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>Cüzdan adı</translation>
+			<translation>1. Yedekleme sayfalarını yazdırın</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1264,12 +1250,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. Evet, seed kelimelerini çıktıya ekledim</translation>
+			<translation>Yedekleme sayfası</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>Yedekleme sayfası</translation>
+			<translation>Yedekleme sayfası + seed kelimeleri</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1299,17 +1285,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>Önemli</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>Konum</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>Konum 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>Konum 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1319,7 +1305,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>Konum 2</translation>
+			<translation>Bu imzalayıcıda seed kelimelerini görüntüleme talimatlarını açın.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1344,7 +1330,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>Yedeklerinizi ve imzalayıcılarınızı güvenli konumlara koyun</translation>
+			<translation>Seed kelimeleri eklendi</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1359,12 +1345,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>İmzalayıcı cihaz</translation>
+			<translation>Her imzalayıcıyı, yedekleme sayfası ve seed kelimeleriyle birlikte aynı konumda saklayın.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>Her imzalayıcıyı, yedekleme sayfası ve seed kelimeleriyle birlikte aynı konumda saklayın.</translation>
+			<translation>İmzalayıcı cihazını ve seed kelimelerini içeren yedekleme sayfasını ayrı güvenli konumlarda saklayın.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1957,6 +1943,11 @@ since the final size of the transaction is unknown.</source>
 		<message>
 			<source>Import labels and categories</source>
 			<translation>Etiketleri ve kategorileri içe aktar</translation>
+		</message>
+		<name>ImportLabelMenu</name>
+		<message>
+			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
+			<translation>Lütfen Senkronizasyon Sekmesine gidin ve senkronizasyon anahtarınızı oraya içe aktarın. Etiketleriniz otomatik olarak geri yüklenecektir.</translation>
 		</message>
 		<name>ImportLabelMenu</name>
 		<message>
@@ -2944,11 +2935,6 @@ Gerçek Bitcoin kullanmadan {app_name}’i test etmek için Testnet’e geçebil
 		<message>
 			<source>No, do a full scan</source>
 			<translation>Hayır, tam tarama yap</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>OK</source>
-			<translation>Tamam</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -4811,18 +4797,13 @@ Do you want to remove it from the wallet anyway?</source>
 	<context>
 		<name>QuickReceive</name>
 		<message>
+			<source>Categories</source>
+			<translation>Kategoriler</translation>
+		</message>
+		<name>QuickReceive</name>
+		<message>
 			<source>Manage Categories</source>
 			<translation>Kategorileri Yönet</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Open the category manager</source>
-			<translation>Kategori yöneticisini aç</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Quick Receive</source>
-			<translation>Hızlı Al</translation>
 		</message>
 	</context>
 	<context>
@@ -4859,21 +4840,17 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveGroup</name>
 		<message>
-			<source>Magnify QR code</source>
-			<translation>QR kodunu büyüt</translation>
+			<source>Receive: {address}</source>
+			<translation>Al: {address}</translation>
 		</message>
 	</context>
 	<context>
 		<name>ReceiveTest</name>
 		<message>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
-                        To know if you control the funds, you have to test spending from the wallet.
-                        &lt;br&gt;
-                        So before you send a substantial amount of Bitcoin into the wallet, it is &lt;b&gt;crucial&lt;/b&gt; to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>&lt;br&gt;&lt;b&gt;Neden?&lt;/b&gt; &lt;br&gt; Fonları kontrol edip etmediğinizi bilmek için cüzdandan harcama yapmayı test etmeniz gerekir.
-&lt;br&gt; Bu nedenle, cüzdana önemli miktarda Bitcoin göndermeden önce cüzdandan harcama yapmak ve tüm imzalayanları test etmek &lt;b&gt;kritik&lt;/b&gt; önem taşır.
-                        </translation>
+			<translation>                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4892,8 +4869,8 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
-			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount}) to 1 address of this wallet.&lt;br&gt;</source>
-			<translation>Bu cüzdanın 1 adresine &lt;b&gt;küçük&lt;/b&gt; bir miktar ({test_amount} değerinden az) alın.&lt;br&gt;</translation>
+			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount})&lt;br&gt;</source>
+			<translation>&lt;b&gt;Küçük&lt;/b&gt; bir miktar alın ({test_amount} değerinden az)&lt;br&gt;</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4909,6 +4886,11 @@ Outputs stay the same; only the fee changes.</source>
 		<message>
 			<source>Recognized Transaction</source>
 			<translation>Tanınan İşlem</translation>
+		</message>
+		<name>ReceiveTest</name>
+		<message>
+			<source>Synchronizing</source>
+			<translation>Senkronize ediliyor</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -5285,11 +5267,6 @@ Burada hata yaparsanız paranız kaybolur!</translation>
 			<source>Donate</source>
 			<translation>Bağış yap</translation>
 		</message>
-		<name>SidebarHelpLinks</name>
-		<message>
-			<source>Need help?</source>
-			<translation>Yardıma mı ihtiyacınız var?</translation>
-		</message>
 	</context>
 	<context>
 		<name>SignAndVerifyMessage</name>
@@ -5596,6 +5573,45 @@ Burada hata yaparsanız paranız kaybolur!</translation>
 		<message>
 			<source>Recheck Installed Plugins</source>
 			<translation>Yüklü Eklentileri Yeniden Kontrol Et</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select</source>
+			<translation>Seç</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select category</source>
+			<translation>Kategori seç</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXO selected</source>
+			<translation>{count} UTXO seçildi</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXOs selected</source>
+			<translation>{count} UTXO seçildi</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} categories</source>
+			<translation>{count} kategori</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Hide Inputs</source>
+			<translation>Girdileri gizle</translation>
+		</message>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Show Inputs</source>
+			<translation>Girdileri göster</translation>
 		</message>
 	</context>
 	<context>
@@ -8545,7 +8561,7 @@ Country: {country}{tx_rate}</source>
 		<name>bitcoin_usb</name>
 		<message>
 			<source>No HWI AddressType could be found for {name}</source>
-			<translation>{ name } için HWI AddressType bulunamadı</translation>
+			<translation>{name} için HWI AddressType bulunamadı</translation>
 		</message>
 		<name>bitcoin_usb</name>
 		<message>
@@ -8720,7 +8736,7 @@ Country: {country}{tx_rate}</source>
 		<name>descriptor</name>
 		<message>
 			<source>Export Wallet for {name}</source>
-			<translation>{ name } için Cüzdanı Dışa Aktar</translation>
+			<translation>{name} için Cüzdanı Dışa Aktar</translation>
 		</message>
 	</context>
 	<context>
@@ -8814,13 +8830,6 @@ Country: {country}{tx_rate}</source>
 		<message>
 			<source>Used</source>
 			<translation>Kullanılmış</translation>
-		</message>
-	</context>
-	<context>
-		<name>import</name>
-		<message>
-			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
-			<translation>Lütfen Senkronizasyon Sekmesine gidin ve senkronizasyon anahtarınızı oraya içe aktarın. Etiketleriniz otomatik olarak geri yüklenecektir.</translation>
 		</message>
 	</context>
 	<context>
@@ -8970,26 +8979,6 @@ Daha fazla bilgi edinmek için burayatıklayın.</translation>
 	<context>
 		<name>pdf</name>
 		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put each paper in a different secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signers either a) together with the corresponding paper seed backup, or b)   each  in yet another secure  location (if available)   
-                </source>
-			<translation>1. 'Kurtarma sayfası'nı ({number} kelime) bu kağıda yapıştırın veya 12/24 kelimeyi bu kağıda kopyalayın.&lt;br/&gt;                 2. Bu kağıdı aşağıdaki çizgide katlayın &lt;br/&gt;                 3. Her kağıdı yalnızca sizin erişebileceğiniz farklı bir güvenli konuma koyun&lt;br/&gt;                 4. Donanım imzalayıcıları ya a) ilgili kağıt seed yedeğiyle birlikte, ya da b) başka bir güvenli konuma (varsa) koyabilirsiniz   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put this paper in a secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signer either a) together with the paper seed backup, or b)   in another secure  location (if available)   
-                </source>
-			<translation>1. 'Kurtarma sayfası'nı ({number} kelime) bu kağıda yapıştırın veya 12/24 kelimeyi bu kağıda kopyalayın.&lt;br/&gt;                 2. Bu kağıdı aşağıdaki çizgide katlayın &lt;br/&gt;                 3. Bu kağıdı yalnızca sizin erişebileceğiniz güvenli bir konuma koyun&lt;br/&gt;                 4. Donanım imzalayıcıyı ya a) kağıt seed yedeğiyle birlikte, ya da b) başka bir güvenli konuma (varsa) koyabilirsiniz   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>1. Choose a wallet on the right of the following pages.</source>
 			<translation>1. Sonraki sayfaların sağ tarafında bir cüzdan seçin.</translation>
 		</message>
@@ -9022,6 +9011,21 @@ Daha fazla bilgi edinmek için burayatıklayın.</translation>
 		<message>
 			<source>Address</source>
 			<translation>Adres</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Any {required} of the {total} signers can authorize a payment.</source>
+			<translation>{total} imzalayandan herhangi {required} tanesi bir ödemeyi onaylayabilir.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the completed recovery card here</source>
+			<translation>Doldurulmuş kurtarma kartını buraya ekleyin</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the recovery card for the signer shown on the left.</source>
+			<translation>Solda gösterilen imzalayanın kurtarma kartını ekleyin.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9065,6 +9069,11 @@ Daha fazla bilgi edinmek için burayatıklayın.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Check the printed words and their order against your backup.</source>
+			<translation>Basılı kelimeleri ve sıralarını yedeğinizle karşılaştırın.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Created with</source>
 			<translation>İle oluşturuldu</translation>
 		</message>
@@ -9100,8 +9109,18 @@ Daha fazla bilgi edinmek için burayatıklayın.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Fingerprint</source>
+			<translation>Parmak İzi</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Fingerprint: {fingerprint}</source>
 			<translation>Parmak izi: {fingerprint}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Fold along the dotted line with the words inside.</source>
+			<translation>Kelimeler içeride kalacak şekilde noktalı çizgi boyunca katlayın.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9121,12 +9140,27 @@ Daha fazla bilgi edinmek için burayatıklayın.</translation>
 		<name>pdf</name>
 		<message>
 			<source>Hardware signer labels for {id}</source>
-			<translation>{ id } için donanım imzalayıcı etiketleri</translation>
+			<translation>{id} için donanım imzalayıcı etiketleri</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.</source>
+			<translation>Tanımlayıcıyı Bitcoin Safe'e aktarın. Gerekli her imzalayanı bir donanım cüzdanında, varsa parola ifadesini kullanarak geri yükleyin. Her parmak izinin ilgili imzalayan için basılan parmak iziyle eşleştiğini doğrulayın.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
 			<source>Inheritance overview - {networks}</source>
 			<translation>Miras genel görünümü - {networks}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Instructions for heirs</source>
+			<translation>Mirasçılar için talimatlar</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Keep this sheet in a secure location.</source>
+			<translation>Bu sayfayı güvenli bir yerde saklayın.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9150,6 +9184,16 @@ Daha fazla bilgi edinmek için burayatıklayın.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Multi-Sig Wallet Recovery</source>
+			<translation>Çok İmzalı Cüzdan Kurtarma</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never photograph or scan seed words.</source>
+			<translation>Kurtarma kelimelerinin asla fotoğrafını çekmeyin veya bunları taramayın.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Never share seed words or passphrases, or enter them into a website.</source>
 			<translation>Seed kelimelerinizi veya ek parolalarınızı asla paylaşmayın ya da bir web sitesine girmeyin.</translation>
 		</message>
@@ -9157,6 +9201,11 @@ Daha fazla bilgi edinmek için burayatıklayın.</translation>
 		<message>
 			<source>Never take a picture of your seed words.</source>
 			<translation>Seed kelimelerinizin asla fotoğrafını çekmeyin.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never type seed words into a computer or store them online.</source>
+			<translation>Kurtarma kelimelerini asla bilgisayara yazmayın veya çevrimiçi olarak saklamayın.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9175,6 +9224,11 @@ Daha fazla bilgi edinmek için burayatıklayın.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Notes for heirs</source>
+			<translation>Mirasçılar için notlar</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>On rescanning this wallet, scan to at least address index {max_tip} to discover all funded addresses.</source>
 			<translation>Bu cüzdanı yeniden tararken, fonlanan tüm adresleri bulmak için en az adres indeksi {max_tip}’e kadar tarayın.</translation>
 		</message>
@@ -9187,6 +9241,11 @@ Daha fazla bilgi edinmek için burayatıklayın.</translation>
 		<message>
 			<source>Please fold here!</source>
 			<translation>Lütfen buradan katlayın!</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Repeat for each signer. Store each sheet in a separate secure location.</source>
+			<translation>Her imzalayan için tekrarlayın. Her sayfayı ayrı ve güvenli bir yerde saklayın.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9210,11 +9269,6 @@ Daha fazla bilgi edinmek için burayatıklayın.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>Secret seed words for a hardware signer: Never type into a computer. Never make a picture.</source>
-			<translation>Donanım imzalayıcı için gizli seed kelimeleri: Asla bilgisayara yazmayın. Asla fotoğraf çekmeyin.</translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>Seed backup location:</source>
 			<translation>Seed yedeğinin konumu:</translation>
 		</message>
@@ -9230,6 +9284,16 @@ Daha fazla bilgi edinmek için burayatıklayın.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Setup instructions</source>
+			<translation>Kurulum talimatları</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Sheet {i} of {n}</source>
+			<translation>Sayfa {i} / {n}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Signer notes continued</source>
 			<translation>İmzalayan notlarının devamı</translation>
 		</message>
@@ -9240,6 +9304,26 @@ Daha fazla bilgi edinmek için burayatıklayın.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Signing policy</source>
+			<translation>İmzalama politikası</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Single-Sig Wallet Recovery</source>
+			<translation>Tek İmzalı Cüzdan Kurtarma</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>THIS SIGNER</source>
+			<translation>BU İMZALAYAN</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>The descriptor lets you view balances and transactions without spending. Keep it private.</source>
+			<translation>Tanımlayıcı, harcama yapmadan bakiyeleri ve işlemleri görüntülemenizi sağlar. Gizli tutun.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need the secret {number} words (Seed).</source>
 			<translation>Cüzdan tanımlayıcısı (QR Kodu) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; bakiyenizi görmek için yalnızca-izleme cüzdanı oluşturmanıza izin verir. Ondan harcama yapmak için gizli {number} kelimeye (Tohum) ihtiyacınız vardır.</translation>
 		</message>
@@ -9247,6 +9331,26 @@ Daha fazla bilgi edinmek için burayatıklayın.</translation>
 		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need {threshold} Seeds and the wallet descriptor.</source>
 			<translation>Cüzdan tanımlayıcısı (QR Kodu) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; bakiyenizi görmek için yalnızca görüntüleme cüzdanı oluşturmanıza izin verir. Ondan harcama yapmak için {threshold} Seed ve cüzdan tanımlayıcısına ihtiyacınız var.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This sheet</source>
+			<translation>Bu sayfa</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This single-signature wallet needs one signer to spend.</source>
+			<translation>Bu tek imzalı cüzdandan harcama yapmak için bir imzalayan gerekir.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need 1 set of seed words and the wallet descriptor.</source>
+			<translation>Fonları kurtarmak için 1 kurtarma kelimesi setine ve cüzdan tanımlayıcısına ihtiyacınız vardır.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need {required} sets of seed words from different signers and the wallet descriptor.</source>
+			<translation>Fonları kurtarmak için farklı imzalayanlara ait {required} kurtarma kelimesi setine ve cüzdan tanımlayıcısına ihtiyacınız vardır.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9270,8 +9374,18 @@ Daha fazla bilgi edinmek için burayatıklayın.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Use the recovery words (usually 12 or 24) for {name}.</source>
+			<translation>{name} için kurtarma kelimelerini (genellikle 12 veya 24) kullanın.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Used by {count} wallets</source>
 			<translation>{count} cüzdan tarafından kullanılıyor</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Wallet descriptor</source>
+			<translation>Cüzdan tanımlayıcısı</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9305,18 +9419,8 @@ Daha fazla bilgi edinmek için burayatıklayın.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>{i}. Seed backup of a {threshold} of {m} Multi-Sig Wallet: "{id}"</source>
-			<translation>{i}. {m} Çoklu-İmzalı Cüzdanın {threshold}’ünden Seed yedeği: "{id}"</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instructions for the heirs:</source>
-			<translation>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Mirasçılar için talimatlar:</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label}: Fingerprint: {keystore_fingerprint}, Key origin: {keystore_key_origin}, {keystore_xpub}</source>
-			<translation>{keystore_label}: Parmak izi: {keystore_fingerprint}, Anahtar kökeni: {keystore_key_origin}, {keystore_xpub}</translation>
+			<source>{m} of {n}</source>
+			<translation>{m} / {n}</translation>
 		</message>
 		<name>pdf</name>
 		<message>

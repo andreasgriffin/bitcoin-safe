@@ -90,18 +90,6 @@
 		</message>
 	</context>
 	<context>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>Add new category</source>
-			<translation>Lägg till ny kategori</translation>
-		</message>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>KYC Exchange, Private, ...</source>
-			<translation>KYC-börs, Privat, ...</translation>
-		</message>
-	</context>
-	<context>
 		<name>AddPluginSourceDialog</name>
 		<message>
 			<source>Add Plugin Source</source>
@@ -568,13 +556,6 @@
 		</message>
 	</context>
 	<context>
-		<name>BitcoinQuickReceive</name>
-		<message>
-			<source>Receive addresses</source>
-			<translation>Mottagningsadresser</translation>
-		</message>
-	</context>
-	<context>
 		<name>BlockingWaitingDialog</name>
 		<message>
 			<source>Please wait</source>
@@ -657,6 +638,11 @@ Den sammanlagda avgiftssatsen för föräldra- och barntransaktionen bör räcka
 		<message>
 			<source>Add category</source>
 			<translation>Lägg till kategori</translation>
+		</message>
+		<name>CategoryComboBox</name>
+		<message>
+			<source>Manage Categories</source>
+			<translation>Hantera kategorier</translation>
 		</message>
 	</context>
 	<context>
@@ -1968,6 +1954,11 @@ eftersom transaktionens slutliga storlek är okänd.</translation>
 		</message>
 		<name>ImportLabelMenu</name>
 		<message>
+			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
+			<translation>Gå till synkroniseringsfliken och importera din synkroniseringsnyckel där. Etiketterna återställs då automatiskt.</translation>
+		</message>
+		<name>ImportLabelMenu</name>
+		<message>
 			<source>Restore labels from cloud using an existing sync key</source>
 			<translation>Återställ etiketter från molnet med en befintlig synkroniseringsnyckel</translation>
 		</message>
@@ -2954,11 +2945,6 @@ Du kan byta till testnätet för att testa {app_name} utan riktiga bitcoin.</tra
 		<message>
 			<source>No, do a full scan</source>
 			<translation>Nej, gör en fullständig skanning</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>OK</source>
-			<translation>OK</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -4828,18 +4814,13 @@ Vill du ta bort den från plånboken ändå?</translation>
 	<context>
 		<name>QuickReceive</name>
 		<message>
+			<source>Categories</source>
+			<translation>Kategorier</translation>
+		</message>
+		<name>QuickReceive</name>
+		<message>
 			<source>Manage Categories</source>
 			<translation>Hantera kategorier</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Open the category manager</source>
-			<translation>Öppna kategorihanteraren</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Quick Receive</source>
-			<translation>Snabbmottagning</translation>
 		</message>
 	</context>
 	<context>
@@ -4876,23 +4857,17 @@ Utgångarna förblir desamma; endast avgiften ändras.</translation>
 		</message>
 		<name>ReceiveGroup</name>
 		<message>
-			<source>Magnify QR code</source>
-			<translation>Förstora QR-kod</translation>
+			<source>Receive: {address}</source>
+			<translation>Ta emot: {address}</translation>
 		</message>
 	</context>
 	<context>
 		<name>ReceiveTest</name>
 		<message>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
-                        To know if you control the funds, you have to test spending from the wallet.
-                        &lt;br&gt;
-                        So before you send a substantial amount of Bitcoin into the wallet, it is &lt;b&gt;crucial&lt;/b&gt; to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>&lt;br&gt;&lt;b&gt;Varför?&lt;/b&gt; &lt;br&gt;
-                        För att veta om du kontrollerar medlen måste du testa att spendera från plånboken.
-                        &lt;br&gt;
-                        Innan du skickar en betydande mängd bitcoin till plånboken är det därför &lt;b&gt;avgörande&lt;/b&gt; att spendera från plånboken och testa alla signerare.
-                        </translation>
+			<translation>                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4911,8 +4886,8 @@ Utgångarna förblir desamma; endast avgiften ändras.</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
-			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount}) to 1 address of this wallet.&lt;br&gt;</source>
-			<translation>Ta emot ett &lt;b&gt;litet&lt;/b&gt; belopp (mindre än {test_amount}) till 1 adress i denna plånbok.&lt;br&gt;</translation>
+			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount})&lt;br&gt;</source>
+			<translation>Ta emot ett &lt;b&gt;litet&lt;/b&gt; belopp (mindre än {test_amount})&lt;br&gt;</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4928,6 +4903,11 @@ Utgångarna förblir desamma; endast avgiften ändras.</translation>
 		<message>
 			<source>Recognized Transaction</source>
 			<translation>Identifierad transaktion</translation>
+		</message>
+		<name>ReceiveTest</name>
+		<message>
+			<source>Synchronizing</source>
+			<translation>Synkroniserar</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -5304,11 +5284,6 @@ Om du gör fel här går dina pengar förlorade!</translation>
 			<source>Donate</source>
 			<translation>Donera</translation>
 		</message>
-		<name>SidebarHelpLinks</name>
-		<message>
-			<source>Need help?</source>
-			<translation>Behöver du hjälp?</translation>
-		</message>
 	</context>
 	<context>
 		<name>SignAndVerifyMessage</name>
@@ -5615,6 +5590,45 @@ Om du gör fel här går dina pengar förlorade!</translation>
 		<message>
 			<source>Recheck Installed Plugins</source>
 			<translation>Kontrollera installerade tillägg igen</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select</source>
+			<translation>Välj</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select category</source>
+			<translation>Välj kategori</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXO selected</source>
+			<translation>{count} UTXO vald</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXOs selected</source>
+			<translation>{count} UTXO:er valda</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} categories</source>
+			<translation>{count} kategorier</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Hide Inputs</source>
+			<translation>Dölj ingångar</translation>
+		</message>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Show Inputs</source>
+			<translation>Visa ingångar</translation>
 		</message>
 	</context>
 	<context>
@@ -8841,13 +8855,6 @@ Land: {country}{tx_rate}</translation>
 		</message>
 	</context>
 	<context>
-		<name>import</name>
-		<message>
-			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
-			<translation>Gå till synkroniseringsfliken och importera din synkroniseringsnyckel där. Etiketterna återställs då automatiskt.</translation>
-		</message>
-	</context>
-	<context>
 		<name>importer</name>
 		<message>
 			<source>Import Signature</source>
@@ -8995,32 +9002,6 @@ Klicka här för att läsa mer.</translation>
 	<context>
 		<name>pdf</name>
 		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put each paper in a different secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signers either a) together with the corresponding paper seed backup, or b)   each  in yet another secure  location (if available)   
-                </source>
-			<translation>1. Bifoga 'Återställningsbladet' ({number} ord) till detta papper eller skriv av de 12/24 orden på detta papper.&lt;br/&gt;
-                2. Vik detta papper vid linjen nedan &lt;br/&gt;
-                3. Lägg varje papper på en separat säker plats där endast du har åtkomst&lt;br/&gt;
-                4. Du kan förvara hårdvarusignerarna antingen a) tillsammans med motsvarande seedkopia på papper, eller b)   var och en  på ytterligare en säker plats (om sådan finns)   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put this paper in a secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signer either a) together with the paper seed backup, or b)   in another secure  location (if available)   
-                </source>
-			<translation>1. Bifoga 'Återställningsbladet' ({number} ord) till detta papper eller skriv av de 12/24 orden på detta papper.&lt;br/&gt;
-                2. Vik detta papper vid linjen nedan &lt;br/&gt;
-                3. Lägg detta papper på en säker plats där endast du har åtkomst&lt;br/&gt;
-                4. Du kan förvara hårdvarusigneraren antingen a) tillsammans med seedkopian på papper, eller b)   på en annan säker plats (om sådan finns)   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>1. Choose a wallet on the right of the following pages.</source>
 			<translation>1. Välj en plånbok till höger på följande sidor.</translation>
 		</message>
@@ -9053,6 +9034,21 @@ Klicka här för att läsa mer.</translation>
 		<message>
 			<source>Address</source>
 			<translation>Adress</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Any {required} of the {total} signers can authorize a payment.</source>
+			<translation>Vilka {required} som helst av de {total} undertecknarna kan godkänna en betalning.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the completed recovery card here</source>
+			<translation>Fäst det ifyllda återställningskortet här</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the recovery card for the signer shown on the left.</source>
+			<translation>Fäst återställningskortet för undertecknaren som visas till vänster.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9096,6 +9092,11 @@ Klicka här för att läsa mer.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Check the printed words and their order against your backup.</source>
+			<translation>Kontrollera de tryckta orden och deras ordningsföljd mot din säkerhetskopia.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Created with</source>
 			<translation>Skapad med</translation>
 		</message>
@@ -9131,8 +9132,18 @@ Klicka här för att läsa mer.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Fingerprint</source>
+			<translation>Fingeravtryck</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Fingerprint: {fingerprint}</source>
 			<translation>Fingeravtryck: {fingerprint}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Fold along the dotted line with the words inside.</source>
+			<translation>Vik längs den streckade linjen med orden på insidan.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9156,8 +9167,23 @@ Klicka här för att läsa mer.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.</source>
+			<translation>Importera deskriptorn till Bitcoin Safe. Återställ varje nödvändig undertecknare på en hårdvaruplånbok med tillhörande lösenfras, om sådan används. Kontrollera att varje fingeravtryck överensstämmer med det som är tryckt för respektive undertecknare.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Inheritance overview - {networks}</source>
 			<translation>Arvsöversikt – {networks}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Instructions for heirs</source>
+			<translation>Instruktioner för arvingar</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Keep this sheet in a secure location.</source>
+			<translation>Förvara detta blad på en säker plats.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9181,6 +9207,16 @@ Klicka här för att läsa mer.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Multi-Sig Wallet Recovery</source>
+			<translation>Återställning av multisignaturplånbok</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never photograph or scan seed words.</source>
+			<translation>Fotografera eller skanna aldrig återställningsorden.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Never share seed words or passphrases, or enter them into a website.</source>
 			<translation>Dela aldrig seed-ord eller lösenfraser, och ange dem aldrig på en webbplats.</translation>
 		</message>
@@ -9188,6 +9224,11 @@ Klicka här för att läsa mer.</translation>
 		<message>
 			<source>Never take a picture of your seed words.</source>
 			<translation>Fotografera aldrig dina seed-ord.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never type seed words into a computer or store them online.</source>
+			<translation>Skriv aldrig in återställningsorden på en dator och lagra dem aldrig online.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9206,6 +9247,11 @@ Klicka här för att läsa mer.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Notes for heirs</source>
+			<translation>Anteckningar för arvingar</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>On rescanning this wallet, scan to at least address index {max_tip} to discover all funded addresses.</source>
 			<translation>När plånboken skannas igen, skanna till minst adressindex {max_tip} för att hitta alla adresser med saldo.</translation>
 		</message>
@@ -9218,6 +9264,11 @@ Klicka här för att läsa mer.</translation>
 		<message>
 			<source>Please fold here!</source>
 			<translation>Vik här!</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Repeat for each signer. Store each sheet in a separate secure location.</source>
+			<translation>Upprepa för varje undertecknare. Förvara varje blad på en separat säker plats.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9241,11 +9292,6 @@ Klicka här för att läsa mer.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>Secret seed words for a hardware signer: Never type into a computer. Never make a picture.</source>
-			<translation>Hemliga seed-ord för en hårdvarusignerare: Skriv aldrig in dem i en dator. Fotografera dem aldrig.</translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>Seed backup location:</source>
 			<translation>Plats för seedkopia:</translation>
 		</message>
@@ -9261,6 +9307,16 @@ Klicka här för att läsa mer.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Setup instructions</source>
+			<translation>Konfigurationsinstruktioner</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Sheet {i} of {n}</source>
+			<translation>Blad {i} av {n}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Signer notes continued</source>
 			<translation>Fortsättning på signerarens anteckningar</translation>
 		</message>
@@ -9271,6 +9327,26 @@ Klicka här för att läsa mer.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Signing policy</source>
+			<translation>Signeringspolicy</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Single-Sig Wallet Recovery</source>
+			<translation>Återställning av plånbok med enkel signatur</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>THIS SIGNER</source>
+			<translation>DENNA UNDERTECKNARE</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>The descriptor lets you view balances and transactions without spending. Keep it private.</source>
+			<translation>Deskriptorn låter dig se saldon och transaktioner utan att kunna spendera medlen. Håll den privat.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need the secret {number} words (Seed).</source>
 			<translation>Plånboksdeskriptorn (QR-kod) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; låter dig skapa en skrivskyddad plånbok för att se ditt saldo. För att spendera från den behöver du de {number} hemliga orden (seedfrasen).</translation>
 		</message>
@@ -9278,6 +9354,26 @@ Klicka här för att läsa mer.</translation>
 		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need {threshold} Seeds and the wallet descriptor.</source>
 			<translation>Plånboksdeskriptorn (QR-kod) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; låter dig skapa en skrivskyddad plånbok för att se ditt saldo. För att spendera från den behöver du {threshold} seedfraser och plånboksdeskriptorn.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This sheet</source>
+			<translation>Detta blad</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This single-signature wallet needs one signer to spend.</source>
+			<translation>Denna plånbok med enkel signatur kräver en undertecknare för att spendera medlen.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need 1 set of seed words and the wallet descriptor.</source>
+			<translation>För att återställa medlen behöver du 1 uppsättning återställningsord och plånbokens deskriptor.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need {required} sets of seed words from different signers and the wallet descriptor.</source>
+			<translation>För att återställa medlen behöver du {required} uppsättningar återställningsord från olika undertecknare och plånbokens deskriptor.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9301,8 +9397,18 @@ Klicka här för att läsa mer.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Use the recovery words (usually 12 or 24) for {name}.</source>
+			<translation>Använd återställningsorden (vanligtvis 12 eller 24) för {name}.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Used by {count} wallets</source>
 			<translation>Används av {count} plånböcker</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Wallet descriptor</source>
+			<translation>Plånbokens deskriptor</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9336,18 +9442,8 @@ Klicka här för att läsa mer.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>{i}. Seed backup of a {threshold} of {m} Multi-Sig Wallet: "{id}"</source>
-			<translation>{i}. Seedkopia för en {threshold} av {m}-multisignaturplånbok: "{id}"</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instructions for the heirs:</source>
-			<translation>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instruktioner för arvingarna:</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label}: Fingerprint: {keystore_fingerprint}, Key origin: {keystore_key_origin}, {keystore_xpub}</source>
-			<translation>{keystore_label}: Fingeravtryck: {keystore_fingerprint}, Nyckelursprung: {keystore_key_origin}, {keystore_xpub}</translation>
+			<source>{m} of {n}</source>
+			<translation>{m} av {n}</translation>
 		</message>
 		<name>pdf</name>
 		<message>

@@ -90,18 +90,6 @@
 		</message>
 	</context>
 	<context>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>Add new category</source>
-			<translation>Dodaj nową kategorię</translation>
-		</message>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>KYC Exchange, Private, ...</source>
-			<translation>Wymiana KYC, Prywatne, …</translation>
-		</message>
-	</context>
-	<context>
 		<name>AddPluginSourceDialog</name>
 		<message>
 			<source>Add Plugin Source</source>
@@ -225,7 +213,7 @@
 		<name>AddressList</name>
 		<message>
 			<source>Copy as csv</source>
-			<translation>Kopiuj jako CSV</translation>
+			<translation>Kopiuj jako csv</translation>
 		</message>
 		<name>AddressList</name>
 		<message>
@@ -568,13 +556,6 @@
 		</message>
 	</context>
 	<context>
-		<name>BitcoinQuickReceive</name>
-		<message>
-			<source>Receive addresses</source>
-			<translation>Adresy odbiorcze</translation>
-		</message>
-	</context>
-	<context>
 		<name>BlockingWaitingDialog</name>
 		<message>
 			<source>Please wait</source>
@@ -657,6 +638,11 @@ The combined parent+child fee rate should meet the target block.</source>
 		<message>
 			<source>Add category</source>
 			<translation>Dodaj kategorię</translation>
+		</message>
+		<name>CategoryComboBox</name>
+		<message>
+			<source>Manage Categories</source>
+			<translation>Zarządzaj kategoriami</translation>
 		</message>
 	</context>
 	<context>
@@ -1067,7 +1053,7 @@ Zrób kopię zapasową tego deskryptora, aby móc odzyskać środki!</translatio
 		<name>DescriptorEdit</name>
 		<message>
 			<source>Wallet setup not finished. Please finish before creating a Backup pdf.</source>
-			<translation>Konfiguracja portfela nie została ukończona. Dokończ ją przed utworzeniem kopii zapasowej PDF.</translation>
+			<translation>Konfiguracja portfela nie została ukończona. Dokończ ją przed utworzeniem kopii zapasowej pdf.</translation>
 		</message>
 	</context>
 	<context>
@@ -1141,14 +1127,16 @@ Zrób kopię zapasową tego deskryptora, aby móc odzyskać środki!</translatio
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>Najpierw rozpocznij bezpłatny okres próbny, a następnie zarządzaj subskrypcją lub odśwież ją tutaj.</translation>
+			<translation>Nazwa portfela</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
 			<source>While scanning the blockchain the wallet will create additional addresses to discover transactions
 The bigger the gap limit value is, the more time it will take to initial sync to complete.
 A reasonable minimum value is 20</source>
-			<translation>Podczas skanowania łańcucha bloków portfel będzie tworzyć dodatkowe adresy w celu wykrycia transakcjinIm większa wartość limitu odstępu, tym więcej czasu zajmie ukończenie początkowej synchronizacji.nRozsądna minimalna wartość to 20</translation>
+			<translation>Podczas skanowania łańcucha bloków portfel będzie tworzyć dodatkowe adresy w celu wykrycia transakcj
+Im większa wartość limitu odstępu, tym więcej czasu zajmie ukończenie początkowej synchronizacji.
+Rozsądna minimalna wartość to 20</translation>
 		</message>
 	</context>
 	<context>
@@ -1158,7 +1146,10 @@ A reasonable minimum value is 20</source>
 2. Click Scan
 3. Unlock the device
 4. Select the device</source>
-			<translation>1. Podłącz swój sprzętowy podpisywaczn2. Kliknij Skanujn3. Odblokuj urządzenien4. Wybierz urządzenie</translation>
+			<translation>1. Podłącz swój sprzętowy podpisywacz
+2. Kliknij Skanuj
+3. Odblokuj urządzenie
+4. Wybierz urządzenie</translation>
 		</message>
 		<name>DeviceDialog</name>
 		<message>
@@ -1257,7 +1248,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>Nazwa portfela</translation>
+			<translation>1. Wydrukuj arkusze kopii zapasowej</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1267,12 +1258,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. Tak, dołączyłem słowa seed do wydruku</translation>
+			<translation>Arkusz kopii zapasowej</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>Arkusz kopii zapasowej</translation>
+			<translation>Arkusz kopii zapasowej + słowa seed</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1302,17 +1293,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>Ważne</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>Lokalizacja</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>Lokalizacja 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>Lokalizacja 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1322,7 +1313,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>Lokalizacja 2</translation>
+			<translation>Otwórz instrukcję wyświetlania słów seeda na tym urządzeniu podpisującym.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1347,7 +1338,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>Umieść swoje kopie zapasowe i podpisujących w bezpiecznych lokalizacjach</translation>
+			<translation>Dołączono słowa seed</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1362,12 +1353,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>Urządzenie podpisujące</translation>
+			<translation>Przechowuj każde urządzenie podpisujące wraz z jego arkuszem kopii zapasowej i słowami seeda w tym samym miejscu.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>Przechowuj każde urządzenie podpisujące razem z jego arkuszem kopii zapasowej i słowami seed w tej samej lokalizacji.</translation>
+			<translation>Przechowuj urządzenie podpisujące i arkusz kopii zapasowej ze słowami seed w oddzielnych, bezpiecznych miejscach.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1446,7 +1437,7 @@ A reasonable minimum value is 20</source>
 		<name>DonationInvoiceWidget</name>
 		<message>
 			<source>Thanks for {app_name}!</source>
-			<translation>Thanks for {app_name}!</translation>
+			<translation>Dzięki za {app_name}!</translation>
 		</message>
 		<name>DonationInvoiceWidget</name>
 		<message>
@@ -1845,7 +1836,7 @@ ponieważ ostateczny rozmiar transakcji jest nieznany.</translation>
 		<name>HistList</name>
 		<message>
 			<source>Copy as csv</source>
-			<translation>Kopiuj jako CSV</translation>
+			<translation>Kopiuj jako csv</translation>
 		</message>
 		<name>HistList</name>
 		<message>
@@ -1895,7 +1886,7 @@ ponieważ ostateczny rozmiar transakcji jest nieznany.</translation>
 		<name>HistList</name>
 		<message>
 			<source>Transaction id</source>
-			<translation>ID transakcji</translation>
+			<translation>Id transakcji</translation>
 		</message>
 		<name>HistList</name>
 		<message>
@@ -1960,6 +1951,11 @@ ponieważ ostateczny rozmiar transakcji jest nieznany.</translation>
 		<message>
 			<source>Import labels and categories</source>
 			<translation>Importuj etykiety i kategorie</translation>
+		</message>
+		<name>ImportLabelMenu</name>
+		<message>
+			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
+			<translation>Przejdź do zakładki Sync i zaimportuj tam swój klucz synchronizacji. Etykiety zostaną automatycznie przywrócone.</translation>
 		</message>
 		<name>ImportLabelMenu</name>
 		<message>
@@ -2337,7 +2333,8 @@ ponieważ ostateczny rozmiar transakcji jest nieznany.</translation>
 You can write it onto the hardware signer
 to keep track of different seeds and signing devices.</source>
 			<translation>8-cyfrowy odcisk identyfikuje seed.
-Możesz zapisać go na podpisującym sprzętowym, aby śledzić różne seeds i urządzenia podpisujące.</translation>
+Możesz zapisać go na podpisującym sprzętowym,
+aby śledzić różne seedy i urządzenia podpisujące.</translation>
 		</message>
 		<name>KeyStoreUI</name>
 		<message>
@@ -2353,7 +2350,8 @@ Możesz zapisać go na podpisującym sprzętowym, aby śledzić różne seeds i 
 		<message>
 			<source>The key origin is needed to construct
 transactions (PSBTs) correctly and is connected to the xPub.</source>
-			<translation>Pochodzenie klucza jest potrzebne do poprawnego tworzenia transakcji (PSBTs) i jest powiązane z xPub.</translation>
+			<translation>Pochodzenie klucza jest potrzebne do poprawnego tworzenia
+transakcji (PSBTs) i jest powiązane z xPub.</translation>
 		</message>
 		<name>KeyStoreUI</name>
 		<message>
@@ -2950,11 +2948,6 @@ Możesz przełączyć się na Testnet, aby przetestować {app_name} bez używani
 		</message>
 		<name>MainWindow</name>
 		<message>
-			<source>OK</source>
-			<translation>OK</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
 			<source>On macOS only {n} wallets can be opened at the same time</source>
 			<translation>W systemie macOS jednocześnie można otworzyć tylko {n} portfeli</translation>
 		</message>
@@ -3311,12 +3304,12 @@ Czy chcesz zamknąć aplikację?</translation>
 		<name>MyTreeView</name>
 		<message>
 			<source>Copy as csv</source>
-			<translation>Kopiuj jako CSV</translation>
+			<translation>Kopiuj jako csv</translation>
 		</message>
 		<name>MyTreeView</name>
 		<message>
 			<source>Export csv</source>
-			<translation>Eksportuj CSV</translation>
+			<translation>Eksportuj csv</translation>
 		</message>
 		<name>MyTreeView</name>
 		<message>
@@ -3569,7 +3562,9 @@ Lokalizacja niedostępna.</translation>
 			<source>Recently broadcasted messages are received
 from these peers via the bitcoin network.
 Current total receive rate: {rate:.2f} txs/s</source>
-			<translation>Ostatnio rozgłoszone wiadomości są odbierane&lt;br&gt;od tych węzłów za pośrednictwem sieci Bitcoin.&lt;br&gt;Aktualna łączna szybkość odbioru: {rate:.2f} transakcji/s</translation>
+			<translation>Ostatnio rozgłoszone wiadomości są odbierane
+od tych węzłów za pośrednictwem sieci Bitcoin.
+Aktualna łączna szybkość odbioru: {rate:.2f} transakcji/s</translation>
 		</message>
 		<name>NetworkMapWidget</name>
 		<message>
@@ -3585,7 +3580,8 @@ Current total receive rate: {rate:.2f} txs/s</source>
 		<message>
 			<source>Short summaries (Compact Block Filters) and bitcoin blocks are
 received from these peers via the bitcoin network.</source>
-			<translation>Krótkie podsumowania (Compact Block Filters) i bloki bitcoin są odbierane od tych peerów przez sieć bitcoin.</translation>
+			<translation>Krótkie podsumowania (Compact Block Filters) i bloki bitcoin są
+odbierane od tych peerów przez sieć bitcoin.</translation>
 		</message>
 		<name>NetworkMapWidget</name>
 		<message>
@@ -3620,7 +3616,7 @@ received from these peers via the bitcoin network.</source>
 		<name>NetworkMapWidget</name>
 		<message>
 			<source>{app_name} downloads block summaries from multiple nodes for privacy. After this initial sync, updates will be fast.</source>
-			<translation>{app_name} downloads block summaries from multiple nodes for privacy. After this initial sync, updates will be fast.</translation>
+			<translation>{app_name} pobiera podsumowania bloków z wielu węzłów, aby chronić twoją prywatność. Po tej początkowej synchronizacji aktualizacje będą szybkie.</translation>
 		</message>
 	</context>
 	<context>
@@ -3632,7 +3628,7 @@ received from these peers via the bitcoin network.</source>
 		<name>NetworkSettingsUI</name>
 		<message>
 			<source>Are you sure '{scheme}' is correct in the esplora url?</source>
-			<translation>Czy na pewno '{scheme}' jest poprawne w adresie URL Esplora?</translation>
+			<translation>Czy na pewno '{scheme}' jest poprawne w adresie url esplora?</translation>
 		</message>
 		<name>NetworkSettingsUI</name>
 		<message>
@@ -3662,7 +3658,7 @@ received from these peers via the bitcoin network.</source>
 		<name>NetworkSettingsUI</name>
 		<message>
 			<source>Click to open the mempool url</source>
-			<translation>Kliknij, aby otworzyć adres URL mempoola</translation>
+			<translation>Kliknij, aby otworzyć adres url mempoola</translation>
 		</message>
 		<name>NetworkSettingsUI</name>
 		<message>
@@ -3783,12 +3779,12 @@ Czy mimo to chcesz kontynuować?</translation>
 		<name>NetworkSettingsUI</name>
 		<message>
 			<source>Please remove the '{scheme}' from the electrum url</source>
-			<translation>Usuń '{scheme}' z adresu URL Electrum</translation>
+			<translation>Usuń '{scheme}' z adresu url electrum</translation>
 		</message>
 		<name>NetworkSettingsUI</name>
 		<message>
 			<source>Please try '{scheme}' at the beginning of the mempool url</source>
-			<translation>Spróbuj '{scheme}' na początku adresu URL mempoola</translation>
+			<translation>Spróbuj '{scheme}' na początku adresu url mempoola</translation>
 		</message>
 		<name>NetworkSettingsUI</name>
 		<message>
@@ -4479,9 +4475,8 @@ Możesz przełączyć się na Testnet, aby przetestować {app_name} bez używani
 			<source>- TxID: {txid}
 {replaced_by_block}
   What Happened: {happened_text}</source>
-			<translation>- TxID:
-{txid}
-  {replaced_by_block}
+			<translation>- TxID: {txid}
+{replaced_by_block}
   Co się stało: {happened_text}</translation>
 		</message>
 		<name>QTWallet</name>
@@ -4705,8 +4700,10 @@ Możesz przełączyć się na Testnet, aby przetestować {app_name} bez używani
 Saved copies to:
 {path}</source>
 			<translation>Usunięte transakcje w portfelu „{wallet}”:
+
 {txs}
-Zapisane kopie w:
+
+Zapisano kopie w:
 {path}</translation>
 		</message>
 		<name>QTWallet</name>
@@ -4742,7 +4739,8 @@ can only be added as unconfirmed in-mempool.
 Do you want to continue anyway?</source>
 			<translation>Transakcje
 {}
-można dodać tylko jako niepotwierdzone do mempool. Czy mimo to kontynuować?</translation>
+można dodać tylko jako niepotwierdzone do mempool.
+Czy mimo to kontynuować?</translation>
 		</message>
 		<name>QTWallet</name>
 		<message>
@@ -4759,8 +4757,9 @@ można dodać tylko jako niepotwierdzone do mempool. Czy mimo to kontynuować?</
 			<source>This will only remove the transaction from this wallet view. It is already broadcast to the Bitcoin network and will likely still confirm.
 
 Do you want to remove it from the wallet anyway?</source>
-			<translation>To usunie transakcję tylko z tego widoku portfela.
-Została już rozgłoszona w sieci Bitcoin i prawdopodobnie i tak zostanie potwierdzona. Czy mimo to usunąć ją z portfela?</translation>
+			<translation>To usunie transakcję tylko z tego widoku portfela. Została już rozgłoszona w sieci Bitcoin i prawdopodobnie i tak zostanie potwierdzona.
+
+Czy mimo to usunąć ją z portfela?</translation>
 		</message>
 		<name>QTWallet</name>
 		<message>
@@ -4815,18 +4814,13 @@ Została już rozgłoszona w sieci Bitcoin i prawdopodobnie i tak zostanie potwi
 	<context>
 		<name>QuickReceive</name>
 		<message>
+			<source>Categories</source>
+			<translation>Kategorie</translation>
+		</message>
+		<name>QuickReceive</name>
+		<message>
 			<source>Manage Categories</source>
 			<translation>Zarządzaj kategoriami</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Open the category manager</source>
-			<translation>Otwórz menedżera kategorii</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Quick Receive</source>
-			<translation>Szybki odbiór</translation>
 		</message>
 	</context>
 	<context>
@@ -4863,21 +4857,17 @@ Wyjścia pozostają takie same; zmienia się tylko opłata.</translation>
 		</message>
 		<name>ReceiveGroup</name>
 		<message>
-			<source>Magnify QR code</source>
-			<translation>Powiększ kod QR</translation>
+			<source>Receive: {address}</source>
+			<translation>Odbierz: {address}</translation>
 		</message>
 	</context>
 	<context>
 		<name>ReceiveTest</name>
 		<message>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
-                        To know if you control the funds, you have to test spending from the wallet.
-                        &lt;br&gt;
-                        So before you send a substantial amount of Bitcoin into the wallet, it is &lt;b&gt;crucial&lt;/b&gt; to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>&lt;br&gt;&lt;b&gt;Dlaczego?&lt;/b&gt; &lt;br&gt; Aby wiedzieć, czy kontrolujesz środki, musisz przetestować wydawanie z portfela.
-&lt;br&gt; Dlatego przed wysłaniem znacznej kwoty Bitcoin do portfela &lt;b&gt;kluczowe&lt;/b&gt; jest wykonanie wydatku z portfela i przetestowanie wszystkich podpisujących.
-                        </translation>
+			<translation>                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4896,8 +4886,8 @@ Wyjścia pozostają takie same; zmienia się tylko opłata.</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
-			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount}) to 1 address of this wallet.&lt;br&gt;</source>
-			<translation>Odbierz &lt;b&gt;małą&lt;/b&gt; kwotę (mniej niż {test_amount}) na 1 adres tego portfela.&lt;br&gt;</translation>
+			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount})&lt;br&gt;</source>
+			<translation>Odbierz &lt;b&gt;niewielką&lt;/b&gt; kwotę (mniejszą niż {test_amount})&lt;br&gt;</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4913,6 +4903,11 @@ Wyjścia pozostają takie same; zmienia się tylko opłata.</translation>
 		<message>
 			<source>Recognized Transaction</source>
 			<translation>Rozpoznana transakcja</translation>
+		</message>
+		<name>ReceiveTest</name>
+		<message>
+			<source>Synchronizing</source>
+			<translation>Synchronizowanie</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -5025,7 +5020,7 @@ Wyjścia pozostają takie same; zmienia się tylko opłata.</translation>
 		<name>Recipients</name>
 		<message>
 			<source>Export csv</source>
-			<translation>Eksportuj CSV</translation>
+			<translation>Eksportuj csv</translation>
 		</message>
 		<name>Recipients</name>
 		<message>
@@ -5145,7 +5140,7 @@ Wyjścia pozostają takie same; zmienia się tylko opłata.</translation>
 		<name>SankeyWidget</name>
 		<message>
 			<source>Export svg</source>
-			<translation>Eksportuj SVG</translation>
+			<translation>Eksportuj svg</translation>
 		</message>
 		<name>SankeyWidget</name>
 		<message>
@@ -5288,11 +5283,6 @@ Jeśli popełnisz tu błąd, stracisz pieniądze!</translation>
 		<message>
 			<source>Donate</source>
 			<translation>Przekaż darowiznę</translation>
-		</message>
-		<name>SidebarHelpLinks</name>
-		<message>
-			<source>Need help?</source>
-			<translation>Potrzebujesz pomocy?</translation>
 		</message>
 	</context>
 	<context>
@@ -5600,6 +5590,45 @@ Jeśli popełnisz tu błąd, stracisz pieniądze!</translation>
 		<message>
 			<source>Recheck Installed Plugins</source>
 			<translation>Sprawdź ponownie zainstalowane wtyczki</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select</source>
+			<translation>Wybierz</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select category</source>
+			<translation>Wybierz kategorię</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXO selected</source>
+			<translation>Wybrano {count} UTXO</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXOs selected</source>
+			<translation>Wybrano {count} UTXO</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} categories</source>
+			<translation>Liczba kategorii: {count}</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Hide Inputs</source>
+			<translation>Ukryj wejścia</translation>
+		</message>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Show Inputs</source>
+			<translation>Pokaż wejścia</translation>
 		</message>
 	</context>
 	<context>
@@ -6452,7 +6481,7 @@ Możesz też rozgłosić przez {url}</translation>
 		<name>UITx_Viewer</name>
 		<message>
 			<source>The txid of the signed psbt doesnt match the original txid</source>
-			<translation>Txid podpisanego PSBT nie zgadza się z oryginalnym txid</translation>
+			<translation>Txid podpisanego psbt nie zgadza się z oryginalnym txid</translation>
 		</message>
 		<name>UITx_Viewer</name>
 		<message>
@@ -7682,7 +7711,8 @@ Nadawanie zakończy się niepowodzeniem. Czy mimo to chcesz nadać?</translation
 		<message>
 			<source>
 Received: {rate:.2f} txs/s</source>
-			<translation>&lt;br&gt;Odebrano: {rate:.2f} transakcji/s</translation>
+			<translation>
+Odebrano: {rate:.2f} transakcji/s</translation>
 		</message>
 		<name>WorldPeerMapWidget</name>
 		<message>
@@ -7724,8 +7754,9 @@ Received: {rate:.2f} txs/s</source>
 			<source>{source}
 {endpoint_label}: {ip}
 Country: {country}{tx_rate}</source>
-			<translation>{source}&lt;br&gt;{endpoint_label}:
-{ip}&lt;br&gt;Kraj: {country}{tx_rate}</translation>
+			<translation>{source}
+{endpoint_label}: {ip}
+Państwo: {country}{tx_rate}</translation>
 		</message>
 	</context>
 	<context>
@@ -8824,13 +8855,6 @@ Country: {country}{tx_rate}</source>
 		</message>
 	</context>
 	<context>
-		<name>import</name>
-		<message>
-			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
-			<translation>Przejdź do zakładki Sync i zaimportuj tam swój klucz synchronizacji. Etykiety zostaną automatycznie przywrócone.</translation>
-		</message>
-	</context>
-	<context>
 		<name>importer</name>
 		<message>
 			<source>Import Signature</source>
@@ -8978,26 +9002,6 @@ Kliknij tutaj, aby dowiedzieć się więcej.</translation>
 	<context>
 		<name>pdf</name>
 		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put each paper in a different secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signers either a) together with the corresponding paper seed backup, or b)   each  in yet another secure  location (if available)   
-                </source>
-			<translation>1. Dołącz 'Kartę odzyskiwania' ({number} słów) do tego papieru lub przepisz 12/24 słowa na ten papier.&lt;br/&gt;                 2. Złóż ten papier wzdłuż poniższej linii &lt;br/&gt;                 3. Umieść każdy papier w innym bezpiecznym miejscu, do którego masz dostęp tylko Ty&lt;br/&gt;                 4. Sprzętowe podpisujące możesz umieścić a) razem z odpowiadającą papierową kopią seeda, lub b)   każde  w jeszcze innym bezpiecznym miejscu (jeśli jest dostępne)   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put this paper in a secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signer either a) together with the paper seed backup, or b)   in another secure  location (if available)   
-                </source>
-			<translation>1. Dołącz 'Kartę odzyskiwania' ({number} słów) do tego papieru lub przepisz 12/24 słowa na ten papier.&lt;br/&gt;                 2. Złóż ten papier wzdłuż poniższej linii &lt;br/&gt;                 3. Umieść ten papier w bezpiecznym miejscu, do którego masz dostęp tylko Ty&lt;br/&gt;                 4. Sprzętowy podpisujący możesz umieścić a) razem z papierową kopią seeda, lub b)   winnym bezpiecznym miejscu (jeśli jest dostępne)   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>1. Choose a wallet on the right of the following pages.</source>
 			<translation>1. Wybierz portfel po prawej stronie kolejnych stron.</translation>
 		</message>
@@ -9030,6 +9034,21 @@ Kliknij tutaj, aby dowiedzieć się więcej.</translation>
 		<message>
 			<source>Address</source>
 			<translation>Adres</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Any {required} of the {total} signers can authorize a payment.</source>
+			<translation>Dowolnych {required} spośród {total} sygnatariuszy może autoryzować płatność.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the completed recovery card here</source>
+			<translation>Przymocuj tutaj wypełnioną kartę odzyskiwania</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the recovery card for the signer shown on the left.</source>
+			<translation>Przymocuj kartę odzyskiwania sygnatariusza przedstawionego po lewej stronie.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9073,6 +9092,11 @@ Kliknij tutaj, aby dowiedzieć się więcej.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Check the printed words and their order against your backup.</source>
+			<translation>Porównaj wydrukowane słowa i ich kolejność z kopią zapasową.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Created with</source>
 			<translation>Utworzono za pomocą</translation>
 		</message>
@@ -9108,8 +9132,18 @@ Kliknij tutaj, aby dowiedzieć się więcej.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Fingerprint</source>
+			<translation>Odcisk palca</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Fingerprint: {fingerprint}</source>
 			<translation>Odcisk palca: {fingerprint}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Fold along the dotted line with the words inside.</source>
+			<translation>Złóż wzdłuż przerywanej linii, tak aby słowa znalazły się wewnątrz.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9133,8 +9167,23 @@ Kliknij tutaj, aby dowiedzieć się więcej.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.</source>
+			<translation>Zaimportuj deskryptor do Bitcoin Safe. Przywróć każdego wymaganego sygnatariusza na portfelu sprzętowym, używając jego frazy hasłowej, jeśli została ustawiona. Sprawdź, czy każdy odcisk palca klucza jest zgodny z wydrukowanym odciskiem odpowiedniego sygnatariusza.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Inheritance overview - {networks}</source>
 			<translation>Przegląd dziedziczenia - {networks}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Instructions for heirs</source>
+			<translation>Instrukcje dla spadkobierców</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Keep this sheet in a secure location.</source>
+			<translation>Przechowuj ten arkusz w bezpiecznym miejscu.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9158,6 +9207,16 @@ Kliknij tutaj, aby dowiedzieć się więcej.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Multi-Sig Wallet Recovery</source>
+			<translation>Odzyskiwanie portfela wielopodpisowego</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never photograph or scan seed words.</source>
+			<translation>Nigdy nie fotografuj ani nie skanuj słów odzyskiwania.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Never share seed words or passphrases, or enter them into a website.</source>
 			<translation>Nigdy nie udostępniaj słów seeda ani haseł dodatkowych i nie wprowadzaj ich na żadnej stronie internetowej.</translation>
 		</message>
@@ -9165,6 +9224,11 @@ Kliknij tutaj, aby dowiedzieć się więcej.</translation>
 		<message>
 			<source>Never take a picture of your seed words.</source>
 			<translation>Nigdy nie fotografuj słów swojego seeda.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never type seed words into a computer or store them online.</source>
+			<translation>Nigdy nie wpisuj słów odzyskiwania na komputerze ani nie przechowuj ich online.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9183,6 +9247,11 @@ Kliknij tutaj, aby dowiedzieć się więcej.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Notes for heirs</source>
+			<translation>Notatki dla spadkobierców</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>On rescanning this wallet, scan to at least address index {max_tip} to discover all funded addresses.</source>
 			<translation>Podczas ponownego skanowania tego portfela zeskanuj co najmniej do indeksu adresu {max_tip}, aby odkryć wszystkie zasilone adresy.</translation>
 		</message>
@@ -9195,6 +9264,11 @@ Kliknij tutaj, aby dowiedzieć się więcej.</translation>
 		<message>
 			<source>Please fold here!</source>
 			<translation>Złóż tutaj!</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Repeat for each signer. Store each sheet in a separate secure location.</source>
+			<translation>Powtórz dla każdego sygnatariusza. Przechowuj każdy arkusz w osobnym, bezpiecznym miejscu.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9218,11 +9292,6 @@ Kliknij tutaj, aby dowiedzieć się więcej.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>Secret seed words for a hardware signer: Never type into a computer. Never make a picture.</source>
-			<translation>Tajne słowa seed dla sprzętowego podpisującego: Nigdy nie wpisuj na komputerze. Nigdy nie rób zdjęcia.</translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>Seed backup location:</source>
 			<translation>Lokalizacja kopii zapasowej seeda:</translation>
 		</message>
@@ -9238,6 +9307,16 @@ Kliknij tutaj, aby dowiedzieć się więcej.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Setup instructions</source>
+			<translation>Instrukcje konfiguracji</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Sheet {i} of {n}</source>
+			<translation>Arkusz {i} z {n}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Signer notes continued</source>
 			<translation>Dalsza część notatek o osobie podpisującej</translation>
 		</message>
@@ -9248,6 +9327,26 @@ Kliknij tutaj, aby dowiedzieć się więcej.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Signing policy</source>
+			<translation>Polityka podpisywania</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Single-Sig Wallet Recovery</source>
+			<translation>Odzyskiwanie portfela z pojedynczym podpisem</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>THIS SIGNER</source>
+			<translation>TEN SYGNATARIUSZ</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>The descriptor lets you view balances and transactions without spending. Keep it private.</source>
+			<translation>Deskryptor umożliwia przeglądanie sald i transakcji bez możliwości wydawania środków. Zachowaj jego poufność.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need the secret {number} words (Seed).</source>
 			<translation>Deskryptor portfela (Kod QR) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; pozwala utworzyć portfel tylko do podglądu, aby zobaczyć swój stan konta. Aby wydawać, potrzebujesz {number} tajnych słów (Seed).</translation>
 		</message>
@@ -9255,6 +9354,26 @@ Kliknij tutaj, aby dowiedzieć się więcej.</translation>
 		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need {threshold} Seeds and the wallet descriptor.</source>
 			<translation>Deskryptor portfela (kod QR) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; pozwala utworzyć portfel tylko-do-podglądu, aby zobaczyć swoje saldo. Aby wydać środki, potrzebujesz {threshold} seedów i deskryptora portfela.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This sheet</source>
+			<translation>Ten arkusz</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This single-signature wallet needs one signer to spend.</source>
+			<translation>Ten portfel z pojedynczym podpisem wymaga jednego sygnatariusza do wydawania środków.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need 1 set of seed words and the wallet descriptor.</source>
+			<translation>Aby odzyskać środki, potrzebujesz 1 zestawu słów odzyskiwania oraz deskryptora portfela.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need {required} sets of seed words from different signers and the wallet descriptor.</source>
+			<translation>Aby odzyskać środki, potrzebujesz {required} zestawów słów odzyskiwania różnych sygnatariuszy oraz deskryptora portfela.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9278,8 +9397,18 @@ Kliknij tutaj, aby dowiedzieć się więcej.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Use the recovery words (usually 12 or 24) for {name}.</source>
+			<translation>Użyj słów odzyskiwania (zazwyczaj 12 lub 24) dla {name}.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Used by {count} wallets</source>
 			<translation>Używany przez {count} portfeli</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Wallet descriptor</source>
+			<translation>Deskryptor portfela</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9313,18 +9442,8 @@ Kliknij tutaj, aby dowiedzieć się więcej.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>{i}. Seed backup of a {threshold} of {m} Multi-Sig Wallet: "{id}"</source>
-			<translation>{i}. Kopia zapasowa seeda portfela wielopodpisowego {threshold} z {m}: "{id}"</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instructions for the heirs:</source>
-			<translation>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instrukcje dla spadkobierców:</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label}: Fingerprint: {keystore_fingerprint}, Key origin: {keystore_key_origin}, {keystore_xpub}</source>
-			<translation>{keystore_label}: Odcisk palca: {keystore_fingerprint}, Pochodzenie klucza: {keystore_key_origin}, {keystore_xpub}</translation>
+			<source>{m} of {n}</source>
+			<translation>{m} z {n}</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9542,7 +9661,7 @@ Kliknij tutaj, aby dowiedzieć się więcej.</translation>
 		<name>signatures</name>
 		<message>
 			<source>The signing address could not be derived.</source>
-			<translation>Nie udało się wyprowadzić adresu do podpisywania. |</translation>
+			<translation>Nie udało się wyprowadzić adresu do podpisywania.</translation>
 		</message>
 		<name>signatures</name>
 		<message>
@@ -9899,7 +10018,8 @@ Działa tylko dla transakcji sygnalizujących RBF i nie gwarantuje powodzenia.</
 			<source>Child-Pays-For-Parent spends a change output of the pending transaction
 with a higher fee to pull both into a block.
 Works only if you have an available change output and raise the combined fee rate.</source>
-			<translation>Child-Pays-For-Parent wydaje wyjście reszty z oczekującej transakcji z wyższą opłatą, aby wciągnąć obie do bloku.
+			<translation>Child-Pays-For-Parent wydaje wyjście reszty z oczekującej transakcji
+z wyższą opłatą, aby wciągnąć obie do bloku.
 Działa tylko, jeśli masz dostępne wyjście reszty i podniesiesz łączną stawkę opłaty.</translation>
 		</message>
 		<name>util</name>
@@ -10162,19 +10282,22 @@ Wymaga, aby oryginalna transakcja sygnalizowała RBF oraz aby portfel posiadał 
 		<message>
 			<source>Child-Pays-For-Parent: This transaction speeds up the confirmation of the {parent_str}, 
 since it increases the total fee rate to {combined_rate}.</source>
-			<translation>Child-Pays-For-Parent: Ta transakcja przyspiesza potwierdzenie {parent_str}, ponieważ zwiększa łączną stawkę opłaty do {combined_rate}.</translation>
+			<translation>Child-Pays-For-Parent: Ta transakcja przyspiesza potwierdzenie {parent_str}, 
+ponieważ zwiększa łączną stawkę opłaty do {combined_rate}.</translation>
 		</message>
 		<name>utils</name>
 		<message>
 			<source>Child-Pays-For-Parent: This transactions fee is too low to speeds up the confirmation of the {parent_str}, 
 since it descreases the total fee rate to {combined_rate}. Pick at least {parent_rate}.</source>
-			<translation>Child-Pays-For-Parent: Opłata tej transakcji jest zbyt niska, aby przyspieszyć potwierdzenie {parent_str}, ponieważ obniża łączną stawkę opłaty do {combined_rate}. Wybierz co najmniej {parent_rate}.</translation>
+			<translation>Child-Pays-For-Parent: Opłata tej transakcji jest zbyt niska, aby przyspieszyć potwierdzenie {parent_str}, 
+ponieważ obniża łączną stawkę opłaty do {combined_rate}. Wybierz co najmniej {parent_rate}.</translation>
 		</message>
 		<name>utils</name>
 		<message>
 			<source>Replace-By-Fee: This transaction replaces transaction {txid} with fee rate {rate_org}. 
 Pick a fee above the minimum fee rate {rate_min}.</source>
-			<translation>Replace-By-Fee: Ta transakcja zastępuje transakcję {txid} ze stawką opłaty {rate_org}. Wybierz opłatę powyżej minimalnej stawki {rate_min}.</translation>
+			<translation>Replace-By-Fee: Ta transakcja zastępuje transakcję {txid} ze stawką opłaty {rate_org}. 
+Wybierz opłatę powyżej minimalnej stawki {rate_min}.</translation>
 		</message>
 		<name>utils</name>
 		<message>
@@ -10218,7 +10341,7 @@ Pick a fee above the minimum fee rate {rate_min}.</source>
 		<name>utxo_list</name>
 		<message>
 			<source>Copy as csv</source>
-			<translation>Kopiuj jako CSV</translation>
+			<translation>Kopiuj jako csv</translation>
 		</message>
 		<name>utxo_list</name>
 		<message>
