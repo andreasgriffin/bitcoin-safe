@@ -102,6 +102,41 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
+def generate_qr_fragments(
+    serialized: str,
+    data_type: DataType,
+    network: bdk.Network,
+    qr_export_type: QrExportType,
+    wallet_id: str,
+) -> list[str]:
+    """Generate fragments from a snapshot without accessing GUI objects."""
+    if data_type in (DataType.Descriptor, DataType.PSBT, DataType.Tx, DataType.SignMessageRequest):
+        data = Data.from_str(serialized, network=network, data_type=data_type)
+    else:
+        data = Data(serialized, data_type=data_type, network=network)
+
+    if qr_export_type.name == DescriptorQrExportTypes.specterdiy.name:
+        assert data_type == DataType.Descriptor, "Wrong datatype"
+        return [DescriptorExportTools._get_specter_diy_str(wallet_id=wallet_id, descriptor_str=serialized)]
+    elif qr_export_type.name == DescriptorQrExportTypes.default.name:
+        assert data_type == DataType.Descriptor, "Wrong datatype"
+        passport_str = DescriptorExportTools._get_passport_str(wallet_id=wallet_id, descriptor_str=serialized)
+        return UnifiedEncoder.string_to_ur_byte_fragments(string_data=passport_str)
+    elif qr_export_type.name == DescriptorQrExportTypes.coldcard_legacy.name:
+        assert data_type == DataType.Descriptor, "Wrong datatype"
+        coldcard_str = DescriptorExportTools._get_coldcard_str_legacy(
+            wallet_id=wallet_id, descriptor_str=serialized, network=network
+        )
+        return UnifiedEncoder.raw_generate_fragments_for_bbqr(raw=coldcard_str.encode(), file_type="U")
+    elif qr_export_type.name == SignMessageRequestQrExportTypes.text.name:
+        assert data_type == DataType.SignMessageRequest, "Wrong datatype"
+        return [ConverterSignMessageRequest(data.data).to_text_str()]
+    elif qr_export_type.name == SignMessageRequestQrExportTypes.bbqr.name:
+        assert data_type == DataType.SignMessageRequest, "Wrong datatype"
+        return UnifiedEncoder.generate_fragments_for_qr(data=data, qr_export_type=QrExportTypes.bbqr)
+    return UnifiedEncoder.generate_fragments_for_qr(data=data, qr_export_type=qr_export_type)
+
+
 class DataGroupBox(QGroupBox):
     def __init__(self, title: str | None = None, parent: QWidget | None = None, data=None) -> None:
         """Initialize instance."""
@@ -937,40 +972,9 @@ class ExportDataSimple(HorizontalImportExportGroups):
         qr_export_type = self.combo_qr_type.getCurrentExportType()
         if not qr_export_type:
             return []
-
-        # only handle the DescriptorExportTypes, everything else is handles in  generate_fragments_for_qr
-
-        ## descriptors
-        if qr_export_type.name == DescriptorQrExportTypes.specterdiy.name:
-            assert data.data_type in [DataType.Descriptor], "Wrong datatype"
-            return [
-                DescriptorExportTools._get_specter_diy_str(
-                    wallet_id=self.wallet_id, descriptor_str=data.data_as_string()
-                )
-            ]
-        elif qr_export_type.name == DescriptorQrExportTypes.default.name:
-            assert data.data_type in [DataType.Descriptor], "Wrong datatype"
-            passport_str = DescriptorExportTools._get_passport_str(
-                wallet_id=self.wallet_id,
-                descriptor_str=data.data_as_string(),
-            )
-            return UnifiedEncoder.string_to_ur_byte_fragments(string_data=passport_str)
-        elif qr_export_type.name == DescriptorQrExportTypes.coldcard_legacy.name:
-            assert data.data_type in [DataType.Descriptor], "Wrong datatype"
-            coldcard_str = DescriptorExportTools._get_coldcard_str_legacy(
-                wallet_id=self.wallet_id, descriptor_str=data.data_as_string(), network=self.network
-            )
-            return UnifiedEncoder.raw_generate_fragments_for_bbqr(raw=coldcard_str.encode(), file_type="U")
-        ## SignMessageRequest
-        elif qr_export_type.name in [SignMessageRequestQrExportTypes.text.name]:
-            assert data.data_type in [DataType.SignMessageRequest], "Wrong datatype"
-            return [ConverterSignMessageRequest(data.data).to_text_str()]
-        elif qr_export_type.name in [SignMessageRequestQrExportTypes.bbqr.name]:
-            # this is necessary, because SignMessageRequestQrExportTypes.bbqr != QrExportTypes.bbqr
-            assert data.data_type in [DataType.SignMessageRequest], "Wrong datatype"
-            return UnifiedEncoder.generate_fragments_for_qr(data=data, qr_export_type=QrExportTypes.bbqr)
-        else:
-            return UnifiedEncoder.generate_fragments_for_qr(data=data, qr_export_type=qr_export_type)
+        return generate_qr_fragments(
+            data.data_as_string(), data.data_type, self.network, qr_export_type, self.wallet_id
+        )
 
     def lazy_load_qr(self, data: Data) -> None:
         """Lazy load qr."""
@@ -979,16 +983,23 @@ class ExportDataSimple(HorizontalImportExportGroups):
 
         self._qr_generation += 1
         generation = self._qr_generation
-        # Capture the selected format and transaction before handing work to the
-        # worker: the widget and PSBT may change while a signer is adding signatures.
+        # Capture the format and serialized data before scheduling the worker.
         try:
-            fragments = self.generate_qr_fragments(data=data)
+            qr_export_type = self.combo_qr_type.getCurrentExportType()
+            if not qr_export_type:
+                return
+            qr_export_type = QrExportType(qr_export_type.name, qr_export_type.display_name)
+            serialized = data.data_as_string()
+            data_type = data.data_type
+            network = self.network
+            wallet_id = self.wallet_id
         except Exception as exc:
             Message(str(exc), type=MessageType.Error, parent=self)
             return
 
         async def do() -> list[str | None]:
             """Do."""
+            fragments = generate_qr_fragments(serialized, data_type, network, qr_export_type, wallet_id)
             images = [QRGenerator.create_qr_svg(fragment) for fragment in fragments]
             return images
 

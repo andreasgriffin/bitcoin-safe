@@ -28,7 +28,7 @@
 #
 
 from dataclasses import dataclass, field
-from threading import get_ident
+from threading import Event, get_ident
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -36,13 +36,14 @@ import bdkpython as bdk
 import pytest
 from bip32_descriptors.bip32.key_origin import BIP32KeyOrigin
 from bitcoin_qr_tools.qr_generator import QRGenerator
-from bitcoin_qr_tools.unified_encoder import QrExportTypes
-from bitcoin_safe_lib.bitcoin_data.data import Data
+from bitcoin_qr_tools.unified_encoder import QrExportType, QrExportTypes, UnifiedEncoder
+from bitcoin_safe_lib.bitcoin_data.data import Data, DataType
 from btclib.tx import TxOut as BtclibTxOut
 from btclib_wallet.psbt import PsbtIn
 from PyQt6.QtWidgets import QPushButton
 from pytestqt.qtbot import QtBot
 
+from bitcoin_safe.gui.qt import export_data
 from bitcoin_safe.gui.qt.export_data import ExportDataSimple
 from bitcoin_safe.gui.qt.signer_ui import SignedUI
 from bitcoin_safe.gui.qt.tx_signing_steps import (
@@ -1116,22 +1117,35 @@ def test_export_data_simple_without_qr_companion_keeps_single_qr_group(qtbot: Qt
     assert widget.qr_companion_widget is None
 
 
-def test_qr_export_snapshots_data_on_gui_thread(qtbot: QtBot, loop_in_thread, monkeypatch) -> None:
+def test_qr_export_generates_fragments_on_worker_thread(qtbot: QtBot, loop_in_thread, monkeypatch) -> None:
     gui_thread = get_ident()
     fragment_threads: list[int] = []
     image_threads: list[int] = []
-    generate_fragments = ExportDataSimple.generate_qr_fragments
+    generate_fragments = export_data.generate_qr_fragments
     create_image = QRGenerator.create_qr_svg
+    snapshots: list[str] = []
+    started = Event()
+    release = Event()
 
-    def record_fragments(widget: ExportDataSimple, data: Data) -> list[str]:
+    def record_fragments(
+        serialized: str,
+        data_type: DataType,
+        network: bdk.Network,
+        qr_export_type: QrExportType,
+        wallet_id: str,
+    ) -> list[str]:
         fragment_threads.append(get_ident())
-        return generate_fragments(widget, data)
+        snapshots.append(serialized)
+        if len(snapshots) == 1:
+            started.set()
+            release.wait(timeout=10)
+        return generate_fragments(serialized, data_type, network, qr_export_type, wallet_id)
 
     def record_image(fragment: str) -> str | None:
         image_threads.append(get_ident())
         return create_image(fragment)
 
-    monkeypatch.setattr(ExportDataSimple, "generate_qr_fragments", record_fragments)
+    monkeypatch.setattr(export_data, "generate_qr_fragments", record_fragments)
     monkeypatch.setattr(QRGenerator, "create_qr_svg", record_image)
     widget = ExportDataSimple(
         data=Data.from_psbt(tr_psbt_singlesig, network=bdk.Network.REGTEST),
@@ -1140,10 +1154,26 @@ def test_qr_export_snapshots_data_on_gui_thread(qtbot: QtBot, loop_in_thread, mo
         loop_in_thread=loop_in_thread,
     )
     qtbot.addWidget(widget)
+    try:
+        qtbot.waitUntil(started.is_set, timeout=5_000)
+        # Updating the export must remain responsive while the previous QR is encoding.
+        widget.set_data(Data.from_psbt(mixed_input_no_signatures, network=bdk.Network.REGTEST))
+    finally:
+        release.set()
     qtbot.waitUntil(lambda: bool(widget.qr_label.svg_renderers), timeout=10_000)
 
-    assert fragment_threads and all(thread == gui_thread for thread in fragment_threads)
+    assert snapshots == [tr_psbt_singlesig.serialize(), mixed_input_no_signatures.serialize()]
+    assert fragment_threads and all(thread != gui_thread for thread in fragment_threads)
     assert image_threads and all(thread != gui_thread for thread in image_threads)
+
+
+@pytest.mark.parametrize("qr_type", QrExportTypes.as_list(), ids=lambda qr_type: qr_type.name)
+def test_qr_export_psbt_snapshot_preserves_formats(qr_type: QrExportType) -> None:
+    data = Data.from_psbt(tr_psbt_singlesig, network=bdk.Network.REGTEST)
+    fragments = export_data.generate_qr_fragments(
+        data.data_as_string(), data.data_type, data.network, qr_type, "wallet"
+    )
+    assert fragments == UnifiedEncoder.generate_fragments_for_qr(data, qr_type)
 
 
 def test_detail_widget_is_vertically_centered(qtbot: QtBot, loop_in_thread) -> None:
