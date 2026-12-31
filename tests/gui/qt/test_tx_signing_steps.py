@@ -1154,6 +1154,10 @@ def test_qr_export_generates_fragments_on_worker_thread(qtbot: QtBot, loop_in_th
         loop_in_thread=loop_in_thread,
     )
     qtbot.addWidget(widget)
+    # Hidden export popups must defer QR generation until shown.
+    qtbot.wait(50)
+    assert not snapshots
+    widget.show()
     try:
         qtbot.waitUntil(started.is_set, timeout=5_000)
         # Updating the export must remain responsive while the previous QR is encoding.

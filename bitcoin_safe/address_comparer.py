@@ -151,11 +151,22 @@ class AddressComparer:
     ) -> dict[str, float]:
         """Builds a dictionary mapping each trigram to its total weight for a given
         address."""
-        trigrams, weights = cls.extract_trigrams_numpy(
-            address, n_begin, m_end, weight_begin, weight_end, default_weight
-        )
+        s: str = cls.strip_prefix(address)
+        n_trigrams: int = len(s) - 2
+        if n_trigrams <= 0:
+            return {}
+        begin_end: int = min(n_begin, n_trigrams) if n_begin > 0 else 0
+        end_start: int = n_trigrams - min(m_end, n_trigrams) if m_end > 0 else n_trigrams
         trigram_dict: dict[str, float] = {}
-        for tg, wt in zip(trigrams, weights, strict=False):
+        for i in range(n_trigrams):
+            # End weights take precedence over begin weights when short strings overlap.
+            if i >= end_start:
+                wt = weight_end
+            elif i < begin_end:
+                wt = weight_begin
+            else:
+                wt = default_weight
+            tg = s[i : i + 3]
             trigram_dict[tg] = trigram_dict.get(tg, 0.0) + wt
         return trigram_dict
 
@@ -200,51 +211,32 @@ class AddressComparer:
         Returns:
             A dictionary mapping each address to a list of tuples (neighbor_address, candidate_score).
         """
-        # Precompute the trigram dictionaries for all addresses.
-        # For each address, build a dictionary mapping trigrams (e.g., "ABC") to a cumulative weight.
-        # Example: For address "ABCDEF", after stripping, the trigrams might be:
-        #           "ABC": weight 5.0, "BCD": weight 1.0, "CDE": weight 1.0, "DEF": weight 5.0.
         precomputed: dict[str, dict[str, float]] = cls.precompute_trigram_dicts(
             addresses, n_begin, m_end, weight_begin, weight_end, default_weight
         )
 
-        # Build an inverted index that maps each trigram to the set of addresses containing that trigram.
-        # This allows us to quickly find candidates that share a given trigram.
-        # For example, if "ABC" appears in addresses "addr1" and "addr2", then
-        # inverted_index["ABC"] = { "addr1", "addr2" }.
-        inverted_index: dict[str, set[str]] = {}
+        # Map each trigram directly to (address, weight) pairs so neighbor scoring
+        # avoids repeated nested dictionary lookups.
+        inverted_index: dict[str, list[tuple[str, float]]] = {}
         for addr, tg_dict in precomputed.items():
-            for trigram in tg_dict.keys():
-                inverted_index.setdefault(trigram, set()).add(addr)
+            for trigram, weight in tg_dict.items():
+                inverted_index.setdefault(trigram, []).append((addr, weight))
 
-        # Initialize a dictionary to hold neighbor candidate scores for each address.
-        # Here, "neighbors" will map an address to a list of (candidate_address, candidate_score) tuples.
-        neighbors: dict[str, list[tuple[str, float]]] = {}
+        neighbors: dict[str, list[tuple[str, float]]] = {addr: [] for addr in addresses}
         for addr in addresses:
             candidate_scores: dict[str, float] = {}
-            # Get the trigram dictionary for the current address.
-            # Example: For "addr1", tg_dict might be {"ABC": 5.0, "BCD": 1.0, "CDE": 1.0, "DEF": 5.0}.
             tg_dict = precomputed[addr]
-            # Process each trigram of the current address.
             for trigram, weight_a in tg_dict.items():
-                # Look up all addresses that also contain this trigram.
-                for candidate in inverted_index.get(trigram, set()):
-                    if candidate == addr:
-                        continue  # Skip comparing the address with itself.
-                    # Get the candidate's weight for the same trigram.
-                    # Example: For candidate "addr2", if the weight for "ABC" is 5.0 too, then:
-                    # min(weight_a, weight_candidate) = min(5.0, 5.0) = 5.0.
-                    weight_candidate = precomputed[candidate].get(trigram, 0.0)
-                    # Increment the candidate's score by the minimum weight (reflecting the shared feature strength).
-                    candidate_scores[candidate] = candidate_scores.get(candidate, 0.0) + min(
-                        weight_a, weight_candidate
-                    )
-            # After processing all trigrams for the current address,
-            # filter candidates that have a cumulative score above candidate_threshold.
-            # Example: Only if candidate_scores for a candidate is >= candidate_threshold, it is kept.
-            neighbors[addr] = [
-                (cand, score) for cand, score in candidate_scores.items() if score >= candidate_threshold
-            ]
+                for candidate, weight_candidate in inverted_index[trigram]:
+                    if candidate <= addr:
+                        continue
+                    shared_weight = weight_a if weight_a < weight_candidate else weight_candidate
+                    candidate_scores[candidate] = candidate_scores.get(candidate, 0.0) + shared_weight
+            addr_neighbors = neighbors[addr]
+            for cand, score in candidate_scores.items():
+                if score >= candidate_threshold:
+                    addr_neighbors.append((cand, score))
+                    neighbors[cand].append((addr, score))
         logger.debug(f"Finished find_neighbors of {len(addresses)} addresses")
         return neighbors
 
@@ -336,6 +328,35 @@ class AddressComparer:
         return FuzzyMatch(score=score, matches=[(prefixA, prefixB)], identical=(a == b))
 
     @classmethod
+    def _address_parts(cls, address: str) -> tuple[str, bool, int]:
+        """Return (stripped_address, is_base58, prefix_score) for a single address."""
+        _, addr_type = cls.detect_network_and_type(address)
+        is_base58 = addr_type in ("p2pkh", "p2sh")
+        if is_base58:
+            stripped = address[1:] if len(address) > 1 else ""
+            return stripped, True, 1
+        if addr_type in ("v0_p2wpkh", "v1_p2tr"):
+            hrp, _, remainder = address.partition("1")
+            return (remainder if remainder else address), False, len(hrp)
+        hrp = address.split("1", 1)[0]
+        return address, False, len(hrp)
+
+    @classmethod
+    def _compare_parts(
+        cls,
+        a_parts: tuple[str, bool, int],
+        b_stripped: str,
+    ) -> FuzzyMatch:
+        """Compare two distinct addresses using precomputed address metadata."""
+        a_stripped, is_base58, prefix_score = a_parts
+        left = cls.fuzzy_prefix_match(a_stripped, b_stripped, rtl=False)
+        right = cls.fuzzy_prefix_match(a_stripped, b_stripped, rtl=True)
+        total_score: int = left.score + right.score - prefix_score
+        base: int = 58 if is_base58 else 32
+        normalized_score: float = base**total_score
+        return FuzzyMatch(identical=False, score=int(normalized_score), matches=left.matches + right.matches)
+
+    @classmethod
     def compare_address_info(cls, a: str, b: str) -> FuzzyMatch:
         """Compares two addresses using fuzzy matching. It applies fuzzy_prefix_match in
         both left-to-right and right-to-left directions, subtracts a prefix score (1 for
@@ -349,27 +370,7 @@ class AddressComparer:
         if a == b:
             return FuzzyMatch(identical=True, score=-1, matches=[(a, b)])
 
-        # Determine address type based on the first address.
-        net_a, type_a = cls.detect_network_and_type(a)
-        is_base58: bool = type_a in ["p2pkh", "p2sh"]
-
-        a_stripped: str = cls.strip_prefix(a)
-        b_stripped: str = cls.strip_prefix(b)
-        left = cls.fuzzy_prefix_match(a_stripped, b_stripped, rtl=False)
-        right = cls.fuzzy_prefix_match(a_stripped, b_stripped, rtl=True)
-
-        # For base58 addresses, we expect at least 1 matching character; for Bech32, use the HRP length.
-        if is_base58:
-            prefix_score: int = 1
-        else:
-            # For example, for a mainnet Bech32 address, the HRP "bc" has length 2.
-            hrp: str = a.split("1", 1)[0]
-            prefix_score = len(hrp)
-
-        total_score: int = left.score + right.score - prefix_score
-        base: int = 58 if is_base58 else 32
-        normalized_score: float = base**total_score
-        return FuzzyMatch(identical=a == b, score=int(normalized_score), matches=left.matches + right.matches)
+        return cls._compare_parts(cls._address_parts(a), cls._address_parts(b)[0])
 
     @classmethod
     def compare_all(
@@ -393,6 +394,7 @@ class AddressComparer:
         neighbor_dict: dict[str, list[tuple[str, float]]] = cls.find_neighbors(
             addresses, n_begin, m_end, weight_begin, weight_end, default_weight, candidate_threshold
         )
+        parts_by_addr = {addr: cls._address_parts(addr) for addr in addresses}
         # Use an ordered tuple as key, so that the comparison order is consistent.
         results: dict[tuple[str, str], FuzzyMatch] = {}
         for addr, cand_list in neighbor_dict.items():
@@ -400,12 +402,10 @@ class AddressComparer:
                 # If the addresses are the same, skip.
                 if addr == candidate:
                     continue
-                # Create an ordered tuple based on lexicographical order.
-                ordered_pair: tuple[str, str] = tuple(sorted([addr, candidate]))  # type: ignore
+                ordered_pair: tuple[str, str] = (addr, candidate) if addr < candidate else (candidate, addr)
                 if ordered_pair not in results:
-                    # Always compare in the same order using compare_address_info.
-                    sim = cls.compare_address_info(ordered_pair[0], ordered_pair[1])
-                    results[ordered_pair] = sim
+                    first, second = ordered_pair
+                    results[ordered_pair] = cls._compare_parts(parts_by_addr[first], parts_by_addr[second][0])
         return results
 
     @classmethod

@@ -109,7 +109,6 @@ from ....pythonbdk_types import (
     TransactionDetails,
     TxOut,
     get_prev_outpoints,
-    robust_address_str_from_txout,
 )
 from ....signals import (
     UpdateFilter,
@@ -247,6 +246,7 @@ class UITx_Viewer(UITx_Base):
         self.post_broadcast_action = PostBroadcastEnum.open_hist_list
         self._post_broadcast_consumed_txid: str | None = None
         self._broadcast_requests: dict[str, bdk.Transaction] = {}
+        self._cached_output_sum: tuple[Data, int] | None = None
         self.presentation = ViewerPresentation.standalone_tab
         ##################
         self.searchable_list = widget_utxo_with_toolbar.utxo_list
@@ -520,7 +520,11 @@ class UITx_Viewer(UITx_Base):
             fee_amount = fee_info.fee_amount
 
         if fee_amount is not None:
-            outputs = sum(txout.value.to_sat() for txout in self.extract_tx().output())
+            if self._cached_output_sum is not None and self._cached_output_sum[0] is self.data:
+                outputs = self._cached_output_sum[1]
+            else:
+                outputs = sum(txout.value.to_sat() for txout in self.extract_tx().output())
+                self._cached_output_sum = (self.data, outputs)
             return outputs + fee_amount
 
         return None
@@ -1524,16 +1528,14 @@ class UITx_Viewer(UITx_Base):
         if fee_info is not None:
             self.handle_cpfp(tx=tx, this_fee_info=fee_info, chain_position=chain_position)
 
-        outputs = [TxOut.from_bdk(txout) for txout in tx.output()]
+        recipients = [Recipient.from_txout(TxOut.from_bdk(txout), self.network) for txout in tx.output()]
+        self._cached_output_sum = (self.data, sum(recipient.amount for recipient in recipients))
         advance_tip_for_addresses(
-            addresses=[
-                robust_address_str_from_txout(o, network=self.network, on_error_return_hex=False)
-                for o in outputs
-            ],
+            addresses=[recipient.address for recipient in recipients],
             wallet_functions=self.wallet_functions,
         )
 
-        self.recipients.recipients = [Recipient.from_txout(output, self.network) for output in outputs]
+        self.recipients.recipients = recipients
         self.set_visibility(chain_position=chain_position)
         self.set_psbt_already_broadcasted_bar()
         self.set_tab_properties(chain_position=chain_position)
@@ -1745,16 +1747,14 @@ class UITx_Viewer(UITx_Base):
         )
         self._set_nlocktime_from_tx(tx)
 
-        outputs = [TxOut.from_bdk(txout) for txout in tx.output()]
+        recipients = [Recipient.from_txout(TxOut.from_bdk(txout), self.network) for txout in tx.output()]
+        self._cached_output_sum = (self.data, sum(recipient.amount for recipient in recipients))
         advance_tip_for_addresses(
-            addresses=[
-                robust_address_str_from_txout(o, network=self.network, on_error_return_hex=False)
-                for o in outputs
-            ],
+            addresses=[recipient.address for recipient in recipients],
             wallet_functions=self.wallet_functions,
         )
 
-        self.recipients.recipients = [Recipient.from_txout(output, self.network) for output in outputs]
+        self.recipients.recipients = recipients
 
         self.tx_singning_steps = self.update_tx_progress()
         self.set_visibility(None)
