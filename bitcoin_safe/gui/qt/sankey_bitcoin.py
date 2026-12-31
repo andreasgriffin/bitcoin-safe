@@ -30,7 +30,7 @@
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import cast
 
 import bdkpython as bdk
@@ -68,6 +68,7 @@ class SankeyData:
     colors: dict[FlowIndex, QColor]
     labels: dict[FlowIndex, str]
     tooltips: dict[FlowIndex, str]
+    clickable_labels: set[FlowIndex] = field(default_factory=set)
 
 
 @dataclass
@@ -88,8 +89,10 @@ class SankeyBuilder:
         txo_data: dict[str, tuple[int, bool]],
     ) -> SankeyData:
         tx = bdk.Transaction(serialized_tx)
+        clickable_labels: set[FlowIndex] = set()
 
         def get_label(
+            flow_index: FlowIndex,
             value: int | None,
             label: str | None,
             connect_right: bool = False,
@@ -97,6 +100,8 @@ class SankeyBuilder:
         ) -> str:
             display_label = ""
 
+            if connect_left or connect_right:
+                clickable_labels.add(flow_index)
             if connect_left:
                 display_label += f"{self.left_arrow} "
 
@@ -133,6 +138,7 @@ class SankeyBuilder:
 
             outpoint = txo_data.get(str(OutPoint(txid=tx.compute_txid(), vout=vout)))
             labels[flow_index] = get_label(
+                flow_index=flow_index,
                 value=txout.value.to_sat(),
                 label=label,
                 connect_right=bool(outpoint and outpoint[1]),
@@ -167,6 +173,7 @@ class SankeyBuilder:
                 label = self.get_address_label(address)
                 color = self.get_address_color(address)
                 labels[flow_index] = get_label(
+                    flow_index=flow_index,
                     value=value,
                     label=label,
                     connect_left=bool(
@@ -179,7 +186,7 @@ class SankeyBuilder:
             elif outpoint_str in txo_data:
                 value = txo_data[outpoint_str][0]
                 in_flows.append(value)
-                labels[flow_index] = get_label(value=value, label=None)
+                labels[flow_index] = get_label(flow_index=flow_index, value=value, label=None)
                 tooltips[flow_index] = ""
             else:
                 # ensure all inputs are known
@@ -198,7 +205,9 @@ class SankeyBuilder:
                     if in_flow is None:
                         in_flows[vout] = missing_inflows
                         flow_index = FlowIndex(flow_type=FlowType.InFlow, i=vout)
-                        labels[flow_index] = get_label(value=missing_inflows, label=None)
+                        labels[flow_index] = get_label(
+                            flow_index=flow_index, value=missing_inflows, label=None
+                        )
                         tooltips[flow_index] = ""
                         break
 
@@ -254,6 +263,7 @@ class SankeyBuilder:
             colors=colors,
             labels=labels,
             tooltips=tooltips,
+            clickable_labels=clickable_labels,
         )
 
     def get_address_label(self, address: str) -> str | None:
@@ -382,6 +392,7 @@ class SankeyBitcoin(SankeyWidget):
             colors=data.colors,
             labels=data.labels,
             tooltips=data.tooltips,
+            clickable_labels=data.clickable_labels,
         )
         return True
 
