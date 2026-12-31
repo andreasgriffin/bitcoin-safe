@@ -101,6 +101,7 @@ class SankeyWidget(QWidget):
 
         self.colors: dict[FlowIndex, QColor] = {}
         self.labels: dict[FlowIndex, str] | None = None
+        self.clickable_labels: set[FlowIndex] = set()
         self.text_outline = True
         self.text_rects: list[tuple[QRectF, FlowIndex]] = []
         self._label_lines: list[tuple[QPointF, QStaticText]] = []
@@ -190,10 +191,12 @@ class SankeyWidget(QWidget):
         center_color=None,
         space_fraction=0.5,
         text_outline=True,
+        clickable_labels: set[FlowIndex] | None = None,
     ):
         """Set."""
         self.center_color = center_color if center_color else self.center_color
         self.labels = labels if labels else {}
+        self.clickable_labels = clickable_labels if clickable_labels else set()
         self.tooltips = tooltips if tooltips else {}
         self.colors = colors if colors else {}
         self.text_outline = text_outline
@@ -474,7 +477,15 @@ class SankeyWidget(QWidget):
         """MouseMoveEvent."""
         if not a0:
             return
+        hovered_label = next(
+            (flow_index for rect, flow_index in self.text_rects if rect.contains(a0.position())), None
+        )
+        if hovered_label in self.clickable_labels:
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
+        else:
+            self.unsetCursor()
         if not self.show_tooltips:
+            super().mouseMoveEvent(a0)
             return
         for rect, flow_index in self.text_rects:
             if flow_index not in self.tooltips:

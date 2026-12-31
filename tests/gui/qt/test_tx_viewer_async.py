@@ -105,10 +105,12 @@ def test_sankey_builder_uses_known_wallet_input() -> None:
     wallet.get_all_txos_dict.return_value = {str(outpoint): PythonUtxo("", outpoint, txout)}
     builder = SankeyBuilder(bdk.Network.REGTEST, [(wallet, WalletSignals())], "BTC", "<-", "->", "Fee")
 
-    data = builder.build(tx.serialize(), None, {})
+    output = OutPoint(txid=tx.compute_txid(), vout=0)
+    data = builder.build(tx.serialize(), None, {str(output): (tx.output()[0].value.to_sat(), True)})
 
     assert data.in_flows == [total_outputs + 500]
     assert data.out_flows[-1] == 500
+    assert data.clickable_labels == {FlowIndex(FlowType.InFlow, 0), FlowIndex(FlowType.OutFlow, 0)}
 
 
 def test_sankey_builder_rejects_inputs_smaller_than_outputs() -> None:
@@ -120,6 +122,13 @@ def test_sankey_builder_rejects_inputs_smaller_than_outputs() -> None:
     data = builder.build(tx.serialize(), None, {str(outpoint): (total_outputs - 1, False)})
 
     assert data.in_flows is None
+
+
+def test_sankey_applies_clickable_labels(viewer: UITx_Viewer) -> None:
+    flow = FlowIndex(FlowType.InFlow, 0)
+    sankey = viewer.column_sankey.sankey_bitcoin
+    assert sankey.apply_data(SankeyData([], [100], [100], {}, {flow: "<- 100"}, {}, {flow}))
+    assert sankey.clickable_labels == {flow}
 
 
 def test_sankey_results_are_applied_on_gui_thread_only_if_current(
