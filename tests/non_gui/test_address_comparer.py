@@ -233,6 +233,72 @@ def test_build_trigram_dict_matches_numpy_reference_and_neighbors_symmetric() ->
             assert (a, score) in neighbors[b]
 
 
+def test_find_neighbors_differential_integer_and_fractional_weights() -> None:
+    """Compare find_neighbors against a direct pairwise reference for integer and fractional weights."""
+    import math
+
+    addrs = {
+        "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh",
+        "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wla",
+        "bc1qxy2kgdyg000000000000000000000000000wlh",
+        "tb1p3aec4eddfdf22a39d286fed882c68ad6187bf1735f3eda5dcf8a90d27314b51d",
+        "tb1p3aec4ed0000000000000000000000000000000000000000000000000000b51d",
+    }
+
+    def reference_find_neighbors(
+        addresses: set[str],
+        weight_begin: float,
+        weight_end: float,
+        default_weight: float,
+        candidate_threshold: float,
+    ) -> dict[str, dict[str, float]]:
+        precomputed = AddressComparer.precompute_trigram_dicts(
+            addresses,
+            weight_begin=weight_begin,
+            weight_end=weight_end,
+            default_weight=default_weight,
+        )
+        out: dict[str, dict[str, float]] = {}
+        for a, tg_a in precomputed.items():
+            scores: dict[str, float] = {}
+            for b, tg_b in precomputed.items():
+                if a == b:
+                    continue
+                score = sum(min(w_a, tg_b[tg]) for tg, w_a in tg_a.items() if tg in tg_b)
+                if score >= candidate_threshold:
+                    scores[b] = score
+            out[a] = scores
+        return out
+
+    # Default integer weights: exact match including exact threshold boundaries.
+    for threshold in (1.0, 2.0, 5.0, 15.0, 30.0):
+        actual = {
+            a: dict(entries)
+            for a, entries in AddressComparer.find_neighbors(addrs, candidate_threshold=threshold).items()
+        }
+        expected = reference_find_neighbors(addrs, 5.0, 5.0, 1.0, threshold)
+        assert actual == expected
+
+    # Fractional weights: verify scores agree within floating-point precision and stay symmetric.
+    actual_frac = {
+        a: dict(entries)
+        for a, entries in AddressComparer.find_neighbors(
+            addrs,
+            weight_begin=0.3,
+            weight_end=0.7,
+            default_weight=0.1,
+            candidate_threshold=0.25,
+        ).items()
+    }
+    expected_frac = reference_find_neighbors(addrs, 0.3, 0.7, 0.1, 0.25)
+    assert set(actual_frac.keys()) == set(expected_frac.keys())
+    for a in addrs:
+        assert set(actual_frac[a].keys()) == set(expected_frac[a].keys())
+        for b, score in actual_frac[a].items():
+            assert math.isclose(score, expected_frac[a][b], rel_tol=1e-12, abs_tol=1e-12)
+            assert actual_frac[b][a] == score
+
+
 # below is a psbt with similar addresses.
 # You must set ADDRESS_SIMILARITY_THRESHOLD = 32768
 # otherwise it is not recognized, since the difficulty is too low

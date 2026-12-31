@@ -567,3 +567,26 @@ def test_export_data_simple_reloads_when_reopened_after_early_close(
     widget.show()
     qtbot.waitUntil(lambda: bool(widget.qr_label.svg_renderers), timeout=10_000)
     assert len(calls) == 2
+
+
+def test_viewer_get_total_uses_transaction_outputs_not_mutable_recipients(
+    viewer: UITx_Viewer,
+) -> None:
+    tx = p2wsh_psbt_0_1of1.extract_tx_unchecked_fee_rate()
+    expected_outputs = sum(output.value.to_sat() for output in tx.output())
+    fee = 500
+    from bitcoin_safe.psbt_util import FeeInfo
+
+    viewer.set_tx(tx, fee_info=FeeInfo(fee, tx.vsize(), False, False))
+    assert viewer.get_total() == expected_outputs + fee
+
+    # Mutating the recipient UI list must not change the transaction total.
+    viewer.recipients.recipients = []
+    assert viewer.get_total() == expected_outputs + fee
+
+    # Replacing viewer.data must invalidate the cached output sum.
+    other_tx = tr_psbt_singlesig.extract_tx_unchecked_fee_rate()
+    other_outputs = sum(output.value.to_sat() for output in other_tx.output())
+    viewer.data = Data.from_tx(other_tx, bdk.Network.REGTEST)
+    viewer.fee_info = FeeInfo(fee, other_tx.vsize(), False, False)
+    assert viewer.get_total() == other_outputs + fee

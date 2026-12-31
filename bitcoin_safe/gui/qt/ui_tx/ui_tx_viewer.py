@@ -246,6 +246,7 @@ class UITx_Viewer(UITx_Base):
         self.post_broadcast_action = PostBroadcastEnum.open_hist_list
         self._post_broadcast_consumed_txid: str | None = None
         self._broadcast_requests: dict[str, bdk.Transaction] = {}
+        self._cached_output_sum: tuple[Data, int] | None = None
         self.presentation = ViewerPresentation.standalone_tab
         ##################
         self.searchable_list = widget_utxo_with_toolbar.utxo_list
@@ -519,11 +520,11 @@ class UITx_Viewer(UITx_Base):
             fee_amount = fee_info.fee_amount
 
         if fee_amount is not None:
-            outputs = (
-                self.recipients.total_amount()
-                if self.recipients.count()
-                else sum(txout.value.to_sat() for txout in self.extract_tx().output())
-            )
+            if self._cached_output_sum is not None and self._cached_output_sum[0] is self.data:
+                outputs = self._cached_output_sum[1]
+            else:
+                outputs = sum(txout.value.to_sat() for txout in self.extract_tx().output())
+                self._cached_output_sum = (self.data, outputs)
             return outputs + fee_amount
 
         return None
@@ -1528,6 +1529,7 @@ class UITx_Viewer(UITx_Base):
             self.handle_cpfp(tx=tx, this_fee_info=fee_info, chain_position=chain_position)
 
         recipients = [Recipient.from_txout(TxOut.from_bdk(txout), self.network) for txout in tx.output()]
+        self._cached_output_sum = (self.data, sum(recipient.amount for recipient in recipients))
         advance_tip_for_addresses(
             addresses=[recipient.address for recipient in recipients],
             wallet_functions=self.wallet_functions,
@@ -1746,6 +1748,7 @@ class UITx_Viewer(UITx_Base):
         self._set_nlocktime_from_tx(tx)
 
         recipients = [Recipient.from_txout(TxOut.from_bdk(txout), self.network) for txout in tx.output()]
+        self._cached_output_sum = (self.data, sum(recipient.amount for recipient in recipients))
         advance_tip_for_addresses(
             addresses=[recipient.address for recipient in recipients],
             wallet_functions=self.wallet_functions,
