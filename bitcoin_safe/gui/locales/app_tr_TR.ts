@@ -343,11 +343,6 @@
 	<context>
 		<name>BTCPayWebButton</name>
 		<message>
-			<source>A browser callback arrived after the invoice expired. Please try again.</source>
-			<translation>Fatura süresi dolduktan sonra bir tarayıcı geri çağrısı alındı. Lütfen tekrar deneyin.</translation>
-		</message>
-		<name>BTCPayWebButton</name>
-		<message>
 			<source>Choose an amount and create a donation invoice.</source>
 			<translation>Bir tutar seçin ve bir bağış faturası oluşturun.</translation>
 		</message>

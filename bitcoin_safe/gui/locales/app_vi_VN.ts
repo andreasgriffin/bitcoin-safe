@@ -343,11 +343,6 @@
 	<context>
 		<name>BTCPayWebButton</name>
 		<message>
-			<source>A browser callback arrived after the invoice expired. Please try again.</source>
-			<translation>Callback trình duyệt đến sau khi hóa đơn hết hạn. Vui lòng thử lại.</translation>
-		</message>
-		<name>BTCPayWebButton</name>
-		<message>
 			<source>Choose an amount and create a donation invoice.</source>
 			<translation>Chọn số tiền và tạo hóa đơn quyên góp.</translation>
 		</message>

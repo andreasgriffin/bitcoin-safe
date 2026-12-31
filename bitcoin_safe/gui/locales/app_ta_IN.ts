@@ -343,11 +343,6 @@
 	<context>
 		<name>BTCPayWebButton</name>
 		<message>
-			<source>A browser callback arrived after the invoice expired. Please try again.</source>
-			<translation>விலைப்பட்டியல் காலாவதியான பிறகு உலாவி அழைப்பு வந்தது. மீண்டும் முயற்சிக்கவும்.</translation>
-		</message>
-		<name>BTCPayWebButton</name>
-		<message>
 			<source>Choose an amount and create a donation invoice.</source>
 			<translation>ஒரு தொகையைத் தேர்ந்தெடுத்து நன்கொடை விலைப்பட்டியலை உருவாக்கவும்.</translation>
 		</message>

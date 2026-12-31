@@ -343,11 +343,6 @@
 	<context>
 		<name>BTCPayWebButton</name>
 		<message>
-			<source>A browser callback arrived after the invoice expired. Please try again.</source>
-			<translation>Зворотний виклик браузера надійшов після завершення терміну дії рахунку. Будь ласка, спробуйте ще раз.</translation>
-		</message>
-		<name>BTCPayWebButton</name>
-		<message>
 			<source>Choose an amount and create a donation invoice.</source>
 			<translation>Виберіть суму та створіть рахунок для пожертви.</translation>
 		</message>
