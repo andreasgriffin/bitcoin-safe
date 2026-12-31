@@ -163,13 +163,6 @@ class UserConfig(BaseSaveableClass):
         """Wallet dir."""
         return os.path.join(self.config_dir, self.network.name)
 
-    def get(self, key: str, default=None) -> Any:
-        "For legacy reasons"
-        if hasattr(self, key):
-            return getattr(self, key)
-        else:
-            return default
-
     def dump(self) -> dict[str, Any]:
         """Dump."""
         d = super().dump()
@@ -204,9 +197,36 @@ class UserConfig(BaseSaveableClass):
 
         instance = cls()
 
-        for k, v in dct.items():
-            if v is not None:  # only overwrite the default value, if there is a value
-                setattr(instance, k, v)
+        if dct.get("network_configs") is not None:
+            instance.network_configs = dct["network_configs"]
+        if dct.get("network") is not None:
+            instance.network = dct["network"]
+        if dct.get("last_wallet_files") is not None:
+            instance.last_wallet_files = dct["last_wallet_files"]
+        if dct.get("opened_txlike") is not None:
+            instance.opened_txlike = dct["opened_txlike"]
+        if dct.get("is_maximized") is not None:
+            instance.is_maximized = dct["is_maximized"]
+        if dct.get("recently_open_wallets") is not None:
+            instance.recently_open_wallets = dct["recently_open_wallets"]
+        if dct.get("language_code") is not None:
+            instance.language_code = dct["language_code"]
+        if dct.get("currency") is not None:
+            instance.currency = dct["currency"]
+        if dct.get("bitcoin_symbol") is not None:
+            instance.bitcoin_symbol = dct["bitcoin_symbol"]
+        if dct.get("theme_mode") is not None:
+            instance.theme_mode = dct["theme_mode"]
+        if dct.get("rates") is not None:
+            instance.rates = dct["rates"]
+        if dct.get("historical_rates") is not None:
+            instance.historical_rates = dct["historical_rates"]
+        if dct.get("last_tab_title") is not None:
+            instance.last_tab_title = dct["last_tab_title"]
+        if dct.get("auto_label_change_addresses") is not None:
+            instance.auto_label_change_addresses = dct["auto_label_change_addresses"]
+        if dct.get("app_lock_password_hash") is not None:
+            instance.app_lock_password_hash = dct["app_lock_password_hash"]
 
         instance.clean_recently_open_wallet()
         return instance
