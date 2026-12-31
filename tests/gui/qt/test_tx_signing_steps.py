@@ -28,12 +28,14 @@
 #
 
 from dataclasses import dataclass, field
+from threading import get_ident
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import bdkpython as bdk
 import pytest
 from bip32_descriptors.bip32.key_origin import BIP32KeyOrigin
+from bitcoin_qr_tools.qr_generator import QRGenerator
 from bitcoin_qr_tools.unified_encoder import QrExportTypes
 from bitcoin_safe_lib.bitcoin_data.data import Data
 from btclib.tx import TxOut as BtclibTxOut
@@ -1112,6 +1114,36 @@ def test_export_data_simple_without_qr_companion_keeps_single_qr_group(qtbot: Qt
     qr_groups = [group for group in widget.findChildren(type(widget.group_qr)) if group.title() == "QR Code"]
     assert len(qr_groups) == 1
     assert widget.qr_companion_widget is None
+
+
+def test_qr_export_snapshots_data_on_gui_thread(qtbot: QtBot, loop_in_thread, monkeypatch) -> None:
+    gui_thread = get_ident()
+    fragment_threads: list[int] = []
+    image_threads: list[int] = []
+    generate_fragments = ExportDataSimple.generate_qr_fragments
+    create_image = QRGenerator.create_qr_svg
+
+    def record_fragments(widget: ExportDataSimple, data: Data) -> list[str]:
+        fragment_threads.append(get_ident())
+        return generate_fragments(widget, data)
+
+    def record_image(fragment: str) -> str | None:
+        image_threads.append(get_ident())
+        return create_image(fragment)
+
+    monkeypatch.setattr(ExportDataSimple, "generate_qr_fragments", record_fragments)
+    monkeypatch.setattr(QRGenerator, "create_qr_svg", record_image)
+    widget = ExportDataSimple(
+        data=Data.from_psbt(tr_psbt_singlesig, network=bdk.Network.REGTEST),
+        signals_min=Signals(),
+        network=bdk.Network.REGTEST,
+        loop_in_thread=loop_in_thread,
+    )
+    qtbot.addWidget(widget)
+    qtbot.waitUntil(lambda: bool(widget.qr_label.svg_renderers), timeout=10_000)
+
+    assert fragment_threads and all(thread == gui_thread for thread in fragment_threads)
+    assert image_threads and all(thread != gui_thread for thread in image_threads)
 
 
 def test_detail_widget_is_vertically_centered(qtbot: QtBot, loop_in_thread) -> None:
