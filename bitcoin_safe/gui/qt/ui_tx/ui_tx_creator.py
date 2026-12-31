@@ -491,7 +491,7 @@ class UITx_Creator(UITx_Base, BaseSaveableClass):
         return TxStatus(
             tx=None,
             chain_position=None,
-            get_height=self._get_robust_height,
+            height=self._get_robust_height(),
             fallback_confirmation_status=(TxConfirmationStatus.DRAFT),
         )
 

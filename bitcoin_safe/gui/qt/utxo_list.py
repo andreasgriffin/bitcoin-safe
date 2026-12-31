@@ -76,7 +76,7 @@ from bitcoin_safe.fx import FX
 from bitcoin_safe.gui.qt.util import svg_tools
 from bitcoin_safe.gui.qt.wrappers import Menu
 from bitcoin_safe.tx import short_tx_id
-from bitcoin_safe.wallet import TxStatus, Wallet, get_wallets
+from bitcoin_safe.wallet import Wallet, get_wallets
 
 from ...config import UserConfig
 from ...i18n import translate
@@ -557,7 +557,7 @@ class UTXOList(MyTreeView[OutPoint]):
         wallet, python_utxo, address, satoshis = self.get_wallet_address_satoshis(outpoint)
 
         txdetails = wallet.get_tx(outpoint.txid_str) if wallet else None
-        status = TxStatus.from_wallet(txdetails.txid, wallet) if txdetails and wallet else None
+        status = wallet.get_tx_status(txdetails.txid) if txdetails and wallet else None
         sort_id = status.sort_id() if status else -1
 
         _items = [self._source_model.item(row, col) for col in self.Columns]

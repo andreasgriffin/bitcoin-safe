@@ -75,7 +75,6 @@ from bitcoin_safe.gui.qt.qt_wallet import QTProtoWallet, QTWallet
 from bitcoin_safe.gui.qt.tx_signing_steps import TxSigningDeviceList
 from bitcoin_safe.gui.qt.ui_tx.ui_tx_viewer import UITx_Viewer
 from bitcoin_safe.hardware_signers import HardwareSigners
-from bitcoin_safe.wallet import TxStatus
 
 from ...faucet import Faucet
 from ...helpers import TestConfig
@@ -291,7 +290,7 @@ def broadcast_tx(qtbot: QtBot, shutter: Shutter, viewer: UITx_Viewer, qt_wallet:
         def is_in_mempool():
             QApplication.processEvents()
             qtbot.wait(100)  # to allow the ui to update
-            return TxStatus.from_wallet(txid=txid, wallet=qt_wallet.wallet).is_in_mempool()
+            return qt_wallet.wallet.get_tx_status(txid).is_in_mempool()
 
         qtbot.waitUntil(is_in_mempool, timeout=40_000)
         qtbot.wait(1000)  # to allow the ui to update
