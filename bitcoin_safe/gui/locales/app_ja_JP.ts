@@ -90,18 +90,6 @@
 		</message>
 	</context>
 	<context>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>Add new category</source>
-			<translation>新しいカテゴリを追加</translation>
-		</message>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>KYC Exchange, Private, ...</source>
-			<translation>KYC 取引所、プライベート、…</translation>
-		</message>
-	</context>
-	<context>
 		<name>AddPluginSourceDialog</name>
 		<message>
 			<source>Add Plugin Source</source>
@@ -568,13 +556,6 @@
 		</message>
 	</context>
 	<context>
-		<name>BitcoinQuickReceive</name>
-		<message>
-			<source>Receive addresses</source>
-			<translation>受信アドレス</translation>
-		</message>
-	</context>
-	<context>
 		<name>BlockingWaitingDialog</name>
 		<message>
 			<source>Please wait</source>
@@ -654,6 +635,11 @@ The combined parent+child fee rate should meet the target block.</source>
 		<message>
 			<source>Add category</source>
 			<translation>カテゴリを追加</translation>
+		</message>
+		<name>CategoryComboBox</name>
+		<message>
+			<source>Manage Categories</source>
+			<translation>カテゴリを管理</translation>
 		</message>
 	</context>
 	<context>
@@ -1956,6 +1942,11 @@ since the final size of the transaction is unknown.</source>
 		</message>
 		<name>ImportLabelMenu</name>
 		<message>
+			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
+			<translation>同期タブに移動してそこで同期キーをインポートしてください。その後、ラベルが自動的に復元されます。</translation>
+		</message>
+		<name>ImportLabelMenu</name>
+		<message>
 			<source>Restore labels from cloud using an existing sync key</source>
 			<translation>既存の同期キーを使用してクラウドからラベルを復元</translation>
 		</message>
@@ -2937,11 +2928,6 @@ You can switch to Testnet to test {app_name} without using real Bitcoin.</source
 		<message>
 			<source>No, do a full scan</source>
 			<translation>いいえ、完全スキャンを実行する</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>OK</source>
-			<translation>BitcoinトランザクションまたはPSBTをここに貼り付けるか、ファイルをドロップしてください</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -4798,18 +4784,13 @@ Do you want to remove it from the wallet anyway?</source>
 	<context>
 		<name>QuickReceive</name>
 		<message>
+			<source>Categories</source>
+			<translation>カテゴリー</translation>
+		</message>
+		<name>QuickReceive</name>
+		<message>
 			<source>Manage Categories</source>
 			<translation>カテゴリを管理</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Open the category manager</source>
-			<translation>カテゴリマネージャを開く</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Quick Receive</source>
-			<translation>クイック受信</translation>
 		</message>
 	</context>
 	<context>
@@ -4845,19 +4826,17 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveGroup</name>
 		<message>
-			<source>Magnify QR code</source>
-			<translation>QR コードを拡大</translation>
+			<source>Receive: {address}</source>
+			<translation>受取：{address}</translation>
 		</message>
 	</context>
 	<context>
 		<name>ReceiveTest</name>
 		<message>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
-                        To know if you control the funds, you have to test spending from the wallet.
-                        &lt;br&gt;
-                        So before you send a substantial amount of Bitcoin into the wallet, it is &lt;b&gt;crucial&lt;/b&gt; to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>&lt;br&gt;&lt;b&gt;なぜ？&lt;/b&gt; &lt;br&gt; 資金を自分が管理しているかどうかを知るには、ウォレットからの支出をテストする必要があります。 &lt;br&gt; そのため、ウォレットに相当額の Bitcoin を送る前に、ウォレットから支出し、すべての署名者をテストすることが&lt;b&gt;極めて重要&lt;/b&gt;です。                        </translation>
+			<translation>                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4876,8 +4855,8 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
-			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount}) to 1 address of this wallet.&lt;br&gt;</source>
-			<translation>このウォレットの 1 つのアドレスに&lt;b&gt;少額&lt;/b&gt;（{test_amount} 未満）を受け取ってください。&lt;br&gt;</translation>
+			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount})&lt;br&gt;</source>
+			<translation>&lt;b&gt;少額&lt;/b&gt;を受け取る（{test_amount} 未満）&lt;br&gt;</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4893,6 +4872,11 @@ Outputs stay the same; only the fee changes.</source>
 		<message>
 			<source>Recognized Transaction</source>
 			<translation>認識されたトランザクション</translation>
+		</message>
+		<name>ReceiveTest</name>
+		<message>
+			<source>Synchronizing</source>
+			<translation>同期中</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -5268,11 +5252,6 @@ If you make a mistake here, your money is lost!</source>
 			<source>Donate</source>
 			<translation>寄付</translation>
 		</message>
-		<name>SidebarHelpLinks</name>
-		<message>
-			<source>Need help?</source>
-			<translation>ヘルプが必要ですか？</translation>
-		</message>
 	</context>
 	<context>
 		<name>SignAndVerifyMessage</name>
@@ -5579,6 +5558,45 @@ If you make a mistake here, your money is lost!</source>
 		<message>
 			<source>Recheck Installed Plugins</source>
 			<translation>インストール済みプラグインを再確認</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select</source>
+			<translation>選択</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select category</source>
+			<translation>カテゴリーを選択</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXO selected</source>
+			<translation>{count} 個の UTXO を選択済み</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXOs selected</source>
+			<translation>{count} 個の UTXO を選択済み</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} categories</source>
+			<translation>{count} 個のカテゴリー</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Hide Inputs</source>
+			<translation>入力を非表示</translation>
+		</message>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Show Inputs</source>
+			<translation>入力を表示</translation>
 		</message>
 	</context>
 	<context>
@@ -8795,13 +8813,6 @@ Country: {country}{tx_rate}</source>
 		</message>
 	</context>
 	<context>
-		<name>import</name>
-		<message>
-			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
-			<translation>同期タブに移動してそこで同期キーをインポートしてください。その後、ラベルが自動的に復元されます。</translation>
-		</message>
-	</context>
-	<context>
 		<name>importer</name>
 		<message>
 			<source>Import Signature</source>
@@ -8945,24 +8956,6 @@ Click here to learn more.</source>
 	<context>
 		<name>pdf</name>
 		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put each paper in a different secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signers either a) together with the corresponding paper seed backup, or b)   each  in yet another secure  location (if available)   
-                </source>
-			<translation>1. この紙に「リカバリーシート」（{number}語）を添付するか、12/24語をこの紙に複写してください。&lt;br/&gt;                 2. 下の線でこの紙を折ります&lt;br/&gt;                 3. 各紙を別々の安全な場所に置きます。アクセスできるのはあなただけです&lt;br/&gt;                 4. ハードウェア署名者を a) 対応する紙のシードバックアップと一緒に、または b) 別の安全な場所に置くことができます（利用可能な場合）                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put this paper in a secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signer either a) together with the paper seed backup, or b)   in another secure  location (if available)   
-                </source>
-			<translation>1. この紙に「リカバリーシート」（{number}語）を添付するか、12/24語をこの紙に複写してください。&lt;br/&gt;                 2. 下の線でこの紙を折ります&lt;br/&gt;                 3. この紙を自分だけがアクセスできる安全な場所に置きます&lt;br/&gt;                 4. ハードウェア署名者を a) 紙のシードバックアップと一緒に、または b) 別の安全な場所に置くことができます（利用可能な場合）                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>1. Choose a wallet on the right of the following pages.</source>
 			<translation>1. 以下のページの右側からウォレットを選択してください。</translation>
 		</message>
@@ -8995,6 +8988,21 @@ Click here to learn more.</source>
 		<message>
 			<source>Address</source>
 			<translation>アドレス</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Any {required} of the {total} signers can authorize a payment.</source>
+			<translation>{total} 人の署名者のうち、任意の {required} 人が支払いを承認できます。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the completed recovery card here</source>
+			<translation>記入済みの復元カードをここに貼り付けてください</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the recovery card for the signer shown on the left.</source>
+			<translation>左側に表示されている署名者の復元カードを貼り付けてください。</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9038,6 +9046,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Check the printed words and their order against your backup.</source>
+			<translation>印刷された単語とその順序をバックアップと照合してください。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Created with</source>
 			<translation>作成者</translation>
 		</message>
@@ -9073,8 +9086,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Fingerprint</source>
+			<translation>xPub起源</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Fingerprint: {fingerprint}</source>
 			<translation>フィンガープリント：{fingerprint}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Fold along the dotted line with the words inside.</source>
+			<translation>単語が内側になるように点線に沿って折り曲げてください。</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9098,8 +9121,23 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.</source>
+			<translation>ディスクリプターを Bitcoin Safe にインポートしてください。必要な各署名者をハードウェアウォレットで復元し、パスフレーズが設定されている場合は使用してください。各フィンガープリントが、該当する署名者用に印刷されたものと一致することを確認してください。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Inheritance overview - {networks}</source>
 			<translation>相続の概要 - {networks}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Instructions for heirs</source>
+			<translation>相続人向けの手順</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Keep this sheet in a secure location.</source>
+			<translation>この用紙を安全な場所に保管してください。</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9123,6 +9161,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Multi-Sig Wallet Recovery</source>
+			<translation>マルチシグウォレットの復元</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never photograph or scan seed words.</source>
+			<translation>シードワードを絶対に撮影したりスキャンしたりしないでください。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Never share seed words or passphrases, or enter them into a website.</source>
 			<translation>シードフレーズの単語やパスフレーズを他人と共有したり、ウェブサイトに入力したりしないでください。</translation>
 		</message>
@@ -9130,6 +9178,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Never take a picture of your seed words.</source>
 			<translation>シードフレーズの単語を絶対に撮影しないでください。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never type seed words into a computer or store them online.</source>
+			<translation>シードワードを絶対にコンピューターに入力したり、オンラインで保存したりしないでください。</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9148,6 +9201,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Notes for heirs</source>
+			<translation>相続人向けのメモ</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>On rescanning this wallet, scan to at least address index {max_tip} to discover all funded addresses.</source>
 			<translation>このウォレットを再スキャンする場合、少なくともアドレスインデックス{max_tip}までスキャンして、すべての資金提供されたアドレスを発見してください。</translation>
 		</message>
@@ -9160,6 +9218,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Please fold here!</source>
 			<translation>ここで折ってください！</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Repeat for each signer. Store each sheet in a separate secure location.</source>
+			<translation>各署名者について繰り返してください。各用紙をそれぞれ別の安全な場所に保管してください。</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9183,11 +9246,6 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>Secret seed words for a hardware signer: Never type into a computer. Never make a picture.</source>
-			<translation>ハードウェアサイナーの秘密シードワード：コンピュータに入力しないこと。写真を撮らないこと。</translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>Seed backup location:</source>
 			<translation>シードバックアップの保管場所：</translation>
 		</message>
@@ -9203,6 +9261,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Setup instructions</source>
+			<translation>設定手順</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Sheet {i} of {n}</source>
+			<translation>全 {n} 枚中 {i} 枚目</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Signer notes continued</source>
 			<translation>署名者のメモ（続き）</translation>
 		</message>
@@ -9213,6 +9281,26 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Signing policy</source>
+			<translation>署名ポリシー</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Single-Sig Wallet Recovery</source>
+			<translation>シングルシグウォレットの復元</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>THIS SIGNER</source>
+			<translation>この署名者</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>The descriptor lets you view balances and transactions without spending. Keep it private.</source>
+			<translation>ディスクリプターを使用すると、資金を使用することなく残高や取引履歴を確認できます。第三者に公開しないでください。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need the secret {number} words (Seed).</source>
 			<translation>ウォレットデスクリプタ（QRコード） &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; により、残高を確認するための閲覧専用ウォレットを作成できます。そこから支出するには、秘密の {number} 語（シード）が必要です。</translation>
 		</message>
@@ -9220,6 +9308,26 @@ Click here to learn more.</source>
 		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need {threshold} Seeds and the wallet descriptor.</source>
 			<translation>ウォレットディスクリプタ（QRコード）&lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt;は、あなたの残高を確認するための閲覧専用ウォレットを作成することを可能にします。それから支出するには{threshold}のシードとウォレットディスクリプタが必要です。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This sheet</source>
+			<translation>この用紙</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This single-signature wallet needs one signer to spend.</source>
+			<translation>このシングルシグウォレットから資金を使用するには、1 人の署名者が必要です。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need 1 set of seed words and the wallet descriptor.</source>
+			<translation>資金を復元するには、1 組のシードワードとウォレットディスクリプターが必要です。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need {required} sets of seed words from different signers and the wallet descriptor.</source>
+			<translation>資金を復元するには、異なる署名者の {required} 組のシードワードとウォレットディスクリプターが必要です。</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9243,8 +9351,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Use the recovery words (usually 12 or 24) for {name}.</source>
+			<translation>{name} の復元用単語（通常は 12 語または 24 語）を使用してください。</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Used by {count} wallets</source>
 			<translation>{count}個のウォレットで使用</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Wallet descriptor</source>
+			<translation>ウォレットディスクリプター</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9278,18 +9396,8 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>{i}. Seed backup of a {threshold} of {m} Multi-Sig Wallet: "{id}"</source>
-			<translation>{i}。{threshold}の{m}マルチシグウォレットのシードバックアップ："{id}"</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instructions for the heirs:</source>
-			<translation>{keystore_label}（{keystore_fingerprint}）：{keystore_description}&lt;br/&gt;&lt;br/&gt;相続人への指示：</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label}: Fingerprint: {keystore_fingerprint}, Key origin: {keystore_key_origin}, {keystore_xpub}</source>
-			<translation>{keystore_label}：フィンガープリント：{keystore_fingerprint}, キー起源：{keystore_key_origin}, {keystore_xpub}</translation>
+			<source>{m} of {n}</source>
+			<translation>{n} 人中 {m} 人</translation>
 		</message>
 		<name>pdf</name>
 		<message>

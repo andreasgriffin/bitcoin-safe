@@ -90,18 +90,6 @@
 		</message>
 	</context>
 	<context>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>Add new category</source>
-			<translation>အမျိုးအစားအသစ်ထည့်ရန်</translation>
-		</message>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>KYC Exchange, Private, ...</source>
-			<translation>KYC လဲ လှယ်ခြင်း၊ ပုဂ္ဂိုလ်ရေး၊ …</translation>
-		</message>
-	</context>
-	<context>
 		<name>AddPluginSourceDialog</name>
 		<message>
 			<source>Add Plugin Source</source>
@@ -568,13 +556,6 @@
 		</message>
 	</context>
 	<context>
-		<name>BitcoinQuickReceive</name>
-		<message>
-			<source>Receive addresses</source>
-			<translation>လက်ခံလိပ်စာများ</translation>
-		</message>
-	</context>
-	<context>
 		<name>BlockingWaitingDialog</name>
 		<message>
 			<source>Please wait</source>
@@ -654,6 +635,11 @@ The combined parent+child fee rate should meet the target block.</source>
 		<message>
 			<source>Add category</source>
 			<translation>အမျိုးအစား ထည့်ရန်</translation>
+		</message>
+		<name>CategoryComboBox</name>
+		<message>
+			<source>Manage Categories</source>
+			<translation>အမျိုးအစားများကို စီမံရန်</translation>
 		</message>
 	</context>
 	<context>
@@ -1957,6 +1943,11 @@ since the final size of the transaction is unknown.</source>
 		</message>
 		<name>ImportLabelMenu</name>
 		<message>
+			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
+			<translation>Sync Tab သို့သွားပြီးသင့် Sync key ကိုတင်သွင်းပါ။ ထို့နောက်တံဆိပ်များကိုအလိုအလျောက်ပြန်ယူပါ။</translation>
+		</message>
+		<name>ImportLabelMenu</name>
+		<message>
 			<source>Restore labels from cloud using an existing sync key</source>
 			<translation>ရှိပြီးသား sync key ဖြင့်တိုက်ရိုက်အဝေးမှတံဆိပ်များပြန်ယူပါ</translation>
 		</message>
@@ -2938,11 +2929,6 @@ You can switch to Testnet to test {app_name} without using real Bitcoin.</source
 		<message>
 			<source>No, do a full scan</source>
 			<translation>မဟုတ်ပါ၊ အပြည့်အစုံ စကင်ဖတ်ပါ</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>OK</source>
-			<translation>အိုကေ</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -4797,18 +4783,13 @@ Do you want to remove it from the wallet anyway?</source>
 	<context>
 		<name>QuickReceive</name>
 		<message>
+			<source>Categories</source>
+			<translation>အမျိုးအစားများ</translation>
+		</message>
+		<name>QuickReceive</name>
+		<message>
 			<source>Manage Categories</source>
 			<translation>အမျိုးအစားများကို စီမံရန်</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Open the category manager</source>
-			<translation>အမျိုးအစားမန်နေဂျာကို ဖွင့်ပါ</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Quick Receive</source>
-			<translation>အမြန်လက်ခံပါ</translation>
 		</message>
 	</context>
 	<context>
@@ -4844,19 +4825,17 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveGroup</name>
 		<message>
-			<source>Magnify QR code</source>
-			<translation>QR ကုဒ် အရွယ်တင်ကြည့်ရန်</translation>
+			<source>Receive: {address}</source>
+			<translation>လက်ခံရန်: {address}</translation>
 		</message>
 	</context>
 	<context>
 		<name>ReceiveTest</name>
 		<message>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
-                        To know if you control the funds, you have to test spending from the wallet.
-                        &lt;br&gt;
-                        So before you send a substantial amount of Bitcoin into the wallet, it is &lt;b&gt;crucial&lt;/b&gt; to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>&lt;br&gt;&lt;b&gt;ဘာကြောင့်လဲ?&lt;/b&gt; &lt;br&gt; ရန်ပုံငွေများကို သင်ထိန်းချုပ်နိုင်ခြင်းရှိမရှိ သိရန် ပိုက်ဆံအိတ်မှ သုံးစွဲခြင်းကို စမ်းသပ်ရပါမည်။ &lt;br&gt; ထို့ကြောင့် ပိုက်ဆံအိတ်ထဲသို့ Bitcoin ပမာဏများစွာ မပို့မီ ပိုက်ဆံအိတ်မှ သုံးစွဲပြီး လက်မှတ်ထိုးသူအားလုံးကို စမ်းသပ်ရန် &lt;b&gt;အလွန်အရေးကြီး&lt;/b&gt;ပါသည်။                        </translation>
+			<translation>                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4875,8 +4854,8 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
-			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount}) to 1 address of this wallet.&lt;br&gt;</source>
-			<translation>ဤပိုက်ဆံအိတ်၏ လိပ်စာ 1 ခုသို့ &lt;b&gt;နည်းငယ်သော&lt;/b&gt; ပမာဏ ({test_amount} ထက်နည်း) ကို လက်ခံပါ။&lt;br&gt;</translation>
+			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount})&lt;br&gt;</source>
+			<translation>&lt;b&gt;အနည်းငယ်သော&lt;/b&gt; ပမာဏကို လက်ခံပါ ({test_amount} ထက်နည်းသော ပမာဏ)&lt;br&gt;</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4892,6 +4871,11 @@ Outputs stay the same; only the fee changes.</source>
 		<message>
 			<source>Recognized Transaction</source>
 			<translation>အသိအမှတ်ပြုထားသော ငွေလွှဲမှု</translation>
+		</message>
+		<name>ReceiveTest</name>
+		<message>
+			<source>Synchronizing</source>
+			<translation>ဒေတာများကို တစ်ပြေးညီဖြစ်အောင် လုပ်ဆောင်နေသည်</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -5267,11 +5251,6 @@ If you make a mistake here, your money is lost!</source>
 			<source>Donate</source>
 			<translation>လှူဒါန်းရန်</translation>
 		</message>
-		<name>SidebarHelpLinks</name>
-		<message>
-			<source>Need help?</source>
-			<translation>အကူအညီ လိုပါသလား။</translation>
-		</message>
 	</context>
 	<context>
 		<name>SignAndVerifyMessage</name>
@@ -5578,6 +5557,45 @@ If you make a mistake here, your money is lost!</source>
 		<message>
 			<source>Recheck Installed Plugins</source>
 			<translation>ထည့်သွင်းထားသော ပလပ်အင်များကို ပြန်စစ်ဆေးပါ</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select</source>
+			<translation>ရွေးချယ်ပါ</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select category</source>
+			<translation>အမျိုးအစား ရွေးချယ်ပါ</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXO selected</source>
+			<translation>UTXO {count} ခု ရွေးချယ်ထားသည်</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXOs selected</source>
+			<translation>UTXO {count} ခု ရွေးချယ်ထားသည်</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} categories</source>
+			<translation>အမျိုးအစား {count} ခု</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Hide Inputs</source>
+			<translation>အဝင်များကို ဖျောက်ပါ</translation>
+		</message>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Show Inputs</source>
+			<translation>အဝင်များကို ပြပါ</translation>
 		</message>
 	</context>
 	<context>
@@ -8795,13 +8813,6 @@ Country: {country}{tx_rate}</source>
 		</message>
 	</context>
 	<context>
-		<name>import</name>
-		<message>
-			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
-			<translation>Sync Tab သို့သွားပြီးသင့် Sync key ကိုတင်သွင်းပါ။ ထို့နောက်တံဆိပ်များကိုအလိုအလျောက်ပြန်ယူပါ။</translation>
-		</message>
-	</context>
-	<context>
 		<name>importer</name>
 		<message>
 			<source>Import Signature</source>
@@ -8946,24 +8957,6 @@ Click here to learn more.</source>
 	<context>
 		<name>pdf</name>
 		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put each paper in a different secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signers either a) together with the corresponding paper seed backup, or b)   each  in yet another secure  location (if available)   
-                </source>
-			<translation>1. ဒီစာရွက်မှာ 'ပြန်ယူပါ' ({number} စကား) ကိုတပ်ဆင်ပါသို့မဟုတ် 12/24 စကားတွေကိုဒီစာရွက်မှာမိတ္တူပြန်လုပ်ပါ။&lt;br/&gt;                 2. အောက်ကလိုင်းမှာဒီစာရွက်ကိုခေါက်ပါ&lt;br/&gt;                 3. ဒီစာရွက်တွေကိုသင်သာလျှင်ဝင်ရောက်နိုင်သောကွဲပြားသောလုံခြုံသောနေရာများတွင်တင်ပါ။&lt;br/&gt;                 4. သင်သည်စက်ဝိုင်းလက်မှတ်သွင်းသူကို a) ကိုက်ညီသောစက္ကူအပေါက်ပြန်လည်ထားရှိမှုနှင့်အတူသို့မဟုတ် b) သီးသန့်လုံခြုံသောနေရာများတွင်ထားနိုင်သည်။                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put this paper in a secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signer either a) together with the paper seed backup, or b)   in another secure  location (if available)   
-                </source>
-			<translation>1. ဒီစာရွက်မှာ 'ပြန်ယူပါ' ({number} စကား) ကိုတပ်ဆင်ပါသို့မဟုတ် 12/24 စကားတွေကိုဒီစာရွက်မှာမိတ္တူပြန်လုပ်ပါ။&lt;br/&gt;                 2. အောက်ကလိုင်းမှာဒီစာရွက်ကိုခေါက်ပါ&lt;br/&gt;                 3. ဒီစာရွက်ကိုသင်သာလျှင်ဝင်ရောက်နိုင်သောလုံခြုံသောနေရာတွင်တင်ပါ။&lt;br/&gt;                 4. သင်သည်စက်ဝိုင်းလက်မှတ်သွင်းသူကို a) စက္ကူအပေါက်ပြန်လည်ထားရှိမှုနှင့်အတူသို့မဟုတ် b) သီးသန့်လုံခြုံသောနေရာများတွင်ထားနိုင်သည်။                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>1. Choose a wallet on the right of the following pages.</source>
 			<translation>1. နောက်စာမျက်နှာများ၏ ညာဘက်ရှိ ဝေါလက်တစ်ခုကို ရွေးချယ်ပါ။</translation>
 		</message>
@@ -8996,6 +8989,21 @@ Click here to learn more.</source>
 		<message>
 			<source>Address</source>
 			<translation>လိပ်စာ</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Any {required} of the {total} signers can authorize a payment.</source>
+			<translation>လက်မှတ်ရေးထိုးသူ စုစုပေါင်း {total} ဦးအနက် မည်သည့် {required} ဦးမဆို ငွေပေးချေမှုကို အတည်ပြုနိုင်သည်။</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the completed recovery card here</source>
+			<translation>ဖြည့်စွက်ပြီးသော ပြန်လည်ရယူရေးကတ်ကို ဤနေရာတွင် ကပ်ပါ</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the recovery card for the signer shown on the left.</source>
+			<translation>ဘယ်ဘက်တွင် ဖော်ပြထားသော လက်မှတ်ရေးထိုးသူ၏ ပြန်လည်ရယူရေးကတ်ကို ကပ်ပါ။</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9039,6 +9047,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Check the printed words and their order against your backup.</source>
+			<translation>ပုံနှိပ်ထားသော စကားလုံးများနှင့် ၎င်းတို့၏ အစီအစဉ်ကို သင့်အရန်မိတ္တူနှင့် တိုက်ဆိုင်စစ်ဆေးပါ။</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Created with</source>
 			<translation>ဖန်တီးသည်</translation>
 		</message>
@@ -9074,8 +9087,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Fingerprint</source>
+			<translation>လက်ဗွေရာ</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Fingerprint: {fingerprint}</source>
 			<translation>လက်ဗွေ: {fingerprint}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Fold along the dotted line with the words inside.</source>
+			<translation>စကားလုံးများ အတွင်းဘက်တွင် ရှိနေစေရန် အစက်ချမျဉ်းအတိုင်း ခေါက်ပါ။</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9099,8 +9122,23 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.</source>
+			<translation>ဒစ်စခရစ်ပ်တာကို Bitcoin Safe ထဲသို့ ထည့်သွင်းပါ။ လိုအပ်သော လက်မှတ်ရေးထိုးသူတစ်ဦးစီကို ဟာ့ဒ်ဝဲပိုက်ဆံအိတ်ပေါ်တွင် ပြန်လည်ရယူပြီး လိုအပ်ပါက သက်ဆိုင်ရာ စကားဝှက်စု (passphrase) ကို အသုံးပြုပါ။ လက်မှတ်ရေးထိုးသူတစ်ဦးစီ၏ လက်ဗွေကုဒ်သည် ၎င်းအတွက် ပုံနှိပ်ထားသော လက်ဗွေကုဒ်နှင့် ကိုက်ညီကြောင်း စစ်ဆေးပါ။</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Inheritance overview - {networks}</source>
 			<translation>အမွေဆက်ခံမှု အကျဉ်းချုပ် - {networks}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Instructions for heirs</source>
+			<translation>အမွေဆက်ခံသူများအတွက် လမ်းညွှန်ချက်များ</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Keep this sheet in a secure location.</source>
+			<translation>ဤစာရွက်ကို လုံခြုံသောနေရာတွင် သိမ်းဆည်းပါ။</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9124,6 +9162,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Multi-Sig Wallet Recovery</source>
+			<translation>လက်မှတ်များစွာသုံး ပိုက်ဆံအိတ် ပြန်လည်ရယူခြင်း</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never photograph or scan seed words.</source>
+			<translation>Seed စကားလုံးများကို ဓာတ်ပုံရိုက်ခြင်း သို့မဟုတ် စကင်ဖတ်ခြင်း လုံးဝမပြုလုပ်ပါနှင့်။</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Never share seed words or passphrases, or enter them into a website.</source>
 			<translation>Seed စကားလုံးများ သို့မဟုတ် passphrase များကို မည်သူ့ကိုမျှ မမျှဝေပါနှင့်၊ ဝက်ဘ်ဆိုက်တွင်လည်း မထည့်သွင်းပါနှင့်။</translation>
 		</message>
@@ -9131,6 +9179,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Never take a picture of your seed words.</source>
 			<translation>သင့် seed စကားလုံးများကို ဘယ်တော့မှ ဓာတ်ပုံမရိုက်ပါနှင့်။</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never type seed words into a computer or store them online.</source>
+			<translation>Seed စကားလုံးများကို ကွန်ပျူတာတွင် ရိုက်ထည့်ခြင်း သို့မဟုတ် အွန်လိုင်းတွင် သိမ်းဆည်းခြင်း လုံးဝမပြုလုပ်ပါနှင့်။</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9149,6 +9202,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Notes for heirs</source>
+			<translation>အမွေဆက်ခံသူများအတွက် မှတ်စုများ</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>On rescanning this wallet, scan to at least address index {max_tip} to discover all funded addresses.</source>
 			<translation>ဤပိုက်ဆံအိတ်ကိုပြန်ရွေးစစ်ပါက အနည်းဆုံးလိပ်စာအိန်ဒက် {max_tip} အထိရှာဖွေပြီးအားလုံးငွေဖြည့်ထားသောလိပ်စာများကိုရှာဖွေပါ။</translation>
 		</message>
@@ -9161,6 +9219,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Please fold here!</source>
 			<translation>ဤနေရာတွင်ခေါက်ပါ!</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Repeat for each signer. Store each sheet in a separate secure location.</source>
+			<translation>လက်မှတ်ရေးထိုးသူတစ်ဦးစီအတွက် ထပ်မံလုပ်ဆောင်ပါ။ စာရွက်တစ်ရွက်စီကို သီးခြားလုံခြုံသော နေရာများတွင် သိမ်းဆည်းပါ။</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9184,11 +9247,6 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>Secret seed words for a hardware signer: Never type into a computer. Never make a picture.</source>
-			<translation>ဟာ့ဒ်ဝဲလ်အမှတ်သားစက်အတွက် မျိုးစေ့စကားလုံးများ: ကွန်ပျူတာထဲသို့ မရိုက်ပါ၊ ဓာတ်ပုံမရိုက်ပါ။</translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>Seed backup location:</source>
 			<translation>Seed အရန်သိမ်းဆည်းမှု တည်နေရာ:</translation>
 		</message>
@@ -9204,6 +9262,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Setup instructions</source>
+			<translation>စတင်သတ်မှတ်ရန် လမ်းညွှန်ချက်များ</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Sheet {i} of {n}</source>
+			<translation>စာရွက် {i} / {n}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Signer notes continued</source>
 			<translation>လက်မှတ်ရေးထိုးသူ မှတ်ချက်များ (ဆက်လက်)</translation>
 		</message>
@@ -9214,6 +9282,26 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Signing policy</source>
+			<translation>လက်မှတ်ရေးထိုးခြင်းဆိုင်ရာ မူဝါဒ</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Single-Sig Wallet Recovery</source>
+			<translation>လက်မှတ်တစ်ခုတည်းသုံး ပိုက်ဆံအိတ် ပြန်လည်ရယူခြင်း</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>THIS SIGNER</source>
+			<translation>ဤလက်မှတ်ရေးထိုးသူ</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>The descriptor lets you view balances and transactions without spending. Keep it private.</source>
+			<translation>ဒစ်စခရစ်ပ်တာဖြင့် ငွေသုံးစွဲနိုင်ခြင်းမရှိဘဲ လက်ကျန်ငွေနှင့် ငွေလွှဲမှတ်တမ်းများကို ကြည့်ရှုနိုင်သည်။ လျှို့ဝှက်ထားပါ။</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need the secret {number} words (Seed).</source>
 			<translation>ပိုက်ဆံအိတ် အညွှန်း (QR ကုဒ်) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; သည် သင်၏လက်ကျန်ငွေကိုကြည့်ရန် အကြည့်သာပိုက်ဆံအိတ်တစ်ခုပြုလုပ်နိုင်စေသည်။ ထိုနေရာမှအသုံးပြုရန်အတွက် သင်သည် လျှို့ဝှက် {number} စကားလုံး (Seed) လိုအပ်သည်။</translation>
 		</message>
@@ -9221,6 +9309,26 @@ Click here to learn more.</source>
 		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need {threshold} Seeds and the wallet descriptor.</source>
 			<translation>ပိုက်ဆံအိတ်ဖော်ပြချက် (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; သည် သင့်လက်ကျန်ငွေကိုကြည့်ရန် watch-only ပိုက်ဆံအိတ်ဖန်တီးရန်ခွင့်ပြုပါသည်။ ထိုက်နေရာမှ ငွေသုံးရန် {threshold} မျိုးစေ့များနှင့် ပိုက်ဆံအိတ်ဖော်ပြချက်လိုအပ်သည်။</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This sheet</source>
+			<translation>ဤစာရွက်</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This single-signature wallet needs one signer to spend.</source>
+			<translation>ဤလက်မှတ်တစ်ခုတည်းသုံး ပိုက်ဆံအိတ်မှ ငွေသုံးစွဲရန် လက်မှတ်ရေးထိုးသူတစ်ဦး လိုအပ်သည်။</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need 1 set of seed words and the wallet descriptor.</source>
+			<translation>ငွေများကို ပြန်လည်ရယူရန် Seed စကားလုံး ၁ စုံနှင့် ပိုက်ဆံအိတ် ဒစ်စခရစ်ပ်တာ လိုအပ်သည်။</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need {required} sets of seed words from different signers and the wallet descriptor.</source>
+			<translation>ငွေများကို ပြန်လည်ရယူရန် မတူညီသော လက်မှတ်ရေးထိုးသူများ၏ Seed စကားလုံး {required} စုံနှင့် ပိုက်ဆံအိတ် ဒစ်စခရစ်ပ်တာ လိုအပ်သည်။</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9244,8 +9352,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Use the recovery words (usually 12 or 24) for {name}.</source>
+			<translation>{name} အတွက် ပြန်လည်ရယူရေး စကားလုံးများ (ပုံမှန်အားဖြင့် ၁၂ လုံး သို့မဟုတ် ၂၄ လုံး) ကို အသုံးပြုပါ။</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Used by {count} wallets</source>
 			<translation>ဝေါလက် {count} ခုက အသုံးပြုသည်</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Wallet descriptor</source>
+			<translation>ပိုက်ဆံအိတ် ဒစ်စခရစ်ပ်တာ</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9279,18 +9397,8 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>{i}. Seed backup of a {threshold} of {m} Multi-Sig Wallet: "{id}"</source>
-			<translation>{i}။ {m} လက်မှတ်သား Multi-Sig ပိုက်ဆံအိတ်၏ {threshold} အတွက်မျိုးစေ့အရန်: "{id}"</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instructions for the heirs:</source>
-			<translation>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;အမွေဆက်ခံသူများအတွက်ညွှန်ကြားချက်များ:</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label}: Fingerprint: {keystore_fingerprint}, Key origin: {keystore_key_origin}, {keystore_xpub}</source>
-			<translation>{keystore_label}: လက်ဗွေ: {keystore_fingerprint}, အခြေခံမူ: {keystore_key_origin}, {keystore_xpub}</translation>
+			<source>{m} of {n}</source>
+			<translation>{n} ခုအနက် {m} ခု</translation>
 		</message>
 		<name>pdf</name>
 		<message>

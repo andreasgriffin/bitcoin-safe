@@ -90,18 +90,6 @@
 		</message>
 	</context>
 	<context>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>Add new category</source>
-			<translation>Neue Kategorie hinzufügen</translation>
-		</message>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>KYC Exchange, Private, ...</source>
-			<translation>KYC-Börse, Privat, …</translation>
-		</message>
-	</context>
-	<context>
 		<name>AddPluginSourceDialog</name>
 		<message>
 			<source>Add Plugin Source</source>
@@ -568,13 +556,6 @@
 		</message>
 	</context>
 	<context>
-		<name>BitcoinQuickReceive</name>
-		<message>
-			<source>Receive addresses</source>
-			<translation>Empfangsadressen</translation>
-		</message>
-	</context>
-	<context>
 		<name>BlockingWaitingDialog</name>
 		<message>
 			<source>Please wait</source>
@@ -657,6 +638,11 @@ Der kombinierte Eltern-Kind-Tarif sollte dem Zielblock entsprechen.</translation
 		<message>
 			<source>Add category</source>
 			<translation>Kategorie hinzufügen</translation>
+		</message>
+		<name>CategoryComboBox</name>
+		<message>
+			<source>Manage Categories</source>
+			<translation>Kategorien verwalten</translation>
 		</message>
 	</context>
 	<context>
@@ -1966,6 +1952,11 @@ da die endgültige Transaktionsgröße unbekannt ist.</translation>
 		</message>
 		<name>ImportLabelMenu</name>
 		<message>
+			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
+			<translation>Bitte gehen Sie zum Sync-Tab und importieren Sie dort Ihren Sync-Schlüssel. Die Etiketten werden dann automatisch wiederhergestellt.</translation>
+		</message>
+		<name>ImportLabelMenu</name>
+		<message>
 			<source>Restore labels from cloud using an existing sync key</source>
 			<translation>Etiketten aus der Cloud mit einem vorhandenen Sync-Schlüssel wiederherstellen</translation>
 		</message>
@@ -2952,11 +2943,6 @@ Sie können zu Testnet wechseln, um {app_name} zu testen, ohne echte Bitcoin zu 
 		<message>
 			<source>No, do a full scan</source>
 			<translation>Nein, vollständigen Scan durchführen</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>OK</source>
-			<translation>OK</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -4824,18 +4810,13 @@ Möchten Sie sie trotzdem aus der Wallet entfernen?</translation>
 	<context>
 		<name>QuickReceive</name>
 		<message>
+			<source>Categories</source>
+			<translation>Kategorien</translation>
+		</message>
+		<name>QuickReceive</name>
+		<message>
 			<source>Manage Categories</source>
 			<translation>Kategorien verwalten</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Open the category manager</source>
-			<translation>Kategorienmanager öffnen</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Quick Receive</source>
-			<translation>Schnellempfang</translation>
 		</message>
 	</context>
 	<context>
@@ -4872,23 +4853,17 @@ Die Ausgaben bleiben unverändert, nur die Gebühr ändert sich.</translation>
 		</message>
 		<name>ReceiveGroup</name>
 		<message>
-			<source>Magnify QR code</source>
-			<translation>QR‑Code vergrößern</translation>
+			<source>Receive: {address}</source>
+			<translation>Empfangen: {address}</translation>
 		</message>
 	</context>
 	<context>
 		<name>ReceiveTest</name>
 		<message>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
-                        To know if you control the funds, you have to test spending from the wallet.
-                        &lt;br&gt;
-                        So before you send a substantial amount of Bitcoin into the wallet, it is &lt;b&gt;crucial&lt;/b&gt; to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>&lt;br&gt;&lt;b&gt;Warum?&lt;/b&gt; &lt;br&gt;
-Um sicherzustellen, dass Sie die Kontrolle über Ihre Gelder haben, müssen Sie eine Testtransaktion aus der Wallet durchführen.
-&lt;br&gt;
-Bevor Sie also einen erheblichen Bitcoin-Betrag an die Wallet senden, ist es &lt;b&gt;entscheidend&lt;/b&gt;, eine Testtransaktion aus der Wallet durchzuführen und alle Signierer zu testen.
-                        </translation>
+			<translation>                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4907,8 +4882,8 @@ Bevor Sie also einen erheblichen Bitcoin-Betrag an die Wallet senden, ist es &lt
 		</message>
 		<name>ReceiveTest</name>
 		<message>
-			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount}) to 1 address of this wallet.&lt;br&gt;</source>
-			<translation>Empfangen Sie einen &lt;b&gt;kleinen&lt;/b&gt; Betrag (weniger als {test_amount}) an 1 Adresse dieser Wallet.&lt;br&gt;</translation>
+			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount})&lt;br&gt;</source>
+			<translation>Empfange einen &lt;b&gt;kleinen&lt;/b&gt; Betrag (weniger als {test_amount})&lt;br&gt;</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4924,6 +4899,11 @@ Bevor Sie also einen erheblichen Bitcoin-Betrag an die Wallet senden, ist es &lt
 		<message>
 			<source>Recognized Transaction</source>
 			<translation>Erkannte Transaktion</translation>
+		</message>
+		<name>ReceiveTest</name>
+		<message>
+			<source>Synchronizing</source>
+			<translation>Synchronisierung läuft</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -5300,11 +5280,6 @@ Wenn Sie hier einen Fehler machen, ist Ihr Geld verloren!</translation>
 			<source>Donate</source>
 			<translation>Spenden</translation>
 		</message>
-		<name>SidebarHelpLinks</name>
-		<message>
-			<source>Need help?</source>
-			<translation>Brauchen Sie Hilfe?</translation>
-		</message>
 	</context>
 	<context>
 		<name>SignAndVerifyMessage</name>
@@ -5611,6 +5586,45 @@ Wenn Sie hier einen Fehler machen, ist Ihr Geld verloren!</translation>
 		<message>
 			<source>Recheck Installed Plugins</source>
 			<translation>Installierte Plugins erneut prüfen</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select</source>
+			<translation>Auswählen</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select category</source>
+			<translation>Kategorie auswählen</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXO selected</source>
+			<translation>{count} UTXO ausgewählt</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXOs selected</source>
+			<translation>{count} UTXOs ausgewählt</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} categories</source>
+			<translation>{count} Kategorien</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Hide Inputs</source>
+			<translation>Inputs ausblenden</translation>
+		</message>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Show Inputs</source>
+			<translation>Inputs anzeigen</translation>
 		</message>
 	</context>
 	<context>
@@ -8836,13 +8850,6 @@ Country: {country}{tx_rate}</source>
 		</message>
 	</context>
 	<context>
-		<name>import</name>
-		<message>
-			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
-			<translation>Bitte gehen Sie zum Sync-Tab und importieren Sie dort Ihren Sync-Schlüssel. Die Etiketten werden dann automatisch wiederhergestellt.</translation>
-		</message>
-	</context>
-	<context>
 		<name>importer</name>
 		<message>
 			<source>Import Signature</source>
@@ -8990,32 +8997,6 @@ Klicken Sie hier, um mehr zu erfahren.</translation>
 	<context>
 		<name>pdf</name>
 		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put each paper in a different secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signers either a) together with the corresponding paper seed backup, or b)   each  in yet another secure  location (if available)   
-                </source>
-			<translation>1. Befestigen Sie das 'Wiederherstellungsblatt' ({number} Wörter) an diesem Papier oder übertragen Sie die 12/24 Wörter auf dieses Papier.&lt;br/&gt;
-                 2. Falten Sie dieses Papier an der Linie unten &lt;br/&gt;
-                 3. Legen Sie jedes Papier an einen anderen sicheren Ort, wo nur Sie Zugang haben&lt;br/&gt;
-                4. Sie können die Hardware-Signierer entweder a) zusammen mit dem entsprechenden Papier-Seed-Backup oder b) jeweils an einem anderen sicheren Ort (falls verfügbar) platzieren   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put this paper in a secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signer either a) together with the paper seed backup, or b)   in another secure  location (if available)   
-                </source>
-			<translation>1. Befestigen Sie das 'Wiederherstellungsblatt' ({number} Wörter) an diesem Papier oder übertragen Sie die 12/24 Wörter auf dieses Papier.&lt;br/&gt;
-                            2. Falten Sie dieses Papier an der Linie unten &lt;br/&gt;
-                            3. Legen Sie dieses Papier an einen sicheren Ort, wo nur Sie Zugang haben&lt;br/&gt;
-                            4. Sie können den Hardware-Signierer entweder a) zusammen mit dem Papier-Seed-Backup oder b) an einem anderen sicheren Ort (falls verfügbar) platzieren   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>1. Choose a wallet on the right of the following pages.</source>
 			<translation>1. Wählen Sie auf der rechten Seite der folgenden Seiten eine Wallet aus.</translation>
 		</message>
@@ -9048,6 +9029,21 @@ Klicken Sie hier, um mehr zu erfahren.</translation>
 		<message>
 			<source>Address</source>
 			<translation>Adresse</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Any {required} of the {total} signers can authorize a payment.</source>
+			<translation>Beliebige {required} der {total} Signierer können eine Zahlung autorisieren.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the completed recovery card here</source>
+			<translation>Bringe die ausgefüllte Wiederherstellungskarte hier an</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the recovery card for the signer shown on the left.</source>
+			<translation>Bringe die Wiederherstellungskarte des links angezeigten Signierers an.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9091,6 +9087,11 @@ Klicken Sie hier, um mehr zu erfahren.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Check the printed words and their order against your backup.</source>
+			<translation>Vergleiche die aufgedruckten Wörter und ihre Reihenfolge mit deiner Sicherung.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Created with</source>
 			<translation>Erstellt mit</translation>
 		</message>
@@ -9126,8 +9127,18 @@ Klicken Sie hier, um mehr zu erfahren.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Fingerprint</source>
+			<translation>Fingerabdruck</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Fingerprint: {fingerprint}</source>
 			<translation>Fingerabdruck: {fingerprint}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Fold along the dotted line with the words inside.</source>
+			<translation>Falte das Blatt entlang der gestrichelten Linie, sodass die Wörter innen liegen.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9151,8 +9162,23 @@ Klicken Sie hier, um mehr zu erfahren.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.</source>
+			<translation>Importiere den Deskriptor in Bitcoin Safe. Stelle jeden benötigten Signierer auf einer Hardware-Wallet wieder her und verwende gegebenenfalls die zugehörige Passphrase. Überprüfe, ob jeder Fingerabdruck mit dem für den jeweiligen Signierer aufgedruckten Fingerabdruck übereinstimmt.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Inheritance overview - {networks}</source>
 			<translation>Übersicht zur Vererbung - {networks}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Instructions for heirs</source>
+			<translation>Anleitung für Erben</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Keep this sheet in a secure location.</source>
+			<translation>Bewahre dieses Blatt an einem sicheren Ort auf.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9176,6 +9202,16 @@ Klicken Sie hier, um mehr zu erfahren.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Multi-Sig Wallet Recovery</source>
+			<translation>Wiederherstellung einer Multisig-Wallet</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never photograph or scan seed words.</source>
+			<translation>Fotografiere oder scanne niemals die Seed-Wörter.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Never share seed words or passphrases, or enter them into a website.</source>
 			<translation>Geben Sie Seed-Wörter oder Passphrasen niemals weiter und tragen Sie sie niemals auf einer Website ein.</translation>
 		</message>
@@ -9183,6 +9219,11 @@ Klicken Sie hier, um mehr zu erfahren.</translation>
 		<message>
 			<source>Never take a picture of your seed words.</source>
 			<translation>Fotografieren Sie niemals Ihre Seed-Wörter.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never type seed words into a computer or store them online.</source>
+			<translation>Gib die Seed-Wörter niemals in einen Computer ein und speichere sie niemals online.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9201,6 +9242,11 @@ Klicken Sie hier, um mehr zu erfahren.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Notes for heirs</source>
+			<translation>Notizen für Erben</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>On rescanning this wallet, scan to at least address index {max_tip} to discover all funded addresses.</source>
 			<translation>Beim erneuten Scannen dieses Wallets scannen Sie mindestens bis zum Adressindex {max_tip}, um alle finanzierten Adressen zu entdecken.</translation>
 		</message>
@@ -9213,6 +9259,11 @@ Klicken Sie hier, um mehr zu erfahren.</translation>
 		<message>
 			<source>Please fold here!</source>
 			<translation>Bitte hier falten!</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Repeat for each signer. Store each sheet in a separate secure location.</source>
+			<translation>Wiederhole dies für jeden Signierer. Bewahre jedes Blatt an einem separaten sicheren Ort auf.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9236,11 +9287,6 @@ Klicken Sie hier, um mehr zu erfahren.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>Secret seed words for a hardware signer: Never type into a computer. Never make a picture.</source>
-			<translation>Geheime Seed-Wörter für einen Hardware-Signierer: Niemals in einen Computer eingeben. Niemals ein Bild davon machen.</translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>Seed backup location:</source>
 			<translation>Aufbewahrungsort des Seed-Backups:</translation>
 		</message>
@@ -9256,6 +9302,16 @@ Klicken Sie hier, um mehr zu erfahren.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Setup instructions</source>
+			<translation>Einrichtungsanleitung</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Sheet {i} of {n}</source>
+			<translation>Blatt {i} von {n}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Signer notes continued</source>
 			<translation>Fortsetzung der Hinweise zum Unterzeichner</translation>
 		</message>
@@ -9266,6 +9322,26 @@ Klicken Sie hier, um mehr zu erfahren.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Signing policy</source>
+			<translation>Signaturrichtlinie</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Single-Sig Wallet Recovery</source>
+			<translation>Wiederherstellung einer Singlesig-Wallet</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>THIS SIGNER</source>
+			<translation>DIESER SIGNIERER</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>The descriptor lets you view balances and transactions without spending. Keep it private.</source>
+			<translation>Mit dem Deskriptor kannst du Guthaben und Transaktionen einsehen, ohne Guthaben ausgeben zu können. Halte ihn vertraulich.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need the secret {number} words (Seed).</source>
 			<translation>Der Wallet-Deskriptor (QR-Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; ermöglicht es Ihnen, eine Nur-Lese-Wallet zu erstellen, um Ihr Guthaben zu sehen. Zum Ausgeben benötigen Sie die {number} geheimen Wörter (Seed).</translation>
 		</message>
@@ -9273,6 +9349,26 @@ Klicken Sie hier, um mehr zu erfahren.</translation>
 		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need {threshold} Seeds and the wallet descriptor.</source>
 			<translation>Der Wallet-Deskriptor (QR-Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; ermöglicht es Ihnen, ein Watch-Only-Wallet zu erstellen, um Ihren Saldo zu sehen. Um davon auszugeben, benötigen Sie {threshold} Seeds und den Wallet-Deskriptor.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This sheet</source>
+			<translation>Dieses Blatt</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This single-signature wallet needs one signer to spend.</source>
+			<translation>Diese Singlesig-Wallet benötigt einen Signierer, um Guthaben auszugeben.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need 1 set of seed words and the wallet descriptor.</source>
+			<translation>Um das Guthaben wiederherzustellen, benötigst du 1 Satz Seed-Wörter und den Wallet-Deskriptor.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need {required} sets of seed words from different signers and the wallet descriptor.</source>
+			<translation>Um das Guthaben wiederherzustellen, benötigst du {required} Sätze Seed-Wörter von unterschiedlichen Signierern und den Wallet-Deskriptor.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9296,8 +9392,18 @@ Klicken Sie hier, um mehr zu erfahren.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Use the recovery words (usually 12 or 24) for {name}.</source>
+			<translation>Verwende die Wiederherstellungswörter (üblicherweise 12 oder 24) für {name}.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Used by {count} wallets</source>
 			<translation>Wird von {count} Wallets verwendet</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Wallet descriptor</source>
+			<translation>Wallet-Deskriptor</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9331,18 +9437,8 @@ Klicken Sie hier, um mehr zu erfahren.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>{i}. Seed backup of a {threshold} of {m} Multi-Sig Wallet: "{id}"</source>
-			<translation>{i}. Seed-Backup eines {threshold} von {m} Multi-Sig-Wallet: "{id}"</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instructions for the heirs:</source>
-			<translation>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Anweisungen für die Erben:</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label}: Fingerprint: {keystore_fingerprint}, Key origin: {keystore_key_origin}, {keystore_xpub}</source>
-			<translation>{keystore_label}: Fingerabdruck: {keystore_fingerprint}, Schlüsselursprung: {keystore_key_origin}, {keystore_xpub}</translation>
+			<source>{m} of {n}</source>
+			<translation>{m} von {n}</translation>
 		</message>
 		<name>pdf</name>
 		<message>

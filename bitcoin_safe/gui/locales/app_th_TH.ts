@@ -90,18 +90,6 @@
 		</message>
 	</context>
 	<context>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>Add new category</source>
-			<translation>เพิ่มหมวดหมู่ใหม่</translation>
-		</message>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>KYC Exchange, Private, ...</source>
-			<translation>แลกเปลี่ยน KYC, ส่วนตัว, …</translation>
-		</message>
-	</context>
-	<context>
 		<name>AddPluginSourceDialog</name>
 		<message>
 			<source>Add Plugin Source</source>
@@ -568,13 +556,6 @@
 		</message>
 	</context>
 	<context>
-		<name>BitcoinQuickReceive</name>
-		<message>
-			<source>Receive addresses</source>
-			<translation>ที่อยู่รับเงิน</translation>
-		</message>
-	</context>
-	<context>
 		<name>BlockingWaitingDialog</name>
 		<message>
 			<source>Please wait</source>
@@ -654,6 +635,11 @@ The combined parent+child fee rate should meet the target block.</source>
 		<message>
 			<source>Add category</source>
 			<translation>เพิ่มหมวดหมู่</translation>
+		</message>
+		<name>CategoryComboBox</name>
+		<message>
+			<source>Manage Categories</source>
+			<translation>จัดการหมวดหมู่</translation>
 		</message>
 	</context>
 	<context>
@@ -1957,6 +1943,11 @@ since the final size of the transaction is unknown.</source>
 		</message>
 		<name>ImportLabelMenu</name>
 		<message>
+			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
+			<translation>โปรดไปที่แท็บ Sync และนำเข้ากุญแจซิงค์ของคุณที่นั่น ป้ายกำกับจะได้รับการกู้คืนโดยอัตโนมัติ</translation>
+		</message>
+		<name>ImportLabelMenu</name>
+		<message>
 			<source>Restore labels from cloud using an existing sync key</source>
 			<translation>กู้คืนป้ายกำกับจากคลาวด์โดยใช้กุญแจซิงค์ที่มีอยู่</translation>
 		</message>
@@ -2938,11 +2929,6 @@ You can switch to Testnet to test {app_name} without using real Bitcoin.</source
 		<message>
 			<source>No, do a full scan</source>
 			<translation>ไม่ ให้ทำการสแกนทั้งหมด</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>OK</source>
-			<translation>ตกลง</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -4797,18 +4783,13 @@ Do you want to remove it from the wallet anyway?</source>
 	<context>
 		<name>QuickReceive</name>
 		<message>
+			<source>Categories</source>
+			<translation>หมวดหมู่</translation>
+		</message>
+		<name>QuickReceive</name>
+		<message>
 			<source>Manage Categories</source>
 			<translation>จัดการหมวดหมู่</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Open the category manager</source>
-			<translation>เปิดตัวจัดการหมวดหมู่</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Quick Receive</source>
-			<translation>รับด่วน</translation>
 		</message>
 	</context>
 	<context>
@@ -4844,19 +4825,17 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveGroup</name>
 		<message>
-			<source>Magnify QR code</source>
-			<translation>ขยายรหัส QR</translation>
+			<source>Receive: {address}</source>
+			<translation>รับ: {address}</translation>
 		</message>
 	</context>
 	<context>
 		<name>ReceiveTest</name>
 		<message>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
-                        To know if you control the funds, you have to test spending from the wallet.
-                        &lt;br&gt;
-                        So before you send a substantial amount of Bitcoin into the wallet, it is &lt;b&gt;crucial&lt;/b&gt; to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>&lt;br&gt;&lt;b&gt;ทำไม?&lt;/b&gt; &lt;br&gt; เพื่อให้รู้ว่าคุณควบคุมเงินอยู่หรือไม่ คุณต้องทดสอบการใช้จ่ายจากกระเป๋าเงิน &lt;br&gt; ดังนั้นก่อนที่คุณจะส่ง Bitcoin จำนวนมากเข้าสู่กระเป๋าเงิน การใช้จ่ายจากกระเป๋าเงินและทดสอบผู้ลงนามทั้งหมดจึงเป็นสิ่งที่&lt;b&gt;สำคัญอย่างยิ่ง&lt;/b&gt;                        </translation>
+			<translation>                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4875,8 +4854,8 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
-			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount}) to 1 address of this wallet.&lt;br&gt;</source>
-			<translation>รับจำนวนเงิน&lt;b&gt;เล็กน้อย&lt;/b&gt; (น้อยกว่า {test_amount}) ไปยัง 1 ที่อยู่ของกระเป๋าเงินนี้&lt;br&gt;</translation>
+			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount})&lt;br&gt;</source>
+			<translation>รับเงินจำนวน&lt;b&gt;เล็กน้อย&lt;/b&gt; (น้อยกว่า {test_amount})&lt;br&gt;</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4892,6 +4871,11 @@ Outputs stay the same; only the fee changes.</source>
 		<message>
 			<source>Recognized Transaction</source>
 			<translation>ธุรกรรมที่รู้จัก</translation>
+		</message>
+		<name>ReceiveTest</name>
+		<message>
+			<source>Synchronizing</source>
+			<translation>กำลังซิงค์</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -5267,11 +5251,6 @@ If you make a mistake here, your money is lost!</source>
 			<source>Donate</source>
 			<translation>บริจาค</translation>
 		</message>
-		<name>SidebarHelpLinks</name>
-		<message>
-			<source>Need help?</source>
-			<translation>ต้องการความช่วยเหลือไหม?</translation>
-		</message>
 	</context>
 	<context>
 		<name>SignAndVerifyMessage</name>
@@ -5578,6 +5557,45 @@ If you make a mistake here, your money is lost!</source>
 		<message>
 			<source>Recheck Installed Plugins</source>
 			<translation>ตรวจสอบปลั๊กอินที่ติดตั้งอีกครั้ง</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select</source>
+			<translation>เลือก</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select category</source>
+			<translation>เลือกหมวดหมู่</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXO selected</source>
+			<translation>เลือก UTXO แล้ว {count} รายการ</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXOs selected</source>
+			<translation>เลือก UTXO แล้ว {count} รายการ</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} categories</source>
+			<translation>{count} หมวดหมู่</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Hide Inputs</source>
+			<translation>ซ่อนอินพุต</translation>
+		</message>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Show Inputs</source>
+			<translation>แสดงอินพุต</translation>
 		</message>
 	</context>
 	<context>
@@ -8795,13 +8813,6 @@ Country: {country}{tx_rate}</source>
 		</message>
 	</context>
 	<context>
-		<name>import</name>
-		<message>
-			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
-			<translation>โปรดไปที่แท็บ Sync และนำเข้ากุญแจซิงค์ของคุณที่นั่น ป้ายกำกับจะได้รับการกู้คืนโดยอัตโนมัติ</translation>
-		</message>
-	</context>
-	<context>
 		<name>importer</name>
 		<message>
 			<source>Import Signature</source>
@@ -8946,24 +8957,6 @@ Click here to learn more.</source>
 	<context>
 		<name>pdf</name>
 		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put each paper in a different secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signers either a) together with the corresponding paper seed backup, or b)   each  in yet another secure  location (if available)   
-                </source>
-			<translation>1. แนบ 'แผ่นกู้คืน' ({number} คำ) กับกระดาษนี้หรือทำซ้ำคำ 12/24 บนกระดาษนี้&lt;br/&gt;                 2. พับกระดาษนี้ที่เส้นด้านล่าง&lt;br/&gt;                 3. วางแต่ละกระดาษในที่ที่ปลอดภัยแตกต่างกันที่คุณเข้าถึงได้เพียงผู้เดียว&lt;br/&gt;                 4. คุณสามารถวางผู้ลงนามฮาร์ดแวร์ได้ a) ร่วมกับการสำรองข้อมูลเมล็ดกระดาษที่เกี่ยวข้อง หรือ b) แต่ละในที่ที่ปลอดภัยอื่น ๆ (ถ้ามี)                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put this paper in a secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signer either a) together with the paper seed backup, or b)   in another secure  location (if available)   
-                </source>
-			<translation>1. แนบ 'แผ่นกู้คืน' ({number} คำ) กับกระดาษนี้หรือทำซ้ำคำ 12/24 บนกระดาษนี้&lt;br/&gt;                 2. พับกระดาษนี้ที่เส้นด้านล่าง&lt;br/&gt;                 3. วางกระดาษนี้ในที่ที่ปลอดภัยที่คุณเข้าถึงได้เพียงผู้เดียว&lt;br/&gt;                 4. คุณสามารถวางผู้ลงนามฮาร์ดแวร์ได้ a) ร่วมกับการสำรองข้อมูลเมล็ดกระดาษ หรือ b) ในที่ที่ปลอดภัยอื่น ๆ (ถ้ามี)                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>1. Choose a wallet on the right of the following pages.</source>
 			<translation>1. เลือกกระเป๋าเงินทางด้านขวาของหน้าต่อไปนี้</translation>
 		</message>
@@ -8996,6 +8989,21 @@ Click here to learn more.</source>
 		<message>
 			<source>Address</source>
 			<translation>ที่อยู่</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Any {required} of the {total} signers can authorize a payment.</source>
+			<translation>ผู้ลงนามคนใดก็ได้จำนวน {required} คนจากทั้งหมด {total} คนสามารถอนุมัติการชำระเงินได้</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the completed recovery card here</source>
+			<translation>แนบบัตรกู้คืนที่กรอกข้อมูลครบถ้วนแล้วที่นี่</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the recovery card for the signer shown on the left.</source>
+			<translation>แนบบัตรกู้คืนของผู้ลงนามที่แสดงทางด้านซ้าย</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9039,6 +9047,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Check the printed words and their order against your backup.</source>
+			<translation>ตรวจสอบคำที่พิมพ์ไว้และลำดับของคำโดยเปรียบเทียบกับข้อมูลสำรองของคุณ</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Created with</source>
 			<translation>สร้างด้วย</translation>
 		</message>
@@ -9074,8 +9087,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Fingerprint</source>
+			<translation>ลายนิ้วมือ</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Fingerprint: {fingerprint}</source>
 			<translation>ลายนิ้วมือ: {fingerprint}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Fold along the dotted line with the words inside.</source>
+			<translation>พับตามเส้นประโดยให้คำอยู่ด้านใน</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9099,8 +9122,23 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.</source>
+			<translation>นำเข้าตัวอธิบายไปยัง Bitcoin Safe กู้คืนผู้ลงนามแต่ละคนที่จำเป็นบนกระเป๋าเงินฮาร์ดแวร์ โดยใช้วลีรหัสผ่านของผู้ลงนามนั้นหากมี ตรวจสอบว่าลายนิ้วมือแต่ละรายการตรงกับที่พิมพ์ไว้สำหรับผู้ลงนามนั้น</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Inheritance overview - {networks}</source>
 			<translation>ภาพรวมการรับมรดก - {networks}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Instructions for heirs</source>
+			<translation>คำแนะนำสำหรับทายาท</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Keep this sheet in a secure location.</source>
+			<translation>เก็บแผ่นนี้ไว้ในสถานที่ปลอดภัย</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9124,6 +9162,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Multi-Sig Wallet Recovery</source>
+			<translation>การกู้คืนกระเป๋าเงินแบบหลายลายเซ็น</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never photograph or scan seed words.</source>
+			<translation>ห้ามถ่ายภาพหรือสแกนคำกู้คืนโดยเด็ดขาด</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Never share seed words or passphrases, or enter them into a website.</source>
 			<translation>ห้ามเปิดเผยคำซีดหรือวลีรหัสผ่าน และห้ามป้อนข้อมูลเหล่านี้ลงในเว็บไซต์เด็ดขาด</translation>
 		</message>
@@ -9131,6 +9179,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Never take a picture of your seed words.</source>
 			<translation>ห้ามถ่ายรูปคำซีดของคุณเด็ดขาด</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never type seed words into a computer or store them online.</source>
+			<translation>ห้ามพิมพ์คำกู้คืนลงในคอมพิวเตอร์หรือจัดเก็บไว้ทางออนไลน์โดยเด็ดขาด</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9149,6 +9202,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Notes for heirs</source>
+			<translation>หมายเหตุสำหรับทายาท</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>On rescanning this wallet, scan to at least address index {max_tip} to discover all funded addresses.</source>
 			<translation>เมื่อสแกนกระเป๋าเงินนี้ใหม่ สแกนไปยังอย่างน้อยดัชนีที่อยู่ {max_tip} เพื่อค้นหาที่อยู่ที่ได้รับเงินทุนทั้งหมด</translation>
 		</message>
@@ -9161,6 +9219,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Please fold here!</source>
 			<translation>โปรดพับที่นี่!</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Repeat for each signer. Store each sheet in a separate secure location.</source>
+			<translation>ทำซ้ำสำหรับผู้ลงนามแต่ละคน เก็บแต่ละแผ่นไว้ในสถานที่ปลอดภัยแยกกัน</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9184,11 +9247,6 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>Secret seed words for a hardware signer: Never type into a computer. Never make a picture.</source>
-			<translation>คำลับเมล็ดพันธุ์สำหรับผู้ลงนามฮาร์ดแวร์: ไม่เคยพิมพ์ลงในคอมพิวเตอร์ ไม่เคยถ่ายรูป</translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>Seed backup location:</source>
 			<translation>ตำแหน่งข้อมูลสำรองซีด:</translation>
 		</message>
@@ -9204,6 +9262,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Setup instructions</source>
+			<translation>คำแนะนำในการตั้งค่า</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Sheet {i} of {n}</source>
+			<translation>แผ่นที่ {i} จาก {n}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Signer notes continued</source>
 			<translation>บันทึกเพิ่มเติมของผู้ลงนาม</translation>
 		</message>
@@ -9214,6 +9282,26 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Signing policy</source>
+			<translation>นโยบายการลงนาม</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Single-Sig Wallet Recovery</source>
+			<translation>การกู้คืนกระเป๋าเงินแบบลายเซ็นเดียว</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>THIS SIGNER</source>
+			<translation>ผู้ลงนามรายนี้</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>The descriptor lets you view balances and transactions without spending. Keep it private.</source>
+			<translation>ตัวอธิบายช่วยให้คุณดูยอดคงเหลือและธุรกรรมได้โดยไม่สามารถใช้จ่ายเงินได้ เก็บรักษาไว้เป็นความลับ</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need the secret {number} words (Seed).</source>
 			<translation>ตัวบรรยายกระเป๋าเงิน (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; ช่วยให้คุณสร้างกระเป๋าแบบดูอย่างเดียวเพื่อดูยอดเงินของคุณได้ หากต้องการใช้จ่ายจากกระเป๋านี้คุณต้องใช้ {number} คำลับ (Seed)</translation>
 		</message>
@@ -9221,6 +9309,26 @@ Click here to learn more.</source>
 		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need {threshold} Seeds and the wallet descriptor.</source>
 			<translation>ตัวบ่งชี้กระเป๋าเงิน (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; ช่วยให้คุณสร้างกระเป๋าเงินดูเท่านั้นเพื่อดูยอดเงินของคุณ ในการใช้จ่ายจากกระเป๋าเงินนี้คุณต้องการ {threshold} เมล็ดพันธุ์และตัวบ่งชี้กระเป๋าเงิน</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This sheet</source>
+			<translation>แผ่นนี้</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This single-signature wallet needs one signer to spend.</source>
+			<translation>กระเป๋าเงินแบบลายเซ็นเดียวนี้ต้องใช้ผู้ลงนามหนึ่งคนเพื่อใช้จ่ายเงิน</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need 1 set of seed words and the wallet descriptor.</source>
+			<translation>ในการกู้คืนเงิน คุณต้องมีคำกู้คืน 1 ชุดและตัวอธิบายกระเป๋าเงิน</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need {required} sets of seed words from different signers and the wallet descriptor.</source>
+			<translation>ในการกู้คืนเงิน คุณต้องมีคำกู้คืน {required} ชุดจากผู้ลงนามที่แตกต่างกันและตัวอธิบายกระเป๋าเงิน</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9244,8 +9352,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Use the recovery words (usually 12 or 24) for {name}.</source>
+			<translation>ใช้คำกู้คืน (โดยทั่วไปมี 12 หรือ 24 คำ) ของ {name}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Used by {count} wallets</source>
 			<translation>ใช้โดยกระเป๋าเงิน {count} ใบ</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Wallet descriptor</source>
+			<translation>ตัวอธิบายกระเป๋าเงิน</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9279,18 +9397,8 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>{i}. Seed backup of a {threshold} of {m} Multi-Sig Wallet: "{id}"</source>
-			<translation>{i}. การสำรองข้อมูลเมล็ดพันธุ์ของกระเป๋าเงิน Multi-Sig ที่ {threshold} จาก {m}: "{id}"</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instructions for the heirs:</source>
-			<translation>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;คำแนะนำสำหรับผู้รับมรดก:</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label}: Fingerprint: {keystore_fingerprint}, Key origin: {keystore_key_origin}, {keystore_xpub}</source>
-			<translation>{keystore_label}: ลายนิ้วมือ: {keystore_fingerprint}, ต้นกำเนิดคีย์: {keystore_key_origin}, {keystore_xpub}</translation>
+			<source>{m} of {n}</source>
+			<translation>{m} จาก {n}</translation>
 		</message>
 		<name>pdf</name>
 		<message>

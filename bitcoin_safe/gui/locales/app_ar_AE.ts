@@ -90,18 +90,6 @@
 		</message>
 	</context>
 	<context>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>Add new category</source>
-			<translation>إضافة فئة جديدة</translation>
-		</message>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>KYC Exchange, Private, ...</source>
-			<translation>تبادل KYC، خاص، …</translation>
-		</message>
-	</context>
-	<context>
 		<name>AddPluginSourceDialog</name>
 		<message>
 			<source>Add Plugin Source</source>
@@ -568,13 +556,6 @@
 		</message>
 	</context>
 	<context>
-		<name>BitcoinQuickReceive</name>
-		<message>
-			<source>Receive addresses</source>
-			<translation>عناوين الاستلام</translation>
-		</message>
-	</context>
-	<context>
 		<name>BlockingWaitingDialog</name>
 		<message>
 			<source>Please wait</source>
@@ -657,6 +638,11 @@ The combined parent+child fee rate should meet the target block.</source>
 		<message>
 			<source>Add category</source>
 			<translation>إضافة فئة</translation>
+		</message>
+		<name>CategoryComboBox</name>
+		<message>
+			<source>Manage Categories</source>
+			<translation>إدارة الفئات</translation>
 		</message>
 	</context>
 	<context>
@@ -1966,6 +1952,11 @@ since the final size of the transaction is unknown.</source>
 		</message>
 		<name>ImportLabelMenu</name>
 		<message>
+			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
+			<translation>يرجى الذهاب إلى علامة التبويب مزامنة واستيراد مفتاح المزامنة الخاص بك هناك. ثم سيتم استعادة العلامات تلقائيًا.</translation>
+		</message>
+		<name>ImportLabelMenu</name>
+		<message>
 			<source>Restore labels from cloud using an existing sync key</source>
 			<translation>استعادة العلامات من السحاب باستخدام مفتاح مزامنة موجود</translation>
 		</message>
@@ -2950,11 +2941,6 @@ You can switch to Testnet to test {app_name} without using real Bitcoin.</source
 		<message>
 			<source>No, do a full scan</source>
 			<translation>لا، إجراء مسح كامل</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>OK</source>
-			<translation>موافق</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -4818,18 +4804,13 @@ Do you want to remove it from the wallet anyway?</source>
 	<context>
 		<name>QuickReceive</name>
 		<message>
+			<source>Categories</source>
+			<translation>الفئات</translation>
+		</message>
+		<name>QuickReceive</name>
+		<message>
 			<source>Manage Categories</source>
 			<translation>إدارة الفئات</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Open the category manager</source>
-			<translation>افتح مدير الفئات</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Quick Receive</source>
-			<translation>استقبال سريع</translation>
 		</message>
 	</context>
 	<context>
@@ -4866,21 +4847,17 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveGroup</name>
 		<message>
-			<source>Magnify QR code</source>
-			<translation>تكبير رمز QR</translation>
+			<source>Receive: {address}</source>
+			<translation>استلام: {address}</translation>
 		</message>
 	</context>
 	<context>
 		<name>ReceiveTest</name>
 		<message>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
-                        To know if you control the funds, you have to test spending from the wallet.
-                        &lt;br&gt;
-                        So before you send a substantial amount of Bitcoin into the wallet, it is &lt;b&gt;crucial&lt;/b&gt; to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>&lt;br&gt;&lt;b&gt;لماذا؟&lt;/b&gt; &lt;br&gt; لمعرفة ما إذا كنت تتحكم في الأموال، عليك اختبار الإنفاق من المحفظة.
-&lt;br&gt; لذلك قبل أن ترسل مبلغًا كبيرًا من Bitcoin إلى المحفظة، من &lt;b&gt;الضروري&lt;/b&gt; الإنفاق من المحفظة واختبار جميع الموقّعين.
-                        </translation>
+			<translation>                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4899,8 +4876,8 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
-			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount}) to 1 address of this wallet.&lt;br&gt;</source>
-			<translation>استلم مبلغًا &lt;b&gt;صغيرًا&lt;/b&gt; (أقل من {test_amount}) إلى عنوان واحد من هذه المحفظة.&lt;br&gt;</translation>
+			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount})&lt;br&gt;</source>
+			<translation>استلم مبلغًا &lt;b&gt;صغيرًا&lt;/b&gt; (أقل من {test_amount})&lt;br&gt;</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4916,6 +4893,11 @@ Outputs stay the same; only the fee changes.</source>
 		<message>
 			<source>Recognized Transaction</source>
 			<translation>معاملة معروفة</translation>
+		</message>
+		<name>ReceiveTest</name>
+		<message>
+			<source>Synchronizing</source>
+			<translation>جارٍ المزامنة</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -5292,11 +5274,6 @@ If you make a mistake here, your money is lost!</source>
 			<source>Donate</source>
 			<translation>تبرع</translation>
 		</message>
-		<name>SidebarHelpLinks</name>
-		<message>
-			<source>Need help?</source>
-			<translation>هل تحتاج إلى مساعدة؟</translation>
-		</message>
 	</context>
 	<context>
 		<name>SignAndVerifyMessage</name>
@@ -5603,6 +5580,45 @@ If you make a mistake here, your money is lost!</source>
 		<message>
 			<source>Recheck Installed Plugins</source>
 			<translation>إعادة فحص الإضافات المثبّتة</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select</source>
+			<translation>تحديد</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select category</source>
+			<translation>تحديد الفئة</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXO selected</source>
+			<translation>تم تحديد {count} من UTXO</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXOs selected</source>
+			<translation>تم تحديد {count} من UTXO</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} categories</source>
+			<translation>عدد الفئات: {count}</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Hide Inputs</source>
+			<translation>إخفاء المدخلات</translation>
+		</message>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Show Inputs</source>
+			<translation>إظهار المدخلات</translation>
 		</message>
 	</context>
 	<context>
@@ -8823,13 +8839,6 @@ Country: {country}{tx_rate}</source>
 		</message>
 	</context>
 	<context>
-		<name>import</name>
-		<message>
-			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
-			<translation>يرجى الذهاب إلى علامة التبويب مزامنة واستيراد مفتاح المزامنة الخاص بك هناك. ثم سيتم استعادة العلامات تلقائيًا.</translation>
-		</message>
-	</context>
-	<context>
 		<name>importer</name>
 		<message>
 			<source>Import Signature</source>
@@ -8976,24 +8985,6 @@ Click here to learn more.</source>
 	<context>
 		<name>pdf</name>
 		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put each paper in a different secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signers either a) together with the corresponding paper seed backup, or b)   each  in yet another secure  location (if available)   
-                </source>
-			<translation>1. ضع ورقة 'الاسترداد' ({number} كلمات) على هذه الورقة أو قم بتكرار 12/24 كلمة على هذه الورقة.&lt;br/&gt;                 2. طي هذه الورقة عند الخط أدناه &lt;br/&gt;                 3. ضع كل ورقة في مكان آمن مختلف، حيث يمكنك الوصول فقط&lt;br/&gt;                 4. يمكنك وضع الموقعين الصلبين إما a) مع النسخة الاحتياطية المقابلة للبذور الورقية، أو b) كل في مكان آمن آخر (إذا كان متاحًا)                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put this paper in a secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signer either a) together with the paper seed backup, or b)   in another secure  location (if available)   
-                </source>
-			<translation>1. ضع ورقة 'الاسترداد' ({number} كلمات) على هذه الورقة أو قم بتكرار 12/24 كلمة على هذه الورقة.&lt;br/&gt;                 2. طي هذه الورقة عند الخط أدناه &lt;br/&gt;                 3. ضع هذه الورقة في مكان آمن، حيث يمكنك الوصول فقط&lt;br/&gt;                 4. يمكنك وضع الموقع الصلب إما a) مع النسخة الاحتياطية للبذور الورقية، أو b) في مكان آمن آخر (إذا كان متاحًا)                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>1. Choose a wallet on the right of the following pages.</source>
 			<translation>1. اختر محفظة على يمين الصفحات التالية.</translation>
 		</message>
@@ -9026,6 +9017,21 @@ Click here to learn more.</source>
 		<message>
 			<source>Address</source>
 			<translation>عنوان</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Any {required} of the {total} signers can authorize a payment.</source>
+			<translation>يمكن لأي مجموعة من {required} من أصل {total} من الموقّعين تفويض عملية دفع.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the completed recovery card here</source>
+			<translation>أرفق بطاقة الاسترداد المكتملة هنا</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the recovery card for the signer shown on the left.</source>
+			<translation>أرفق بطاقة الاسترداد الخاصة بالموقّع الموضح على اليسار.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9069,6 +9075,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Check the printed words and their order against your backup.</source>
+			<translation>تحقق من الكلمات المطبوعة وترتيبها بمقارنتها بنسختك الاحتياطية.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Created with</source>
 			<translation>تم الإنشاء بواسطة</translation>
 		</message>
@@ -9104,8 +9115,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Fingerprint</source>
+			<translation>بصمة الإصبع</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Fingerprint: {fingerprint}</source>
 			<translation>البصمة: {fingerprint}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Fold along the dotted line with the words inside.</source>
+			<translation>اطوِ الورقة على طول الخط المنقّط بحيث تكون الكلمات في الداخل.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9129,8 +9150,23 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.</source>
+			<translation>استورد الواصف إلى Bitcoin Safe. استعد كل موقّع مطلوب على محفظة أجهزة، باستخدام عبارة المرور الخاصة به إن وجدت. تحقق من تطابق كل بصمة مع البصمة المطبوعة للموقّع المعني.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Inheritance overview - {networks}</source>
 			<translation>نظرة عامة على الميراث - {networks}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Instructions for heirs</source>
+			<translation>تعليمات للورثة</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Keep this sheet in a secure location.</source>
+			<translation>احتفظ بهذه الورقة في مكان آمن.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9154,6 +9190,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Multi-Sig Wallet Recovery</source>
+			<translation>استرداد المحفظة متعددة التوقيعات</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never photograph or scan seed words.</source>
+			<translation>لا تلتقط صورًا لكلمات الاسترداد أو تمسحها ضوئيًا مطلقًا.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Never share seed words or passphrases, or enter them into a website.</source>
 			<translation>لا تشارك كلمات البذرة أو عبارات المرور أبدًا، ولا تدخلها في أي موقع إلكتروني.</translation>
 		</message>
@@ -9161,6 +9207,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Never take a picture of your seed words.</source>
 			<translation>لا تلتقط صورة لكلمات البذرة مطلقًا.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never type seed words into a computer or store them online.</source>
+			<translation>لا تكتب كلمات الاسترداد على جهاز كمبيوتر أو تخزنها عبر الإنترنت مطلقًا.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9179,6 +9230,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Notes for heirs</source>
+			<translation>ملاحظات للورثة</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>On rescanning this wallet, scan to at least address index {max_tip} to discover all funded addresses.</source>
 			<translation>عند إعادة فحص هذه المحفظة، افحص على الأقل حتى مؤشر العنوان {max_tip} لاكتشاف جميع العناوين الممولة.</translation>
 		</message>
@@ -9191,6 +9247,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Please fold here!</source>
 			<translation>يرجى طي هنا!</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Repeat for each signer. Store each sheet in a separate secure location.</source>
+			<translation>كرر العملية لكل موقّع. احتفظ بكل ورقة في مكان آمن منفصل.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9214,11 +9275,6 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>Secret seed words for a hardware signer: Never type into a computer. Never make a picture.</source>
-			<translation>كلمات بذور سرية لموقع توقيع الأجهزة: أبدًا لا تكتب على جهاز كمبيوتر. أبدًا لا تأخذ صورة.</translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>Seed backup location:</source>
 			<translation>موقع النسخة الاحتياطية للبذرة:</translation>
 		</message>
@@ -9234,6 +9290,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Setup instructions</source>
+			<translation>تعليمات الإعداد</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Sheet {i} of {n}</source>
+			<translation>الورقة {i} من {n}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Signer notes continued</source>
 			<translation>تتمة ملاحظات المُوقِّع</translation>
 		</message>
@@ -9244,6 +9310,26 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Signing policy</source>
+			<translation>سياسة التوقيع</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Single-Sig Wallet Recovery</source>
+			<translation>استرداد المحفظة أحادية التوقيع</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>THIS SIGNER</source>
+			<translation>هذا الموقّع</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>The descriptor lets you view balances and transactions without spending. Keep it private.</source>
+			<translation>يتيح لك الواصف عرض الأرصدة والمعاملات دون إمكانية إنفاق الأموال. حافظ على خصوصيته.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need the secret {number} words (Seed).</source>
 			<translation>مُعرّف المحفظة (رمز QR) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; يسمح لك بإنشاء محفظة للمشاهدة فقط لعرض رصيدك. للإنفاق منها تحتاج إلى {number} كلمات سرية (Seed).</translation>
 		</message>
@@ -9251,6 +9337,26 @@ Click here to learn more.</source>
 		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need {threshold} Seeds and the wallet descriptor.</source>
 			<translation>وصف المحفظة (رمز QR) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; يسمح لك بإنشاء محفظة للمشاهدة فقط لرؤية رصيدك. للإنفاق منها تحتاج إلى {threshold} بذور ووصف المحفظة.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This sheet</source>
+			<translation>هذه الورقة</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This single-signature wallet needs one signer to spend.</source>
+			<translation>تتطلب هذه المحفظة أحادية التوقيع موقّعًا واحدًا لإنفاق الأموال.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need 1 set of seed words and the wallet descriptor.</source>
+			<translation>لاسترداد الأموال، تحتاج إلى مجموعة واحدة من كلمات الاسترداد وواصف المحفظة.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need {required} sets of seed words from different signers and the wallet descriptor.</source>
+			<translation>لاسترداد الأموال، تحتاج إلى {required} من مجموعات كلمات الاسترداد الخاصة بموقّعين مختلفين وواصف المحفظة.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9274,8 +9380,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Use the recovery words (usually 12 or 24) for {name}.</source>
+			<translation>استخدم كلمات الاسترداد (عادةً 12 أو 24 كلمة) الخاصة بـ {name}.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Used by {count} wallets</source>
 			<translation>تستخدمه {count} محافظ</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Wallet descriptor</source>
+			<translation>واصف المحفظة</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9309,18 +9425,8 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>{i}. Seed backup of a {threshold} of {m} Multi-Sig Wallet: "{id}"</source>
-			<translation>{i}. نسخة احتياطية لبذور محفظة متعددة التواقيع من {threshold} من {m}: "{id}"</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instructions for the heirs:</source>
-			<translation>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;تعليمات للورثة:</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label}: Fingerprint: {keystore_fingerprint}, Key origin: {keystore_key_origin}, {keystore_xpub}</source>
-			<translation>{keystore_label}: بصمة: {keystore_fingerprint}, أصل المفتاح: {keystore_key_origin}, {keystore_xpub}</translation>
+			<source>{m} of {n}</source>
+			<translation>{m} من {n}</translation>
 		</message>
 		<name>pdf</name>
 		<message>

@@ -90,18 +90,6 @@
 		</message>
 	</context>
 	<context>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>Add new category</source>
-			<translation>Afegeix una nova categoria</translation>
-		</message>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>KYC Exchange, Private, ...</source>
-			<translation>Intercanvi KYC, Privat, …</translation>
-		</message>
-	</context>
-	<context>
 		<name>AddPluginSourceDialog</name>
 		<message>
 			<source>Add Plugin Source</source>
@@ -568,13 +556,6 @@
 		</message>
 	</context>
 	<context>
-		<name>BitcoinQuickReceive</name>
-		<message>
-			<source>Receive addresses</source>
-			<translation>Adreces de recepció</translation>
-		</message>
-	</context>
-	<context>
 		<name>BlockingWaitingDialog</name>
 		<message>
 			<source>Please wait</source>
@@ -655,6 +636,11 @@ La taxa de comissió combinada pare+fill ha d’assolir el bloc objectiu.</trans
 		<message>
 			<source>Add category</source>
 			<translation>Afegeix categoria</translation>
+		</message>
+		<name>CategoryComboBox</name>
+		<message>
+			<source>Manage Categories</source>
+			<translation>Gestionar categories</translation>
 		</message>
 	</context>
 	<context>
@@ -1960,6 +1946,11 @@ ja que la mida final de la transacció és desconeguda.</translation>
 		</message>
 		<name>ImportLabelMenu</name>
 		<message>
+			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
+			<translation>Ves a la pestanya Sync i importa-hi la teva clau de sincronització. Les etiquetes es restauraran automàticament.</translation>
+		</message>
+		<name>ImportLabelMenu</name>
+		<message>
 			<source>Restore labels from cloud using an existing sync key</source>
 			<translation>Restaura etiquetes del núvol utilitzant una clau de sincronització existent</translation>
 		</message>
@@ -2944,11 +2935,6 @@ Pots canviar a Testnet per provar {app_name} sense utilitzar Bitcoin real.</tran
 		<message>
 			<source>No, do a full scan</source>
 			<translation>No, fes un escaneig complet</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>OK</source>
-			<translation>D'acord</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -4811,18 +4797,13 @@ Ja s’ha difós a la xarxa Bitcoin i probablement encara es confirmarà. Voleu 
 	<context>
 		<name>QuickReceive</name>
 		<message>
+			<source>Categories</source>
+			<translation>Categories</translation>
+		</message>
+		<name>QuickReceive</name>
+		<message>
 			<source>Manage Categories</source>
 			<translation>Gestionar categories</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Open the category manager</source>
-			<translation>Obre el gestor de categories</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Quick Receive</source>
-			<translation>Recepció ràpida</translation>
 		</message>
 	</context>
 	<context>
@@ -4859,21 +4840,17 @@ Les sortides es mantenen; només canvia la comissió.</translation>
 		</message>
 		<name>ReceiveGroup</name>
 		<message>
-			<source>Magnify QR code</source>
-			<translation>Amplia el codi QR</translation>
+			<source>Receive: {address}</source>
+			<translation>Rebre: {address}</translation>
 		</message>
 	</context>
 	<context>
 		<name>ReceiveTest</name>
 		<message>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
-                        To know if you control the funds, you have to test spending from the wallet.
-                        &lt;br&gt;
-                        So before you send a substantial amount of Bitcoin into the wallet, it is &lt;b&gt;crucial&lt;/b&gt; to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>&lt;br&gt;&lt;b&gt;Per què?&lt;/b&gt; &lt;br&gt; Per saber si controleu els fons, heu de provar de gastar des del moneder.
-&lt;br&gt; Per tant, abans d’enviar una quantitat substancial de Bitcoin al moneder, és &lt;b&gt;crucial&lt;/b&gt; gastar des del moneder i provar tots els signants.
-                        </translation>
+			<translation>                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4892,8 +4869,8 @@ Les sortides es mantenen; només canvia la comissió.</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
-			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount}) to 1 address of this wallet.&lt;br&gt;</source>
-			<translation>Rebeu una quantitat &lt;b&gt;petita&lt;/b&gt; (menys de {test_amount}) a 1 adreça d’aquest moneder.&lt;br&gt;</translation>
+			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount})&lt;br&gt;</source>
+			<translation>Rebeu una quantitat &lt;b&gt;petita&lt;/b&gt; (inferior a {test_amount})&lt;br&gt;</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4909,6 +4886,11 @@ Les sortides es mantenen; només canvia la comissió.</translation>
 		<message>
 			<source>Recognized Transaction</source>
 			<translation>Transacció reconeguda</translation>
+		</message>
+		<name>ReceiveTest</name>
+		<message>
+			<source>Synchronizing</source>
+			<translation>S'està sincronitzant</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -5285,11 +5267,6 @@ Si t'equivoques aquí, perdràs els teus diners!</translation>
 			<source>Donate</source>
 			<translation>Fes un donatiu</translation>
 		</message>
-		<name>SidebarHelpLinks</name>
-		<message>
-			<source>Need help?</source>
-			<translation>Necessites ajuda?</translation>
-		</message>
 	</context>
 	<context>
 		<name>SignAndVerifyMessage</name>
@@ -5596,6 +5573,45 @@ Si t'equivoques aquí, perdràs els teus diners!</translation>
 		<message>
 			<source>Recheck Installed Plugins</source>
 			<translation>Torna a comprovar els connectors instal·lats</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select</source>
+			<translation>Selecciona</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select category</source>
+			<translation>Selecciona una categoria</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXO selected</source>
+			<translation>{count} UTXO seleccionat</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXOs selected</source>
+			<translation>{count} UTXO seleccionats</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} categories</source>
+			<translation>{count} categories</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Hide Inputs</source>
+			<translation>Amaga les entrades</translation>
+		</message>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Show Inputs</source>
+			<translation>Mostra les entrades</translation>
 		</message>
 	</context>
 	<context>
@@ -8817,13 +8833,6 @@ Country: {country}{tx_rate}</source>
 		</message>
 	</context>
 	<context>
-		<name>import</name>
-		<message>
-			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
-			<translation>Ves a la pestanya Sync i importa-hi la teva clau de sincronització. Les etiquetes es restauraran automàticament.</translation>
-		</message>
-	</context>
-	<context>
 		<name>importer</name>
 		<message>
 			<source>Import Signature</source>
@@ -8970,26 +8979,6 @@ Fes clic aquí per saber-ne més.</translation>
 	<context>
 		<name>pdf</name>
 		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put each paper in a different secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signers either a) together with the corresponding paper seed backup, or b)   each  in yet another secure  location (if available)   
-                </source>
-			<translation>1. Adjunta el «Full de recuperació» ({number} paraules) a aquest paper o duplica les 12/24 paraules en aquest paper.&lt;br/&gt;                 2. Plega aquest paper per la línia següent &lt;br/&gt;                 3. Guarda cada paper en un lloc segur diferent, on només tu hi tinguis accés&lt;br/&gt;                 4. Pots guardar els signadors de maquinari a) juntament amb la corresponent còpia de seguretat de la llavor en paper, o b)   cadascun en un altre lloc segur (si en disposes)   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put this paper in a secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signer either a) together with the paper seed backup, or b)   in another secure  location (if available)   
-                </source>
-			<translation>1. Adjunta el «Full de recuperació» ({number} paraules) a aquest paper o duplica les 12/24 paraules en aquest paper.&lt;br/&gt;                 2. Plega aquest paper per la línia següent &lt;br/&gt;                 3. Guarda aquest paper en un lloc segur, on només tu hi tinguis accés&lt;br/&gt;                 4. Pots guardar el signador de maquinari a) juntament amb la còpia de seguretat de la llavor en paper, o b)   en un altre lloc segur (si en disposes)   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>1. Choose a wallet on the right of the following pages.</source>
 			<translation>1. Trieu una cartera a la dreta de les pàgines següents.</translation>
 		</message>
@@ -9022,6 +9011,21 @@ Fes clic aquí per saber-ne més.</translation>
 		<message>
 			<source>Address</source>
 			<translation>Adreça</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Any {required} of the {total} signers can authorize a payment.</source>
+			<translation>Qualsevol grup de {required} dels {total} signants pot autoritzar un pagament.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the completed recovery card here</source>
+			<translation>Adjunteu aquí la targeta de recuperació emplenada</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the recovery card for the signer shown on the left.</source>
+			<translation>Adjunteu la targeta de recuperació del signant que es mostra a l'esquerra.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9065,6 +9069,11 @@ Fes clic aquí per saber-ne més.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Check the printed words and their order against your backup.</source>
+			<translation>Comproveu les paraules impreses i el seu ordre comparant-les amb la còpia de seguretat.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Created with</source>
 			<translation>Creat amb</translation>
 		</message>
@@ -9100,8 +9109,18 @@ Fes clic aquí per saber-ne més.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Fingerprint</source>
+			<translation>Empremta digital</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Fingerprint: {fingerprint}</source>
 			<translation>Empremta digital: {fingerprint}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Fold along the dotted line with the words inside.</source>
+			<translation>Doblegueu el full per la línia de punts amb les paraules a l'interior.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9125,8 +9144,23 @@ Fes clic aquí per saber-ne més.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.</source>
+			<translation>Importeu el descriptor a Bitcoin Safe. Restaureu cada signant necessari en un moneder de maquinari, utilitzant la seva frase de contrasenya, si escau. Verifiqueu que cada empremta digital coincideixi amb la que s'ha imprès per al signant corresponent.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Inheritance overview - {networks}</source>
 			<translation>Resum de l'herència - {networks}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Instructions for heirs</source>
+			<translation>Instruccions per als hereus</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Keep this sheet in a secure location.</source>
+			<translation>Deseu aquest full en un lloc segur.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9150,6 +9184,16 @@ Fes clic aquí per saber-ne més.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Multi-Sig Wallet Recovery</source>
+			<translation>Recuperació del moneder multifirma</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never photograph or scan seed words.</source>
+			<translation>No fotografieu ni escanegeu mai les paraules de recuperació.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Never share seed words or passphrases, or enter them into a website.</source>
 			<translation>No compartiu mai les paraules de la llavor ni les frases de contrasenya, ni les introduïu en cap lloc web.</translation>
 		</message>
@@ -9157,6 +9201,11 @@ Fes clic aquí per saber-ne més.</translation>
 		<message>
 			<source>Never take a picture of your seed words.</source>
 			<translation>No feu mai fotografies de les paraules de la llavor.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never type seed words into a computer or store them online.</source>
+			<translation>No introduïu mai les paraules de recuperació en un ordinador ni les deseu en línia.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9175,6 +9224,11 @@ Fes clic aquí per saber-ne més.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Notes for heirs</source>
+			<translation>Notes per als hereus</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>On rescanning this wallet, scan to at least address index {max_tip} to discover all funded addresses.</source>
 			<translation>En tornar a escanejar aquesta cartera, escaneja fins a l'índex d'adreça {max_tip} com a mínim per descobrir totes les adreces finançades.</translation>
 		</message>
@@ -9187,6 +9241,11 @@ Fes clic aquí per saber-ne més.</translation>
 		<message>
 			<source>Please fold here!</source>
 			<translation>Doblega aquí!</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Repeat for each signer. Store each sheet in a separate secure location.</source>
+			<translation>Repetiu el procés per a cada signant. Deseu cada full en un lloc segur diferent.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9210,11 +9269,6 @@ Fes clic aquí per saber-ne més.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>Secret seed words for a hardware signer: Never type into a computer. Never make a picture.</source>
-			<translation>Paraules secretes de la seed per a un signador de maquinari: Mai les escriguis en un ordinador. Mai en facis una foto.</translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>Seed backup location:</source>
 			<translation>Ubicació de la còpia de seguretat de la llavor:</translation>
 		</message>
@@ -9230,6 +9284,16 @@ Fes clic aquí per saber-ne més.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Setup instructions</source>
+			<translation>Instruccions de configuració</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Sheet {i} of {n}</source>
+			<translation>Full {i} de {n}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Signer notes continued</source>
 			<translation>Continuació de les notes del signant</translation>
 		</message>
@@ -9240,6 +9304,26 @@ Fes clic aquí per saber-ne més.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Signing policy</source>
+			<translation>Política de signatura</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Single-Sig Wallet Recovery</source>
+			<translation>Recuperació del moneder de signatura única</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>THIS SIGNER</source>
+			<translation>AQUEST SIGNANT</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>The descriptor lets you view balances and transactions without spending. Keep it private.</source>
+			<translation>El descriptor permet consultar els saldos i les transaccions sense poder gastar els fons. Mantingueu-lo en privat.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need the secret {number} words (Seed).</source>
 			<translation>El descriptor de la cartera (Codi QR) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; et permet crear una cartera només de visualització per veure el teu saldo. Per gastar-ne, necessites les {number} paraules secretes (Seed).</translation>
 		</message>
@@ -9247,6 +9331,26 @@ Fes clic aquí per saber-ne més.</translation>
 		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need {threshold} Seeds and the wallet descriptor.</source>
 			<translation>El descriptor de la cartera (Codi QR) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; et permet crear una cartera només de vigilància per veure el teu saldo. Per gastar-ne necessites {threshold} Seeds i el descriptor de la cartera.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This sheet</source>
+			<translation>Aquest full</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This single-signature wallet needs one signer to spend.</source>
+			<translation>Aquest moneder de signatura única necessita un signant per gastar els fons.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need 1 set of seed words and the wallet descriptor.</source>
+			<translation>Per recuperar els fons, necessiteu 1 conjunt de paraules de recuperació i el descriptor del moneder.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need {required} sets of seed words from different signers and the wallet descriptor.</source>
+			<translation>Per recuperar els fons, necessiteu {required} conjunts de paraules de recuperació de signants diferents i el descriptor del moneder.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9270,8 +9374,18 @@ Fes clic aquí per saber-ne més.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Use the recovery words (usually 12 or 24) for {name}.</source>
+			<translation>Utilitzeu les paraules de recuperació (normalment 12 o 24) de {name}.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Used by {count} wallets</source>
 			<translation>Utilitzat per {count} carteres</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Wallet descriptor</source>
+			<translation>Descriptor del moneder</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9305,18 +9419,8 @@ Fes clic aquí per saber-ne més.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>{i}. Seed backup of a {threshold} of {m} Multi-Sig Wallet: "{id}"</source>
-			<translation>{i}. Còpia de seguretat de la seed d'una cartera multisig de {threshold} de {m}: "{id}"</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instructions for the heirs:</source>
-			<translation>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instruccions per als hereus:</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label}: Fingerprint: {keystore_fingerprint}, Key origin: {keystore_key_origin}, {keystore_xpub}</source>
-			<translation>{keystore_label}: Empremta digital: {keystore_fingerprint}, Origen de clau: {keystore_key_origin}, {keystore_xpub}</translation>
+			<source>{m} of {n}</source>
+			<translation>{m} de {n}</translation>
 		</message>
 		<name>pdf</name>
 		<message>

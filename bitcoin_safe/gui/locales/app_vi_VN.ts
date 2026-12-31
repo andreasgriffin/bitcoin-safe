@@ -90,18 +90,6 @@
 		</message>
 	</context>
 	<context>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>Add new category</source>
-			<translation>Thêm danh mục mới</translation>
-		</message>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>KYC Exchange, Private, ...</source>
-			<translation>Sàn KYC, Riêng tư, ...</translation>
-		</message>
-	</context>
-	<context>
 		<name>AddPluginSourceDialog</name>
 		<message>
 			<source>Add Plugin Source</source>
@@ -568,13 +556,6 @@
 		</message>
 	</context>
 	<context>
-		<name>BitcoinQuickReceive</name>
-		<message>
-			<source>Receive addresses</source>
-			<translation>Địa chỉ nhận</translation>
-		</message>
-	</context>
-	<context>
 		<name>BlockingWaitingDialog</name>
 		<message>
 			<source>Please wait</source>
@@ -655,6 +636,11 @@ Tỷ lệ phí kết hợp cha+con phải đạt mục tiêu block.</translation
 		<message>
 			<source>Add category</source>
 			<translation>Thêm danh mục</translation>
+		</message>
+		<name>CategoryComboBox</name>
+		<message>
+			<source>Manage Categories</source>
+			<translation>Quản lý danh mục</translation>
 		</message>
 	</context>
 	<context>
@@ -1960,6 +1946,11 @@ vì kích thước cuối cùng của giao dịch chưa biết.</translation>
 		</message>
 		<name>ImportLabelMenu</name>
 		<message>
+			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
+			<translation>Vui lòng vào tab Sync và nhập khóa Sync của bạn tại đó. Khi đó nhãn sẽ tự động được khôi phục.</translation>
+		</message>
+		<name>ImportLabelMenu</name>
+		<message>
 			<source>Restore labels from cloud using an existing sync key</source>
 			<translation>Khôi phục nhãn từ cloud bằng khóa đồng bộ hiện có</translation>
 		</message>
@@ -2944,11 +2935,6 @@ Bạn có thể chuyển sang Testnet để thử nghiệm {app_name} mà không
 		<message>
 			<source>No, do a full scan</source>
 			<translation>Không, thực hiện quét toàn bộ</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>OK</source>
-			<translation>OK</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -4810,18 +4796,13 @@ Nó đã được phát lên mạng Bitcoin và có thể vẫn sẽ được x�
 	<context>
 		<name>QuickReceive</name>
 		<message>
+			<source>Categories</source>
+			<translation>Danh mục</translation>
+		</message>
+		<name>QuickReceive</name>
+		<message>
 			<source>Manage Categories</source>
 			<translation>Quản lý danh mục</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Open the category manager</source>
-			<translation>Mở trình quản lý danh mục</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Quick Receive</source>
-			<translation>Nhận nhanh</translation>
 		</message>
 	</context>
 	<context>
@@ -4858,21 +4839,17 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveGroup</name>
 		<message>
-			<source>Magnify QR code</source>
-			<translation>Phóng to mã QR</translation>
+			<source>Receive: {address}</source>
+			<translation>Nhận: {address}</translation>
 		</message>
 	</context>
 	<context>
 		<name>ReceiveTest</name>
 		<message>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
-                        To know if you control the funds, you have to test spending from the wallet.
-                        &lt;br&gt;
-                        So before you send a substantial amount of Bitcoin into the wallet, it is &lt;b&gt;crucial&lt;/b&gt; to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>&lt;br&gt;&lt;b&gt;Tại sao?&lt;/b&gt; &lt;br&gt; Để biết bạn có kiểm soát số tiền hay không, bạn phải kiểm tra việc chi tiêu từ ví.
-&lt;br&gt; Vì vậy, trước khi bạn gửi một lượng Bitcoin đáng kể vào ví, việc chi tiêu từ ví và kiểm tra tất cả người ký là &lt;b&gt;cực kỳ quan trọng&lt;/b&gt;.
-                        </translation>
+			<translation>                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4891,8 +4868,8 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
-			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount}) to 1 address of this wallet.&lt;br&gt;</source>
-			<translation>Nhận một khoản &lt;b&gt;nhỏ&lt;/b&gt; (ít hơn {test_amount}) vào 1 địa chỉ của ví này.&lt;br&gt;</translation>
+			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount})&lt;br&gt;</source>
+			<translation>Nhận một khoản tiền &lt;b&gt;nhỏ&lt;/b&gt; (ít hơn {test_amount})&lt;br&gt;</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4908,6 +4885,11 @@ Outputs stay the same; only the fee changes.</source>
 		<message>
 			<source>Recognized Transaction</source>
 			<translation>Giao dịch đã nhận diện</translation>
+		</message>
+		<name>ReceiveTest</name>
+		<message>
+			<source>Synchronizing</source>
+			<translation>Đang đồng bộ hóa</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -5284,11 +5266,6 @@ Nếu bạn sai ở đây, tiền của bạn sẽ mất!</translation>
 			<source>Donate</source>
 			<translation>Quyên góp</translation>
 		</message>
-		<name>SidebarHelpLinks</name>
-		<message>
-			<source>Need help?</source>
-			<translation>Bạn cần trợ giúp?</translation>
-		</message>
 	</context>
 	<context>
 		<name>SignAndVerifyMessage</name>
@@ -5595,6 +5572,45 @@ Nếu bạn sai ở đây, tiền của bạn sẽ mất!</translation>
 		<message>
 			<source>Recheck Installed Plugins</source>
 			<translation>Kiểm tra lại plugin đã cài đặt</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select</source>
+			<translation>Chọn</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select category</source>
+			<translation>Chọn danh mục</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXO selected</source>
+			<translation>Đã chọn {count} UTXO</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXOs selected</source>
+			<translation>Đã chọn {count} UTXO</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} categories</source>
+			<translation>{count} danh mục</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Hide Inputs</source>
+			<translation>Ẩn đầu vào</translation>
+		</message>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Show Inputs</source>
+			<translation>Hiện đầu vào</translation>
 		</message>
 	</context>
 	<context>
@@ -8817,13 +8833,6 @@ Country: {country}{tx_rate}</source>
 		</message>
 	</context>
 	<context>
-		<name>import</name>
-		<message>
-			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
-			<translation>Vui lòng vào tab Sync và nhập khóa Sync của bạn tại đó. Khi đó nhãn sẽ tự động được khôi phục.</translation>
-		</message>
-	</context>
-	<context>
 		<name>importer</name>
 		<message>
 			<source>Import Signature</source>
@@ -8970,24 +8979,6 @@ Nhấp vào đây để tìm hiểu thêm.</translation>
 	<context>
 		<name>pdf</name>
 		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put each paper in a different secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signers either a) together with the corresponding paper seed backup, or b)   each  in yet another secure  location (if available)   
-                </source>
-			<translation>1. Gắn 'Tờ khôi phục' ({number} từ) lên tờ giấy này hoặc chép lại 12/24 từ lên tờ giấy này.&lt;br/&gt;                 2. Gấp tờ giấy này theo đường bên dưới &lt;br/&gt;                 3. Đặt mỗi tờ giấy ở một vị trí an toàn khác nhau, nơi chỉ bạn có quyền truy cập&lt;br/&gt;                 4. Bạn có thể để các thiết bị ký phần cứng a) cùng với tờ giấy sao lưu seed tương ứng, hoặc b) mỗi cái ở một vị trí an toàn khác nữa (nếu có)                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put this paper in a secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signer either a) together with the paper seed backup, or b)   in another secure  location (if available)   
-                </source>
-			<translation>1. Gắn 'Tờ khôi phục' ({number} từ) lên tờ giấy này hoặc chép lại 12/24 từ lên tờ giấy này.&lt;br/&gt;                 2. Gấp tờ giấy này theo đường bên dưới &lt;br/&gt;                 3. Đặt tờ giấy này ở một vị trí an toàn, nơi chỉ bạn có quyền truy cập&lt;br/&gt;                 4. Bạn có thể để thiết bị ký phần cứng a) cùng với tờ giấy sao lưu seed, hoặc                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>1. Choose a wallet on the right of the following pages.</source>
 			<translation>1. Chọn một ví ở bên phải các trang tiếp theo.</translation>
 		</message>
@@ -9020,6 +9011,21 @@ Nhấp vào đây để tìm hiểu thêm.</translation>
 		<message>
 			<source>Address</source>
 			<translation>Địa chỉ</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Any {required} of the {total} signers can authorize a payment.</source>
+			<translation>Bất kỳ {required} trong số {total} người ký đều có thể phê duyệt một khoản thanh toán.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the completed recovery card here</source>
+			<translation>Đính kèm thẻ khôi phục đã điền đầy đủ tại đây</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the recovery card for the signer shown on the left.</source>
+			<translation>Đính kèm thẻ khôi phục của người ký được hiển thị bên trái.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9063,6 +9069,11 @@ Nhấp vào đây để tìm hiểu thêm.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Check the printed words and their order against your backup.</source>
+			<translation>Đối chiếu các từ đã in và thứ tự của chúng với bản sao lưu của bạn.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Created with</source>
 			<translation>Được tạo với</translation>
 		</message>
@@ -9098,8 +9109,18 @@ Nhấp vào đây để tìm hiểu thêm.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Fingerprint</source>
+			<translation>Fingerprint</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Fingerprint: {fingerprint}</source>
 			<translation>Dấu vân tay: {fingerprint}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Fold along the dotted line with the words inside.</source>
+			<translation>Gấp theo đường nét đứt sao cho các từ nằm bên trong.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9123,8 +9144,23 @@ Nhấp vào đây để tìm hiểu thêm.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.</source>
+			<translation>Nhập bộ mô tả vào Bitcoin Safe. Khôi phục từng người ký cần thiết trên ví phần cứng, sử dụng cụm mật khẩu nếu có. Xác minh rằng mỗi dấu vân tay khớp với dấu vân tay được in cho người ký tương ứng.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Inheritance overview - {networks}</source>
 			<translation>Tổng quan về thừa kế - {networks}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Instructions for heirs</source>
+			<translation>Hướng dẫn dành cho người thừa kế</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Keep this sheet in a secure location.</source>
+			<translation>Giữ tờ này ở nơi an toàn.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9148,6 +9184,16 @@ Nhấp vào đây để tìm hiểu thêm.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Multi-Sig Wallet Recovery</source>
+			<translation>Khôi phục ví đa chữ ký</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never photograph or scan seed words.</source>
+			<translation>Không bao giờ chụp ảnh hoặc quét các từ khôi phục.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Never share seed words or passphrases, or enter them into a website.</source>
 			<translation>Tuyệt đối không chia sẻ các từ seed hoặc cụm mật khẩu, hay nhập chúng vào trang web.</translation>
 		</message>
@@ -9155,6 +9201,11 @@ Nhấp vào đây để tìm hiểu thêm.</translation>
 		<message>
 			<source>Never take a picture of your seed words.</source>
 			<translation>Tuyệt đối không chụp ảnh các từ seed của bạn.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never type seed words into a computer or store them online.</source>
+			<translation>Không bao giờ nhập các từ khôi phục vào máy tính hoặc lưu trữ chúng trực tuyến.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9173,6 +9224,11 @@ Nhấp vào đây để tìm hiểu thêm.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Notes for heirs</source>
+			<translation>Ghi chú dành cho người thừa kế</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>On rescanning this wallet, scan to at least address index {max_tip} to discover all funded addresses.</source>
 			<translation>Khi quét lại ví này, hãy quét ít nhất tới chỉ mục địa chỉ {max_tip} để phát hiện tất cả địa chỉ đã được nạp tiền.</translation>
 		</message>
@@ -9185,6 +9241,11 @@ Nhấp vào đây để tìm hiểu thêm.</translation>
 		<message>
 			<source>Please fold here!</source>
 			<translation>Vui lòng gấp tại đây!</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Repeat for each signer. Store each sheet in a separate secure location.</source>
+			<translation>Lặp lại cho từng người ký. Cất giữ mỗi tờ ở một nơi an toàn riêng biệt.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9208,11 +9269,6 @@ Nhấp vào đây để tìm hiểu thêm.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>Secret seed words for a hardware signer: Never type into a computer. Never make a picture.</source>
-			<translation>Từ seed bí mật cho thiết bị ký phần cứng: Tuyệt đối không gõ vào máy tính. Tuyệt đối không chụp ảnh.</translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>Seed backup location:</source>
 			<translation>Vị trí bản sao lưu seed:</translation>
 		</message>
@@ -9228,6 +9284,16 @@ Nhấp vào đây để tìm hiểu thêm.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Setup instructions</source>
+			<translation>Hướng dẫn thiết lập</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Sheet {i} of {n}</source>
+			<translation>Tờ {i} trên {n}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Signer notes continued</source>
 			<translation>Ghi chú tiếp theo về người ký</translation>
 		</message>
@@ -9238,6 +9304,26 @@ Nhấp vào đây để tìm hiểu thêm.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Signing policy</source>
+			<translation>Chính sách ký</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Single-Sig Wallet Recovery</source>
+			<translation>Khôi phục ví đơn chữ ký</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>THIS SIGNER</source>
+			<translation>NGƯỜI KÝ NÀY</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>The descriptor lets you view balances and transactions without spending. Keep it private.</source>
+			<translation>Bộ mô tả cho phép bạn xem số dư và giao dịch mà không thể chi tiêu tiền. Hãy giữ bí mật.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need the secret {number} words (Seed).</source>
 			<translation>Descriptor ví (Mã QR) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; cho phép bạn tạo ví chỉ-xem để xem số dư. Để chi tiêu từ nó, bạn cần {number} từ bí mật (Seed).</translation>
 		</message>
@@ -9245,6 +9331,26 @@ Nhấp vào đây để tìm hiểu thêm.</translation>
 		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need {threshold} Seeds and the wallet descriptor.</source>
 			<translation>Descriptor ví (Mã QR) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; cho phép bạn tạo ví chỉ-xem để xem số dư. Để chi tiêu từ nó, bạn cần {threshold} seed và descriptor ví.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This sheet</source>
+			<translation>Tờ này</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This single-signature wallet needs one signer to spend.</source>
+			<translation>Ví đơn chữ ký này cần một người ký để chi tiêu tiền.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need 1 set of seed words and the wallet descriptor.</source>
+			<translation>Để khôi phục tiền, bạn cần 1 bộ từ khôi phục và bộ mô tả ví.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need {required} sets of seed words from different signers and the wallet descriptor.</source>
+			<translation>Để khôi phục tiền, bạn cần {required} bộ từ khôi phục của những người ký khác nhau và bộ mô tả ví.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9268,8 +9374,18 @@ Nhấp vào đây để tìm hiểu thêm.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Use the recovery words (usually 12 or 24) for {name}.</source>
+			<translation>Sử dụng các từ khôi phục (thường là 12 hoặc 24 từ) của {name}.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Used by {count} wallets</source>
 			<translation>Được sử dụng bởi {count} ví</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Wallet descriptor</source>
+			<translation>Bộ mô tả ví</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9303,18 +9419,8 @@ Nhấp vào đây để tìm hiểu thêm.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>{i}. Seed backup of a {threshold} of {m} Multi-Sig Wallet: "{id}"</source>
-			<translation>{i}. Bản sao seed của ví Multi-Sig "{id}": ngưỡng {threshold} trong {m}</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instructions for the heirs:</source>
-			<translation>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Hướng dẫn cho người thừa kế:</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label}: Fingerprint: {keystore_fingerprint}, Key origin: {keystore_key_origin}, {keystore_xpub}</source>
-			<translation>{keystore_label}: Fingerprint: {keystore_fingerprint}, Nguồn gốc khóa: {keystore_key_origin}, {keystore_xpub}</translation>
+			<source>{m} of {n}</source>
+			<translation>{m} trên {n}</translation>
 		</message>
 		<name>pdf</name>
 		<message>

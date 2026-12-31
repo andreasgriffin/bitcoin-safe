@@ -90,18 +90,6 @@
 		</message>
 	</context>
 	<context>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>Add new category</source>
-			<translation>புதிய வகையைச் சேர்க்கவும்</translation>
-		</message>
-		<name>AddCategoryButton</name>
-		<message>
-			<source>KYC Exchange, Private, ...</source>
-			<translation>KYC எக்ச்சேஞ்ச், தனியார், ...</translation>
-		</message>
-	</context>
-	<context>
 		<name>AddPluginSourceDialog</name>
 		<message>
 			<source>Add Plugin Source</source>
@@ -568,13 +556,6 @@
 		</message>
 	</context>
 	<context>
-		<name>BitcoinQuickReceive</name>
-		<message>
-			<source>Receive addresses</source>
-			<translation>முகவரிகளைப் பெறுங்கள்</translation>
-		</message>
-	</context>
-	<context>
 		<name>BlockingWaitingDialog</name>
 		<message>
 			<source>Please wait</source>
@@ -655,6 +636,11 @@ The combined parent+child fee rate should meet the target block.</source>
 		<message>
 			<source>Add category</source>
 			<translation>வகையைச் சேர்க்கவும்</translation>
+		</message>
+		<name>CategoryComboBox</name>
+		<message>
+			<source>Manage Categories</source>
+			<translation>வகைகளை நிர்வகிக்கவும்</translation>
 		</message>
 	</context>
 	<context>
@@ -1964,6 +1950,11 @@ since the final size of the transaction is unknown.</source>
 		</message>
 		<name>ImportLabelMenu</name>
 		<message>
+			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
+			<translation>ஒத்திசைவு தாவலுக்குச் சென்று, உங்கள் ஒத்திசைவு விசையை இறக்குமதி செய்யவும். லேபிள்கள் தானாகவே மீட்டமைக்கப்படும்.</translation>
+		</message>
+		<name>ImportLabelMenu</name>
+		<message>
 			<source>Restore labels from cloud using an existing sync key</source>
 			<translation>ஏற்கனவே உள்ள ஒத்திசைவு விசையைப் பயன்படுத்தி மேகக்கணியிலிருந்து லேபிள்களை மீட்டெடுக்கவும்</translation>
 		</message>
@@ -2950,11 +2941,6 @@ You can switch to Testnet to test {app_name} without using real Bitcoin.</transl
 		<message>
 			<source>No, do a full scan</source>
 			<translation>இல்லை, முழு ஸ்கேன் செய்யவும்</translation>
-		</message>
-		<name>MainWindow</name>
-		<message>
-			<source>OK</source>
-			<translation>சரி</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -4823,18 +4809,13 @@ Do you want to remove it from the wallet anyway?</source>
 	<context>
 		<name>QuickReceive</name>
 		<message>
+			<source>Categories</source>
+			<translation>வகைகள்</translation>
+		</message>
+		<name>QuickReceive</name>
+		<message>
 			<source>Manage Categories</source>
 			<translation>வகைகளை நிர்வகிக்கவும்</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Open the category manager</source>
-			<translation>வகை நிர்வாகியைத் திறக்கவும்</translation>
-		</message>
-		<name>QuickReceive</name>
-		<message>
-			<source>Quick Receive</source>
-			<translation>விரைவான பெறுதல்</translation>
 		</message>
 	</context>
 	<context>
@@ -4871,23 +4852,17 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveGroup</name>
 		<message>
-			<source>Magnify QR code</source>
-			<translation>QR குறியீட்டைப் பெரிதாக்கவும்</translation>
+			<source>Receive: {address}</source>
+			<translation>பெறுதல்: {address}</translation>
 		</message>
 	</context>
 	<context>
 		<name>ReceiveTest</name>
 		<message>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
-                        To know if you control the funds, you have to test spending from the wallet.
-                        &lt;br&gt;
-                        So before you send a substantial amount of Bitcoin into the wallet, it is &lt;b&gt;crucial&lt;/b&gt; to spend from the wallet and test all signers.
+                        To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>&lt;br&gt;&lt;b&gt;ஏன்?&lt;/b&gt; &lt;br&gt; 
-நீங்கள் நிதியைக் கட்டுப்படுத்துகிறீர்களா என்பதை அறிய, பணப்பையில் இருந்து செலவினங்களைச் சோதிக்க வேண்டும்.
-&lt;br&gt; 
-எனவே பணப்பையில் கணிசமான அளவு பிட்காயினை அனுப்பும் முன், பணப்பையில் இருந்து செலவு செய்து கையொப்பமிடுபவர்கள் அனைவரையும் சோதிப்பது &lt;b&gt;முக்கியமானது&lt;/b&gt;.
-                        </translation>
+			<translation>                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4906,8 +4881,8 @@ Outputs stay the same; only the fee changes.</source>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
-			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount}) to 1 address of this wallet.&lt;br&gt;</source>
-			<translation>இந்த வாலட்டின் 1 முகவரிக்கு &lt;b&gt;சிறிய&lt;/b&gt; தொகையை ({test_amount} க்கும் குறைவானது) பெறவும்.&lt;br&gt;</translation>
+			<source>Receive a &lt;b&gt;small&lt;/b&gt; amount (less than {test_amount})&lt;br&gt;</source>
+			<translation>&lt;b&gt;சிறிய&lt;/b&gt; தொகையைப் பெறுங்கள் ({test_amount} ஐ விடக் குறைவாக)&lt;br&gt;</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -4923,6 +4898,11 @@ Outputs stay the same; only the fee changes.</source>
 		<message>
 			<source>Recognized Transaction</source>
 			<translation>அங்கீகரிக்கப்பட்ட பரிவர்த்தனை</translation>
+		</message>
+		<name>ReceiveTest</name>
+		<message>
+			<source>Synchronizing</source>
+			<translation>ஒத்திசைக்கப்படுகிறது</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -5299,11 +5279,6 @@ If you make a mistake here, your money is lost!</source>
 			<source>Donate</source>
 			<translation>நன்கொடை அளிக்கவும்</translation>
 		</message>
-		<name>SidebarHelpLinks</name>
-		<message>
-			<source>Need help?</source>
-			<translation>உதவி வேண்டுமா?</translation>
-		</message>
 	</context>
 	<context>
 		<name>SignAndVerifyMessage</name>
@@ -5610,6 +5585,45 @@ If you make a mistake here, your money is lost!</source>
 		<message>
 			<source>Recheck Installed Plugins</source>
 			<translation>நிறுவப்பட்ட செருகுநிரல்களை மீண்டும் சரிபார்க்கவும்</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select</source>
+			<translation>தேர்ந்தெடு</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>Select category</source>
+			<translation>வகையைத் தேர்ந்தெடு</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXO selected</source>
+			<translation>{count} UTXO தேர்ந்தெடுக்கப்பட்டது</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} UTXOs selected</source>
+			<translation>{count} UTXO-கள் தேர்ந்தெடுக்கப்பட்டன</translation>
+		</message>
+		<name>SourceSelection</name>
+		<message>
+			<source>{count} categories</source>
+			<translation>{count} வகைகள்</translation>
+		</message>
+	</context>
+	<context>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Hide Inputs</source>
+			<translation>உள்ளீடுகளை மறை</translation>
+		</message>
+		<name>SourceToggleButton</name>
+		<message>
+			<source>Show Inputs</source>
+			<translation>உள்ளீடுகளைக் காட்டு</translation>
 		</message>
 	</context>
 	<context>
@@ -8834,13 +8848,6 @@ Country: {country}{tx_rate}</source>
 		</message>
 	</context>
 	<context>
-		<name>import</name>
-		<message>
-			<source>Please go to the Sync Tab and import your Sync key there. The labels will then be automatically restored.</source>
-			<translation>ஒத்திசைவு தாவலுக்குச் சென்று, உங்கள் ஒத்திசைவு விசையை இறக்குமதி செய்யவும். லேபிள்கள் தானாகவே மீட்டமைக்கப்படும்.</translation>
-		</message>
-	</context>
-	<context>
 		<name>importer</name>
 		<message>
 			<source>Import Signature</source>
@@ -8988,32 +8995,6 @@ Click here to learn more.</source>
 	<context>
 		<name>pdf</name>
 		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put each paper in a different secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signers either a) together with the corresponding paper seed backup, or b)   each  in yet another secure  location (if available)   
-                </source>
-			<translation>1. இந்தத் தாளில் 'மீட்புத் தாளை' ({number} சொற்கள்) இணைக்கவும் அல்லது இந்தத் தாளில் 12/24 சொற்களை நகலெடுக்கவும்.&lt;br/&gt; 
-2. இந்தக் காகிதத்தை கீழே உள்ள வரியில் &lt;br/&gt; மடியுங்கள் 
-3. ஒவ்வொரு காகிதத்தையும் வெவ்வேறு பாதுகாப்பான இடத்தில் வைக்கவும், அங்கு உங்களுக்கு மட்டுமே அணுகல் உள்ளது&lt;br/&gt; 
-4. வன்பொருள் கையொப்பமிடுபவர்களை அ) தொடர்புடைய காகித விதை காப்புப்பிரதியுடன் சேர்த்து அல்லது b) ஒவ்வொன்றையும் மற்றொரு பாதுகாப்பான இடத்தில் (கிடைத்தால்) வைக்கலாம்.   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>1. Attach the 'Recovery sheet' ({number} words) to this paper or duplicate the 12/24 words onto this paper.&lt;br/&gt;
-                2. Fold this  paper at the line below &lt;br/&gt;
-                3. Put this paper in a secure location, where only you have access&lt;br/&gt;
-                4. You can put the hardware signer either a) together with the paper seed backup, or b)   in another secure  location (if available)   
-                </source>
-			<translation>1. இந்தத் தாளில் 'மீட்புத் தாளை' ({number} சொற்கள்) இணைக்கவும் அல்லது இந்தத் தாளில் 12/24 சொற்களை நகலெடுக்கவும்.&lt;br/&gt; 
-2. இந்தக் காகிதத்தை கீழே உள்ள வரியில் &lt;br/&gt; மடியுங்கள் 
-3. இந்தக் காகிதத்தை பாதுகாப்பான இடத்தில் வைக்கவும், அங்கு உங்களுக்கு மட்டுமே அணுகல் உள்ளது&lt;br/&gt; 
-4. நீங்கள் வன்பொருள் கையொப்பமிடுபவர் அ) காகித விதை காப்புப் பிரதியுடன் அல்லது b) மற்றொரு பாதுகாப்பான இடத்தில் (கிடைத்தால்) வைக்கலாம்.   
-                </translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>1. Choose a wallet on the right of the following pages.</source>
 			<translation>1. பின்வரும் பக்கங்களின் வலது பக்கத்தில் ஒரு வாலெட்டைத் தேர்ந்தெடுக்கவும்.</translation>
 		</message>
@@ -9046,6 +9027,21 @@ Click here to learn more.</source>
 		<message>
 			<source>Address</source>
 			<translation>முகவரி</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Any {required} of the {total} signers can authorize a payment.</source>
+			<translation>{total} கையொப்பமிடுபவர்களில் ஏதேனும் {required} பேர் பணம் செலுத்துவதை அங்கீகரிக்கலாம்.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the completed recovery card here</source>
+			<translation>பூர்த்தி செய்யப்பட்ட மீட்பு அட்டையை இங்கே இணைக்கவும்</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Attach the recovery card for the signer shown on the left.</source>
+			<translation>இடதுபுறத்தில் காட்டப்பட்டுள்ள கையொப்பமிடுபவரின் மீட்பு அட்டையை இணைக்கவும்.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9089,6 +9085,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Check the printed words and their order against your backup.</source>
+			<translation>அச்சிடப்பட்ட சொற்களையும் அவற்றின் வரிசையையும் உங்கள் காப்புப்பிரதியுடன் ஒப்பிட்டுச் சரிபார்க்கவும்.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Created with</source>
 			<translation>கொண்டு உருவாக்கப்பட்டது</translation>
 		</message>
@@ -9124,8 +9125,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Fingerprint</source>
+			<translation>கைரேகை</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Fingerprint: {fingerprint}</source>
 			<translation>கைரேகை: {fingerprint}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Fold along the dotted line with the words inside.</source>
+			<translation>சொற்கள் உட்புறத்தில் இருக்குமாறு புள்ளியிட்ட கோட்டின் வழியாக மடிக்கவும்.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9149,8 +9160,23 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Import the descriptor into Bitcoin Safe. Restore each required signer on a hardware wallet, using its passphrase if applicable. Verify that each fingerprint matches the one printed for that signer.</source>
+			<translation>டிஸ்கிரிப்டரை Bitcoin Safe-இல் இறக்குமதி செய்யவும். தேவையான ஒவ்வொரு கையொப்பமிடுபவரையும் வன்பொருள் வாலட்டில் மீட்டெடுக்கவும். பொருந்தினால் அவருக்குரிய கடவுச்சொற்றொடரைப் பயன்படுத்தவும். ஒவ்வொரு கைரேகையும் அந்தக் கையொப்பமிடுபவருக்காக அச்சிடப்பட்ட கைரேகையுடன் பொருந்துவதைச் சரிபார்க்கவும்.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Inheritance overview - {networks}</source>
 			<translation>வாரிசுரிமை மேலோட்டம் - {networks}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Instructions for heirs</source>
+			<translation>வாரிசுகளுக்கான வழிமுறைகள்</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Keep this sheet in a secure location.</source>
+			<translation>இந்தத் தாளைப் பாதுகாப்பான இடத்தில் வைக்கவும்.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9174,6 +9200,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Multi-Sig Wallet Recovery</source>
+			<translation>பல கையொப்ப வாலட் மீட்பு</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never photograph or scan seed words.</source>
+			<translation>சீட் சொற்களை ஒருபோதும் புகைப்படம் எடுக்கவோ ஸ்கேன் செய்யவோ வேண்டாம்.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Never share seed words or passphrases, or enter them into a website.</source>
 			<translation>சீட் சொற்களையோ கடவுச்சொற்றொடர்களையோ ஒருபோதும் பகிர வேண்டாம்; அவற்றை எந்த இணையதளத்திலும் உள்ளிட வேண்டாம்.</translation>
 		</message>
@@ -9181,6 +9217,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Never take a picture of your seed words.</source>
 			<translation>உங்கள் சீட் சொற்களை ஒருபோதும் புகைப்படம் எடுக்க வேண்டாம்.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Never type seed words into a computer or store them online.</source>
+			<translation>சீட் சொற்களை ஒருபோதும் கணினியில் தட்டச்சு செய்யவோ இணையத்தில் சேமிக்கவோ வேண்டாம்.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9199,6 +9240,11 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Notes for heirs</source>
+			<translation>வாரிசுகளுக்கான குறிப்புகள்</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>On rescanning this wallet, scan to at least address index {max_tip} to discover all funded addresses.</source>
 			<translation>இந்த வாலட்டை மீண்டும் வருடு செய்யும்போது, நிதியளிக்கப்பட்ட அனைத்து முகவரிகளையும் கண்டறிய குறைந்தபட்சம் முகவரி குறியீட்டு {max_tip}ஐ வருடு செய்யவும்.</translation>
 		</message>
@@ -9211,6 +9257,11 @@ Click here to learn more.</source>
 		<message>
 			<source>Please fold here!</source>
 			<translation>தயவுசெய்து இங்கே மடியுங்கள்!</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Repeat for each signer. Store each sheet in a separate secure location.</source>
+			<translation>ஒவ்வொரு கையொப்பமிடுபவருக்கும் இதை மீண்டும் செய்யவும். ஒவ்வொரு தாளையும் தனித்தனி பாதுகாப்பான இடத்தில் சேமிக்கவும்.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9234,11 +9285,6 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>Secret seed words for a hardware signer: Never type into a computer. Never make a picture.</source>
-			<translation>வன்பொருள் கையொப்பமிடுபவர்களுக்கான ரகசிய விதை வார்த்தைகள்: கணினியில் தட்டச்சு செய்ய வேண்டாம். ஒருபோதும் படத்தை உருவாக்க வேண்டாம்.</translation>
-		</message>
-		<name>pdf</name>
-		<message>
 			<source>Seed backup location:</source>
 			<translation>சீட் காப்புப்பிரதியின் இருப்பிடம்:</translation>
 		</message>
@@ -9254,6 +9300,16 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Setup instructions</source>
+			<translation>அமைப்பு வழிமுறைகள்</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Sheet {i} of {n}</source>
+			<translation>தாள் {i} / {n}</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Signer notes continued</source>
 			<translation>கையொப்பமிடுபவரின் குறிப்புகள் தொடர்ச்சி</translation>
 		</message>
@@ -9264,6 +9320,26 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Signing policy</source>
+			<translation>கையொப்பக் கொள்கை</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Single-Sig Wallet Recovery</source>
+			<translation>ஒற்றைக் கையொப்ப வாலட் மீட்பு</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>THIS SIGNER</source>
+			<translation>இந்தக் கையொப்பமிடுபவர்</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>The descriptor lets you view balances and transactions without spending. Keep it private.</source>
+			<translation>டிஸ்கிரிப்டர் மூலம் பணத்தைச் செலவிடும் திறன் இல்லாமல் இருப்புகளையும் பரிவர்த்தனைகளையும் பார்க்கலாம். அதனை ரகசியமாக வைத்திருக்கவும்.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need the secret {number} words (Seed).</source>
 			<translation>வாலட் டிச்கிரிப்டர் (QR குறியீடு) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; உங்கள் இருப்பைக் காண வாட்ச் மட்டும் வாலட்டை உருவாக்க அனுமதிக்கிறது. அதிலிருந்து செலவழிக்க உங்களுக்கு ரகசிய {number} வார்த்தைகள் (விதை) தேவை.</translation>
 		</message>
@@ -9271,6 +9347,26 @@ Click here to learn more.</source>
 		<message>
 			<source>The wallet descriptor (QR Code) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; allows you to create a watch-only wallet to see your balance. To spent from it you need {threshold} Seeds and the wallet descriptor.</source>
 			<translation>வாலட் டிச்கிரிப்டர் (QR குறியீடு) &lt;br/&gt;&lt;br/&gt;{wallet_descriptor_string}&lt;br/&gt;&lt;br/&gt; உங்கள் இருப்பைக் காண வாட்ச் மட்டும் வாலட்டை உருவாக்க அனுமதிக்கிறது. அதிலிருந்து செலவழிக்க உங்களுக்கு {threshold} விதைகள் மற்றும் வாலட் டிச்கிரிப்டர் தேவை.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This sheet</source>
+			<translation>இந்தத் தாள்</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>This single-signature wallet needs one signer to spend.</source>
+			<translation>இந்த ஒற்றைக் கையொப்ப வாலட்டிலிருந்து பணத்தைச் செலவிட ஒரு கையொப்பமிடுபவர் தேவை.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need 1 set of seed words and the wallet descriptor.</source>
+			<translation>பணத்தை மீட்டெடுக்க 1 தொகுப்பு சீட் சொற்களும் வாலட் டிஸ்கிரிப்டரும் தேவை.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>To recover the funds, you need {required} sets of seed words from different signers and the wallet descriptor.</source>
+			<translation>பணத்தை மீட்டெடுக்க வெவ்வேறு கையொப்பமிடுபவர்களின் {required} தொகுப்பு சீட் சொற்களும் வாலட் டிஸ்கிரிப்டரும் தேவை.</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9294,8 +9390,18 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
+			<source>Use the recovery words (usually 12 or 24) for {name}.</source>
+			<translation>{name} இன் மீட்புச் சொற்களை (பொதுவாக 12 அல்லது 24) பயன்படுத்தவும்.</translation>
+		</message>
+		<name>pdf</name>
+		<message>
 			<source>Used by {count} wallets</source>
 			<translation>{count} வாலெட்டுகளால் பயன்படுத்தப்படுகிறது</translation>
+		</message>
+		<name>pdf</name>
+		<message>
+			<source>Wallet descriptor</source>
+			<translation>வாலட் டிஸ்கிரிப்டர்</translation>
 		</message>
 		<name>pdf</name>
 		<message>
@@ -9329,18 +9435,8 @@ Click here to learn more.</source>
 		</message>
 		<name>pdf</name>
 		<message>
-			<source>{i}. Seed backup of a {threshold} of {m} Multi-Sig Wallet: "{id}"</source>
-			<translation>{i}. {m} Multi-Sig Wallet இன் {threshold} இன் விதை காப்புப்பிரதி: "{id}"</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;Instructions for the heirs:</source>
-			<translation>{keystore_label} ({keystore_fingerprint}): {keystore_description}&lt;br/&gt;&lt;br/&gt;வாரிசுகளுக்கான வழிமுறைகள்:</translation>
-		</message>
-		<name>pdf</name>
-		<message>
-			<source>{keystore_label}: Fingerprint: {keystore_fingerprint}, Key origin: {keystore_key_origin}, {keystore_xpub}</source>
-			<translation>{keystore_label}: கைரேகை: {keystore_fingerprint}, முக்கிய தோற்றம்: {keystore_key_origin}, {keystore_xpub}</translation>
+			<source>{m} of {n}</source>
+			<translation>{n} இல் {m}</translation>
 		</message>
 		<name>pdf</name>
 		<message>
