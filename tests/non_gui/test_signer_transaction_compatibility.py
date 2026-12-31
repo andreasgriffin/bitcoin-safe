@@ -148,6 +148,28 @@ def test_signature_import_accepts_changed_unlocking_data(
     assert bytes(signal.args[0].serialize()) == bytes(final_tx.serialize())
 
 
+def test_raw_transaction_import_rejects_missing_signatures(
+    signing_data: tuple[bdk.Wallet, bdk.Psbt, bdk.Psbt, bdk.Transaction, Prevout],
+    qtbot: QtBot,
+    loop_in_thread: LoopInThread,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr("bitcoin_safe.signer.Message", lambda *args, **kwargs: None)
+    _, original, _, final_tx, _ = signing_data
+    unsigned = Tx.parse(final_tx.serialize(), check_validity=False)
+    for tx_in in unsigned.vin:
+        tx_in.script_sig = b""
+        tx_in.script_witness = Witness([])
+
+    signals = Signals()
+    importer = AbstractSignatureImporter(NETWORK, loop_in_thread, signals.close_all_video_widgets, "test", [])
+    received: list[bdk.Transaction] = []
+    importer.signal_final_tx_received.connect(received.append)
+    importer.handle_data_input(original, Data.from_tx(_bdk_tx(unsigned), NETWORK))
+
+    assert received == []
+
+
 def test_wallet_signing_accepts_changed_unlocking_data(
     signing_data: tuple[bdk.Wallet, bdk.Psbt, bdk.Psbt, bdk.Transaction, Prevout],
     qtbot: QtBot,
