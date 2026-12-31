@@ -47,6 +47,7 @@ from bitcoin_safe_lib.async_tools.loop_in_thread import ExcInfo, LoopInThread, M
 from bitcoin_safe_lib.bitcoin_data.data import ConverterSignMessageRequest, Data, DataType
 from bitcoin_safe_lib.gui.qt.signal_tracker import SignalProtocol
 from nostr_sdk import PublicKey
+from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QSignalBlocker, Qt, pyqtSignal
 from PyQt6.QtGui import QAction, QCloseEvent, QIcon, QShowEvent
 from PyQt6.QtWidgets import (
@@ -99,6 +100,41 @@ if TYPE_CHECKING:
     from bitcoin_safe.plugin_framework.plugins.chat_sync.client import SyncClient
 
 logger = logging.getLogger(__name__)
+
+
+def generate_qr_fragments(
+    serialized: str,
+    data_type: DataType,
+    network: bdk.Network,
+    qr_export_type: QrExportType,
+    wallet_id: str,
+) -> list[str]:
+    """Generate fragments from a snapshot without accessing GUI objects."""
+    if data_type in (DataType.Descriptor, DataType.PSBT, DataType.Tx, DataType.SignMessageRequest):
+        data = Data.from_str(serialized, network=network, data_type=data_type)
+    else:
+        data = Data(serialized, data_type=data_type, network=network)
+
+    if qr_export_type.name == DescriptorQrExportTypes.specterdiy.name:
+        assert data_type == DataType.Descriptor, "Wrong datatype"
+        return [DescriptorExportTools._get_specter_diy_str(wallet_id=wallet_id, descriptor_str=serialized)]
+    elif qr_export_type.name == DescriptorQrExportTypes.default.name:
+        assert data_type == DataType.Descriptor, "Wrong datatype"
+        passport_str = DescriptorExportTools._get_passport_str(wallet_id=wallet_id, descriptor_str=serialized)
+        return UnifiedEncoder.string_to_ur_byte_fragments(string_data=passport_str)
+    elif qr_export_type.name == DescriptorQrExportTypes.coldcard_legacy.name:
+        assert data_type == DataType.Descriptor, "Wrong datatype"
+        coldcard_str = DescriptorExportTools._get_coldcard_str_legacy(
+            wallet_id=wallet_id, descriptor_str=serialized, network=network
+        )
+        return UnifiedEncoder.raw_generate_fragments_for_bbqr(raw=coldcard_str.encode(), file_type="U")
+    elif qr_export_type.name == SignMessageRequestQrExportTypes.text.name:
+        assert data_type == DataType.SignMessageRequest, "Wrong datatype"
+        return [ConverterSignMessageRequest(data.data).to_text_str()]
+    elif qr_export_type.name == SignMessageRequestQrExportTypes.bbqr.name:
+        assert data_type == DataType.SignMessageRequest, "Wrong datatype"
+        return UnifiedEncoder.generate_fragments_for_qr(data=data, qr_export_type=QrExportTypes.bbqr)
+    return UnifiedEncoder.generate_fragments_for_qr(data=data, qr_export_type=qr_export_type)
 
 
 class DataGroupBox(QGroupBox):
@@ -780,6 +816,7 @@ class ExportDataSimple(HorizontalImportExportGroups):
         self.json_data = None
         self.serialized = None
         self.qr_types = QrExportTypes.as_list()
+        self._qr_generation = 0
         self.wallet_id = wallet_name
         self._set_data(data)
 
@@ -935,47 +972,34 @@ class ExportDataSimple(HorizontalImportExportGroups):
         qr_export_type = self.combo_qr_type.getCurrentExportType()
         if not qr_export_type:
             return []
-
-        # only handle the DescriptorExportTypes, everything else is handles in  generate_fragments_for_qr
-
-        ## descriptors
-        if qr_export_type.name == DescriptorQrExportTypes.specterdiy.name:
-            assert data.data_type in [DataType.Descriptor], "Wrong datatype"
-            return [
-                DescriptorExportTools._get_specter_diy_str(
-                    wallet_id=self.wallet_id, descriptor_str=data.data_as_string()
-                )
-            ]
-        elif qr_export_type.name == DescriptorQrExportTypes.default.name:
-            assert data.data_type in [DataType.Descriptor], "Wrong datatype"
-            passport_str = DescriptorExportTools._get_passport_str(
-                wallet_id=self.wallet_id,
-                descriptor_str=data.data_as_string(),
-            )
-            return UnifiedEncoder.string_to_ur_byte_fragments(string_data=passport_str)
-        elif qr_export_type.name == DescriptorQrExportTypes.coldcard_legacy.name:
-            assert data.data_type in [DataType.Descriptor], "Wrong datatype"
-            coldcard_str = DescriptorExportTools._get_coldcard_str_legacy(
-                wallet_id=self.wallet_id, descriptor_str=data.data_as_string(), network=self.network
-            )
-            return UnifiedEncoder.raw_generate_fragments_for_bbqr(raw=coldcard_str.encode(), file_type="U")
-        ## SignMessageRequest
-        elif qr_export_type.name in [SignMessageRequestQrExportTypes.text.name]:
-            assert data.data_type in [DataType.SignMessageRequest], "Wrong datatype"
-            return [ConverterSignMessageRequest(data.data).to_text_str()]
-        elif qr_export_type.name in [SignMessageRequestQrExportTypes.bbqr.name]:
-            # this is necessary, because SignMessageRequestQrExportTypes.bbqr != QrExportTypes.bbqr
-            assert data.data_type in [DataType.SignMessageRequest], "Wrong datatype"
-            return UnifiedEncoder.generate_fragments_for_qr(data=data, qr_export_type=QrExportTypes.bbqr)
-        else:
-            return UnifiedEncoder.generate_fragments_for_qr(data=data, qr_export_type=qr_export_type)
+        return generate_qr_fragments(
+            data.data_as_string(), data.data_type, self.network, qr_export_type, self.wallet_id
+        )
 
     def lazy_load_qr(self, data: Data) -> None:
         """Lazy load qr."""
+        if not self.loop_in_thread:
+            return
+
+        self._qr_generation += 1
+        generation = self._qr_generation
+        # Capture the format and serialized data before scheduling the worker.
+        try:
+            qr_export_type = self.combo_qr_type.getCurrentExportType()
+            if not qr_export_type:
+                return
+            qr_export_type = QrExportType(qr_export_type.name, qr_export_type.display_name)
+            serialized = data.data_as_string()
+            data_type = data.data_type
+            network = self.network
+            wallet_id = self.wallet_id
+        except Exception as exc:
+            Message(str(exc), type=MessageType.Error, parent=self)
+            return
 
         async def do() -> list[str | None]:
             """Do."""
-            fragments = self.generate_qr_fragments(data=data)
+            fragments = generate_qr_fragments(serialized, data_type, network, qr_export_type, wallet_id)
             images = [QRGenerator.create_qr_svg(fragment) for fragment in fragments]
             return images
 
@@ -985,28 +1009,27 @@ class ExportDataSimple(HorizontalImportExportGroups):
 
         def on_error(packed_error_info: ExcInfo) -> None:
             """On error."""
-            if not packed_error_info:
+            if not packed_error_info or sip.isdeleted(self) or generation != self._qr_generation:
                 return
             Message(str(packed_error_info), type=MessageType.Error, parent=self)
 
         def on_success(result: list[str | None] | None) -> None:
             """On success."""
-            if result:
+            if result and not sip.isdeleted(self) and generation == self._qr_generation:
                 if any([(item is None) for item in result]):
                     return self.signal_set_qr_images.emit([])
                 # here i must use a signal, and not set the image directly, because
                 # self.qr_label can reference a destroyed c++ object
                 self.signal_set_qr_images.emit([r for r in result if r])
 
-        if self.loop_in_thread:
-            self.loop_in_thread.run_task(
-                do(),
-                on_done=on_done,
-                on_success=on_success,
-                on_error=on_error,
-                key=f"{id(self)}lazy_load_qr",
-                multiple_strategy=MultipleStrategy.CANCEL_OLD_TASK,
-            )
+        self.loop_in_thread.run_task(
+            do(),
+            on_done=on_done,
+            on_success=on_success,
+            on_error=on_error,
+            key=f"{id(self)}lazy_load_qr",
+            multiple_strategy=MultipleStrategy.CANCEL_OLD_TASK,
+        )
 
     def _export_wallet(self, s: str, hardware_signer: HardwareSigner) -> str | None:
         """Export wallet."""

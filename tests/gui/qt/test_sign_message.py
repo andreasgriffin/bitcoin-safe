@@ -30,9 +30,12 @@
 from types import SimpleNamespace
 
 import bdkpython as bdk
+from bitcoin_qr_tools.unified_encoder import QrExportType, QrExportTypes, UnifiedEncoder
+from bitcoin_safe_lib.bitcoin_data.data import ConverterSignMessageRequest
 from PyQt6.QtWidgets import QPushButton
 from pytestqt.qtbot import QtBot
 
+from bitcoin_safe.gui.qt.export_data import generate_qr_fragments
 from bitcoin_safe.gui.qt.sign_message import SignMessageBase, _SignTab
 from bitcoin_safe.hardware_signers import SignMessageRequestQrExportTypes
 from bitcoin_safe.signals import Signals, UpdateFilter, UpdateFilterReason, WalletFunctions
@@ -91,6 +94,21 @@ def test_sign_message_qr_popup_shows_follow_up_scan_group(qtbot: QtBot, loop_in_
     )
     assert scan_button
     export_widget.close()
+
+
+def test_sign_message_qr_snapshot_preserves_both_formats(qtbot: QtBot, loop_in_thread) -> None:
+    widget = _make_sign_message_widget(qtbot, loop_in_thread)
+    data = widget.get_data()
+
+    def fragments(qr_type: QrExportType) -> list[str]:
+        return generate_qr_fragments(data.data_as_string(), data.data_type, data.network, qr_type, "wallet")
+
+    assert fragments(SignMessageRequestQrExportTypes.text) == [
+        ConverterSignMessageRequest(data.data).to_text_str()
+    ]
+    assert fragments(SignMessageRequestQrExportTypes.bbqr) == UnifiedEncoder.generate_fragments_for_qr(
+        data, QrExportTypes.bbqr
+    )
 
 
 def test_sign_message_qr_follow_up_closes_popup_before_opening_scanner(qtbot: QtBot, loop_in_thread) -> None:
