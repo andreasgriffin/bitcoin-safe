@@ -1047,6 +1047,11 @@ class Recipients(QWidget):
         """Count."""
         return len(self._all_recipients)
 
+    def total_amount(self) -> int:
+        """Return the sum of all recipient amounts without cloning them."""
+        self._sync_visible_recipient_boxes()
+        return sum(recipient.amount for recipient in self._all_recipients)
+
     def close(self) -> bool:
         self.signal_tracker.disconnect_all()
         for box in self.get_recipient_group_boxes():

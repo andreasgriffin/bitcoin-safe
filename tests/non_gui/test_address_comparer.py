@@ -207,6 +207,32 @@ def test_fuzzy_prefix_match_gap() -> None:
     assert result.matches[0][1] == "abcxef"
 
 
+def test_build_trigram_dict_matches_numpy_reference_and_neighbors_symmetric() -> None:
+    """Verify pure-Python trigram weights match numpy reference and neighbor graph is symmetric."""
+    samples = [
+        "tb1p3aec4eddfdf22a39d286fed882c68ad6187bf1735f3eda5dcf8a90d27314b51d",
+        "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+        "1abcd",  # short string where begin and end windows overlap
+        "1ab",  # too short for trigrams
+    ]
+    for addr in samples:
+        trigrams, weights = AddressComparer.extract_trigrams_numpy(addr)
+        expected: dict[str, float] = {}
+        for tg, wt in zip(trigrams, weights, strict=True):
+            expected[str(tg)] = expected.get(str(tg), 0.0) + float(wt)
+        assert AddressComparer.build_trigram_dict(addr) == expected
+
+    addrs = {
+        "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh",
+        "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wla",
+        "bc1q00000000000000000000000000000000000000",
+    }
+    neighbors = AddressComparer.find_neighbors(addrs)
+    for a, entries in neighbors.items():
+        for b, score in entries:
+            assert (a, score) in neighbors[b]
+
+
 # below is a psbt with similar addresses.
 # You must set ADDRESS_SIMILARITY_THRESHOLD = 32768
 # otherwise it is not recognized, since the difficulty is too low

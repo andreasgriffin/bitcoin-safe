@@ -126,9 +126,10 @@ class SankeyBuilder:
         colors: dict[FlowIndex, QColor] = {}
 
         # output
+        txid_str = str(tx.compute_txid()) if txo_data else ""
         txouts = [TxOut.from_bdk(txout) for txout in tx.output()]
         out_flows: list[int] = [txout.value.to_sat() for txout in txouts]
-        for vout, txout in enumerate(txouts):
+        for vout, (txout, value) in enumerate(zip(txouts, out_flows, strict=True)):
             flow_index = FlowIndex(flow_type=FlowType.OutFlow, i=vout)
             address = robust_address_str_from_txout(txout, network=self.network)
             addresses.append(address)
@@ -136,10 +137,10 @@ class SankeyBuilder:
             label = self.get_address_label(address)
             color = self.get_address_color(address)
 
-            outpoint = txo_data.get(str(OutPoint(txid=tx.compute_txid(), vout=vout)))
+            outpoint = txo_data.get(f"{txid_str}:{vout}") if txo_data else None
             labels[flow_index] = get_label(
                 flow_index=flow_index,
-                value=txout.value.to_sat(),
+                value=value,
                 label=label,
                 connect_right=bool(outpoint and outpoint[1]),
             )

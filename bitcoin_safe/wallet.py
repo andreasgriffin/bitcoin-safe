@@ -1441,6 +1441,8 @@ class Wallet(BaseSaveableClass, CacheManager):
         to the spent ``Prevout``, and outpoints missing from it are looked up in the wallet.
         """
         prevouts, wallet_owned_inputs = self._prevouts_of_tx(transaction, candidate_outputs)
+        if not any(wallet_owned_inputs):
+            return [() for _ in prevouts]
         verification = verify_transaction(transaction, prevouts, wallet_owned_inputs)
         keychain_indices = [
             self.bdkwallet.derivation_of_spk(bdk.Script(prevout.script_pubkey))

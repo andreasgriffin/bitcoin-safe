@@ -468,3 +468,102 @@ def test_poisoning_results_are_discarded_after_refresh_or_close(
     viewer.close()
     qtbot.wait(50)
     assert applied == [[]]
+
+
+def test_file_tool_button_avoids_eager_json_and_recipient_decoding(
+    qtbot: QtBot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bitcoin_safe.gui.qt import export_data
+    from bitcoin_safe.gui.qt.export_data import FileToolButton
+
+    tx = p2wsh_psbt_0_1of1.extract_tx_unchecked_fee_rate()
+    data = Data.from_tx(tx, bdk.Network.REGTEST)
+
+    json_calls: list[int] = []
+    recipient_calls: list[int] = []
+    real_tx_to_dict = export_data.transaction_to_dict
+    real_get_recipients = export_data.get_recipients_from_data
+
+    def tracked_tx_to_dict(*args, **kwargs):
+        json_calls.append(1)
+        return real_tx_to_dict(*args, **kwargs)
+
+    def tracked_get_recipients(*args, **kwargs):
+        recipient_calls.append(1)
+        return real_get_recipients(*args, **kwargs)
+
+    monkeypatch.setattr(export_data, "transaction_to_dict", tracked_tx_to_dict)
+    monkeypatch.setattr(export_data, "get_recipients_from_data", tracked_get_recipients)
+
+    button = FileToolButton(data=data, network=bdk.Network.REGTEST)
+    qtbot.addWidget(button)
+    button.set_data(data)
+
+    assert not json_calls
+    assert not recipient_calls
+    assert button.action_export_recipients_csv is not None
+
+    copied: list[str] = []
+    monkeypatch.setattr(export_data, "do_copy", copied.append)
+    button.on_action_json()
+    assert len(json_calls) == 1
+    assert copied and tx.compute_txid().__str__() in copied[0]
+
+
+def test_sankey_builder_marks_spent_outputs_from_txo_data() -> None:
+    tx = p2wsh_psbt_0_1of1.extract_tx_unchecked_fee_rate()
+    txid_str = str(tx.compute_txid())
+    builder = SankeyBuilder(bdk.Network.REGTEST, [], "BTC", "<-", "->", "Fee")
+    data = builder.build(
+        tx.serialize(),
+        500,
+        {f"{txid_str}:0": (tx.output()[0].value.to_sat(), True)},
+    )
+
+    assert data.labels[FlowIndex(FlowType.OutFlow, 0)].endswith(" ->")
+    if len(tx.output()) > 1:
+        assert not data.labels[FlowIndex(FlowType.OutFlow, 1)].endswith(" ->")
+
+
+def test_export_data_simple_reloads_when_reopened_after_early_close(
+    qtbot: QtBot, loop_in_thread: LoopInThread, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bitcoin_safe.gui.qt import export_data
+    from bitcoin_safe.gui.qt.export_data import ExportDataSimple
+
+    started = Event()
+    release = Event()
+    calls: list[int] = []
+    real_generate = export_data.generate_qr_fragments
+
+    def tracked_generate(serialized, data_type, network, qr_export_type, wallet_id):
+        calls.append(1)
+        if len(calls) == 1:
+            started.set()
+            release.wait(timeout=10)
+        return real_generate(serialized, data_type, network, qr_export_type, wallet_id)
+
+    monkeypatch.setattr(export_data, "generate_qr_fragments", tracked_generate)
+    widget = ExportDataSimple(
+        data=Data.from_psbt(tr_psbt_singlesig, network=bdk.Network.REGTEST),
+        signals_min=Signals(),
+        network=bdk.Network.REGTEST,
+        loop_in_thread=loop_in_thread,
+    )
+    qtbot.addWidget(widget)
+
+    widget.show()
+    try:
+        qtbot.waitUntil(started.is_set, timeout=5_000)
+        widget.close()
+    finally:
+        release.set()
+
+    loop_in_thread.run_background(asyncio.sleep(0)).result(timeout=10)
+    qtbot.wait(50)
+    assert not widget.qr_label.svg_renderers
+
+    # Reopening after closing mid-generation must generate QR images cleanly.
+    widget.show()
+    qtbot.waitUntil(lambda: bool(widget.qr_label.svg_renderers), timeout=10_000)
+    assert len(calls) == 2

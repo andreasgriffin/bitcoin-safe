@@ -555,6 +555,7 @@ def test_wallet_features_multisig(
 
                         # Export QR (PNG or GIF) for each QR type.
                         assert dialog.export_qr_button.export_qr_widget
+                        dialog.export_qr_button.export_qr_widget.show()
                         for i in reversed(
                             range(dialog.export_qr_button.export_qr_widget.combo_qr_type.count())
                         ):  # reversed to it always has to set the widget to trigger signal_set_qr_images

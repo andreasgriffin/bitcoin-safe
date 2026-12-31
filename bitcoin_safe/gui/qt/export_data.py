@@ -29,6 +29,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
@@ -382,7 +383,14 @@ class FileToolButton(QToolButton):
 
     def _supports_recipient_csv_export(self) -> bool:
         """Return whether this button can derive recipients from its data."""
-        return bool(get_recipients_from_data(data=self.data, network=self.network))
+        return (self.data.data_type == DataType.PSBT and isinstance(self.data.data, bdk.Psbt)) or (
+            self.data.data_type == DataType.Tx and isinstance(self.data.data, bdk.Transaction)
+        )
+
+    @property
+    def json_data(self) -> str | None:
+        """Serialize JSON lazily on demand instead of eagerly during set_data."""
+        return get_json_data(self.data, network=self.network)
 
     def updateUi(self) -> None:
         """UpdateUi."""
@@ -400,7 +408,6 @@ class FileToolButton(QToolButton):
         self.data = data
         self.serialized = data.data_as_string()
         self.txid = get_txid(data)
-        self.json_data = get_json_data(data, network=self.network)
         self.address_labels_dict.clear()
         self.refresh_menu()
 
@@ -812,11 +819,11 @@ class ExportDataSimple(HorizontalImportExportGroups):
         self.network = network
         self.sync_client = sync_client if sync_client else {}
         self.signals_min = signals_min
-        self.txid = None
-        self.json_data = None
-        self.serialized = None
+        self.txid: str | None = None
+        self.serialized: str | None = None
         self.qr_types = QrExportTypes.as_list()
         self._qr_generation = 0
+        self._qr_dirty = False
         self.wallet_id = wallet_name
         self._set_data(data)
 
@@ -909,22 +916,10 @@ class ExportDataSimple(HorizontalImportExportGroups):
         """Set data."""
         self.data = data
         self.serialized = data.data_as_string()
-        if data.data_type == DataType.PSBT:
-            if not isinstance(data.data, bdk.Psbt):
-                logger.error("data is not of type bdk.Psbt")
-                return
-            self.txid = data.data.extract_tx().compute_txid()
-            self.json_data = json.dumps(json.loads(data.data.json_serialize()), indent=4)
-        if data.data_type == DataType.Tx:
-            if not isinstance(data.data, bdk.Transaction):
-                logger.error("data is not of type bdk.Transaction")
-                return
-            self.txid = data.data.compute_txid()
-            self.json_data = json.dumps(transaction_to_dict(data.data, network=self.network), indent=4)
-
-        if data.data_type in [DataType.Descriptor, DataType.Descriptor]:
+        self.txid = get_txid(data)
+        if data.data_type == DataType.Descriptor:
             self.qr_types = DescriptorQrExportTypes.as_list()
-        elif data.data_type in [DataType.SignMessageRequest]:
+        elif data.data_type == DataType.SignMessageRequest:
             self.qr_types = SignMessageRequestQrExportTypes.as_list()
         else:
             self.qr_types = QrExportTypes.as_list()
@@ -983,6 +978,13 @@ class ExportDataSimple(HorizontalImportExportGroups):
 
         self._qr_generation += 1
         generation = self._qr_generation
+        # Skip expensive animated QR generation while the export widget is hidden
+        # (for example, QrToolButton creates this popup before the user opens it).
+        if not self.isVisible():
+            self._qr_dirty = True
+            return
+        self._qr_dirty = False
+
         # Capture the format and serialized data before scheduling the worker.
         try:
             qr_export_type = self.combo_qr_type.getCurrentExportType()
@@ -1000,7 +1002,12 @@ class ExportDataSimple(HorizontalImportExportGroups):
         async def do() -> list[str | None]:
             """Do."""
             fragments = generate_qr_fragments(serialized, data_type, network, qr_export_type, wallet_id)
-            images = [QRGenerator.create_qr_svg(fragment) for fragment in fragments]
+            images: list[str | None] = []
+            for fragment in fragments:
+                if generation != self._qr_generation:
+                    return []
+                images.append(QRGenerator.create_qr_svg(fragment))
+                await asyncio.sleep(0)
             return images
 
         def on_done(result: list[str | None] | None) -> None:
@@ -1053,12 +1060,17 @@ class ExportDataSimple(HorizontalImportExportGroups):
 
     def closeEvent(self, a0: QCloseEvent | None) -> None:
         """CloseEvent."""
+        self._qr_generation += 1
+        if not self.qr_label.svg_renderers:
+            self._qr_dirty = True
         self.signal_close.emit()
         return super().closeEvent(a0)
 
     def showEvent(self, a0: QShowEvent | None) -> None:
         """ShowEvent."""
         super().showEvent(a0)
+        if self._qr_dirty:
+            self.lazy_load_qr(self.data)
         self.signal_show.emit()  # Emit custom signal when the widget is shown.
 
 
