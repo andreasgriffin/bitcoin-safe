@@ -1124,7 +1124,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>Сначала начните бесплатный пробный период, затем управляйте подпиской или обновите ее здесь.</translation>
+			<translation>Название кошелька</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1240,7 +1240,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>Имя кошелька</translation>
+			<translation>1. Распечатайте резервные листы</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1250,12 +1250,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. Да, я прикрепил seed-слова к распечатке</translation>
+			<translation>Резервный лист</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>Резервный лист</translation>
+			<translation>Резервный лист + seed-слова</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1285,17 +1285,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>Важно</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>Место</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>Место 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>Место 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1305,7 +1305,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>Место 2</translation>
+			<translation>Откройте инструкции по просмотру seed-слов на этом подписывающем устройстве.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1330,7 +1330,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>Поместите свои резервные копии и подписывающие устройства в безопасные места</translation>
+			<translation>Seed-слова приложены</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1345,12 +1345,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>Подписывающее устройство</translation>
+			<translation>Храните каждое подписывающее устройство вместе с его резервным листом и seed-словами в одном месте.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>Храните каждое подписывающее устройство вместе с его резервным листом и seed-словами в одном месте.</translation>
+			<translation>Храните подписывающее устройство и резервный лист с seed-словами в разных безопасных местах.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>

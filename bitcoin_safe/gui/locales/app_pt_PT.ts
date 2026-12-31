@@ -1254,12 +1254,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. Sim, anexei as palavras seed à impressão</translation>
+			<translation>Folha de cópia de segurança</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>Folha de cópia de segurança</translation>
+			<translation>Folha de cópia de segurança + palavras seed</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1289,17 +1289,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>Importante</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>Localização</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>Localização 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>Localização 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1334,7 +1334,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>Coloque as suas cópias de segurança e signatários em localizações seguras</translation>
+			<translation>Palavras seed anexadas</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1354,7 +1354,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>Armazene cada signatário juntamente com a respetiva folha de cópia de segurança e palavras seed na mesma localização.</translation>
+			<translation>Guarde o dispositivo de assinatura e a folha de cópia de segurança com as palavras seed em locais seguros distintos.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>

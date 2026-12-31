@@ -1122,7 +1122,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>প্রথমে ফ্রি ট্রায়াল শুরু করুন, তারপর এখানে সাবস্ক্রিপশন পরিচালনা বা রিফ্রেশ করুন।</translation>
+			<translation>ওয়ালেটের নাম</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1241,7 +1241,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>ওয়ালেটের নাম</translation>
+			<translation>1. ব্যাকআপ শিট প্রিন্ট করুন</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1251,12 +1251,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. হ্যাঁ, আমি প্রিন্টআউটে seed শব্দ সংযুক্ত করেছি</translation>
+			<translation>ব্যাকআপ শিট</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>ব্যাকআপ শিট</translation>
+			<translation>ব্যাকআপ শিট + seed শব্দ</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1286,17 +1286,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>গুরুত্বপূর্ণ</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>স্থান</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>স্থান 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>স্থান 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1306,7 +1306,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>স্থান 2</translation>
+			<translation>এই সাইনারে seed শব্দ দেখার নির্দেশনা খুলুন।</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1331,7 +1331,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>আপনার ব্যাকআপ ও সাইনার নিরাপদ স্থানে রাখুন</translation>
+			<translation>seed শব্দ সংযুক্ত</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1346,12 +1346,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>সাইনার ডিভাইস</translation>
+			<translation>প্রতিটি সাইনারকে তার ব্যাকআপ শিট এবং seed শব্দসহ একই স্থানে সংরক্ষণ করুন।</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>প্রতিটি সাইনারকে তার ব্যাকআপ শিট এবং seed শব্দসহ একই স্থানে সংরক্ষণ করুন।</translation>
+			<translation>সাইনার ডিভাইস ও seed শব্দসহ ব্যাকআপ শিট আলাদা নিরাপদ স্থানে রাখুন।</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>

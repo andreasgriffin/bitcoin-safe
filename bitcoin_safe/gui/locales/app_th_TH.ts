@@ -1122,7 +1122,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>เริ่มทดลองใช้ฟรีก่อน จากนั้นจัดการหรือรีเฟรชการสมัครสมาชิกที่นี่</translation>
+			<translation>ชื่อกระเป๋าเงิน</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1238,7 +1238,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>ชื่อกระเป๋าเงิน</translation>
+			<translation>1. พิมพ์แผ่นสำรอง</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1248,12 +1248,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. ใช่ ฉันแนบคำ seed เข้ากับเอกสารที่พิมพ์แล้ว</translation>
+			<translation>แผ่นสำรอง</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>แผ่นสำรอง</translation>
+			<translation>แผ่นสำรอง + คำ seed</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1283,17 +1283,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>สำคัญ</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>สถานที่</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>สถานที่ 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>สถานที่ 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1303,7 +1303,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>สถานที่ 2</translation>
+			<translation>เปิดคำแนะนำในการดูคำ seed บนอุปกรณ์ลงนามนี้</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1328,7 +1328,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>วางข้อมูลสำรองและผู้ลงนามของคุณไว้ในสถานที่ปลอดภัย</translation>
+			<translation>แนบคำ seed แล้ว</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1343,12 +1343,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>อุปกรณ์ผู้ลงนาม</translation>
+			<translation>เก็บผู้ลงนามแต่ละรายพร้อมกับแผ่นสำรองและคำ seed ไว้ในสถานที่เดียวกัน</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>เก็บผู้ลงนามแต่ละรายพร้อมกับแผ่นสำรองและคำ seed ไว้ในสถานที่เดียวกัน</translation>
+			<translation>เก็บอุปกรณ์ลงนามและแผ่นสำรองที่มีคำ seed ไว้ในสถานที่ปลอดภัยแยกกัน</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>

@@ -1124,7 +1124,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>ابتدا دوره آزمایشی رایگان را شروع کنید، سپس اشتراک را از اینجا مدیریت یا تازه‌سازی کنید.</translation>
+			<translation>نام کیف پول</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1240,7 +1240,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>نام کیف پول</translation>
+			<translation>۱. برگه‌های پشتیبان را چاپ کنید</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1250,12 +1250,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. بله، من واژه‌های seed را به نسخه چاپی پیوست کردم</translation>
+			<translation>برگه پشتیبان</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>برگه پشتیبان</translation>
+			<translation>برگه پشتیبان + واژه‌های seed</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1285,17 +1285,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>مهم</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>مکان</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>مکان 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>مکان 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1305,7 +1305,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>مکان 2</translation>
+			<translation>دستورالعمل مشاهده واژه‌های seed در این امضاکننده را باز کنید.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1330,7 +1330,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>پشتیبان‌ها و امضاکنندگان خود را در مکان‌های امن قرار دهید</translation>
+			<translation>واژه‌های seed پیوست شده‌اند</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1345,12 +1345,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>دستگاه امضاکننده</translation>
+			<translation>هر امضاکننده را همراه با برگه پشتیبان و واژه‌های seed آن در همان مکان نگهداری کنید.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>هر امضاکننده را همراه با برگه پشتیبان و واژه‌های seed آن در همان مکان نگهداری کنید.</translation>
+			<translation>دستگاه امضاکننده و برگه پشتیبان همراه با واژه‌های seed را در مکان‌های امن جداگانه نگهداری کنید.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>

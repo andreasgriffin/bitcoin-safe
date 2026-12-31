@@ -1247,7 +1247,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>اسم المحفظة</translation>
+			<translation>1. اطبع أوراق النسخ الاحتياطي</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1257,12 +1257,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. نعم، أرفقت كلمات seed بالمطبوع</translation>
+			<translation>ورقة النسخ الاحتياطي</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>ورقة النسخ الاحتياطي</translation>
+			<translation>ورقة النسخ الاحتياطي + كلمات seed</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1292,17 +1292,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>مهم</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>الموقع</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>الموقع 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>الموقع 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1312,7 +1312,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>الموقع 2</translation>
+			<translation>افتح تعليمات عرض كلمات seed على جهاز التوقيع هذا.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1337,7 +1337,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>ضع نسخك الاحتياطية والموقّعين في مواقع آمنة</translation>
+			<translation>كلمات seed مرفقة</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1352,12 +1352,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>جهاز الموقّع</translation>
+			<translation>خزّن كل موقّع مع ورقة النسخ الاحتياطي الخاصة به وكلمات seed في الموقع نفسه.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>خزّن كل موقّع مع ورقة النسخ الاحتياطي الخاصة به وكلمات seed في الموقع نفسه.</translation>
+			<translation>خزّن جهاز التوقيع وورقة النسخ الاحتياطي مع كلمات seed في موقعين آمنين منفصلين.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -10220,7 +10220,7 @@ Requires the original transaction to signal RBF and your wallet to own a change 
 		<name>util</name>
 		<message>
 			<source>in {} seconds</source>
-			<translation>في ثوان</translation>
+			<translation>خلال {} ثانية</translation>
 		</message>
 		<name>util</name>
 		<message>

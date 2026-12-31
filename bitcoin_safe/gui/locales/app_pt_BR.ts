@@ -1124,7 +1124,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>Inicie primeiro o teste gratuito e depois gerencie ou atualize a assinatura aqui.</translation>
+			<translation>Nome da carteira</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1240,7 +1240,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>Nome da carteira</translation>
+			<translation>1. Imprima as folhas de backup</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1250,12 +1250,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. Sim, anexei as palavras seed à impressão</translation>
+			<translation>Folha de backup</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>Folha de backup</translation>
+			<translation>Folha de backup + palavras seed</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1285,17 +1285,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>Importante</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>Local</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>Local 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>Local 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1305,7 +1305,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>Local 2</translation>
+			<translation>Abra as instruções para visualizar as palavras seed neste assinador.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1330,7 +1330,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>Coloque seus backups e assinadores em locais seguros</translation>
+			<translation>Palavras seed anexadas</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1345,12 +1345,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>Dispositivo assinador</translation>
+			<translation>Armazene cada assinador junto com sua folha de backup e palavras seed no mesmo local.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>Armazene cada assinador junto com sua folha de backup e palavras seed no mesmo local.</translation>
+			<translation>Armazene o dispositivo assinador e a folha de backup com as palavras seed em locais seguros separados.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>

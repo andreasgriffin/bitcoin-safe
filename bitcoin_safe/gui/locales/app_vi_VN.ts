@@ -1124,7 +1124,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>Trước tiên hãy bắt đầu dùng thử miễn phí, sau đó quản lý hoặc làm mới gói đăng ký tại đây.</translation>
+			<translation>Tên ví</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1240,7 +1240,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>Tên ví</translation>
+			<translation>1. In các tờ sao lưu</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1250,12 +1250,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. Có, tôi đã đính kèm các từ seed vào bản in</translation>
+			<translation>Tờ sao lưu</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>Tờ sao lưu</translation>
+			<translation>Tờ sao lưu + từ seed</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1285,17 +1285,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>Quan trọng</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>Địa điểm</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>Địa điểm 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>Địa điểm 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1305,7 +1305,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>Địa điểm 2</translation>
+			<translation>Mở hướng dẫn xem các từ seed trên thiết bị ký này.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1330,7 +1330,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>Đặt bản sao lưu và người ký của bạn ở các địa điểm an toàn</translation>
+			<translation>Đã đính kèm các từ seed</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1345,12 +1345,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>Thiết bị ký</translation>
+			<translation>Lưu trữ từng người ký cùng với tờ sao lưu và từ seed của nó ở cùng một địa điểm.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>Lưu trữ từng người ký cùng với tờ sao lưu và từ seed của nó ở cùng một địa điểm.</translation>
+			<translation>Lưu thiết bị ký và tờ sao lưu có các từ seed ở những địa điểm an toàn riêng biệt.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>

@@ -1122,7 +1122,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>पहले निःशुल्क ट्रायल शुरू करें, फिर यहां सदस्यता प्रबंधित या रीफ़्रेश करें।</translation>
+			<translation>वॉलेट का नाम</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1238,7 +1238,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>वॉलेट नाम</translation>
+			<translation>1. बैकअप शीट प्रिंट करें</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1248,12 +1248,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. हाँ, मैंने seed शब्दों को प्रिंटआउट से जोड़ दिया है</translation>
+			<translation>बैकअप शीट</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>बैकअप शीट</translation>
+			<translation>बैकअप शीट + seed शब्द</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1283,17 +1283,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>महत्वपूर्ण</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>स्थान</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>स्थान 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>स्थान 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1303,7 +1303,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>स्थान 2</translation>
+			<translation>इस साइनर पर seed शब्द देखने के निर्देश खोलें।</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1328,7 +1328,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>अपने बैकअप और साइनर सुरक्षित स्थानों पर रखें</translation>
+			<translation>seed शब्द संलग्न हैं</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1343,12 +1343,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>साइनर डिवाइस</translation>
+			<translation>प्रत्येक साइनर को उसकी बैकअप शीट और seed शब्दों के साथ उसी स्थान पर संग्रहीत करें।</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>प्रत्येक साइनर को उसकी बैकअप शीट और seed शब्दों के साथ उसी स्थान पर संग्रहीत करें।</translation>
+			<translation>साइनर डिवाइस और seed शब्दों वाली बैकअप शीट को अलग-अलग सुरक्षित स्थानों पर रखें।</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>

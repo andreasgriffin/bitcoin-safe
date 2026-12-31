@@ -1258,12 +1258,12 @@ Rozsądna minimalna wartość to 20</translation>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. Tak, dołączyłem słowa seed do wydruku</translation>
+			<translation>Arkusz kopii zapasowej</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>Arkusz kopii zapasowej</translation>
+			<translation>Arkusz kopii zapasowej + słowa seed</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1293,7 +1293,7 @@ Rozsądna minimalna wartość to 20</translation>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>Ważne</translation>
+			<translation>Lokalizacja</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1338,7 +1338,7 @@ Rozsądna minimalna wartość to 20</translation>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>Umieść swoje kopie zapasowe i podpisujących w bezpiecznych lokalizacjach</translation>
+			<translation>Dołączono słowa seed</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1358,7 +1358,7 @@ Rozsądna minimalna wartość to 20</translation>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>Przechowuj każde urządzenie podpisujące razem z jego arkuszem kopii zapasowej i słowami seed w tej samej lokalizacji.</translation>
+			<translation>Przechowuj urządzenie podpisujące i arkusz kopii zapasowej ze słowami seed w oddzielnych, bezpiecznych miejscach.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>

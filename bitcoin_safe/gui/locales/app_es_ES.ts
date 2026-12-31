@@ -1248,7 +1248,7 @@ Un valor mínimo razonable es 20</translation>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>Nombre de la cartera</translation>
+			<translation>1. Imprime las hojas de copia de seguridad</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1258,12 +1258,12 @@ Un valor mínimo razonable es 20</translation>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. Sí, adjunté las palabras seed a la impresión</translation>
+			<translation>Hoja de copia de seguridad</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>Hoja de copia de seguridad</translation>
+			<translation>Hoja de copia de seguridad + palabras semilla</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1293,17 +1293,17 @@ Un valor mínimo razonable es 20</translation>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>Importante</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>Ubicación</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>Ubicación 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>Ubicación 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1338,7 +1338,7 @@ Un valor mínimo razonable es 20</translation>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>Coloca tus copias de seguridad y firmantes en ubicaciones seguras</translation>
+			<translation>Palabras semilla adjuntas</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1358,7 +1358,7 @@ Un valor mínimo razonable es 20</translation>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>Guarda cada firmante junto con su hoja de copia de seguridad y palabras seed en la misma ubicación.</translation>
+			<translation>Guarda el dispositivo firmante y la hoja de copia de seguridad con las palabras semilla en lugares seguros separados.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>

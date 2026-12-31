@@ -1124,7 +1124,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>Önce ücretsiz denemeyi başlatın, ardından aboneliği buradan yönetin veya yenileyin.</translation>
+			<translation>Cüzdan adı</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1240,7 +1240,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>Cüzdan adı</translation>
+			<translation>1. Yedekleme sayfalarını yazdırın</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1250,12 +1250,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. Evet, seed kelimelerini çıktıya ekledim</translation>
+			<translation>Yedekleme sayfası</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>Yedekleme sayfası</translation>
+			<translation>Yedekleme sayfası + seed kelimeleri</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1285,17 +1285,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>Önemli</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>Konum</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>Konum 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>Konum 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1305,7 +1305,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>Konum 2</translation>
+			<translation>Bu imzalayıcıda seed kelimelerini görüntüleme talimatlarını açın.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1330,7 +1330,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>Yedeklerinizi ve imzalayıcılarınızı güvenli konumlara koyun</translation>
+			<translation>Seed kelimeleri eklendi</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1345,12 +1345,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>İmzalayıcı cihaz</translation>
+			<translation>Her imzalayıcıyı, yedekleme sayfası ve seed kelimeleriyle birlikte aynı konumda saklayın.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>Her imzalayıcıyı, yedekleme sayfası ve seed kelimeleriyle birlikte aynı konumda saklayın.</translation>
+			<translation>İmzalayıcı cihazını ve seed kelimelerini içeren yedekleme sayfasını ayrı güvenli konumlarda saklayın.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -8561,7 +8561,7 @@ Country: {country}{tx_rate}</source>
 		<name>bitcoin_usb</name>
 		<message>
 			<source>No HWI AddressType could be found for {name}</source>
-			<translation>{ name } için HWI AddressType bulunamadı</translation>
+			<translation>{name} için HWI AddressType bulunamadı</translation>
 		</message>
 		<name>bitcoin_usb</name>
 		<message>
@@ -8736,7 +8736,7 @@ Country: {country}{tx_rate}</source>
 		<name>descriptor</name>
 		<message>
 			<source>Export Wallet for {name}</source>
-			<translation>{ name } için Cüzdanı Dışa Aktar</translation>
+			<translation>{name} için Cüzdanı Dışa Aktar</translation>
 		</message>
 	</context>
 	<context>
@@ -9140,7 +9140,7 @@ Daha fazla bilgi edinmek için burayatıklayın.</translation>
 		<name>pdf</name>
 		<message>
 			<source>Hardware signer labels for {id}</source>
-			<translation>{ id } için donanım imzalayıcı etiketleri</translation>
+			<translation>{id} için donanım imzalayıcı etiketleri</translation>
 		</message>
 		<name>pdf</name>
 		<message>

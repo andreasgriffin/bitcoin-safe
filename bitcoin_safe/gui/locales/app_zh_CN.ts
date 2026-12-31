@@ -1126,7 +1126,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>请先开始免费试用，然后在此管理或刷新订阅。</translation>
+			<translation>钱包名称</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1245,7 +1245,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>钱包名称</translation>
+			<translation>1. 打印钱包恢复表</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1355,7 +1355,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>将每个签名器与其备份表和 seed 词一起存放在同一位置。</translation>
+			<translation>请将签名设备和附有助记词的钱包恢复表分别存放在不同的安全地点。</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -9150,7 +9150,7 @@ Click here to learn more.</source>
 		<name>pdf</name>
 		<message>
 			<source>Hardware signer labels for {id}</source>
-			<translation>{ id } 的硬件签名器标签</translation>
+			<translation>{id} 的硬件签名器标签</translation>
 		</message>
 		<name>pdf</name>
 		<message>

@@ -1122,7 +1122,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>먼저 무료 체험을 시작한 다음 여기에서 구독을 관리하거나 새로고침하세요.</translation>
+			<translation>지갑 이름</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1238,7 +1238,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>지갑 이름</translation>
+			<translation>1. 백업 시트 인쇄</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1248,12 +1248,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. 예, 출력물에 seed 단어를 첨부했습니다</translation>
+			<translation>백업 시트</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>백업 시트</translation>
+			<translation>백업 시트 + seed 단어</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1283,17 +1283,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>중요</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>위치</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>위치 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>위치 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1303,7 +1303,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>위치 2</translation>
+			<translation>이 서명기에서 seed 단어를 보는 방법을 엽니다.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1328,7 +1328,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>백업과 서명자를 안전한 위치에 두세요</translation>
+			<translation>seed 단어 첨부됨</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1343,12 +1343,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>서명자 장치</translation>
+			<translation>각 서명자를 해당 백업 시트와 seed 단어와 함께 같은 위치에 보관하세요.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>각 서명자를 해당 백업 시트와 seed 단어와 함께 같은 위치에 보관하세요.</translation>
+			<translation>서명 장치와 seed 단어가 포함된 백업 시트를 서로 다른 안전한 장소에 보관하세요.</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -9134,7 +9134,7 @@ Click here to learn more.</source>
 		<name>pdf</name>
 		<message>
 			<source>Hardware signer labels for {id}</source>
-			<translation>{ id }용 하드웨어 서명기기 라벨</translation>
+			<translation>{id}용 하드웨어 서명기기 라벨</translation>
 		</message>
 		<name>pdf</name>
 		<message>

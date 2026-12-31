@@ -1043,7 +1043,7 @@ Funds may be at risk. Read the guidance now and migrate to a seed generated with
 		<message>
 			<source>This "descriptor" contains all information to reconstruct the wallet. 
 Please back up this descriptor to be able to recover the funds!</source>
-			<translation>Descriptor ကိုမပြောင်းလဲပါ</translation>
+			<translation>ဤ descriptor တွင် ပိုက်ဆံအိတ်ကို ပြန်လည်တည်ဆောက်ရန် လိုအပ်သော အချက်အလက်အားလုံး ပါဝင်သည်။ ငွေများ ပြန်လည်ရယူနိုင်ရန် ဤ descriptor ကို အရန်သိမ်းဆည်းပါ။</translation>
 		</message>
 		<name>DescriptorEdit</name>
 		<message>
@@ -1122,7 +1122,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>ပထမဦးစွာ အခမဲ့စမ်းသုံးမှုကို စတင်ပါ၊ ထို့နောက် ဤနေရာတွင် စာရင်းသွင်းမှုကို စီမံပါ သို့မဟုတ် ပြန်လည်လန်းဆန်းစေပါ။</translation>
+			<translation>Wallet အမည်</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1238,7 +1238,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>ပိုက်ဆံအိတ်အမည်</translation>
+			<translation>1. အရန်စာရွက်များကို ပရင့်ထုတ်ပါ</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1248,12 +1248,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. ဟုတ်ကဲ့၊ seed စကားလုံးများကို ပရင့်ထုတ်ထားသောစာရွက်တွင် တွဲထားပြီးပါပြီ</translation>
+			<translation>အရန်စာရွက်</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>အရန်စာရွက်</translation>
+			<translation>အရန်စာရွက် + seed စကားလုံးများ</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1283,17 +1283,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>အရေးကြီး</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>တည်နေရာ</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>တည်နေရာ 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>တည်နေရာ 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1303,7 +1303,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>တည်နေရာ 2</translation>
+			<translation>ဤလက်မှတ်ထိုးစက်တွင် seed စကားလုံးများ ကြည့်ရှုရန် လမ်းညွှန်ချက်များကို ဖွင့်ပါ။</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1328,7 +1328,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>သင်၏အရန်များနှင့် လက်မှတ်ရေးထိုးသူများကို လုံခြုံသော တည်နေရာများတွင် ထားပါ</translation>
+			<translation>seed စကားလုံးများ တွဲထားပြီး</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1343,12 +1343,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>လက်မှတ်ရေးထိုးသူကိရိယာ</translation>
+			<translation>လက်မှတ်ရေးထိုးသူတစ်ခုစီကို ၎င်း၏အရန်စာရွက်နှင့် seed စကားလုံးများနှင့်အတူ တည်နေရာတစ်ခုတည်းတွင် သိမ်းဆည်းပါ။</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>လက်မှတ်ရေးထိုးသူတစ်ခုစီကို ၎င်း၏အရန်စာရွက်နှင့် seed စကားလုံးများနှင့်အတူ တည်နေရာတစ်ခုတည်းတွင် သိမ်းဆည်းပါ။</translation>
+			<translation>လက်မှတ်ထိုးစက်နှင့် seed စကားလုံးများပါသော အရန်စာရွက်ကို သီးခြားလုံခြုံသော နေရာများတွင် သိမ်းဆည်းပါ။</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1395,7 +1395,7 @@ A reasonable minimum value is 20</source>
 		<name>DonateDialog</name>
 		<message>
 			<source>Email us</source>
-			<translation>ပလပ်အင်ကို ဖျက်ပါ</translation>
+			<translation>ကျွန်ုပ်တို့ထံ အီးမေးလ်ပို့ပါ</translation>
 		</message>
 		<name>DonateDialog</name>
 		<message>
@@ -1410,7 +1410,7 @@ A reasonable minimum value is 20</source>
 		<name>DonateDialog</name>
 		<message>
 			<source>Want to discuss a larger contribution or partnership? Use the contact button below to reach us.</source>
-			<translation>Bitcoin ဈေးနှုန်း လက်ရှိ မရနိုင်ပါ။</translation>
+			<translation>ပိုမိုကြီးမားသော အလှူငွေ သို့မဟုတ် ပူးပေါင်းဆောင်ရွက်မှုအကြောင်း ဆွေးနွေးလိုပါသလား။ အောက်ရှိ ဆက်သွယ်ရန် ခလုတ်ကို အသုံးပြုပါ။</translation>
 		</message>
 		<name>DonateDialog</name>
 		<message>
@@ -1497,7 +1497,7 @@ A reasonable minimum value is 20</source>
 		<name>ExportDataSimple</name>
 		<message>
 			<source>Save {name} file</source>
-			<translation>{ name } ဖိုင်ကို သိမ်းဆည်းပါ</translation>
+			<translation>{name} ဖိုင်ကို သိမ်းဆည်းပါ</translation>
 		</message>
 	</context>
 	<context>
@@ -1521,7 +1521,7 @@ A reasonable minimum value is 20</source>
 		<name>ExternalPaidPluginWidget</name>
 		<message>
 			<source>Delete Plugin</source>
-			<translation>သင့်တွင် ကိုယ်ပိုင် Electrum ဆာဗာရှိပါက သို့မဟုတ် မစောင့်လိုပါက ကွန်ရက်ဆက်တင်များတွင် အများသုံး Electrum ဆာဗာတစ်ခုနှင့် ချိတ်ဆက်ပါ။</translation>
+			<translation>ပလပ်အင် ဖျက်ရန်</translation>
 		</message>
 	</context>
 	<context>
@@ -7721,22 +7721,22 @@ Country: {country}{tx_rate}</source>
 		<name>XpubAnalyzer</name>
 		<message>
 			<source>Converting format</source>
-			<translation>xPub မရှိပါ</translation>
+			<translation>ပုံစံပြောင်းပါ</translation>
 		</message>
 		<name>XpubAnalyzer</name>
 		<message>
 			<source>Invalid xpub</source>
-			<translation>အခြေအနေအားလုံး</translation>
-		</message>
-		<name>XpubAnalyzer</name>
-		<message>
-			<source>Missing xPub</source>
 			<translation>မှန်ကန်မှုမရှိသော xpub</translation>
 		</message>
 		<name>XpubAnalyzer</name>
 		<message>
+			<source>Missing xPub</source>
+			<translation>xPub မရှိပါ</translation>
+		</message>
+		<name>XpubAnalyzer</name>
+		<message>
 			<source>The xpub is in SLIP132 format. Converting to standard format.</source>
-			<translation>ပုံစံပြောင်းပါ</translation>
+			<translation>xpub သည် SLIP132 ပုံစံဖြစ်ပါသည်။ ပုံမှန်ပုံစံသို့ပြောင်းသည်။</translation>
 		</message>
 	</context>
 	<context>
@@ -8716,7 +8716,7 @@ Country: {country}{tx_rate}</source>
 		<name>descriptor</name>
 		<message>
 			<source>Export Wallet for {name}</source>
-			<translation>{ name } အတွက် ပိုက်ဆံအိတ်ကို ထုတ်ယူပါ</translation>
+			<translation>{name} အတွက် ပိုက်ဆံအိတ်ကို ထုတ်ယူပါ</translation>
 		</message>
 	</context>
 	<context>
@@ -9857,7 +9857,7 @@ Click here to learn more.</source>
 		<name>tutorial</name>
 		<message>
 			<source>Never make a picture of them!</source>
-			<translation>၎င်းတို့၏ဓာတ်ပုံကို 절대 မ ရိုက်ပါနှင့်!</translation>
+			<translation>၎င်းတို့ကို ဓာတ်ပုံ လုံးဝ မရိုက်ပါနှင့်။</translation>
 		</message>
 		<name>tutorial</name>
 		<message>
@@ -9867,7 +9867,7 @@ Click here to learn more.</source>
 		<name>tutorial</name>
 		<message>
 			<source>Never type them into any computer or cellphone!</source>
-			<translation>ဓာတ်ပုံမရိုက်ပါ!</translation>
+			<translation>၎င်းတို့ကို မည်သည့် ကွန်ပျူတာ သို့မဟုတ် မိုဘိုင်းဖုန်းတွင်မျှ လုံးဝ မရိုက်ထည့်ပါနှင့်။</translation>
 		</message>
 	</context>
 	<context>
@@ -9955,7 +9955,7 @@ Click here to learn more.</source>
 		<message>
 			<source>Attempts to double-spend the original transaction with a higher fee.
 Only works on RBF-signaled transactions and is not guaranteed to succeed.</source>
-			<translation>Child-Pays-For-Parent သည် စောင့်ဆိုင်းနေသော အရောင်းအဝယ်၏ အလှည့်ငွေထွက်ပေါက်ကို အခကြေးပိုမြင့်စွာ အသုံးပြုပြီး နှစ်ခုလုံးကို ဘလော့တစ်ခုထဲသို့ ဆွဲခေါ်ပါသည်။ အသုံးပြုနိုင်သော အလှည့်ငွေထွက်ပေါက် ရှိပြီး ပေါင်းစပ်အခကြေးနှုန်းကို မြှင့်တင်ပါကသာ လုပ်ဆောင်ပါသည်။</translation>
+			<translation>မူလငွေလွှဲကို ပိုမြင့်သော အခကြေးငွေဖြင့် နှစ်ကြိမ်သုံးစွဲရန် ကြိုးစားသည်။ RBF အချက်ပြထားသော ငွေလွှဲများတွင်သာ အလုပ်လုပ်ပြီး အောင်မြင်မည်ဟု အာမမခံနိုင်ပါ။</translation>
 		</message>
 		<name>util</name>
 		<message>
@@ -9972,7 +9972,7 @@ Only works on RBF-signaled transactions and is not guaranteed to succeed.</sourc
 			<source>Child-Pays-For-Parent spends a change output of the pending transaction
 with a higher fee to pull both into a block.
 Works only if you have an available change output and raise the combined fee rate.</source>
-			<translation>အခကြေးပိုမြင့်ဖြင့် အစားထိုးပါ (RBF)</translation>
+			<translation>Child-Pays-For-Parent သည် စောင့်ဆိုင်းနေသော အရောင်းအဝယ်၏ အလှည့်ငွေထွက်ပေါက်ကို အခကြေးပိုမြင့်စွာ အသုံးပြုပြီး နှစ်ခုလုံးကို ဘလော့တစ်ခုထဲသို့ ဆွဲခေါ်ပါသည်။ အသုံးပြုနိုင်သော အလှည့်ငွေထွက်ပေါက် ရှိပြီး ပေါင်းစပ်အခကြေးနှုန်းကို မြှင့်တင်ပါကသာ လုပ်ဆောင်ပါသည်။</translation>
 		</message>
 		<name>util</name>
 		<message>
@@ -9997,19 +9997,19 @@ Works only if you have an available change output and raise the combined fee rat
 		<name>util</name>
 		<message>
 			<source>Replace with higher fee (RBF)</source>
-			<translation>Replace-By-Fee သည် ဤအရောင်းအဝယ်၏ အခကြေးပိုမြင့်သည့် ဗားရှင်းအသစ်ကို ဖန်တီးသည်။ မူလအရောင်းအဝယ် မအတည်ပြုသေးချိန်တွင် အတည်ပြုမှုကို မြန်ဆန်စေရန် အသုံးပြုပါ။ မူလအရောင်းအဝယ်သည် RBF အချက်ပြရပြီး ဝေါလက်တွင် အလှည့်ငွေထွက်ပေါက် ရှိရပါမည်။</translation>
+			<translation>အခကြေးပိုမြင့်ဖြင့် အစားထိုးပါ (RBF)</translation>
 		</message>
 		<name>util</name>
 		<message>
 			<source>Replace-By-Fee creates a new version of this transaction with a higher fee.
 Use it to speed up confirmation when the original is still unconfirmed.
 Requires the original transaction to signal RBF and your wallet to own a change output.</source>
-			<translation>ကလေးဖြင့် မြန်ဆန်စေပါ (CPFP)</translation>
+			<translation>Replace-By-Fee သည် ဤအရောင်းအဝယ်၏ အခကြေးပိုမြင့်သည့် ဗားရှင်းအသစ်ကို ဖန်တီးသည်။ မူလအရောင်းအဝယ် မအတည်ပြုသေးချိန်တွင် အတည်ပြုမှုကို မြန်ဆန်စေရန် အသုံးပြုပါ။ မူလအရောင်းအဝယ်သည် RBF အချက်ပြရပြီး ဝေါလက်တွင် အလှည့်ငွေထွက်ပေါက် ရှိရပါမည်။</translation>
 		</message>
 		<name>util</name>
 		<message>
 			<source>Speed up with child (CPFP)</source>
-			<translation>ဒေါဘယ်လ်စပင့်ဖြင့် ပယ်ဖျက်ရန် ကြိုးစားပါ (RBF)</translation>
+			<translation>ကလေးဖြင့် မြန်ဆန်စေပါ (CPFP)</translation>
 		</message>
 		<name>util</name>
 		<message>
@@ -10029,7 +10029,7 @@ Requires the original transaction to signal RBF and your wallet to own a change 
 		<name>util</name>
 		<message>
 			<source>about 1 day ago</source>
-			<translation>တစ်နှစ်အကြာက</translation>
+			<translation>လွန်ခဲ့သော ၁ ရက်ခန့်</translation>
 		</message>
 		<name>util</name>
 		<message>
@@ -10079,7 +10079,7 @@ Requires the original transaction to signal RBF and your wallet to own a change 
 		<name>util</name>
 		<message>
 			<source>about {} days ago</source>
-			<translation>အတည်မပြုရ</translation>
+			<translation>လွန်ခဲ့သော {} ရက်ခန့်</translation>
 		</message>
 		<name>util</name>
 		<message>
@@ -10089,7 +10089,7 @@ Requires the original transaction to signal RBF and your wallet to own a change 
 		<name>util</name>
 		<message>
 			<source>about {} hours ago</source>
-			<translation>တစ်လအကြာက</translation>
+			<translation>လွန်ခဲ့သော {} နာရီခန့်</translation>
 		</message>
 		<name>util</name>
 		<message>
@@ -10099,7 +10099,7 @@ Requires the original transaction to signal RBF and your wallet to own a change 
 		<name>util</name>
 		<message>
 			<source>about {} minutes ago</source>
-			<translation>တစ်နာရီအကြာက</translation>
+			<translation>လွန်ခဲ့သော {} မိနစ်ခန့်</translation>
 		</message>
 		<name>util</name>
 		<message>
@@ -10144,7 +10144,7 @@ Requires the original transaction to signal RBF and your wallet to own a change 
 		<name>util</name>
 		<message>
 			<source>in about 1 month</source>
-			<translation>လစဉ်အတွင်း</translation>
+			<translation>တစ်လခန့်အတွင်း</translation>
 		</message>
 		<name>util</name>
 		<message>
@@ -10184,12 +10184,12 @@ Requires the original transaction to signal RBF and your wallet to own a change 
 		<name>util</name>
 		<message>
 			<source>in over {} years</source>
-			<translation>{} နှစ်အတွင်း</translation>
+			<translation>{} နှစ်ကျော်အတွင်း</translation>
 		</message>
 		<name>util</name>
 		<message>
 			<source>in {} seconds</source>
-			<translation>မိနစ်အနည်းငယ်အတွင်း</translation>
+			<translation>{} စက္ကန့်အတွင်း</translation>
 		</message>
 		<name>util</name>
 		<message>

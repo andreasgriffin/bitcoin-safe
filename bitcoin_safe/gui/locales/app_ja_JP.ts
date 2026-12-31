@@ -1122,7 +1122,7 @@ Please back up this descriptor to be able to recover the funds!</source>
 		<name>DescriptorUI</name>
 		<message>
 			<source>Wallet name</source>
-			<translation>まず無料トライアルを開始し、その後ここでサブスクリプションを管理または更新してください。</translation>
+			<translation>ウォレット名</translation>
 		</message>
 		<name>DescriptorUI</name>
 		<message>
@@ -1238,7 +1238,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>1. Print backup sheets</source>
-			<translation>ウォレット名</translation>
+			<translation>1. バックアップシートを印刷する</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1248,12 +1248,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet</source>
-			<translation>2. はい、seed ワードを印刷物に添付しました</translation>
+			<translation>バックアップシート</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Backup sheet + seed words</source>
-			<translation>バックアップシート</translation>
+			<translation>バックアップシート + seed ワード</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1283,17 +1283,17 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Location</source>
-			<translation>重要</translation>
-		</message>
-		<name>DistributeSeeds</name>
-		<message>
-			<source>Location 1</source>
 			<translation>場所</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
-			<source>Location 2</source>
+			<source>Location 1</source>
 			<translation>場所 1</translation>
+		</message>
+		<name>DistributeSeeds</name>
+		<message>
+			<source>Location 2</source>
+			<translation>場所 2</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1303,7 +1303,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Open instructions for viewing seed words on this signer.</source>
-			<translation>場所 2</translation>
+			<translation>この署名デバイスで seed ワードを表示する手順を開く。</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1328,7 +1328,7 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Seed words attached</source>
-			<translation>バックアップと署名者を安全な場所に置いてください</translation>
+			<translation>seed ワード添付済み</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -1343,12 +1343,12 @@ A reasonable minimum value is 20</source>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store each signer together with its backup sheet and seed words in the same location.</source>
-			<translation>署名者デバイス</translation>
+			<translation>各署名者を、そのバックアップシートと seed ワードと一緒に同じ場所に保管してください。</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
 			<source>Store the signer device and the backup sheet with seed words in separate secure locations.</source>
-			<translation>各署名者を、そのバックアップシートと seed ワードと一緒に同じ場所に保管してください。</translation>
+			<translation>署名デバイスと seed ワードを記載したバックアップシートは、別々の安全な場所に保管してください。</translation>
 		</message>
 		<name>DistributeSeeds</name>
 		<message>
@@ -2357,7 +2357,7 @@ For a single signature wallet it gives full control over the funds.</source>
 		<name>KeyStoreUI</name>
 		<message>
 			<source>The xpub is in SLIP132 format. Converting to standard format.</source>
-			<translation>インポート</translation>
+			<translation>xpub は SLIP132 形式です。標準形式に変換します。</translation>
 		</message>
 		<name>KeyStoreUI</name>
 		<message>
@@ -2478,7 +2478,7 @@ For a single signature wallet it gives full control over the funds.</source>
 		<name>LabelTimeEstimation</name>
 		<message>
 			<source>~in {t} min</source>
-			<translation>〜{t}時間で</translation>
+			<translation>約 {t} 分後</translation>
 		</message>
 	</context>
 	<context>
@@ -2516,7 +2516,7 @@ For a single signature wallet it gives full control over the funds.</source>
 		<name>MainWindow</name>
 		<message>
 			<source>&amp;About</source>
-			<translation>&amp;バージョン：{}</translation>
+			<translation>このアプリについて(&amp;A)</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -2526,7 +2526,7 @@ For a single signature wallet it gives full control over the funds.</source>
 		<name>MainWindow</name>
 		<message>
 			<source>&amp;Check for update</source>
-			<translation>&amp;ライセンス</translation>
+			<translation>アップデートを確認(&amp;C)</translation>
 		</message>
 		<name>MainWindow</name>
 		<message>
@@ -4476,7 +4476,7 @@ You can switch to Testnet to test {app_name} without using real Bitcoin.</source
 		<name>QTWallet</name>
 		<message>
 			<source>All Files (*);;JSON Files (*.jsonl);;JSON Files (*.json)</source>
-			<translation>友達</translation>
+			<translation>すべてのファイル (*);;JSONL ファイル (*.jsonl);;JSON ファイル (*.json)</translation>
 		</message>
 		<name>QTWallet</name>
 		<message>
@@ -4841,7 +4841,7 @@ Outputs stay the same; only the fee changes.</source>
 		<name>ReceiveTest</name>
 		<message>
 			<source>Check if received</source>
-			<translation>アドレス</translation>
+			<translation>受信済みか確認</translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -7736,7 +7736,7 @@ Country: {country}{tx_rate}</source>
 		<name>XpubAnalyzer</name>
 		<message>
 			<source>The xpub is in SLIP132 format. Converting to standard format.</source>
-			<translation>インポート</translation>
+			<translation>xpub は SLIP132 形式です。標準形式に変換します。</translation>
 		</message>
 	</context>
 	<context>
