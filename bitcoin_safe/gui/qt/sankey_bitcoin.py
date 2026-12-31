@@ -333,12 +333,13 @@ class SankeyBitcoin(SankeyWidget):
         self, tx: bdk.Transaction, fee_info: FeeInfo | None, txo_dict: dict[str, PythonUtxo] | None
     ) -> SankeyBuilder:
         """Capture GUI-owned settings before building the diagram in a worker."""
+        if self.tx is None or self.tx.compute_txid() != tx.compute_txid():
+            self._has_data = False
+            self.text_rects.clear()
+            self.update()
         self.tx = tx
         self.fee_info = fee_info
         self.txo_dict = txo_dict or {}
-        self._has_data = False
-        self.text_rects.clear()
-        self.update()
         wallets = get_wallets(self.wallet_functions)
         return SankeyBuilder(
             network=self.network,
@@ -354,6 +355,7 @@ class SankeyBitcoin(SankeyWidget):
         self._has_data = False
         self.addresses = data.addresses if data else []
         if data is None or data.in_flows is None:
+            self.text_rects.clear()
             self.update()
             return
         self.set(

@@ -28,13 +28,14 @@
 #
 
 import asyncio
-from threading import get_ident
+from threading import Event, get_ident
 from unittest.mock import Mock
 
 import bdkpython as bdk
 import pytest
 from bitcoin_safe_lib.async_tools.loop_in_thread import LoopInThread
 from bitcoin_safe_lib.bitcoin_data.data import Data
+from PyQt6.QtCore import Qt
 from pytestqt.qtbot import QtBot
 
 from bitcoin_safe.address_comparer import AddressComparer, FuzzyMatch
@@ -48,7 +49,7 @@ from bitcoin_safe.pythonbdk_types import OutPoint, PythonUtxo, TxOut
 from bitcoin_safe.signals import Signals, UpdateFilter, WalletFunctions, WalletSignals
 from bitcoin_safe.wallet import Wallet
 from tests.helpers import TestConfig as ConfigForTest
-from tests.non_gui.test_psbt_util import p2wsh_psbt_0_1of1
+from tests.non_gui.test_psbt_util import p2wsh_psbt_0_1of1, tr_psbt_singlesig
 
 
 @pytest.fixture
@@ -156,6 +157,97 @@ def test_sankey_results_are_applied_on_gui_thread_only_if_current(
     viewer.close()
     qtbot.wait(50)
     assert applied == [(get_ident(), 2), (get_ident(), 3)]
+
+
+def test_sankey_stays_interactive_during_same_transaction_refresh(
+    viewer: UITx_Viewer, qtbot: QtBot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    started, release = Event(), Event()
+    clicked: list[FlowIndex] = []
+    calls: list[int] = []
+    sankey = viewer.column_sankey.sankey_bitcoin
+    tx = p2wsh_psbt_0_1of1.extract_tx_unchecked_fee_rate()
+    flow = FlowIndex(FlowType.InFlow, 0)
+    sankey.prepare_update(tx, None, {})
+    sankey.apply_data(SankeyData([], [100], [100], {}, {flow: "source"}, {}))
+    sankey.resize(800, 200)
+    sankey._update_label_positions()
+    rect = next(rect for rect, index in sankey.text_rects if index == flow)
+    sankey.signal_on_label_click.connect(clicked.append)
+
+    def build(
+        self: SankeyBuilder,
+        serialized_tx: bytes,
+        known_fee: int | None,
+        txo_data: dict[str, tuple[int, bool]],
+    ) -> SankeyData:
+        calls.append(1)
+        started.set()
+        release.wait(timeout=10)
+        if len(calls) == 1:
+            return SankeyData([], [200], [200], {}, {flow: "refreshed"}, {})
+        return SankeyData([], None, [], {}, {}, {})
+
+    monkeypatch.setattr(SankeyBuilder, "build", build)
+    try:
+        # A different Transaction object with the same txid is still a refresh.
+        viewer.set_sankey(bdk.Transaction(tx.serialize()))
+        qtbot.waitUntil(started.is_set, timeout=5_000)
+        assert sankey.has_data
+        assert sankey.render_for_pdf() is not None
+        qtbot.mouseClick(sankey, Qt.MouseButton.LeftButton, pos=rect.center().toPoint())
+        assert clicked == [flow]
+    finally:
+        release.set()
+
+    qtbot.waitUntil(lambda: sankey.labels == {flow: "refreshed"}, timeout=5_000)
+    assert sankey.render_for_pdf() is not None
+    sankey._update_label_positions()
+    assert sankey.text_rects
+
+    viewer.set_sankey(bdk.Transaction(tx.serialize()))
+    qtbot.waitUntil(lambda: not sankey.has_data, timeout=5_000)
+    assert not sankey.text_rects
+    assert sankey.render_for_pdf() is None
+
+
+def test_sankey_clears_when_switching_transactions(
+    viewer: UITx_Viewer, qtbot: QtBot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    started, release = Event(), Event()
+    sankey = viewer.column_sankey.sankey_bitcoin
+    tx = p2wsh_psbt_0_1of1.extract_tx_unchecked_fee_rate()
+    other_tx = tr_psbt_singlesig.extract_tx_unchecked_fee_rate()
+    assert tx.compute_txid() != other_tx.compute_txid()
+    flow = FlowIndex(FlowType.InFlow, 0)
+    sankey.prepare_update(tx, None, {})
+    sankey.apply_data(SankeyData([], [100], [100], {}, {flow: "source"}, {}))
+    sankey.resize(800, 200)
+    sankey._update_label_positions()
+    assert sankey.text_rects
+
+    def build(
+        self: SankeyBuilder,
+        serialized_tx: bytes,
+        known_fee: int | None,
+        txo_data: dict[str, tuple[int, bool]],
+    ) -> SankeyData:
+        started.set()
+        release.wait(timeout=10)
+        return SankeyData([], [200], [200], {}, {flow: "new"}, {})
+
+    monkeypatch.setattr(SankeyBuilder, "build", build)
+    try:
+        viewer.set_sankey(other_tx)
+        qtbot.waitUntil(started.is_set, timeout=5_000)
+        assert not sankey.has_data
+        assert not sankey.text_rects
+        assert sankey.render_for_pdf() is None
+    finally:
+        release.set()
+
+    qtbot.waitUntil(lambda: sankey.has_data, timeout=5_000)
+    assert sankey.labels == {flow: "new"}
 
 
 def test_poisoning_results_are_discarded_after_refresh_or_close(
