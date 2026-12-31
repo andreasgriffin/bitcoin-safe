@@ -283,10 +283,6 @@ class UserConfig(BaseSaveableClass):
             # disable labeling of change
             dct["auto_label_change_addresses"] = False
 
-        if fast_version(str(dct["VERSION"])) < fast_version("0.2.6"):
-            # disable labeling of change
-            dct["auto_label_change_addresses"] = False
-
         if fast_version(str(dct["VERSION"])) < fast_version("0.2.9"):
             migrated_network_configs: NetworkConfigs | None = dct.get("network_configs")
             if migrated_network_configs:
