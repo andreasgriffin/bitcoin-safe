@@ -343,11 +343,6 @@
 	<context>
 		<name>BTCPayWebButton</name>
 		<message>
-			<source>A browser callback arrived after the invoice expired. Please try again.</source>
-			<translation>請求書の有効期限後にブラウザのコールバックが届きました。もう一度お試しください。</translation>
-		</message>
-		<name>BTCPayWebButton</name>
-		<message>
 			<source>Choose an amount and create a donation invoice.</source>
 			<translation>金額を選択して寄付用の請求書を作成してください。</translation>
 		</message>

@@ -343,11 +343,6 @@
 	<context>
 		<name>BTCPayWebButton</name>
 		<message>
-			<source>A browser callback arrived after the invoice expired. Please try again.</source>
-			<translation>ইনভয়েসের মেয়াদ শেষ হওয়ার পরে একটি browser callback এসেছে। অনুগ্রহ করে আবার চেষ্টা করুন।</translation>
-		</message>
-		<name>BTCPayWebButton</name>
-		<message>
 			<source>Choose an amount and create a donation invoice.</source>
 			<translation>একটি পরিমাণ নির্বাচন করুন এবং একটি donation invoice তৈরি করুন।</translation>
 		</message>

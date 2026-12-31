@@ -343,11 +343,6 @@
 	<context>
 		<name>BTCPayWebButton</name>
 		<message>
-			<source>A browser callback arrived after the invoice expired. Please try again.</source>
-			<translation>Ein Browser-Callback ist nach Ablauf der Rechnung eingegangen. Bitte versuchen Sie es erneut.</translation>
-		</message>
-		<name>BTCPayWebButton</name>
-		<message>
 			<source>Choose an amount and create a donation invoice.</source>
 			<translation>Wählen Sie einen Betrag und erstellen Sie eine Spendenrechnung.</translation>
 		</message>
@@ -1134,7 +1129,9 @@ Bitte sichern Sie diesen Deskriptor, um die Mittel wiederherstellen zu können!<
 			<source>While scanning the blockchain the wallet will create additional addresses to discover transactions
 The bigger the gap limit value is, the more time it will take to initial sync to complete.
 A reasonable minimum value is 20</source>
-			<translation>Beim Scannen der Blockchain erstellt die Wallet zusätzliche Adressen, um Transaktionen zu findennJe höher der Wert des Gap-Limits ist, desto länger dauert es, bis die anfängliche Synchronisierung abgeschlossen ist.nEin sinnvoller Mindestwert ist 20</translation>
+			<translation>Beim Durchsuchen der Blockchain erstellt die Wallet zusätzliche Adressen, um Transaktionen zu ermitteln.
+Je größer der Grenzwert für die Lücke ist, desto länger dauert die erste Synchronisierung.
+Ein angemessener Mindestwert ist 20.</translation>
 		</message>
 	</context>
 	<context>
@@ -3560,7 +3557,9 @@ Standort nicht verfügbar.</translation>
 			<source>Recently broadcasted messages are received
 from these peers via the bitcoin network.
 Current total receive rate: {rate:.2f} txs/s</source>
-			<translation>Kürzlich gesendete Nachrichten werden&lt;br&gt;von diesen Peers über das Bitcoin-Netzwerk empfangen.&lt;br&gt;Aktuelle Gesamtempfangsrate: {rate:.2f} Transaktionen/s</translation>
+			<translation>Kürzlich gesendete Nachrichten werden
+von diesen Peers über das Bitcoin-Netzwerk empfangen.
+Aktuelle Gesamtempfangsrate: {rate:.2f} Transaktionen/s</translation>
 		</message>
 		<name>NetworkMapWidget</name>
 		<message>
@@ -4863,7 +4862,9 @@ Die Ausgaben bleiben unverändert, nur die Gebühr ändert sich.</translation>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
                         To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>                        </translation>
+			<translation>&lt;br&gt;&lt;b&gt;Warum?&lt;/b&gt; &lt;br&gt;
+                        Um festzustellen, ob Sie die Kontrolle über die Gelder haben, müssen Sie den Empfang und die Ausgabe von Geldern testen, um alle Unterzeichner zu überprüfen.
+                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
@@ -5273,7 +5274,7 @@ Wenn Sie hier einen Fehler machen, ist Ihr Geld verloren!</translation>
 		<name>SidebarHelpLinks</name>
 		<message>
 			<source>Community</source>
-			<translation>Community</translation>
+			<translation>Gemeinschaft</translation>
 		</message>
 		<name>SidebarHelpLinks</name>
 		<message>
@@ -7708,7 +7709,8 @@ Möchten Sie trotzdem senden?</translation>
 		<message>
 			<source>
 Received: {rate:.2f} txs/s</source>
-			<translation>&lt;br&gt;Empfangen: {rate:.2f} Transaktionen/s</translation>
+			<translation>
+Empfangen: {rate:.2f} txs/s</translation>
 		</message>
 		<name>WorldPeerMapWidget</name>
 		<message>
@@ -7750,8 +7752,9 @@ Received: {rate:.2f} txs/s</source>
 			<source>{source}
 {endpoint_label}: {ip}
 Country: {country}{tx_rate}</source>
-			<translation>{source}&lt;br&gt;{endpoint_label}:
-{ip}&lt;br&gt;Land: {country}{tx_rate}</translation>
+			<translation>{source}
+{endpoint_label}: {ip}
+Land: {country}{tx_rate}</translation>
 		</message>
 	</context>
 	<context>
@@ -9656,7 +9659,7 @@ Klicken Sie hier, um mehr zu erfahren.</translation>
 		<name>signatures</name>
 		<message>
 			<source>The signing address could not be derived.</source>
-			<translation>Die Signieradresse konnte nicht abgeleitet werden. |</translation>
+			<translation>Die Absenderadresse konnte nicht ermittelt werden.</translation>
 		</message>
 		<name>signatures</name>
 		<message>

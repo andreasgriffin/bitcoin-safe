@@ -343,11 +343,6 @@
 	<context>
 		<name>BTCPayWebButton</name>
 		<message>
-			<source>A browser callback arrived after the invoice expired. Please try again.</source>
-			<translation>S’ha rebut una crida de retorn del navegador després que la factura hagués expirat. Torneu-ho a provar.</translation>
-		</message>
-		<name>BTCPayWebButton</name>
-		<message>
 			<source>Choose an amount and create a donation invoice.</source>
 			<translation>Trieu un import i creeu una factura de donació.</translation>
 		</message>

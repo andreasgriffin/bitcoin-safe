@@ -343,11 +343,6 @@
 	<context>
 		<name>BTCPayWebButton</name>
 		<message>
-			<source>A browser callback arrived after the invoice expired. Please try again.</source>
-			<translation>အင်ဗွိုက်စ် သက်တမ်းကုန်ပြီးနောက် ဘရောက်ဇာ ခေါ်ဆိုမှု ပြန်လည်ရရှိခဲ့သည်။ ထပ်မံကြိုးစားပါ။</translation>
-		</message>
-		<name>BTCPayWebButton</name>
-		<message>
 			<source>Choose an amount and create a donation invoice.</source>
 			<translation>ပမာဏကို ရွေးချယ်ပြီး လှူဒါန်းမှု အင်ဗွိုက်စ် တစ်ခု ဖန်တီးပါ။</translation>
 		</message>

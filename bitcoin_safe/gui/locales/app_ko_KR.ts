@@ -343,11 +343,6 @@
 	<context>
 		<name>BTCPayWebButton</name>
 		<message>
-			<source>A browser callback arrived after the invoice expired. Please try again.</source>
-			<translation>청구서가 만료된 후 브라우저 콜백이 도착했습니다. 다시 시도해 주세요.</translation>
-		</message>
-		<name>BTCPayWebButton</name>
-		<message>
 			<source>Choose an amount and create a donation invoice.</source>
 			<translation>금액을 선택하고 기부 청구서를 생성하세요.</translation>
 		</message>

@@ -343,11 +343,6 @@
 	<context>
 		<name>BTCPayWebButton</name>
 		<message>
-			<source>A browser callback arrived after the invoice expired. Please try again.</source>
-			<translation>Wywołanie zwrotne przeglądarki dotarło po wygaśnięciu faktury. Spróbuj ponownie.</translation>
-		</message>
-		<name>BTCPayWebButton</name>
-		<message>
 			<source>Choose an amount and create a donation invoice.</source>
 			<translation>Wybierz kwotę i utwórz fakturę darowizny.</translation>
 		</message>
@@ -4867,7 +4862,9 @@ Wyjścia pozostają takie same; zmienia się tylko opłata.</translation>
 			<source>&lt;br&gt;&lt;b&gt;Why?&lt;/b&gt; &lt;br&gt;
                         To know if you control the funds, you have to test receiving and spending to test all signers.
                         </source>
-			<translation>                        </translation>
+			<translation>&lt;br&gt;&lt;b&gt;Dlaczego?&lt;/b&gt; &lt;br&gt;
+                        Aby upewnić się, że masz kontrolę nad środkami, musisz przetestować ich odbieranie i wydawanie, sprawdzając w ten sposób wszystkie urządzenia podpisujące.
+                        </translation>
 		</message>
 		<name>ReceiveTest</name>
 		<message>
