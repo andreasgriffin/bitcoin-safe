@@ -513,6 +513,8 @@ class SankeyWidget(QWidget):
         self,
     ) -> None:
         """Export to svg."""
+        if not self.has_data:
+            return
         default_filename = "diagram.svg"
         file_path, _ = QFileDialog.getSaveFileName(
             self, self.tr("Export svg"), default_filename, self.tr("All Files (*);;Text Files (*.svg)")
@@ -524,6 +526,8 @@ class SankeyWidget(QWidget):
 
     def _export_to_svg(self, filename: Path) -> None:
         """Export to svg."""
+        if not self.has_data:
+            return
         self.workaround_for_svg = True
         width, height = self.width(), self.height()
         generator = QSvgGenerator()

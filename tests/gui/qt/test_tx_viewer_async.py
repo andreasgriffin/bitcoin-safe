@@ -28,6 +28,7 @@
 #
 
 import asyncio
+from pathlib import Path
 from threading import Event, get_ident
 from unittest.mock import Mock
 
@@ -108,6 +109,17 @@ def test_sankey_builder_uses_known_wallet_input() -> None:
 
     assert data.in_flows == [total_outputs + 500]
     assert data.out_flows[-1] == 500
+
+
+def test_sankey_builder_rejects_inputs_smaller_than_outputs() -> None:
+    tx = p2wsh_psbt_0_1of1.extract_tx_unchecked_fee_rate()
+    total_outputs = sum(output.value.to_sat() for output in tx.output())
+    outpoint = OutPoint.from_bdk(tx.input()[0].previous_output)
+    builder = SankeyBuilder(bdk.Network.REGTEST, [], "BTC", "<-", "->", "Fee")
+
+    data = builder.build(tx.serialize(), None, {str(outpoint): (total_outputs - 1, False)})
+
+    assert data.in_flows is None
 
 
 def test_sankey_results_are_applied_on_gui_thread_only_if_current(
@@ -212,7 +224,7 @@ def test_sankey_stays_interactive_during_same_transaction_refresh(
 
 
 def test_sankey_clears_when_switching_transactions(
-    viewer: UITx_Viewer, qtbot: QtBot, monkeypatch: pytest.MonkeyPatch
+    viewer: UITx_Viewer, qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     started, release = Event(), Event()
     sankey = viewer.column_sankey.sankey_bitcoin
@@ -225,6 +237,10 @@ def test_sankey_clears_when_switching_transactions(
     sankey.resize(800, 200)
     sankey._update_label_positions()
     assert sankey.text_rects
+    viewer._on_export_file_menu_updated()
+    menu = viewer.export_data_simple.button_export_file.menu()
+    assert menu is not None
+    assert any(action.objectName() == "action_export_svg" for action in menu.actions())
 
     def build(
         self: SankeyBuilder,
@@ -243,11 +259,112 @@ def test_sankey_clears_when_switching_transactions(
         assert not sankey.has_data
         assert not sankey.text_rects
         assert sankey.render_for_pdf() is None
+        assert not any(action.objectName() == "action_export_svg" for action in menu.actions())
+        svg_file = tmp_path / "stale.svg"
+        sankey._export_to_svg(svg_file)
+        assert not svg_file.exists()
     finally:
         release.set()
 
     qtbot.waitUntil(lambda: sankey.has_data, timeout=5_000)
     assert sankey.labels == {flow: "new"}
+    assert any(action.objectName() == "action_export_svg" for action in menu.actions())
+
+
+def test_sankey_apply_failure_is_contained(
+    viewer: UITx_Viewer, qtbot: QtBot, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    tx = p2wsh_psbt_0_1of1.extract_tx_unchecked_fee_rate()
+    sankey = viewer.column_sankey.sankey_bitcoin
+    sankey.prepare_update(tx, None, {})
+    sankey.apply_data(SankeyData([], [100], [100], {}, {}, {}))
+
+    def build(
+        self: SankeyBuilder,
+        serialized_tx: bytes,
+        known_fee: int | None,
+        txo_data: dict[str, tuple[int, bool]],
+    ) -> SankeyData:
+        return SankeyData([], [1], [2], {}, {}, {})
+
+    monkeypatch.setattr(SankeyBuilder, "build", build)
+    viewer.set_sankey(tx)
+    qtbot.waitUntil(lambda: "Could not display transaction diagram" in caplog.text, timeout=5_000)
+    assert not sankey.has_data
+    assert sankey.render_for_pdf() is None
+
+
+def test_svg_export_does_not_write_a_diagram_invalidated_by_the_save_dialog(
+    viewer: UITx_Viewer, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    tx = p2wsh_psbt_0_1of1.extract_tx_unchecked_fee_rate()
+    other_tx = tr_psbt_singlesig.extract_tx_unchecked_fee_rate()
+    sankey = viewer.column_sankey.sankey_bitcoin
+    sankey.prepare_update(tx, None, {})
+    sankey.apply_data(SankeyData([], [100], [100], {}, {}, {}))
+    svg_file = tmp_path / "stale.svg"
+
+    def choose_file(*args: object) -> tuple[str, str]:
+        sankey.prepare_update(other_tx, None, {})
+        return str(svg_file), ""
+
+    monkeypatch.setattr("bitcoin_safe.gui.qt.sankey_widget.QFileDialog.getSaveFileName", choose_file)
+    sankey.export_to_svg()
+    assert not svg_file.exists()
+
+
+@pytest.mark.parametrize(
+    ("initially_available", "diagram_selected", "still_available"),
+    [(False, False, False), (True, True, False), (True, False, False), (True, True, True)],
+)
+def test_wallet_refresh_preserves_selection_unless_diagram_becomes_unavailable(
+    viewer: UITx_Viewer,
+    qtbot: QtBot,
+    monkeypatch: pytest.MonkeyPatch,
+    initially_available: bool,
+    diagram_selected: bool,
+    still_available: bool,
+) -> None:
+    tx = p2wsh_psbt_0_1of1.extract_tx_unchecked_fee_rate()
+    sankey = viewer.column_sankey.sankey_bitcoin
+    sankey.prepare_update(tx, None, {})
+    if initially_available:
+        sankey.apply_data(SankeyData([], [100], [100], {}, {}, {}))
+        viewer.fill_button_group()
+    else:
+        sankey.apply_data(None)
+    viewer.focus_tab(viewer.column_sankey if diagram_selected else viewer.column_inputs)
+
+    applied: list[bool] = []
+    apply_data = sankey.apply_data
+
+    def apply(data: SankeyData | None) -> None:
+        apply_data(data)
+        applied.append(True)
+
+    def build(
+        self: SankeyBuilder,
+        serialized_tx: bytes,
+        known_fee: int | None,
+        txo_data: dict[str, tuple[int, bool]],
+    ) -> SankeyData:
+        return SankeyData([], [100] if still_available else None, [100], {}, {}, {})
+
+    monkeypatch.setattr(sankey, "apply_data", apply)
+    monkeypatch.setattr(SankeyBuilder, "build", build)
+    refresh_buttons = Mock(wraps=viewer.fill_button_group)
+    monkeypatch.setattr(viewer, "fill_button_group", refresh_buttons)
+    viewer._refresh_sankey()
+    qtbot.waitUntil(lambda: bool(applied), timeout=5_000)
+    selected = (
+        viewer.column_recipients
+        if diagram_selected and not still_available
+        else viewer.column_sankey
+        if diagram_selected
+        else viewer.column_inputs
+    )
+    assert not selected.isHidden()
+    assert refresh_buttons.call_count == int(initially_available != still_available)
 
 
 def test_poisoning_results_are_discarded_after_refresh_or_close(

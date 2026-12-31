@@ -230,6 +230,9 @@ class SankeyBuilder:
 
         pure_in_flows = [v for v in in_flows if v is not None]
         in_sum = sum(pure_in_flows)
+        if any(value < 0 for value in pure_in_flows) or in_sum < sum(out_flows):
+            logger.warning("Cannot draw transaction diagram with inconsistent input and output values")
+            return SankeyData(addresses, None, [], {}, {}, {})
 
         # other
         fee = int(in_sum - sum(out_flows))

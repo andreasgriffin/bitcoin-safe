@@ -1599,7 +1599,10 @@ class UITx_Viewer(UITx_Base):
         self._sankey_generation += 1
         generation = self._sankey_generation
         sankey = self.column_sankey.sankey_bitcoin
+        was_available = sankey.has_data
         builder = sankey.prepare_update(tx, fee_info, txo_dict)
+        if was_available != sankey.has_data:
+            self._update_sankey_availability(was_available)
         serialized_tx = tx.serialize()
         known_fee = fee_info.fee_amount if fee_info and not fee_info.fee_amount_is_estimated else None
         txo_snapshot = {
@@ -1618,11 +1621,13 @@ class UITx_Viewer(UITx_Base):
             """On success."""
             if self._viewer_closed or sip.isdeleted(self) or generation != self._sankey_generation:
                 return
-            sankey.apply_data(data)
-            self.export_data_simple.button_export_file.refresh_menu()
-            self.fill_button_group()
-            if not sankey.has_data:
-                self.set_tab_focus(UiElements.default)
+            was_available = sankey.has_data
+            try:
+                sankey.apply_data(data)
+            except Exception:
+                logger.exception("Could not display transaction diagram")
+                sankey.apply_data(None)
+            self._update_sankey_availability(was_available)
 
         def on_error(packed_error_info: ExcInfo | None) -> None:
             """On error."""
@@ -1640,6 +1645,13 @@ class UITx_Viewer(UITx_Base):
         sankey = self.column_sankey.sankey_bitcoin
         if sankey.tx is not None:
             self.set_sankey(sankey.tx, fee_info=sankey.fee_info, txo_dict=sankey.txo_dict)
+
+    def _update_sankey_availability(self, was_available: bool) -> None:
+        if was_available != self.column_sankey.is_available():
+            self._on_export_file_menu_updated()
+            self.fill_button_group()
+        if not self.column_sankey.is_available() and not self.column_sankey.isHidden():
+            self.set_tab_focus(UiElements.default)
 
     def set_tab_focus(self, focus_ui_element: UiElements):
         """Set tab focus."""
