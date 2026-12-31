@@ -69,6 +69,17 @@ def test_config010() -> None:
     assert config
 
 
+def test_user_config_from_dump_ignores_unknown_fields(tmp_path: Path) -> None:
+    serialized = json.loads(UserConfig().dumps())
+    serialized["unknown_field"] = "must-not-become-an-attribute"
+    file_path = tmp_path / "config.conf"
+    file_path.write_text(json.dumps(serialized), encoding="utf-8")
+
+    config = UserConfig.from_file(file_path=file_path)
+
+    assert not hasattr(config, "unknown_field")
+
+
 def test_config_0_1_6_testnet3_electrum() -> None:
     """Test config 0 1 6 testnet3 electrum."""
     file_path = "tests/data/0.1.6_testnet.conf"
