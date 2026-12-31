@@ -19,7 +19,7 @@
     <name>AboutTab</name>
     <message>
         <source>Binaries are {link}.</source>
-        <translation>Pliki binarne są dostępne pod adresem {link}.</translation>
+        <translation>Pliki binarne są {link}.</translation>
     </message>
     <name>AboutTab</name>
     <message>
@@ -59,7 +59,7 @@
     <name>AboutTab</name>
     <message>
         <source>reproducible</source>
-        <translation>reprodukowalny</translation>
+        <translation>reprodukowalne</translation>
     </message>
 </context>
 <context>
@@ -152,7 +152,7 @@
     <name>AddressDetailsAdvanced</name>
     <message>
         <source>Address descriptor</source>
-        <translation>Dekryptator adresów</translation>
+        <translation>Dekryptor adresów</translation>
     </message>
 </context>
 <context>
@@ -283,7 +283,7 @@
     <name>AddressList</name>
     <message>
         <source>change</source>
-        <translation>zmień</translation>
+        <translation>reszta</translation>
     </message>
     <name>AddressList</name>
     <message>
@@ -436,7 +436,7 @@
     <name>BTCSpinBox</name>
     <message>
         <source>Max ≈ {amount}</source>
-        <translation>Maksymalnie ≈ {amount}</translation>
+        <translation>Maks. ≈ {amount}</translation>
     </message>
 </context>
 <context>
@@ -809,7 +809,7 @@ mają już transakcje powiązane z innymi adresami. Czy na pewno chcesz zmienić
     <name>ChatGui</name>
     <message>
         <source>Open Transaction/PSBT</source>
-        <translation>Otwórz Transakcję/PSBT</translation>
+        <translation>Otwórz transakcję/PSBT</translation>
     </message>
     <name>ChatGui</name>
     <message>
@@ -1635,7 +1635,7 @@ ponieważ ostateczny rozmiar transakcji jest nieznany.</translation>
     <name>FiatSpinBox</name>
     <message>
         <source>Max ≈ {amount}</source>
-        <translation>Maks ≈ {amount}</translation>
+        <translation>Maks. ≈ {amount}</translation>
     </message>
 </context>
 <context>
@@ -3431,7 +3431,7 @@ median-time-past to medianowy znacznik czasu ostatnich 11 bloków, więc zwykle 
     <name>NetworkChoiceWelcomeScreen</name>
     <message>
         <source>Real sound money (BTC)</source>
-        <translation>Prawdziwy solidny pieniądz (BTC)</translation>
+        <translation>Prawdziwy zdrowy pieniądz (BTC)</translation>
     </message>
     <name>NetworkChoiceWelcomeScreen</name>
     <message>
@@ -4463,7 +4463,7 @@ Możesz przełączyć się na Testnet, aby przetestować {app_name} bez używani
     <name>QTWallet</name>
     <message>
         <source>  Replaced By TxID(s): {new_txid}</source>
-        <translation>  {new_txid}</translation>
+        <translation>  Zastąpiona przez TxID: {new_txid}</translation>
     </message>
     <name>QTWallet</name>
     <message>
@@ -4970,7 +4970,7 @@ Wyjścia pozostają takie same; zmienia się tylko opłata.</translation>
     <name>RecipientWidget</name>
     <message>
         <source>Send max</source>
-        <translation>Wyślij maks</translation>
+        <translation>Wyślij maks.</translation>
     </message>
     <name>RecipientWidget</name>
     <message>
@@ -6736,7 +6736,7 @@ Nadawanie zakończy się niepowodzeniem. Czy mimo to chcesz nadać?</translation
     <name>UpdateNotificationBar</name>
     <message>
         <source>Failed to extract update archive.</source>
-        <translation>Wszystkie testy self-send zakończone pomyślnie.</translation>
+        <translation>Nie udało się wypakować archiwum aktualizacji.</translation>
     </message>
     <name>UpdateNotificationBar</name>
     <message>
