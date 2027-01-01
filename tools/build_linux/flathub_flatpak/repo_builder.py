@@ -2,7 +2,7 @@
 
 #
 # Bitcoin-Safe
-# Copyright (C) 2026 Andreas Griffin
+# Copyright (C) 2026-2027 Andreas Griffin
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of version 3 of the GNU General Public License as

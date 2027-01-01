@@ -38,7 +38,7 @@ from .sparrow_h2 import sparrow_h2_file_password
 
 # An H2 file may be larger, but reading a huge untrusted binary into memory is
 # Bitcoin-Safe
-# Copyright (C) 2026 Andreas Griffin
+# Copyright (C) 2026-2027 Andreas Griffin
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of version 3 of the GNU General Public License as
