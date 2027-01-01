@@ -15,9 +15,141 @@
     <p>• Private syncing via Compact Block Filters or Electrum servers</p>
     <p>• Encrypted multi-device syncing</p>
     <p>• Multisig signing collaboration via encrypted chat</p>
+    <p xml:lang="ar_AE">• إعداد المحافظ أحادية التوقيع ومتعددة التوقيعات خطوة بخطوة</p>
+    <p xml:lang="ar_AE">• دعم أجهزة التوقيع الرئيسية (QR وUSB وبطاقة SD)</p>
+    <p xml:lang="ar_AE">• مزامنة خاصة باستخدام مرشحات الكتل المدمجة أو خوادم Electrum</p>
+    <p xml:lang="ar_AE">• مزامنة مشفرة بين الأجهزة</p>
+    <p xml:lang="ar_AE">• التعاون على توقيع المعاملات متعددة التوقيعات عبر دردشة مشفرة</p>
+    <p xml:lang="bn_BD">• ধাপে ধাপে একক ও মাল্টিসিগ ওয়ালেট সেটআপ</p>
+    <p xml:lang="bn_BD">• প্রধান হার্ডওয়্যার সাইনারগুলোর সমর্থন (QR, USB, SD কার্ড)</p>
+    <p xml:lang="bn_BD">• কমপ্যাক্ট ব্লক ফিল্টার বা Electrum সার্ভারের মাধ্যমে ব্যক্তিগত সিঙ্ক</p>
+    <p xml:lang="bn_BD">• এনক্রিপ্ট করা একাধিক ডিভাইসের সিঙ্ক</p>
+    <p xml:lang="bn_BD">• এনক্রিপ্ট করা চ্যাটের মাধ্যমে মাল্টিসিগ স্বাক্ষরে সহযোগিতা</p>
+    <p xml:lang="ca_ES">• Configuració pas a pas de carteres d'una signatura i multifirma</p>
+    <p xml:lang="ca_ES">• Compatible amb els principals dispositius de signatura (QR, USB, targeta SD)</p>
+    <p xml:lang="ca_ES">• Sincronització privada amb filtres de blocs compactes o servidors Electrum</p>
+    <p xml:lang="ca_ES">• Sincronització xifrada entre dispositius</p>
+    <p xml:lang="ca_ES">• Col·laboració en signatures multifirma mitjançant xat xifrat</p>
+    <p xml:lang="de_DE">• Schrittweise Einrichtung von Single-Signature- und Multisignatur-Wallets</p>
+    <p xml:lang="de_DE">• Unterstützung für alle wichtigen Hardware-Signer (QR, USB, SD-Karte)</p>
+    <p xml:lang="de_DE">• Private Synchronisierung über Compact Block Filters oder Electrum-Server</p>
+    <p xml:lang="de_DE">• Verschlüsselte Synchronisierung zwischen Geräten</p>
+    <p xml:lang="de_DE">• Gemeinsames Signieren von Multisignatur-Transaktionen über verschlüsselten Chat</p>
+    <p xml:lang="es_ES">• Configuración paso a paso de monederos de firma única y multifirma</p>
+    <p xml:lang="es_ES">• Compatible con los principales dispositivos de firma (QR, USB, tarjeta SD)</p>
+    <p xml:lang="es_ES">• Sincronización privada mediante filtros compactos de bloques o servidores Electrum</p>
+    <p xml:lang="es_ES">• Sincronización cifrada entre dispositivos</p>
+    <p xml:lang="es_ES">• Colaboración en la firma multifirma mediante chat cifrado</p>
+    <p xml:lang="fa_IR">• راه‌اندازی گام‌به‌گام کیف پول تک‌امضایی و چندامضایی</p>
+    <p xml:lang="fa_IR">• پشتیبانی از دستگاه‌های امضای سخت‌افزاری اصلی (QR، USB و کارت SD)</p>
+    <p xml:lang="fa_IR">• همگام‌سازی خصوصی با فیلترهای فشرده بلوک یا سرورهای Electrum</p>
+    <p xml:lang="fa_IR">• همگام‌سازی رمزگذاری‌شده بین دستگاه‌ها</p>
+    <p xml:lang="fa_IR">• همکاری در امضای چندامضایی از طریق گفت‌وگوی رمزگذاری‌شده</p>
+    <p xml:lang="fr_FR">• Configuration pas à pas de portefeuilles à signature unique et multisignature</p>
+    <p xml:lang="fr_FR">• Prise en charge des principaux appareils de signature (QR, USB, carte SD)</p>
+    <p xml:lang="fr_FR">• Synchronisation privée via des filtres compacts de blocs ou des serveurs Electrum</p>
+    <p xml:lang="fr_FR">• Synchronisation chiffrée entre appareils</p>
+    <p xml:lang="fr_FR">• Signature multisignature collaborative via une messagerie chiffrée</p>
+    <p xml:lang="hi_IN">• सिंगल-सिग और मल्टीसिग वॉलेट का चरण-दर-चरण सेटअप</p>
+    <p xml:lang="hi_IN">• प्रमुख हार्डवेयर साइनर का समर्थन (QR, USB, SD कार्ड)</p>
+    <p xml:lang="hi_IN">• कॉम्पैक्ट ब्लॉक फ़िल्टर या Electrum सर्वर से निजी सिंक</p>
+    <p xml:lang="hi_IN">• डिवाइसों के बीच एन्क्रिप्टेड सिंक</p>
+    <p xml:lang="hi_IN">• एन्क्रिप्टेड चैट के ज़रिए मल्टीसिग हस्ताक्षर में सहयोग</p>
+    <p xml:lang="id_ID">• Penyiapan dompet tanda tangan tunggal dan multisig langkah demi langkah</p>
+    <p xml:lang="id_ID">• Mendukung perangkat penanda tangan keras utama (QR, USB, kartu SD)</p>
+    <p xml:lang="id_ID">• Sinkronisasi privat melalui filter blok ringkas atau server Electrum</p>
+    <p xml:lang="id_ID">• Sinkronisasi terenkripsi antarperangkat</p>
+    <p xml:lang="id_ID">• Kolaborasi penandatanganan multisig melalui obrolan terenkripsi</p>
+    <p xml:lang="it_IT">• Configurazione guidata di portafogli a firma singola e multifirma</p>
+    <p xml:lang="it_IT">• Supporto per i principali dispositivi di firma hardware (QR, USB, scheda SD)</p>
+    <p xml:lang="it_IT">• Sincronizzazione privata tramite filtri compatti dei blocchi o server Electrum</p>
+    <p xml:lang="it_IT">• Sincronizzazione crittografata tra dispositivi</p>
+    <p xml:lang="it_IT">• Firma multifirma collaborativa tramite chat crittografata</p>
+    <p xml:lang="ja_JP">• シングルシグとマルチシグのウォレットを手順に沿って設定</p>
+    <p xml:lang="ja_JP">• 主要なハードウェア署名デバイスに対応（QR、USB、SDカード）</p>
+    <p xml:lang="ja_JP">• コンパクトブロックフィルターまたはElectrumサーバーによるプライベートな同期</p>
+    <p xml:lang="ja_JP">• デバイス間の暗号化された同期</p>
+    <p xml:lang="ja_JP">• 暗号化チャットを使ったマルチシグ署名の共同作業</p>
+    <p xml:lang="ko_KR">• 단일 서명 및 다중 서명 지갑 단계별 설정</p>
+    <p xml:lang="ko_KR">• 주요 하드웨어 서명 장치 지원 (QR, USB, SD 카드)</p>
+    <p xml:lang="ko_KR">• 컴팩트 블록 필터 또는 Electrum 서버를 통한 비공개 동기화</p>
+    <p xml:lang="ko_KR">• 기기 간 암호화된 동기화</p>
+    <p xml:lang="ko_KR">• 암호화된 채팅을 통한 다중 서명 협업</p>
+    <p xml:lang="my_MM">• တစ်ဦးတည်းလက်မှတ်နှင့် လက်မှတ်မျိုးစုံ ပိုက်ဆံအိတ်များကို အဆင့်ဆင့်ပြင်ဆင်ခြင်း</p>
+    <p xml:lang="my_MM">• အဓိက ဟာ့ဒ်ဝဲလက်မှတ်ထိုးကိရိယာများကို ပံ့ပိုးခြင်း (QR၊ USB၊ SD ကတ်)</p>
+    <p xml:lang="my_MM">• Compact Block Filter သို့မဟုတ် Electrum ဆာဗာများဖြင့် သီးသန့်ထပ်တူပြုခြင်း</p>
+    <p xml:lang="my_MM">• စက်ပစ္စည်းများအကြား စာဝှက်ထားသော ထပ်တူပြုခြင်း</p>
+    <p xml:lang="my_MM">• စာဝှက်ထားသော ချတ်မှတစ်ဆင့် လက်မှတ်မျိုးစုံထိုးရာတွင် ပူးပေါင်းဆောင်ရွက်ခြင်း</p>
+    <p xml:lang="pl_PL">• Konfiguracja portfeli z jednym podpisem i multisig krok po kroku</p>
+    <p xml:lang="pl_PL">• Obsługa głównych urządzeń do podpisywania (QR, USB, karta SD)</p>
+    <p xml:lang="pl_PL">• Prywatna synchronizacja przez kompaktowe filtry bloków lub serwery Electrum</p>
+    <p xml:lang="pl_PL">• Szyfrowana synchronizacja między urządzeniami</p>
+    <p xml:lang="pl_PL">• Wspólne podpisywanie multisig przez szyfrowany czat</p>
+    <p xml:lang="pt_BR">• Configuração passo a passo de carteiras de assinatura única e multisig</p>
+    <p xml:lang="pt_BR">• Suporte aos principais dispositivos de assinatura (QR, USB, cartão SD)</p>
+    <p xml:lang="pt_BR">• Sincronização privada por filtros compactos de blocos ou servidores Electrum</p>
+    <p xml:lang="pt_BR">• Sincronização criptografada entre dispositivos</p>
+    <p xml:lang="pt_BR">• Assinatura multisig colaborativa por chat criptografado</p>
+    <p xml:lang="pt_PT">• Configuração passo a passo de carteiras de assinatura única e multifirma</p>
+    <p xml:lang="pt_PT">• Suporte para os principais dispositivos de assinatura (QR, USB, cartão SD)</p>
+    <p xml:lang="pt_PT">• Sincronização privada através de filtros compactos de blocos ou servidores Electrum</p>
+    <p xml:lang="pt_PT">• Sincronização cifrada entre dispositivos</p>
+    <p xml:lang="pt_PT">• Assinatura multifirma colaborativa através de conversas cifradas</p>
+    <p xml:lang="ru_RU">• Пошаговая настройка кошельков с одной подписью и мультиподписью</p>
+    <p xml:lang="ru_RU">• Поддержка основных аппаратных устройств подписи (QR, USB, карта SD)</p>
+    <p xml:lang="ru_RU">• Приватная синхронизация через компактные фильтры блоков или серверы Electrum</p>
+    <p xml:lang="ru_RU">• Зашифрованная синхронизация между устройствами</p>
+    <p xml:lang="ru_RU">• Совместное подписание транзакций с мультиподписью через зашифрованный чат</p>
+    <p xml:lang="sv_SE">• Stegvis installation av plånböcker med enkel signatur och multisignatur</p>
+    <p xml:lang="sv_SE">• Stöd för de viktigaste hårdvarusignerarna (QR, USB, SD-kort)</p>
+    <p xml:lang="sv_SE">• Privat synkronisering via kompakta blockfilter eller Electrum-servrar</p>
+    <p xml:lang="sv_SE">• Krypterad synkronisering mellan enheter</p>
+    <p xml:lang="sv_SE">• Samarbete kring multisignaturer via krypterad chatt</p>
+    <p xml:lang="ta_IN">• ஒற்றைக் கையொப்பம் மற்றும் பல கையொப்ப வாலட்களைப் படிப்படியாக அமைத்தல்</p>
+    <p xml:lang="ta_IN">• முக்கிய வன்பொருள் கையொப்பச் சாதனங்களுக்கான ஆதரவு (QR, USB, SD அட்டை)</p>
+    <p xml:lang="ta_IN">• காம்பாக்ட் பிளாக் வடிகட்டிகள் அல்லது Electrum சேவையகங்கள் மூலம் தனிப்பட்ட ஒத்திசைவு</p>
+    <p xml:lang="ta_IN">• சாதனங்களுக்கிடையே மறைகுறியாக்கப்பட்ட ஒத்திசைவு</p>
+    <p xml:lang="ta_IN">• மறைகுறியாக்கப்பட்ட அரட்டை மூலம் பல கையொப்ப ஒத்துழைப்பு</p>
+    <p xml:lang="th_TH">• ตั้งค่ากระเป๋าแบบลายเซ็นเดียวและหลายลายเซ็นทีละขั้นตอน</p>
+    <p xml:lang="th_TH">• รองรับอุปกรณ์ลงนามฮาร์ดแวร์หลัก (QR, USB, การ์ด SD)</p>
+    <p xml:lang="th_TH">• ซิงค์แบบส่วนตัวผ่านตัวกรองบล็อกแบบย่อหรือเซิร์ฟเวอร์ Electrum</p>
+    <p xml:lang="th_TH">• ซิงค์ระหว่างอุปกรณ์แบบเข้ารหัส</p>
+    <p xml:lang="th_TH">• ร่วมกันลงนามหลายลายเซ็นผ่านแชตที่เข้ารหัส</p>
+    <p xml:lang="tr_TR">• Tek imzalı ve çoklu imzalı cüzdanları adım adım kurma</p>
+    <p xml:lang="tr_TR">• Başlıca donanım imzalama cihazları için destek (QR, USB, SD kart)</p>
+    <p xml:lang="tr_TR">• Kompakt blok filtreleri veya Electrum sunucuları üzerinden özel senkronizasyon</p>
+    <p xml:lang="tr_TR">• Cihazlar arasında şifreli senkronizasyon</p>
+    <p xml:lang="tr_TR">• Şifreli sohbet üzerinden çoklu imza iş birliği</p>
+    <p xml:lang="uk_UA">• Покрокове налаштування гаманців з одним підписом і мультипідписом</p>
+    <p xml:lang="uk_UA">• Підтримка основних апаратних пристроїв підпису (QR, USB, SD-картка)</p>
+    <p xml:lang="uk_UA">• Приватна синхронізація через компактні фільтри блоків або сервери Electrum</p>
+    <p xml:lang="uk_UA">• Зашифрована синхронізація між пристроями</p>
+    <p xml:lang="uk_UA">• Спільне підписання транзакцій з мультипідписом через зашифрований чат</p>
+    <p xml:lang="vi_VN">• Thiết lập ví đơn chữ ký và đa chữ ký từng bước</p>
+    <p xml:lang="vi_VN">• Hỗ trợ các thiết bị ký phần cứng chính (QR, USB, thẻ SD)</p>
+    <p xml:lang="vi_VN">• Đồng bộ riêng tư qua bộ lọc khối gọn hoặc máy chủ Electrum</p>
+    <p xml:lang="vi_VN">• Đồng bộ mã hóa giữa các thiết bị</p>
+    <p xml:lang="vi_VN">• Cộng tác ký đa chữ ký qua trò chuyện mã hóa</p>
+    <p xml:lang="zh_CN">• 分步设置单签名和多签名钱包</p>
+    <p xml:lang="zh_CN">• 支持主流硬件签名设备（二维码、USB、SD卡）</p>
+    <p xml:lang="zh_CN">• 通过紧凑区块过滤器或 Electrum 服务器进行隐私同步</p>
+    <p xml:lang="zh_CN">• 设备间加密同步</p>
+    <p xml:lang="zh_CN">• 通过加密聊天协作完成多签名签署</p>
   </description>
   <url type="homepage">https://www.bitcoin-safe.org</url>
+  <url type="vcs-browser">https://github.com/andreasgriffin/bitcoin-safe</url>
+  <url type="bugtracker">https://github.com/andreasgriffin/bitcoin-safe/issues</url>
+  <url type="help">https://bitcoin-safe.org/en/knowledge/</url>
+  <url type="donation">https://bitcoin-safe.org/en/donate/</url>
+  <url type="translate">https://hosted.weblate.org/engage/bitcoin-safe/</url>
   <content_rating type="oars-1.1" />
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <recommends>
+    <display_length compare="ge">768</display_length>
+  </recommends>
   <branding>
     <color type="primary" scheme_preference="light">#f7931a</color>
     <color type="primary" scheme_preference="dark">#f7931a</color>

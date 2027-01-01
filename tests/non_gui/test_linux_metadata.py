@@ -34,6 +34,7 @@ import os
 import shutil
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -103,6 +104,24 @@ def test_checked_in_metainfo_matches_generated_shared_metadata() -> None:
         release_date=__version__,
     )
     assert checked_in_metainfo == expected_metainfo
+
+
+def test_metainfo_descriptions_cover_application_locales() -> None:
+    root = ET.fromstring(APP_METADATA.render_metainfo("org.bitcoin_safe.BitcoinSafe.desktop", "2026-01-01"))
+    paragraphs = root.findall("./description/p")
+    language_key = "{http://www.w3.org/XML/1998/namespace}lang"
+    app_locales = {
+        path.stem.removeprefix("app_")
+        for path in (PROJECT_ROOT / "bitcoin_safe/gui/locales").glob("app_*.ts")
+    }
+    translations = {
+        paragraph.attrib[language_key] for paragraph in paragraphs if language_key in paragraph.attrib
+    }
+    assert translations == app_locales
+    for locale in app_locales:
+        localized = [paragraph for paragraph in paragraphs if paragraph.get(language_key) == locale]
+        assert len(localized) == len(APP_METADATA.description_paragraphs)
+        assert all(paragraph.text and paragraph.text.strip("• ") for paragraph in localized)
 
 
 def test_flathub_populate_script_owns_checked_in_metainfo_generation() -> None:

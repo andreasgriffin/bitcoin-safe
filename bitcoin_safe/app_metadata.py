@@ -47,6 +47,7 @@ from bitcoin_safe.constants import (
     WINDOWS_INSTALL_IDENTITY,
 )
 from bitcoin_safe.packaging_screenshots import gallery
+from bitcoin_safe.store_descriptions import STORE_DESCRIPTIONS
 
 RELEASE_ENTRY_PATTERN = re.compile(r'(<release\b[^>]*\bversion=")([^"]+)(".*?\bdate=")([^"]+)(".*?/>)')
 MANAGED_METAINFO_TAGS = frozenset(
@@ -61,6 +62,8 @@ MANAGED_METAINFO_TAGS = frozenset(
         "description",
         "url",
         "content_rating",
+        "supports",
+        "recommends",
         "branding",
         "categories",
         "keywords",
@@ -82,6 +85,9 @@ class ApplicationMetadata:
     developer_id: str
     developer_email: str
     homepage: str
+    help_url: str
+    donation_url: str
+    translation_url: str
     project_license: str
     metadata_license: str
     desktop_categories: tuple[str, ...]
@@ -156,6 +162,11 @@ class ApplicationMetadata:
 
     def render_metainfo(self, launchable_desktop_id: str, release_date: str, package: str = "flatpak") -> str:
         paragraphs = "\n".join(f"    <p>{escape(paragraph)}</p>" for paragraph in self.description_paragraphs)
+        translated_paragraphs = "\n".join(
+            f'    <p xml:lang="{locale}">• {escape(paragraph)}</p>'
+            for locale, descriptions in STORE_DESCRIPTIONS.items()
+            for paragraph in descriptions
+        )
         categories = "\n".join(
             f"    <category>{escape(category)}</category>" for category in self.desktop_categories
         )
@@ -175,9 +186,22 @@ class ApplicationMetadata:
             f'  <launchable type="desktop-id">{escape(launchable_desktop_id)}</launchable>\n'
             "  <description>\n"
             f"{paragraphs}\n"
+            f"{translated_paragraphs}\n"
             "  </description>\n"
             f'  <url type="homepage">{escape(self.homepage)}</url>\n'
+            f'  <url type="vcs-browser">{escape(self.source_repository)}</url>\n'
+            f'  <url type="bugtracker">{escape(self.source_repository)}/issues</url>\n'
+            f'  <url type="help">{escape(self.help_url)}</url>\n'
+            f'  <url type="donation">{escape(self.donation_url)}</url>\n'
+            f'  <url type="translate">{escape(self.translation_url)}</url>\n'
             '  <content_rating type="oars-1.1"/>\n'
+            "  <supports>\n"
+            "    <control>keyboard</control>\n"
+            "    <control>pointing</control>\n"
+            "  </supports>\n"
+            "  <recommends>\n"
+            '    <display_length compare="ge">768</display_length>\n'
+            "  </recommends>\n"
             "  <branding>\n"
             f'    <color type="primary" scheme_preference="light">{escape(self.brand_color_light)}</color>\n'
             f'    <color type="primary" scheme_preference="dark">{escape(self.brand_color_dark)}</color>\n'
@@ -420,6 +444,9 @@ APP_METADATA = ApplicationMetadata(
     developer_id="org.bitcoin_safe",
     developer_email=CONTACT_EMAIL,
     homepage="https://www.bitcoin-safe.org",
+    help_url="https://bitcoin-safe.org/en/knowledge/",
+    donation_url="https://bitcoin-safe.org/en/donate/",
+    translation_url="https://hosted.weblate.org/engage/bitcoin-safe/",
     project_license="GPL-3.0-only",
     metadata_license="CC0-1.0",
     desktop_categories=("Utility", "Finance"),
