@@ -17,6 +17,11 @@
     <p>• Multisig signing collaboration via encrypted chat</p>
   </description>
   <url type="homepage">https://www.bitcoin-safe.org</url>
+  <url type="vcs-browser">https://github.com/andreasgriffin/bitcoin-safe</url>
+  <url type="bugtracker">https://github.com/andreasgriffin/bitcoin-safe/issues</url>
+  <url type="help">https://bitcoin-safe.org/en/knowledge/</url>
+  <url type="donation">https://bitcoin-safe.org/en/donate/</url>
+  <url type="translate">https://hosted.weblate.org/engage/bitcoin-safe/</url>
   <content_rating type="oars-1.1" />
   <supports>
     <control>keyboard</control>
