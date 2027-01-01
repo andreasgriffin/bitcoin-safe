@@ -4,9 +4,9 @@
 #
 #    bash tools/deterministic-build/compile.sh
 #
-anyio==4.16.0 \
-    --hash=sha256:59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb \
-    --hash=sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026
+anyio==4.17.0 \
+    --hash=sha256:211f4001d0faeb9c51acbb0555f063aa074a1b19f93ae577af258c1a4b6db765 \
+    --hash=sha256:2515199c94f945303809de7ec0437b677bee5d6e3900542e3b2d3c437aa39a87
     # via
     #   -c tools/deterministic-build/.locked-build-constraints.txt
     #   httpx2
@@ -582,15 +582,15 @@ h11==0.16.0 \
     # via
     #   -c tools/deterministic-build/.locked-build-constraints.txt
     #   httpcore2
-httpcore2==2.18.3 \
-    --hash=sha256:2858fe01d639a391f488c05ae5b25bf1dbda68a61ae334ec39eada14c47a16b4 \
-    --hash=sha256:c954cda42cc5fc2b8ba7c1111135be79f063627b3b32e71c399c1b48b1d4dbc7
+httpcore2==2.18.4 \
+    --hash=sha256:e9f94085143ae194800c2bc0278a4be9e313cab3924ee456471f3fd05145cc4e \
+    --hash=sha256:f8f285fb4c43aa6225502cedc15e12f0f92f1e1db336299f0e2992df9a925458
     # via
     #   -c tools/deterministic-build/.locked-build-constraints.txt
     #   httpx2
-httpx2==2.18.3 \
-    --hash=sha256:8ea5f3a6ba1a0d6ad0f16d4de980a465e9bdeec9280d7c070489a83e08286c64 \
-    --hash=sha256:be9122026a4477fca06babfa5f6f328e8c65049b40b3bd8544cf2b9cf7d3c1a0
+httpx2==2.18.4 \
+    --hash=sha256:4927c24567c854a0dc8b36fdfad0c112145d201b6471da55e033bb12a1a7f689 \
+    --hash=sha256:7004a5b106745b48a99065df79d62b7718a5ae8808e50ed2dfc11b0609972e19
     # via
     #   -c tools/deterministic-build/.locked-build-constraints.txt
     #   pbs-installer
