@@ -18,6 +18,13 @@
   </description>
   <url type="homepage">https://www.bitcoin-safe.org</url>
   <content_rating type="oars-1.1" />
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+  <recommends>
+    <display_length compare="ge">768</display_length>
+  </recommends>
   <branding>
     <color type="primary" scheme_preference="light">#f7931a</color>
     <color type="primary" scheme_preference="dark">#f7931a</color>

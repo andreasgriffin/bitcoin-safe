@@ -61,6 +61,8 @@ MANAGED_METAINFO_TAGS = frozenset(
         "description",
         "url",
         "content_rating",
+        "supports",
+        "recommends",
         "branding",
         "categories",
         "keywords",
@@ -178,6 +180,13 @@ class ApplicationMetadata:
             "  </description>\n"
             f'  <url type="homepage">{escape(self.homepage)}</url>\n'
             '  <content_rating type="oars-1.1"/>\n'
+            "  <supports>\n"
+            "    <control>keyboard</control>\n"
+            "    <control>pointing</control>\n"
+            "  </supports>\n"
+            "  <recommends>\n"
+            '    <display_length compare="ge">768</display_length>\n'
+            "  </recommends>\n"
             "  <branding>\n"
             f'    <color type="primary" scheme_preference="light">{escape(self.brand_color_light)}</color>\n'
             f'    <color type="primary" scheme_preference="dark">{escape(self.brand_color_dark)}</color>\n'
