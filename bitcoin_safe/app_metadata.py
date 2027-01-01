@@ -47,6 +47,7 @@ from bitcoin_safe.constants import (
     WINDOWS_INSTALL_IDENTITY,
 )
 from bitcoin_safe.packaging_screenshots import gallery
+from bitcoin_safe.store_descriptions import STORE_DESCRIPTIONS
 
 RELEASE_ENTRY_PATTERN = re.compile(r'(<release\b[^>]*\bversion=")([^"]+)(".*?\bdate=")([^"]+)(".*?/>)')
 MANAGED_METAINFO_TAGS = frozenset(
@@ -161,6 +162,11 @@ class ApplicationMetadata:
 
     def render_metainfo(self, launchable_desktop_id: str, release_date: str, package: str = "flatpak") -> str:
         paragraphs = "\n".join(f"    <p>{escape(paragraph)}</p>" for paragraph in self.description_paragraphs)
+        translated_paragraphs = "\n".join(
+            f'    <p xml:lang="{locale}">• {escape(paragraph)}</p>'
+            for locale, descriptions in STORE_DESCRIPTIONS.items()
+            for paragraph in descriptions
+        )
         categories = "\n".join(
             f"    <category>{escape(category)}</category>" for category in self.desktop_categories
         )
@@ -180,6 +186,7 @@ class ApplicationMetadata:
             f'  <launchable type="desktop-id">{escape(launchable_desktop_id)}</launchable>\n'
             "  <description>\n"
             f"{paragraphs}\n"
+            f"{translated_paragraphs}\n"
             "  </description>\n"
             f'  <url type="homepage">{escape(self.homepage)}</url>\n'
             f'  <url type="vcs-browser">{escape(self.source_repository)}</url>\n'
