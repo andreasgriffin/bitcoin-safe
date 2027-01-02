@@ -35,11 +35,12 @@ from time import monotonic
 from typing import TypedDict
 
 import bdkpython as bdk
-from PyQt6.QtCore import QEventLoop, Qt, QTimer
+from PyQt6.QtCore import QEventLoop, QPoint, QTimer
 from PyQt6.QtGui import QColor, QImage, QPainter, QPixmap
 from PyQt6.QtWidgets import QApplication, QSplitter, QWidget
 
 from bitcoin_safe.config import UserConfig
+from bitcoin_safe.gui.qt.address_dialog import AddressDialog
 from bitcoin_safe.gui.qt.demo_video import FPS, DemoVideo
 from bitcoin_safe.gui.qt.main import MainWindow
 from bitcoin_safe.gui.qt.my_treeview import MyItemDataRole
@@ -48,7 +49,6 @@ from bitcoin_safe.gui.qt.ui_tx.ui_tx_viewer import UITx_Viewer
 from bitcoin_safe.gui.qt.wizard.wizard import TutorialStep, Wizard
 from bitcoin_safe.hardware_signers import HardwareSigners
 from bitcoin_safe.network_config import Peer, PeerSelectionMode, get_mempool_url
-from bitcoin_safe.plugin_framework.plugins.walletgraph.client import WalletGraphClient
 from bitcoin_safe.pythonbdk_types import BlockchainType
 from bitcoin_safe.theme import ThemeMode, apply_theme_mode
 from bitcoin_safe.wallet import ProtoWallet, Wallet
@@ -75,6 +75,7 @@ class Recorder:
         self.window = window
         self.media = media
         self.position = window.rect().center()
+        self.foreground: QWidget = window
         self.index = 0
         self.video = DemoVideo(self.framed_window())
         self.previous: QPixmap | None = None
@@ -91,15 +92,17 @@ class Recorder:
             if modal := QApplication.activeModalWidget():
                 failure = f"Wallet blocked by {type(modal).__name__}"
                 continue
-            if not self.window.isActiveWindow():
+            if not self.foreground.isActiveWindow():
                 failure = "Wallet window did not regain focus"
-                self.window.raise_()
-                self.window.activateWindow()
+                self.foreground.raise_()
+                self.foreground.activateWindow()
                 continue
             screen = self.window.screen()
             frame = self.window.frameGeometry()
             if not screen or not screen.geometry().contains(frame) or frame == self.window.geometry():
                 raise RuntimeError("Capture requires a window manager and room for the whole window")
+            if not frame.contains(self.foreground.frameGeometry()):
+                raise RuntimeError("Address details extend outside the wallet capture")
             origin = frame.topLeft() - screen.geometry().topLeft()
             image = screen.grabWindow(x=origin.x(), y=origin.y(), width=frame.width(), height=frame.height())
             if not image.isNull():
@@ -170,9 +173,11 @@ class Recorder:
         self.save_ppm(image, self.media / f"frame{self.index:04}.ppm")
         self.index += 1
 
-    def move(self, target: QWidget) -> None:
+    def move(self, target: QWidget, point: QPoint | None = None) -> None:
         start = self.position
-        end = target.mapTo(self.window, target.rect().center())
+        # Address details live in a separate native window.
+        local = target.rect().center() if point is None else point
+        end = self.window.mapFromGlobal(target.mapToGlobal(local))
         for i in range(1, FPS + 1):
             t = i / FPS
             self.position = start + (end - start) * (t * t * (3 - 2 * t))
@@ -196,9 +201,10 @@ def tour(window: MainWindow, root: Path, scenario: Scenario) -> None:
     recorder.scene("Match each deposit to its label and category.")
     recorder.move(tab.history_list)
     recorder.hold(seconds=2)
+    show_address_details(tab, recorder)
+    recorder.scene("Separate business income from college savings by address.")
     recorder.move(tab.address_node.header_row)
     tab.address_node.select()
-    recorder.scene("Separate business income from college savings by address.")
     recorder.hold(5)
     preview_payment(tab, recorder, scenario["recipients"]["Default"])
     show_plugins(tab, recorder)
@@ -246,6 +252,43 @@ def open_funded_wallet(window: MainWindow, root: Path, scenario: Scenario) -> QT
     if splitter:
         splitter.setSizes([310, 450])
     return tab
+
+
+def show_address_details(tab: QTWallet, recorder: Recorder) -> None:
+    receive = tab.quick_receive.group_boxes[0]
+    recorder.move(receive.details_button)
+    receive.details_button.click()
+    recorder.scene("Inspect a new receiving address before sharing it.")
+    dialog = next(
+        (
+            widget
+            for widget in QApplication.topLevelWidgets()
+            if isinstance(widget, AddressDialog) and widget.isVisible() and widget.address == receive.address
+        ),
+        None,
+    )
+    if not dialog or not dialog.tab_advanced or not dialog.tab_validate:
+        raise RuntimeError("Address details or signing and validation tabs unavailable")
+    recorder.foreground = dialog
+    recorder.hold(seconds=1)
+    tabs = dialog.recipient_tabs
+    bar = tabs.tabBar()
+    if not bar:
+        raise RuntimeError("Address tab bar unavailable")
+    for page, caption in (
+        (dialog.tab_advanced, "Open Advanced to sign a message for this address."),
+        (dialog.tab_validate, "Check the address on your hardware signer."),
+    ):
+        index = tabs.indexOf(page)
+        recorder.move(bar, bar.tabRect(index).center())
+        tabs.setCurrentWidget(page)
+        recorder.scene(caption)
+        if not page.isVisible():
+            raise RuntimeError(f"Could not open the {tabs.tabText(index)} tab")
+        recorder.hold(7 if page is dialog.tab_validate else 0, seconds=2)
+    recorder.move(dialog.close_button)
+    dialog.close_button.click()
+    recorder.foreground = recorder.window
 
 
 def preview_payment(tab: QTWallet, recorder: Recorder, funding_address: str) -> None:
@@ -300,16 +343,6 @@ def preview_payment(tab: QTWallet, recorder: Recorder, funding_address: str) -> 
 def show_plugins(tab: QTWallet, recorder: Recorder) -> None:
     if not tab.plugin_manager or not isinstance(tab.wizard, Wizard):
         raise RuntimeError("Wallet plugins or setup wizard unavailable")
-    graph = next(
-        client for client in tab.plugin_manager.listable_clients if isinstance(client, WalletGraphClient)
-    )
-    graph.set_enabled(True)
-    recorder.move(graph.node.header_row)
-    graph.node.select()
-    wait(600)
-    graph.graph_view.fitInView(graph.graph_view.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)
-    recorder.scene("Follow the path of funds through the wallet graph.")
-    recorder.hold(7)
     tab.wizard.set_current_index(tab.wizard.index_of_step(TutorialStep.plugins))
     tab.wizard.set_visibilities()
     tab.wizard.node.select()
