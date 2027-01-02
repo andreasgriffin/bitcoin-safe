@@ -171,7 +171,7 @@ class ApplicationMetadata:
             f"    <category>{escape(category)}</category>" for category in self.desktop_categories
         )
         keywords = "\n".join(f"    <keyword>{escape(keyword)}</keyword>" for keyword in self.search_keywords)
-        screenshots = self._render_metainfo_screenshots(gallery(package))
+        screenshots = self._render_metainfo_screenshots(package)
         return (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             '<component type="desktop-application">\n'
@@ -219,21 +219,28 @@ class ApplicationMetadata:
             "</component>\n"
         )
 
-    def _render_metainfo_screenshots(self, urls: tuple[str, ...]) -> str:
+    def _render_metainfo_screenshots(self, package: str) -> str:
+        urls = gallery(package)
         if not urls:
             return ""
 
         screenshot_entries: list[str] = []
         for index, image_url in enumerate(urls):
             screenshot_type_attribute = ' type="default"' if index == 0 else ""
-            screenshot_entries.extend(
-                (
-                    f"    <screenshot{screenshot_type_attribute}>",
-                    f"      <image>{escape(image_url)}</image>",
-                    "    </screenshot>",
-                )
+            screenshot_entries.append(
+                f"    <screenshot{screenshot_type_attribute}>\n"
+                f"      <image>{escape(image_url)}</image>\n"
+                "    </screenshot>"
             )
 
+        # AppStream requires the default screenshot to be an image.
+        if package == "flatpak":
+            screenshot_entries.insert(
+                1,
+                "    <screenshot>\n"
+                '      <video container="webm" codec="vp9">https://bitcoin-safe.org/videos/bitcoin-safe.webm</video>\n'
+                "    </screenshot>",
+            )
         screenshots = "\n".join(screenshot_entries)
         return f"  <screenshots>\n{screenshots}\n  </screenshots>\n"
 

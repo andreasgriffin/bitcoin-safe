@@ -106,6 +106,17 @@ def test_checked_in_metainfo_matches_generated_shared_metadata() -> None:
     assert checked_in_metainfo == expected_metainfo
 
 
+def test_flathub_demo_follows_the_default_image() -> None:
+    root = ET.parse(PROJECT_ROOT / FLATPAK_METAINFO_PATH)
+    screenshots = root.findall("screenshots/screenshot")
+    assert screenshots[0].get("type") == "default"
+    assert screenshots[0].find("image") is not None
+    video = screenshots[1].find("video")
+    assert video is not None
+    assert video.attrib == {"container": "webm", "codec": "vp9"}
+    assert video.text == "https://bitcoin-safe.org/videos/bitcoin-safe.webm"
+
+
 def test_metainfo_descriptions_cover_application_locales() -> None:
     root = ET.fromstring(APP_METADATA.render_metainfo("org.bitcoin_safe.BitcoinSafe.desktop", "2026-01-01"))
     paragraphs = root.findall("./description/p")
