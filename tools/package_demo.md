@@ -16,7 +16,7 @@ XVFB_RUN_DEMO=1 xvfb-run -a poetry run python -m tools.package_demo source
 
 Keep the window unobscured while recording. The output in
 `packaging_screenshots/source/` contains the dashboard, single-input PSBT diagram,
-setup wizard, plugin selection, addresses, send form and address validation as
+setup wizard, Plugins tab, addresses, send form and address validation as
 `01.jpg` through `07.jpg`, plus a silent `demo.mp4`.
 
 For a built application, replace `source` with `appimage`, `deb`, `mac` or `win`
@@ -51,13 +51,13 @@ from the default branch, so gallery changes take effect after merge.
 
 ## Product tour
 
-The video opens and closes with the application logo. From the dashboard,
-the tour opens the info button beside an unused receiving address and shows
-message signing under Advanced and address verification under Validate.
-It then shows address categories, prepares a savings transfer and reviews
-signing options and the payment diagram without signing or broadcasting.
-The plugin list and two-of-three setup template complete the tour.
-The seven numbered JPEGs stay free of overlays.
+The tour selects a deposit to highlight it on the balance chart, copies an
+unused receiving address and opens its details to show Advanced and Validate.
+It then shows categories, prepares a savings transfer and reviews signing
+options and the payment diagram without signing or broadcasting. After the
+wallet’s Plugins tab, a title card introduces the setup wizard. The wizard
+shows the single-signature and two-of-three templates without creating a
+second wallet. The seven numbered JPEGs stay free of overlays.
 
 Edit the scene captions and interactions in `bitcoin_safe/gui/qt/package_demo.py`
 and the card and caption artwork in `bitcoin_safe/gui/qt/demo_video.py`.

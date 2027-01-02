@@ -66,7 +66,7 @@ class DemoVideo:
         painter.setPen(QColor("#0f172a" if bold else "#334155"))
         painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, title)
 
-    def card(self, closing: bool) -> QPixmap:
+    def card(self, title: str, subtitle: str, closing: bool) -> QPixmap:
         image = self.canvas()
         painter = QPainter(image)
         painter.scale(self.scale, self.scale)
@@ -78,10 +78,10 @@ class DemoVideo:
         painter.fillRect(QRectF(0, 0, 1200, height), wash)
         painter.translate(0, height / 2)
         self.logo.render(painter, QRectF(508, -207, 184, 190))
-        self.text(painter, QRectF(0, 0, 1200, 100), APP_NAME, 76, True)
-        self.text(painter, QRectF(0, 110, 1200, 50), "Secure Bitcoin Wallet Management", 34)
+        self.text(painter, QRectF(0, 0, 1200, 100), title, 76, True)
+        self.text(painter, QRectF(0, 110, 1200, 50), subtitle, 34)
         if closing:
-            self.text(painter, QRectF(0, 208, 1200, 50), "https://bitcoin-safe.org", 28, True)
+            self.text(painter, QRectF(0, 208, 1200, 50), f"www.{APP_NAME}.org", 28, True)
         painter.end()
         return image
 

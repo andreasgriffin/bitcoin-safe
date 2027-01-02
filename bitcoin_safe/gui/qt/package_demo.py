@@ -40,6 +40,7 @@ from PyQt6.QtGui import QColor, QImage, QPainter, QPixmap
 from PyQt6.QtWidgets import QApplication, QSplitter, QWidget
 
 from bitcoin_safe.config import UserConfig
+from bitcoin_safe.constants import APP_NAME
 from bitcoin_safe.gui.qt.address_dialog import AddressDialog
 from bitcoin_safe.gui.qt.demo_video import FPS, DemoVideo
 from bitcoin_safe.gui.qt.main import MainWindow
@@ -47,6 +48,7 @@ from bitcoin_safe.gui.qt.my_treeview import MyItemDataRole
 from bitcoin_safe.gui.qt.qt_wallet import QTWallet
 from bitcoin_safe.gui.qt.ui_tx.ui_tx_viewer import UITx_Viewer
 from bitcoin_safe.gui.qt.wizard.wizard import TutorialStep, Wizard
+from bitcoin_safe.gui.qt.wizard.wizard_step_setup import WalletSetupOptions
 from bitcoin_safe.hardware_signers import HardwareSigners
 from bitcoin_safe.network_config import Peer, PeerSelectionMode, get_mempool_url
 from bitcoin_safe.pythonbdk_types import BlockchainType
@@ -142,10 +144,12 @@ class Recorder:
         self.video.caption = caption
         self.transition = True
 
-    def card(self, closing: bool) -> None:
+    def card(
+        self, title: str = APP_NAME, subtitle: str = "Secure Bitcoin Wallet Management", closing: bool = False
+    ) -> None:
         self.video.caption = ""
         self.transition = True
-        image = self.video.card(closing)
+        image = self.video.card(title, subtitle, closing)
         for _ in range(3 * FPS):
             self.write(image)
 
@@ -194,26 +198,33 @@ def tour(window: MainWindow, root: Path, scenario: Scenario) -> None:
     window.notification_bar_testnet.close()
     tab = open_funded_wallet(window, root, scenario)
     recorder = Recorder(window, root / "media")
-    recorder.card(closing=False)
-    recorder.scene("Track your balance across three weeks of deposits.")
-    recorder.move(tab.wallet_balance_chart)
-    recorder.hold(1)
-    recorder.scene("Match each deposit to its label and category.")
-    recorder.move(tab.history_list)
+    recorder.card()
+    recorder.scene("Check your transaction history")
+    recorder.hold(1, seconds=1)
+    history = tab.history_list
+    model = history.model()
+    if not model or not (viewport := history.viewport()):
+        raise RuntimeError("Transaction history unavailable")
+    deposit = model.index(model.rowCount() // 2, history.Columns.LABEL)
+    recorder.move(viewport, history.visualRect(deposit).center())
+    history.setCurrentIndex(deposit)
     recorder.hold(seconds=2)
+    if not tab.wallet_balance_chart.highlight_series.count():
+        raise RuntimeError("Selected deposit missing from balance chart")
     show_address_details(tab, recorder)
-    recorder.scene("Separate business income from college savings by address.")
+    recorder.scene("Categorize addresses for college savings, business and more")
     recorder.move(tab.address_node.header_row)
     tab.address_node.select()
-    recorder.hold(5)
+    recorder.hold(5, seconds=2)
     preview_payment(tab, recorder, scenario["recipients"]["Default"])
-    show_plugins(tab, recorder)
-    setup = window.open_qtprotowallet_setup((2, 3), "Family Vault", show_tutorial=True)
-    if not setup:
-        raise RuntimeError("Could not open setup wizard")
-    recorder.scene("With two of three signers, you can lose one and still spend.")
-    recorder.hold(3, seconds=5)
-    window.close_tab(setup.tabs)
+    plugins = tab.get_plugins_node()
+    if not plugins:
+        raise RuntimeError("Wallet plugins unavailable")
+    recorder.move(plugins.header_row)
+    plugins.select()
+    recorder.scene("Add plugins for business and collaboration")
+    recorder.hold(4)
+    show_wallet_templates(window, recorder)
     recorder.card(closing=True)
     (root / "video.json").write_text(json.dumps({"frames": recorder.index, "fps": FPS}))
 
@@ -256,9 +267,13 @@ def open_funded_wallet(window: MainWindow, root: Path, scenario: Scenario) -> QT
 
 def show_address_details(tab: QTWallet, recorder: Recorder) -> None:
     receive = tab.quick_receive.group_boxes[0]
+    recorder.scene("Copy a receiving address for each category")
+    recorder.move(receive.copy_button)
+    receive.copy_button.click()
+    recorder.hold(seconds=1)
     recorder.move(receive.details_button)
     receive.details_button.click()
-    recorder.scene("Inspect a new receiving address before sharing it.")
+    wait(150)
     dialog = next(
         (
             widget
@@ -270,19 +285,19 @@ def show_address_details(tab: QTWallet, recorder: Recorder) -> None:
     if not dialog or not dialog.tab_advanced or not dialog.tab_validate:
         raise RuntimeError("Address details or signing and validation tabs unavailable")
     recorder.foreground = dialog
-    recorder.hold(seconds=1)
     tabs = dialog.recipient_tabs
     bar = tabs.tabBar()
     if not bar:
         raise RuntimeError("Address tab bar unavailable")
     for page, caption in (
-        (dialog.tab_advanced, "Open Advanced to sign a message for this address."),
-        (dialog.tab_validate, "Check the address on your hardware signer."),
+        (dialog.tab_advanced, "Sign message with this address."),
+        (dialog.tab_validate, "Validate on your hardware signer (USB or QR)."),
     ):
+        recorder.scene(caption)
         index = tabs.indexOf(page)
         recorder.move(bar, bar.tabRect(index).center())
         tabs.setCurrentWidget(page)
-        recorder.scene(caption)
+        wait(150)
         if not page.isVisible():
             raise RuntimeError(f"Could not open the {tabs.tabText(index)} tab")
         recorder.hold(7 if page is dialog.tab_validate else 0, seconds=2)
@@ -295,7 +310,7 @@ def preview_payment(tab: QTWallet, recorder: Recorder, funding_address: str) -> 
     wallet = tab.wallet
     recorder.move(tab.send_node.header_row)
     tab.send_node.select()
-    recorder.scene("Prepare a transfer to savings and review the fee.")
+    recorder.scene("Send easily")
     recorder.hold(seconds=1)
     creator = tab.uitx_creator
     recipient = creator.recipients.get_recipient_group_boxes()[0]
@@ -320,8 +335,8 @@ def preview_payment(tab: QTWallet, recorder: Recorder, funding_address: str) -> 
         role=MyItemDataRole.ROLE_KEY,
         scroll_to_last=True,
     )
-    recorder.scene("Choose which deposit will fund the transfer.")
-    recorder.hold(6)
+    recorder.scene("Optional UTXO selection")
+    recorder.hold(6, seconds=2)
     recorder.move(creator.button_ok)
     creator.button_ok.click()
     deadline = monotonic() + 15
@@ -331,25 +346,31 @@ def preview_payment(tab: QTWallet, recorder: Recorder, funding_address: str) -> 
         wait(100)
     if len(viewer.extract_tx().input()) != 1:
         raise RuntimeError("Expected a single-input PSBT")
-    recorder.scene("Review the unsigned payment and choose how to sign.")
-    recorder.hold(seconds=3)
+    recorder.scene("Sign with hardware signer")
+    recorder.hold(seconds=2)
     diagram = next(button for button in viewer.header_button_group.buttons() if button.text() == "Diagram")
     recorder.move(diagram)
     diagram.click()
-    recorder.scene("See how the input splits into savings, change and fees.")
-    recorder.hold(2)
+    recorder.scene("Transaction visualization")
+    recorder.hold(2, seconds=2)
 
 
-def show_plugins(tab: QTWallet, recorder: Recorder) -> None:
-    if not tab.plugin_manager or not isinstance(tab.wizard, Wizard):
-        raise RuntimeError("Wallet plugins or setup wizard unavailable")
-    tab.wizard.set_current_index(tab.wizard.index_of_step(TutorialStep.plugins))
-    tab.wizard.set_visibilities()
-    tab.wizard.node.select()
-    recorder.scene("Add tools for collaboration and wallet analysis.")
-    recorder.hold(4)
-    tab.wizard.toggle_tutorial()
-    tab.hist_node.select()
+def show_wallet_templates(window: MainWindow, recorder: Recorder) -> None:
+    recorder.card("Create a new wallet", "Follow the setup wizard step by step")
+    setup = window.open_qtprotowallet_setup((1, 1), "Family Vault", show_tutorial=True)
+    if not setup or not isinstance(setup.wizard, Wizard):
+        raise RuntimeError("Could not open setup wizard")
+    recorder.scene("Single signature · One signer")
+    options = setup.wizard.tab_generators[TutorialStep.wallet_setup]
+    if not isinstance(options, WalletSetupOptions):
+        raise RuntimeError("Wallet templates unavailable")
+    recorder.hold(seconds=2)
+    multisig = options.template_options[WalletSetupOptions.WalletTemplate.two_of_three]
+    recorder.move(multisig)
+    multisig.signal_selected.emit(multisig.template)
+    recorder.scene("Multisignature · Two of three signers")
+    recorder.hold(3)
+    window.close_tab(setup.tabs)
 
 
 def run_demo(app: QApplication, directory: str) -> None:
