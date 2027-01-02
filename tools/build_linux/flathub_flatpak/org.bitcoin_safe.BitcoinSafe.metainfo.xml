@@ -175,6 +175,9 @@
       <image>https://bitcoin-safe.org/packaging_screenshots/flatpak/01.jpg</image>
     </screenshot>
     <screenshot>
+      <video container="webm" codec="vp9">https://bitcoin-safe.org/videos/bitcoin-safe.webm?v=cf4b350</video>
+    </screenshot>
+    <screenshot>
       <image>https://bitcoin-safe.org/packaging_screenshots/flatpak/02.jpg</image>
     </screenshot>
     <screenshot>
@@ -194,7 +197,7 @@
     </screenshot>
   </screenshots>
   <releases>
-    <release version="2.5.0" date="2027-01-03">
+    <release version="2.5.0" date="2027-01-02">
       <description>
         <ul>
           <li>🏠 Redesigned wallet dashboard</li>

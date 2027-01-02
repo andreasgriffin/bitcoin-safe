@@ -51,21 +51,21 @@ def prepare_chain(cli: list[str], root: Path, port: int) -> None:
     def rpc(*args: str) -> str:
         return subprocess.check_output([*cli, *args], text=True, timeout=30).strip()
 
-    # Each entry gives minutes before the tip, category and amount in satoshis.
+    # Each entry gives minutes before the tip, category and amount in satoshis and label.
     # A pair of same-day invoices and gaps between deposits break up the staircase.
     payments = [
-        (28_934, "Default", 2_412_876),
-        (26_721, "Default", 8_432_500),
-        (21_182, "Default", 317_500),
-        (17_391, "Default", 6_266_764),
-        (13_923, "Business", 428_315),
-        (13_847, "Business", 1_745_921),
-        (9_044, "Business", 5_456_350),
-        (6_821, "College Fund", 3_500_000),
-        (5_398, "College Fund", 184_099),
-        (372, "College Fund", 4_466_000),
+        (28_934, "Default", 2_412_876, "Monthly savings"),
+        (26_721, "Default", 8_432_500, "Cold storage transfer"),
+        (21_182, "Default", 317_500, "Cashback"),
+        (17_391, "Default", 6_266_764, "Savings deposit"),
+        (13_923, "Business", 428_315, "Consulting invoice"),
+        (13_847, "Business", 1_745_921, "Design invoice"),
+        (9_044, "Business", 5_456_350, "Project milestone"),
+        (6_821, "College Fund", 3_500_000, "Tuition savings"),
+        (5_398, "College Fund", 184_099, "Birthday gift"),
+        (372, "College Fund", 4_466_000, "Semester savings"),
     ]
-    categories = list(dict.fromkeys(category for _, category, _ in payments))
+    categories = list(dict.fromkeys(category for _, category, _, _ in payments))
     now = int(time.time())
     rpc("-rpcwait", "-rpcwaittimeout=20", "setmocktime", str(now - (payments[0][0] + 1440) * 60))
     rpc("createwallet", "miner")
@@ -77,9 +77,11 @@ def prepare_chain(cli: list[str], root: Path, port: int) -> None:
     addresses = json.loads(rpc("deriveaddresses", descriptor, f"[0,{len(categories) - 1}]"))
     recipients = dict(zip(categories, addresses, strict=True))
     rpc("generatetoaddress", "101", miner)
-    for minutes, category, sats in payments:
+    labels: dict[str, str] = {}
+    for minutes, category, sats, label in payments:
         rpc("setmocktime", str(now - minutes * 60))
-        rpc("sendtoaddress", recipients[category], f"{sats / 1e8:.8f}")
+        txid = rpc("sendtoaddress", recipients[category], f"{sats / 1e8:.8f}")
+        labels[txid] = label
         rpc("generatetoaddress", "1", miner)
     rpc("setmocktime", "0")
     rpc("generatetoaddress", "6", miner)
@@ -87,7 +89,8 @@ def prepare_chain(cli: list[str], root: Path, port: int) -> None:
         json.dumps(
             dict(
                 descriptor=descriptor,
-                balance=sum(sats for _, _, sats in payments),
+                labels=labels,
+                balance=sum(sats for _, _, sats, _ in payments),
                 recipients=recipients,
                 port=port,
             )
@@ -214,23 +217,44 @@ def main() -> None:
                 ],
                 check=True,
             )
-        subprocess.run(
-            [
-                imageio_ffmpeg.get_ffmpeg_exe(),
-                "-loglevel",
-                "error",
-                "-y",
-                "-framerate",
-                "12",
-                "-i",
-                str(root / "media" / "frame%04d.ppm"),
-                "-vf",
-                CAPTURE_FILTER,
-                *VIDEO_ENCODING,
-                str(output / "demo.mp4"),
-            ],
-            check=True,
-        )
+        encode_video(root, output / "demo.mp4")
+
+
+def encode_video(root: Path, destination: Path) -> None:
+    manifest = json.loads((root / "video.json").read_text())
+    frames, fps = manifest["frames"], manifest["fps"]
+    if not 0 < frames <= fps * 60:
+        raise ValueError("Wallet tour must fit the gallery's 60-second limit")
+    # The image sequence reader treats a missing frame as a normal end of
+    # stream. Check the encoder's final count before publishing the MP4.
+    result = subprocess.run(
+        [
+            imageio_ffmpeg.get_ffmpeg_exe(),
+            "-loglevel",
+            "error",
+            "-xerror",
+            "-y",
+            "-progress",
+            "pipe:1",
+            "-framerate",
+            str(fps),
+            "-start_number",
+            "0",
+            "-i",
+            str(root / "media" / "frame%04d.ppm"),
+            "-vf",
+            CAPTURE_FILTER,
+            *VIDEO_ENCODING,
+            str(root / "demo.mp4"),
+        ],
+        check=True,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    progress = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
+    if progress.get("frame") != str(frames):
+        raise RuntimeError(f"Expected {frames} wallet tour frames, encoded {progress.get('frame')}")
+    (root / "demo.mp4").replace(destination)
 
 
 if __name__ == "__main__":

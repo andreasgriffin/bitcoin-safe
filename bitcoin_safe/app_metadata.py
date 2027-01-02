@@ -85,6 +85,7 @@ class ApplicationMetadata:
     developer_id: str
     developer_email: str
     homepage: str
+    video_urls: tuple[str, ...]  # VP9 WebM videos in display order
     help_url: str
     donation_url: str
     translation_url: str
@@ -171,7 +172,7 @@ class ApplicationMetadata:
             f"    <category>{escape(category)}</category>" for category in self.desktop_categories
         )
         keywords = "\n".join(f"    <keyword>{escape(keyword)}</keyword>" for keyword in self.search_keywords)
-        screenshots = self._render_metainfo_screenshots(gallery(package))
+        screenshots = self._render_metainfo_screenshots(package)
         return (
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             '<component type="desktop-application">\n'
@@ -219,21 +220,27 @@ class ApplicationMetadata:
             "</component>\n"
         )
 
-    def _render_metainfo_screenshots(self, urls: tuple[str, ...]) -> str:
+    def _render_metainfo_screenshots(self, package: str) -> str:
+        urls = gallery(package)
         if not urls:
             return ""
 
         screenshot_entries: list[str] = []
         for index, image_url in enumerate(urls):
             screenshot_type_attribute = ' type="default"' if index == 0 else ""
-            screenshot_entries.extend(
-                (
-                    f"    <screenshot{screenshot_type_attribute}>",
-                    f"      <image>{escape(image_url)}</image>",
-                    "    </screenshot>",
-                )
+            screenshot_entries.append(
+                f"    <screenshot{screenshot_type_attribute}>\n"
+                f"      <image>{escape(image_url)}</image>\n"
+                "    </screenshot>"
             )
 
+        # Keep the default image first, followed by all videos and then the remaining images.
+        screenshot_entries[1:1] = [
+            "    <screenshot>\n"
+            f'      <video container="webm" codec="vp9">{escape(url)}</video>\n'
+            "    </screenshot>"
+            for url in self.video_urls
+        ]
         screenshots = "\n".join(screenshot_entries)
         return f"  <screenshots>\n{screenshots}\n  </screenshots>\n"
 
@@ -444,6 +451,7 @@ APP_METADATA = ApplicationMetadata(
     developer_id="org.bitcoin_safe",
     developer_email=CONTACT_EMAIL,
     homepage="https://www.bitcoin-safe.org",
+    video_urls=("https://bitcoin-safe.org/videos/bitcoin-safe.webm?v=cf4b350",),
     help_url="https://bitcoin-safe.org/en/knowledge/",
     donation_url="https://bitcoin-safe.org/en/donate/",
     translation_url="https://hosted.weblate.org/engage/bitcoin-safe/",
