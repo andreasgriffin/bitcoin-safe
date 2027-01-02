@@ -114,7 +114,7 @@ def test_flathub_demo_follows_the_default_image() -> None:
     video = screenshots[1].find("video")
     assert video is not None
     assert video.attrib == {"container": "webm", "codec": "vp9"}
-    assert video.text == "https://bitcoin-safe.org/videos/bitcoin-safe.webm"
+    assert video.text == "https://bitcoin-safe.org/videos/bitcoin-safe.webm?v=cf4b350"
 
 
 def test_metainfo_descriptions_cover_application_locales() -> None:

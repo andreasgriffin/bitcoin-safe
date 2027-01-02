@@ -238,7 +238,7 @@ class ApplicationMetadata:
             screenshot_entries.insert(
                 1,
                 "    <screenshot>\n"
-                '      <video container="webm" codec="vp9">https://bitcoin-safe.org/videos/bitcoin-safe.webm</video>\n'
+                '      <video container="webm" codec="vp9">https://bitcoin-safe.org/videos/bitcoin-safe.webm?v=cf4b350</video>\n'
                 "    </screenshot>",
             )
         screenshots = "\n".join(screenshot_entries)
