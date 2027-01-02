@@ -33,7 +33,7 @@ from PyQt6.QtCore import QRectF, Qt
 from PyQt6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPixmap
 from PyQt6.QtSvg import QSvgRenderer
 
-from bitcoin_safe.constants import LOGO_NAME
+from bitcoin_safe.constants import APP_NAME, LOGO_NAME
 from bitcoin_safe.gui.qt.util import svg_tools
 
 FPS = 12
@@ -78,7 +78,7 @@ class DemoVideo:
         painter.fillRect(QRectF(0, 0, 1200, height), wash)
         painter.translate(0, height / 2)
         self.logo.render(painter, QRectF(508, -207, 184, 190))
-        self.text(painter, QRectF(0, 0, 1200, 100), "Bitcoin-Safe", 76, True)
+        self.text(painter, QRectF(0, 0, 1200, 100), APP_NAME, 76, True)
         self.text(painter, QRectF(0, 110, 1200, 50), "Secure Bitcoin Wallet Management", 34)
         if closing:
             self.text(painter, QRectF(0, 208, 1200, 50), "https://bitcoin-safe.org", 28, True)
@@ -93,7 +93,7 @@ class DemoVideo:
         painter.scale(self.scale, self.scale)
         painter.fillRect(QRectF(0, 0, 1200, 88), QColor("#f1f5f9"))
         self.logo.render(painter, QRectF(24, 15, 56, 58))
-        self.text(painter, QRectF(84, 0, 170, 88), "Bitcoin-Safe", 25, True)
+        self.text(painter, QRectF(84, 0, 170, 88), APP_NAME, 25, True)
         painter.fillRect(QRectF(278, 24, 2, 40), QColor("#c0d8fc"))
         self.text(painter, QRectF(290, 0, 900, 88), self.caption, 26)
         painter.end()
