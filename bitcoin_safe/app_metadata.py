@@ -85,6 +85,7 @@ class ApplicationMetadata:
     developer_id: str
     developer_email: str
     homepage: str
+    video_urls: tuple[str, ...]  # VP9 WebM videos in display order
     help_url: str
     donation_url: str
     translation_url: str
@@ -233,14 +234,13 @@ class ApplicationMetadata:
                 "    </screenshot>"
             )
 
-        # AppStream requires the default screenshot to be an image.
-        if package == "flatpak":
-            screenshot_entries.insert(
-                1,
-                "    <screenshot>\n"
-                '      <video container="webm" codec="vp9">https://bitcoin-safe.org/videos/bitcoin-safe.webm?v=cf4b350</video>\n'
-                "    </screenshot>",
-            )
+        # Keep the default image first, followed by all videos and then the remaining images.
+        screenshot_entries[1:1] = [
+            "    <screenshot>\n"
+            f'      <video container="webm" codec="vp9">{escape(url)}</video>\n'
+            "    </screenshot>"
+            for url in self.video_urls
+        ]
         screenshots = "\n".join(screenshot_entries)
         return f"  <screenshots>\n{screenshots}\n  </screenshots>\n"
 
@@ -451,6 +451,7 @@ APP_METADATA = ApplicationMetadata(
     developer_id="org.bitcoin_safe",
     developer_email=CONTACT_EMAIL,
     homepage="https://www.bitcoin-safe.org",
+    video_urls=("https://bitcoin-safe.org/videos/bitcoin-safe.webm?v=cf4b350",),
     help_url="https://bitcoin-safe.org/en/knowledge/",
     donation_url="https://bitcoin-safe.org/en/donate/",
     translation_url="https://hosted.weblate.org/engage/bitcoin-safe/",
