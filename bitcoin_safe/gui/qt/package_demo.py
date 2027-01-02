@@ -35,9 +35,9 @@ from time import monotonic
 from typing import TypedDict
 
 import bdkpython as bdk
-from PyQt6.QtCore import QEventLoop, QPoint, QTimer
+from PyQt6.QtCore import QEventLoop, QPoint, Qt, QTimer
 from PyQt6.QtGui import QColor, QImage, QPainter, QPixmap
-from PyQt6.QtWidgets import QApplication, QSplitter, QWidget
+from PyQt6.QtWidgets import QApplication, QSplitter, QToolTip, QWidget
 
 from bitcoin_safe.config import UserConfig
 from bitcoin_safe.constants import APP_NAME
@@ -139,9 +139,10 @@ class Recorder:
         painter.end()
         self.write(self.video.compose(image))
 
-    def scene(self, caption: str) -> None:
+    def scene(self, caption: str, subtitle: str = "") -> None:
         wait(150)  # Let Qt paint the new tab before the transition.
         self.video.caption = caption
+        self.video.subtitle = subtitle
         self.transition = True
 
     def card(
@@ -163,7 +164,9 @@ class Recorder:
                 blend = image.copy()
                 painter = QPainter(blend)
                 if self.video.caption and not self.on_card:
-                    painter.setClipRect(0, 0, self.video.size.width(), self.video.size.height())
+                    painter.setClipRect(
+                        0, self.video.banner_height, self.video.size.width(), self.video.size.height()
+                    )
                 painter.setOpacity(1 - i / steps)
                 painter.drawPixmap(0, 0, self.previous)
                 painter.end()
@@ -267,10 +270,18 @@ def open_funded_wallet(window: MainWindow, root: Path, scenario: Scenario) -> QT
 
 def show_address_details(tab: QTWallet, recorder: Recorder) -> None:
     receive = tab.quick_receive.group_boxes[0]
-    recorder.scene("Copy a receiving address for each category")
+    recorder.scene("Copy a receiving address", "Choose a category and copy its address to the clipboard.")
     recorder.move(receive.copy_button)
     receive.copy_button.click()
-    recorder.hold(seconds=1)
+    wait(300)  # The clipboard confirmation appears on a delayed Qt timer.
+    # Keep the native tooltip inside the capture, next to the recorded pointer,
+    # without moving the user's system cursor or triggering a second hover tip.
+    for widget in QApplication.topLevelWidgets():
+        if widget.isVisible() and widget.windowType() == Qt.WindowType.ToolTip:
+            widget.move(recorder.window.mapToGlobal(recorder.position) + QPoint(-widget.width(), 16))
+    recorder.hold(seconds=3)
+    QToolTip.hideText()
+    wait(350)
     recorder.move(receive.details_button)
     receive.details_button.click()
     wait(150)
