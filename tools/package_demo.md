@@ -48,3 +48,17 @@ of that run when the producing job has not been rerun. Package tours from
 independent manual or other workflow runs are available in Actions, but are not
 added to the PR gallery, even when they use the same commit. The publisher runs
 from the default branch, so gallery changes take effect after merge.
+
+## Product tour
+
+The video opens and closes with the application logo. Between those cards it
+follows labeled deposits from the dashboard to the address list, prepares a
+savings transfer, and shows signing options and the payment diagram without
+signing or broadcasting. The wallet graph, plugins and two-of-three setup
+template complete the tour. The seven numbered JPEGs stay free of overlays.
+
+Edit the scene captions and interactions in `bitcoin_safe/gui/qt/package_demo.py`
+and the card and caption artwork in `bitcoin_safe/gui/qt/demo_video.py`.
+The recorder writes the expected frame count and rate to the temporary
+`video.json` only after the closing card. The driver checks the encoded count
+and rejects tours longer than the gallery's 60-second playback limit.

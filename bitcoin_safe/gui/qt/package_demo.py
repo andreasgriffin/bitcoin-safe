@@ -40,6 +40,7 @@ from PyQt6.QtGui import QColor, QImage, QPainter, QPixmap
 from PyQt6.QtWidgets import QApplication, QSplitter, QWidget
 
 from bitcoin_safe.config import UserConfig
+from bitcoin_safe.gui.qt.demo_video import FPS, DemoVideo
 from bitcoin_safe.gui.qt.main import MainWindow
 from bitcoin_safe.gui.qt.my_treeview import MyItemDataRole
 from bitcoin_safe.gui.qt.qt_wallet import QTWallet
@@ -56,6 +57,7 @@ WALLET_NAME = "Cold Wallet"
 
 
 class Scenario(TypedDict):
+    labels: dict[str, str]
     descriptor: str
     recipients: dict[str, str]
     balance: int
@@ -74,6 +76,10 @@ class Recorder:
         self.media = media
         self.position = window.rect().center()
         self.index = 0
+        self.video = DemoVideo(self.framed_window())
+        self.previous: QPixmap | None = None
+        self.on_card = False
+        self.transition = False
 
     def framed_window(self) -> QPixmap:
         """Capture the native frame for both gallery stills and video."""
@@ -126,48 +132,92 @@ class Recorder:
         painter.setBrush(QColor(25, 118, 210, 65))
         painter.drawEllipse(self.position + offset, 10, 10)
         painter.end()
+        self.write(self.video.compose(image))
+
+    def scene(self, caption: str) -> None:
+        wait(150)  # Let Qt paint the new tab before the transition.
+        self.video.caption = caption
+        self.transition = True
+
+    def card(self, closing: bool) -> None:
+        self.video.caption = ""
+        self.transition = True
+        image = self.video.card(closing)
+        for _ in range(3 * FPS):
+            self.write(image)
+
+    def write(self, image: QPixmap) -> None:
+        if self.transition and self.previous is not None:
+            # Dissolve over half a second without pausing the application.
+            steps = FPS // 2
+            for i in range(1, steps):
+                # Keep the caption legible by dissolving only the window
+                # between scenes. Title cards use the entire canvas.
+                blend = image.copy()
+                painter = QPainter(blend)
+                if self.video.caption and not self.on_card:
+                    painter.setClipRect(0, 0, self.video.size.width(), self.video.size.height())
+                painter.setOpacity(1 - i / steps)
+                painter.drawPixmap(0, 0, self.previous)
+                painter.end()
+                self.save_frame(blend)
+        self.transition = False
+        self.on_card = not self.video.caption
+        self.previous = image
+        self.save_frame(image)
+
+    def save_frame(self, image: QPixmap) -> None:
         self.save_ppm(image, self.media / f"frame{self.index:04}.ppm")
         self.index += 1
 
     def move(self, target: QWidget) -> None:
         start = self.position
         end = target.mapTo(self.window, target.rect().center())
-        for i in range(1, 13):
-            t = i / 12
+        for i in range(1, FPS + 1):
+            t = i / FPS
             self.position = start + (end - start) * (t * t * (3 - 2 * t))
             self.frame()
             wait(60)
 
     def hold(self, screenshot: int = 0, seconds: int = 3) -> None:
-        for i in range(seconds * 12):
-            self.frame(screenshot if i == seconds * 12 - 1 else 0)
+        for i in range(seconds * FPS):
+            self.frame(screenshot if i == seconds * FPS - 1 else 0)
             wait(60)
 
 
 def tour(window: MainWindow, root: Path, scenario: Scenario) -> None:
     window.notification_bar_testnet.close()
-    recorder = Recorder(window, root / "media")
     tab = open_funded_wallet(window, root, scenario)
-    recorder.hold(1)
+    recorder = Recorder(window, root / "media")
+    recorder.card(closing=False)
+    recorder.scene("Track your balance across three weeks of deposits.")
     recorder.move(tab.wallet_balance_chart)
-    recorder.move(tab.quick_receive)
+    recorder.hold(1)
+    recorder.scene("Match each deposit to its label and category.")
+    recorder.move(tab.history_list)
     recorder.hold(seconds=2)
     recorder.move(tab.address_node.header_row)
     tab.address_node.select()
+    recorder.scene("Separate business income from college savings by address.")
     recorder.hold(5)
     preview_payment(tab, recorder, scenario["recipients"]["Default"])
     show_plugins(tab, recorder)
-    setup = window.open_qtprotowallet_setup((1, 1), WALLET_NAME, show_tutorial=True)
+    setup = window.open_qtprotowallet_setup((2, 3), "Family Vault", show_tutorial=True)
     if not setup:
         raise RuntimeError("Could not open setup wizard")
-    recorder.hold(3)
+    recorder.scene("With two of three signers, you can lose one and still spend.")
+    recorder.hold(3, seconds=5)
     window.close_tab(setup.tabs)
+    recorder.card(closing=True)
+    (root / "video.json").write_text(json.dumps({"frames": recorder.index, "fps": FPS}))
 
 
 def open_funded_wallet(window: MainWindow, root: Path, scenario: Scenario) -> QTWallet:
     proto = ProtoWallet.from_descriptor(WALLET_NAME, scenario["descriptor"], bdk.Network.REGTEST)
     wallet = Wallet.from_protowallet(proto, window.config, window.loop_in_thread, default_category="Default")
     wallet.keystores[0].hardware_signer_id = HardwareSigners.jade_plus.id
+    for txid, label in scenario["labels"].items():
+        wallet.labels.set_tx_label(txid, label)
     for category, address in scenario["recipients"].items():
         wallet.labels.add_category(category)
         wallet.labels.set_addr_category(address, category)
@@ -202,6 +252,7 @@ def preview_payment(tab: QTWallet, recorder: Recorder, funding_address: str) -> 
     wallet = tab.wallet
     recorder.move(tab.send_node.header_row)
     tab.send_node.select()
+    recorder.scene("Prepare a transfer to savings and review the fee.")
     recorder.hold(seconds=1)
     creator = tab.uitx_creator
     recipient = creator.recipients.get_recipient_group_boxes()[0]
@@ -226,6 +277,7 @@ def preview_payment(tab: QTWallet, recorder: Recorder, funding_address: str) -> 
         role=MyItemDataRole.ROLE_KEY,
         scroll_to_last=True,
     )
+    recorder.scene("Choose which deposit will fund the transfer.")
     recorder.hold(6)
     recorder.move(creator.button_ok)
     creator.button_ok.click()
@@ -236,10 +288,12 @@ def preview_payment(tab: QTWallet, recorder: Recorder, funding_address: str) -> 
         wait(100)
     if len(viewer.extract_tx().input()) != 1:
         raise RuntimeError("Expected a single-input PSBT")
-    recorder.hold(seconds=2)
+    recorder.scene("Review the unsigned payment and choose how to sign.")
+    recorder.hold(seconds=3)
     diagram = next(button for button in viewer.header_button_group.buttons() if button.text() == "Diagram")
     recorder.move(diagram)
     diagram.click()
+    recorder.scene("See how the input splits into savings, change and fees.")
     recorder.hold(2)
 
 
@@ -254,18 +308,15 @@ def show_plugins(tab: QTWallet, recorder: Recorder) -> None:
     graph.node.select()
     wait(600)
     graph.graph_view.fitInView(graph.graph_view.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)
+    recorder.scene("Follow the path of funds through the wallet graph.")
     recorder.hold(7)
-    recorder.move(tab.hist_node.header_row)
-    tab.hist_node.select()
-    recorder.hold(seconds=1)
     tab.wizard.set_current_index(tab.wizard.index_of_step(TutorialStep.plugins))
     tab.wizard.set_visibilities()
     tab.wizard.node.select()
+    recorder.scene("Add tools for collaboration and wallet analysis.")
     recorder.hold(4)
-    recorder.move(tab.hist_node.header_row)
     tab.wizard.toggle_tutorial()
     tab.hist_node.select()
-    recorder.hold()
 
 
 def run_demo(app: QApplication, directory: str) -> None:
