@@ -3396,7 +3396,7 @@ median-time-past to medianowy znacznik czasu ostatnich 11 bloków, więc zwykle 
     <name>NetworkChoiceWelcomeScreen</name>
     <message>
         <source>Explore Playground</source>
-        <translation>Odkryj Playground</translation>
+        <translation>Odkryj Plac zabaw</translation>
     </message>
     <name>NetworkChoiceWelcomeScreen</name>
     <message>
@@ -3446,7 +3446,7 @@ median-time-past to medianowy znacznik czasu ostatnich 11 bloków, więc zwykle 
     <name>NetworkChoiceWelcomeScreen</name>
     <message>
         <source>Start transact with sound money or learn in a secure playground. Either way, you can always create another wallet later.</source>
-        <translation>Zacznij dokonywać transakcji zdrowym pieniądzem lub ucz się w bezpiecznym środowisku testowym. Niezależnie od wyboru zawsze możesz później utworzyć kolejny portfel.</translation>
+        <translation>Zacznij dokonywać transakcji zdrowym pieniądzem lub ucz się na bezpiecznym placu zabaw. Niezależnie od wyboru zawsze możesz później utworzyć kolejny portfel.</translation>
     </message>
     <name>NetworkChoiceWelcomeScreen</name>
     <message>
